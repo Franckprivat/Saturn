@@ -327,7 +327,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }).catch(() => {});
   }, [pathname]);
 
-  const isAuthPage = AUTH_ROUTES.includes(pathname);
+  const isAuthPage = AUTH_ROUTES.includes(pathname) || pathname.startsWith('/legal/');
   if (isAuthPage) return <>{children}<ToastHost /></>;
 
   const initial = (profile?.nickname || user?.name || user?.email || '?').charAt(0).toUpperCase();
