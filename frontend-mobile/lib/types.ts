@@ -92,7 +92,6 @@ export interface CommunityDetail {
   name: string;
   description?: string | null;
   image?: string | null;
-  inviteToken?: string | null;
   myRole: CommunityRole;
   categories: { id: string; name: string; position: number; channels: Channel[] }[];
   channels: Channel[];
