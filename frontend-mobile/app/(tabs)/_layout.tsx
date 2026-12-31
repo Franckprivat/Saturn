@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View, type ColorValue } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { HapticTab } from '@/components/haptic-tab';
@@ -9,11 +9,11 @@ import { totalUnread, useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
 import { useSessionStore } from '@/store/session';
 
-type IconName = keyof typeof Ionicons.glyphMap;
+
 
 function icon(active: IconName, inactive: IconName) {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
-    return <Ionicons name={focused ? active : inactive} size={24} color={color as string} />;
+    return <Icon name={focused ? active : inactive} size={24} color={color as string} strokeWidth={focused ? 2.4 : 1.8} />;
   }
   return TabIcon;
 }
