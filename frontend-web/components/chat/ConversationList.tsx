@@ -5,7 +5,7 @@ import { useChatStore, type ChatUser, type Conversation } from '@/store/chatStor
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { Spinner } from '@/components/Spinner';
+import { ListSkeleton } from '@/components/Skeletons';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { cx } from './utils';
@@ -106,9 +106,7 @@ export function ConversationList({
     {/* Liste des convs */}
     <div className="flex-1 overflow-y-auto py-2 px-2">
       {loadingConvs && (
-        <div className="flex justify-center py-10">
-          <Spinner size={20} />
-        </div>
+        <ListSkeleton rows={6} />
       )}
       {!loadingConvs && conversations.length === 0 && (
         <div className="px-3 py-8 text-center">

@@ -3,17 +3,14 @@ interface SpinnerProps {
   className?: string;
 }
 
-/** Spinner simple — anneau qui tourne aux couleurs Saturn */
+/** Spinner simple — composant « loading » de daisyUI, à la couleur d'accent */
 export function Spinner({ size = 24, className = '' }: SpinnerProps) {
   return (
     <span
-      className={`inline-block rounded-full animate-spin ${className}`}
-      style={{
-        width: size,
-        height: size,
-        border: `${Math.max(2, size / 12)}px solid var(--sat-border-2)`,
-        borderTopColor: 'var(--sat-accent)',
-      }}
+      role="status"
+      aria-label="Chargement"
+      className={`loading loading-spinner ${className}`}
+      style={{ width: size, color: 'var(--sat-accent)' }}
     />
   );
 }
@@ -65,17 +62,7 @@ export function PageLoader({ label = 'Chargement...' }: { label?: string }) {
   );
 }
 
-/** Trois points qui rebondissent — pour "en train d'écrire" ou chargement inline */
-export function DotsLoader({ color = 'var(--sat-muted)' }: { color?: string }) {
-  return (
-    <span className="inline-flex gap-1 items-center">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="w-1.5 h-1.5 rounded-full animate-bounce"
-          style={{ background: color, animationDelay: `${i * 0.15}s` }}
-        />
-      ))}
-    </span>
-  );
+/** Trois points animés (daisyUI « loading-dots ») — pour « en train d'écrire » ou un chargement inline */
+export function DotsLoader({ color = 'var(--sat-muted)', size = 20 }: { color?: string; size?: number }) {
+  return <span aria-hidden className="loading loading-dots" style={{ width: size, color }} />;
 }

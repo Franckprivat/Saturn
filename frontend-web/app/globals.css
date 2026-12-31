@@ -1,20 +1,71 @@
 @import "tailwindcss";
 
+/* daisyUI : on l'utilise pour ses composants animés (chargement, squelettes,
+   fenêtres, notifications, icônes qui basculent). Il ne change ni la police
+   ni les couleurs : le thème « saturn » ci-dessous lit les variables Saturn,
+   donc il suit aussi le thème et l'accent choisis dans le profil.
+   On garde le fond, la couleur du texte et les barres de défilement d'origine. */
+@plugin "daisyui" {
+  themes: false;
+  exclude: rootcolor, scrollbar, rootscrollgutter;
+  logs: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "saturn";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: var(--sat-surface);
+  --color-base-200: var(--sat-hover);
+  --color-base-300: var(--sat-active);
+  --color-base-content: var(--sat-text);
+  --color-primary: var(--sat-accent);
+  --color-primary-content: #FFFFFF;
+  --color-secondary: var(--sat-accent2);
+  --color-secondary-content: #FFFFFF;
+  --color-accent: var(--sat-accent2);
+  --color-accent-content: #FFFFFF;
+  --color-neutral: var(--sat-text);
+  --color-neutral-content: var(--sat-void);
+  --color-info: #2563EB;
+  --color-info-content: #FFFFFF;
+  --color-success: #10B981;
+  --color-success-content: #FFFFFF;
+  --color-warning: #F59E0B;
+  --color-warning-content: #2B2A27;
+  --color-error: #EF4444;
+  --color-error-content: #FFFFFF;
+
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+
+  --border: 1px;
+
+  --depth: 0;
+  --noise: 0;
+}
+
 /* ─── Saturn Design System ──────────────────────────────────────────────── */
 :root {
   /* Brand palette — esthétique Claude (papier chaud + argile) */
-  --color-primary:   #C96442;
-  --color-secondary: #DA8A6A;
-  --color-bg:        #F5F4EE;
-  --color-text:      #2B2A27;
-  --color-success:   #10B981;
-  --color-error:     #EF4444;
+  --brand-primary:   #C96442;
+  --brand-secondary: #DA8A6A;
+  --brand-bg:        #F5F4EE;
+  --brand-text:      #2B2A27;
+  --brand-success:   #10B981;
+  --brand-error:     #EF4444;
 
   /* Layout surfaces */
-  --sat-void:     var(--color-bg);
+  --sat-void:     var(--brand-bg);
   --sat-sidebar:  #EFEDE4;
   --sat-panel:    #FBFAF7;
-  --sat-main:     var(--color-bg);
+  --sat-main:     var(--brand-bg);
   --sat-surface:  #FBFAF7;
   --sat-hover:    #EDEBE2;
   --sat-active:   #E4E1D6;
@@ -28,20 +79,20 @@
   --sat-border-2: rgba(60, 52, 40, 0.16);
 
   /* Text */
-  --sat-text:  var(--color-text);
+  --sat-text:  var(--brand-text);
   --sat-muted: #6B655C;
   --sat-faint: #9C968B;
 
   /* Accent */
-  --sat-accent:      var(--color-primary);
-  --sat-accent2:     var(--color-secondary);
-  --sat-accent3:     var(--color-secondary);
+  --sat-accent:      var(--brand-primary);
+  --sat-accent2:     var(--brand-secondary);
+  --sat-accent3:     var(--brand-secondary);
   --sat-accent-glow: rgba(201, 100, 66, 0.22);
 
   /* Status */
-  --sat-online:  var(--color-success);
+  --sat-online:  var(--brand-success);
   --sat-idle:    #F59E0B;
-  --sat-dnd:     var(--color-error);
+  --sat-dnd:     var(--brand-error);
   --sat-offline: #94A3B8;
 
   /* Theme variables (overrideable by themeStore) */
@@ -112,4 +163,12 @@ h1 { font-weight: 600; }
 /* Téléphone : iOS zoome sur un champ dont le texte fait moins de 16px */
 @media (max-width: 767px) {
   input, textarea, select { font-size: 16px !important; }
+}
+
+/* Fenêtres : la carte arrive en grandissant légèrement pendant que le fond
+   s'assombrit (daisyUI ne fait que le fondu du fond à l'ouverture). */
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .modal.modal-open > .modal-box { opacity: 0; scale: 0.95; }
+  }
 }

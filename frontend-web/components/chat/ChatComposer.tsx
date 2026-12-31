@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { EmojiPicker } from '@/components/EmojiPicker';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
 import { MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
+import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 
 interface Props {
@@ -141,12 +142,7 @@ export function ChatComposer({
       {/* Typing indicator */}
       {Object.keys(typingUsers).length > 0 && (
         <div className="flex items-center gap-1.5 px-1 mb-1">
-          <span className="flex gap-0.5">
-            {[0,1,2].map((k) => (
-              <span key={k} className="w-1 h-1 rounded-full animate-bounce"
-                style={{ background: 'var(--sat-muted)', animationDelay: `${k*0.15}s` }} />
-            ))}
-          </span>
+          <DotsLoader size={16} />
           <span className="text-xs italic" style={{ color: 'var(--sat-muted)' }}>
             <strong>{Object.values(typingUsers).join(', ')}</strong> {Object.keys(typingUsers).length > 1 ? 'écrivent' : 'écrit'}...
           </span>

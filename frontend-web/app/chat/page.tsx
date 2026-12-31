@@ -8,7 +8,8 @@ import { useChatSocket } from '@/hooks/useChatSocket';
 import { api } from '@/lib/api';
 import { useSearchParams } from 'next/navigation';
 import { GroupPanel } from '@/components/GroupPanel';
-import { Spinner, PageLoader } from '@/components/Spinner';
+import { PageLoader } from '@/components/Spinner';
+import { MessagesSkeleton } from '@/components/Skeletons';
 import { wallpaperStyle } from '@/lib/wallpapers';
 import { ContactPanel } from '@/components/ContactPanel';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
@@ -391,9 +392,7 @@ function ChatPageContent() {
                 </div>
               )}
               {loadingMsgs && (
-                <div className="flex justify-center py-10">
-                  <Spinner size={22} />
-                </div>
+                <MessagesSkeleton />
               )}
               {!loadingMsgs && currentMessages.length === 0 && (
                 <div className="px-4 py-16 text-center">

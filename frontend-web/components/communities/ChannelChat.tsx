@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { useChatStore, type ChatMessage, type MessageReaction } from '@/store/chatStore';
 import { Avatar } from '@/components/Avatar';
 import { EmojiPicker } from '@/components/EmojiPicker';
-import { Spinner } from '@/components/Spinner';
+import { MessagesSkeleton } from '@/components/Skeletons';
 import { FilePreview } from '@/components/media/FilePreview';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
@@ -158,7 +158,7 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-2 md:px-4 py-4 space-y-0.5">
-        {loading && <div className="flex justify-center py-10"><Spinner size={22} /></div>}
+        {loading && <MessagesSkeleton />}
         {!loading && paginationByConversationId[conversationId]?.hasMore && (
           <div className="flex justify-center pb-2">
             <button onClick={loadOlder} disabled={loadingMore}
