@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { GroupTitle, PillAction, Sheet, communityStyles } from '@/components/community-ui';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
@@ -149,7 +149,7 @@ export default function CommunitiesScreen() {
                       style={styles.roundBtn}
                       accessibilityLabel="Refuser l'invitation"
                     >
-                      <Ionicons name="close" size={18} color={Colors.muted} />
+                      <Icon name="close" size={18} color={Colors.muted} />
                     </Pressable>
                     <Button title="Rejoindre" small onPress={() => respond(inv, true)} />
                   </View>
@@ -169,7 +169,7 @@ export default function CommunitiesScreen() {
           <View style={styles.section}>
             {communities.length > 5 && (
               <View style={styles.search}>
-                <Ionicons name="search" size={18} color={Colors.faint} />
+                <Icon name="search" size={18} color={Colors.faint} />
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
@@ -206,7 +206,7 @@ export default function CommunitiesScreen() {
                         )}
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
+                    <Icon name="chevron-forward" size={18} color={Colors.faint} />
                   </View>
                 </Pressable>
               ))}

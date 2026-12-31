@@ -4,12 +4,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+import { CallManager } from '@/components/call/call-manager';
 import { LaunchScreen } from '@/components/launch-screen';
 import { Colors } from '@/constants/theme';
 import { api, setUnauthorizedHandler } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import type { Profile } from '@/lib/types';
 import { useRealtime } from '@/hooks/use-realtime';
+import { useConvPrefsStore } from '@/store/conv-prefs';
 import { useSessionStore } from '@/store/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -34,11 +36,14 @@ const navTheme = {
 function SessionEffects({ userId }: { userId: string }) {
   useRealtime(userId);
   useEffect(() => {
+    void useConvPrefsStore.getState().load(userId);
+  }, [userId]);
+  useEffect(() => {
     api<Profile>('/users/me')
       .then((p) => useSessionStore.getState().setProfile(p))
       .catch(() => {});
   }, [userId]);
-  return null;
+  return <CallManager userId={userId} />;
 }
 
 export default function RootLayout() {
@@ -86,6 +91,9 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[id]" options={{ title: '' }} />
           <Stack.Screen name="community/[id]" options={{ title: '' }} />
           <Stack.Screen name="communities/join/[token]" options={{ title: 'Invitation' }} />
+          <Stack.Screen name="contact/[id]" options={{ title: 'Infos du contact' }} />
+          <Stack.Screen name="contact/edit" options={{ title: 'Modifier', presentation: 'modal' }} />
+          <Stack.Screen name="contact/messages" options={{ title: '' }} />
           <Stack.Screen name="new-group" options={{ title: 'Nouveau groupe', presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>

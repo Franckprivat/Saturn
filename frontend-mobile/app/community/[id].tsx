@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { ActionList, GroupTitle, PillAction, Sheet, communityStyles, type SheetAction } from '@/components/community-ui';
 import { SettingsCard, SettingsRow } from '@/components/settings';
@@ -71,7 +71,7 @@ function ChannelRow({ channel, last, onLongPress }: { channel: Channel; last: bo
         <Text style={styles.channelName} numberOfLines={1}>
           {channel.name}
         </Text>
-        <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
+        <Icon name="chevron-forward" size={18} color={Colors.faint} />
       </View>
     </Pressable>
   );
@@ -306,7 +306,7 @@ export default function CommunityScreen() {
                 <Text style={styles.moreText}>
                   {showAllMembers ? 'Afficher moins' : `Voir les ${community.members.length} membres`}
                 </Text>
-                <Ionicons name={showAllMembers ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.primary} />
+                <Icon name={showAllMembers ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.primary} />
               </Pressable>
             )}
           </View>
@@ -318,7 +318,7 @@ export default function CommunityScreen() {
             <View style={communityStyles.card}>
               {canAdmin(myRole) && settings && (
                 <View style={communityStyles.row}>
-                  <Ionicons name="shield-checkmark-outline" size={22} color={Colors.text} />
+                  <Icon name="shield-checkmark-outline" size={22} color={Colors.text} />
                   <View style={[communityStyles.rowBody, styles.switchBody, canApprove && communityStyles.rowBorder]}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.rowLabel}>Valider les nouveaux membres</Text>
@@ -340,11 +340,11 @@ export default function CommunityScreen() {
                   onPress={() => setSheet('requests')}
                   style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]}
                 >
-                  <Ionicons name="person-add-outline" size={22} color={Colors.text} />
+                  <Icon name="person-add-outline" size={22} color={Colors.text} />
                   <View style={[communityStyles.rowBody, styles.switchBody]}>
                     <Text style={styles.rowLabel}>Demandes d&apos;adhésion</Text>
                     {requests.length > 0 ? <Badge count={requests.length} /> : <Text style={styles.rowSub}>Aucune</Text>}
-                    <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
+                    <Icon name="chevron-forward" size={18} color={Colors.faint} />
                   </View>
                 </Pressable>
               )}
@@ -412,7 +412,7 @@ function NewChannelRow({ onPress }: { onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]}>
       <View style={[styles.hash, { backgroundColor: Colors.primarySoft }]}>
-        <Ionicons name="add" size={20} color={Colors.primary} />
+        <Icon name="add" size={20} color={Colors.primary} />
       </View>
       <View style={[communityStyles.rowBody, styles.channelBody]}>
         <Text style={[styles.channelName, { color: Colors.primary }]}>Nouveau salon</Text>
@@ -499,7 +499,7 @@ function InviteSheet({
                     </Text>
                     {state === 'sent' ? (
                       <View style={styles.sentTag}>
-                        <Ionicons name="checkmark" size={15} color={Colors.success} />
+                        <Icon name="checkmark" size={15} color={Colors.success} />
                         <Text style={styles.sentText}>Invité</Text>
                       </View>
                     ) : (

@@ -8,6 +8,7 @@ import {
   useAudioRecorderState,
   type RecordingOptions,
 } from 'expo-audio';
+import { resetPlaybackMode } from '@/components/chat/voice-message';
 
 /**
  * AAC dans un conteneur MPEG-4 (.m4a) sur iPhone comme sur Android : le
@@ -35,6 +36,8 @@ export function useVoiceRecorder(onRecorded: (file: { uri: string; seconds: numb
   const state = useAudioRecorderState(recorder, 250);
   const [recording, setRecording] = useState(false);
   const busy = useRef(false);
+  // Heure de début : plus fiable que l'état du micro, interrogé par intervalles
+  const startedAt = useRef(0);
   const callback = useRef(onRecorded);
   useEffect(() => {
     callback.current = onRecorded;
@@ -61,9 +64,11 @@ export function useVoiceRecorder(onRecorded: (file: { uri: string; seconds: numb
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      startedAt.current = Date.now();
       setRecording(true);
     } catch (e) {
-      Alert.alert('Enregistrement impossible', (e as Error).message);
+      resetPlaybackMode();
+      Alert.alert('Enregistrement impossible', (e as Error).message || 'Le micro n\'a pas pu démarrer.');
     } finally {
       busy.current = false;
     }
@@ -73,18 +78,22 @@ export function useVoiceRecorder(onRecorded: (file: { uri: string; seconds: numb
   const finish = async (send: boolean) => {
     if (busy.current || !recording) return;
     busy.current = true;
-    const seconds = (state.durationMillis ?? 0) / 1000;
+    const seconds = Math.max((state.durationMillis ?? 0) / 1000, (Date.now() - startedAt.current) / 1000);
     try {
       await recorder.stop();
     } catch {
       /* déjà arrêté */
     }
     // Sinon, sur iPhone, la lecture des vocaux passe par l'écouteur du haut
-    setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
+    resetPlaybackMode();
     setRecording(false);
     busy.current = false;
     const uri = recorder.uri;
-    if (!send || !uri) return;
+    if (!send) return;
+    if (!uri) {
+      Alert.alert('Message vocal non enregistré', 'Le fichier du vocal est introuvable. Réessaie.');
+      return;
+    }
     if (seconds < MIN_SECONDS) {
       Alert.alert('Message vocal trop court', 'Appuie sur le micro, parle, puis appuie sur envoyer.');
       return;
@@ -93,7 +102,7 @@ export function useVoiceRecorder(onRecorded: (file: { uri: string; seconds: numb
   };
 
   // Limite atteinte : on envoie ce qui a été enregistré
-  const seconds = Math.floor((state.durationMillis ?? 0) / 1000);
+  const seconds = recording ? Math.floor((state.durationMillis ?? 0) / 1000) : 0;
   useEffect(() => {
     if (recording && seconds >= MAX_SECONDS) finish(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,7 +113,7 @@ export function useVoiceRecorder(onRecorded: (file: { uri: string; seconds: numb
     () => () => {
       if (recorder.isRecording) {
         recorder.stop().catch(() => {});
-        setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
+        resetPlaybackMode();
       }
     },
     [recorder],

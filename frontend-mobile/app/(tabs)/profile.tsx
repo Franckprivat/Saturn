@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Loading } from '@/components/ui';
@@ -92,7 +92,7 @@ function ProfileHome({ profile }: { profile: Profile }) {
           style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
           accessibilityRole="button"
         >
-          <Ionicons name="pencil" size={18} color={Colors.text} />
+          <Icon name="pencil" size={18} color={Colors.text} />
           <Text style={styles.actionText}>Modifier</Text>
         </Pressable>
         <Pressable
@@ -100,7 +100,7 @@ function ProfileHome({ profile }: { profile: Profile }) {
           style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
           accessibilityRole="button"
         >
-          <Ionicons name="share-outline" size={18} color={Colors.text} />
+          <Icon name="share-outline" size={18} color={Colors.text} />
           <Text style={styles.actionText}>Partager</Text>
         </Pressable>
       </View>

@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { Colors, Radius } from '@/constants/theme';
 
-type IconName = keyof typeof Ionicons.glyphMap;
 
 /** Feuille qui monte du bas de l'écran (titre, contenu libre). */
 export function Sheet({
@@ -64,10 +63,10 @@ export function ActionList({ actions }: { actions: SheetAction[] }) {
           onPress={a.onPress}
           style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.hover }]}
         >
-          <Ionicons name={a.icon} size={22} color={a.danger ? Colors.error : Colors.text} />
+          <Icon name={a.icon} size={22} color={a.danger ? Colors.error : Colors.text} />
           <View style={[styles.rowBody, i < actions.length - 1 && styles.rowBorder]}>
             <Text style={[styles.rowLabel, a.danger && { color: Colors.error }]}>{a.label}</Text>
-            {a.checked && <Ionicons name="checkmark" size={20} color={Colors.primary} />}
+            {a.checked && <Icon name="checkmark" size={20} color={Colors.primary} />}
           </View>
         </Pressable>
       ))}
@@ -93,7 +92,7 @@ export function PillAction({ icon, label, onPress, primary }: { icon: IconName; 
       accessibilityRole="button"
       style={({ pressed }) => [styles.pill, primary && styles.pillPrimary, pressed && { opacity: 0.7 }]}
     >
-      <Ionicons name={icon} size={18} color={primary ? Colors.white : Colors.text} />
+      <Icon name={icon} size={18} color={primary ? Colors.white : Colors.text} />
       <Text style={[styles.pillText, primary && { color: Colors.white }]}>{label}</Text>
     </Pressable>
   );

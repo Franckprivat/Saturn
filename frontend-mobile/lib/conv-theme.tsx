@@ -1,0 +1,179 @@
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Image } from 'expo-image';
+import { Colors } from '@/constants/theme';
+import { mediaUrl } from '@/lib/media';
+
+/** Couleurs de conversation : mêmes valeurs que le site (frontend-web/lib/convPrefs.ts). */
+export const BUBBLE_COLORS: { id: string; label: string; value: string }[] = [
+  { id: 'blue', label: 'Bleu', value: '#2563EB|#60A5FA' },
+  { id: 'green', label: 'Vert', value: '#10B981|#34D399' },
+  { id: 'purple', label: 'Violet', value: '#7C3AED|#A78BFA' },
+  { id: 'pink', label: 'Rose', value: '#EC4899|#F43F5E' },
+  { id: 'orange', label: 'Orange', value: '#F97316|#EAB308' },
+  { id: 'red', label: 'Rouge', value: '#EF4444|#F97316' },
+  { id: 'teal', label: 'Turquoise', value: '#0D9488|#2DD4BF' },
+  { id: 'slate', label: 'Ardoise', value: '#475569|#94A3B8' },
+];
+
+/** Couleur de Saturn (argile), utilisée quand aucune couleur n'est choisie. */
+export const DEFAULT_BUBBLE = `${Colors.primary}|${Colors.secondary}`;
+
+export function colorLabel(value: string | undefined) {
+  return BUBBLE_COLORS.find((c) => c.value === value)?.label ?? 'Saturn';
+}
+
+/**
+ * Fonds de discussion : mêmes noms et mêmes tons que sur le site. Les petits
+ * motifs dessinés du site (cœurs, vagues, pois, feuilles) ne sont pas repris :
+ * on garde leurs dégradés.
+ */
+export const WALLPAPER_PRESETS: { id: string; label: string; color: string; image: string }[] = [
+  { id: 'cocoon', label: 'Cocon', color: '#FFF6EC', image: 'linear-gradient(160deg, #FFF6EC 0%, #FDE8D7 100%)' },
+  {
+    id: 'peach',
+    label: 'Pêche',
+    color: '#FFE7DA',
+    image:
+      'radial-gradient(circle at 15% 20%, rgba(255,255,255,0.75) 0%, transparent 45%), radial-gradient(circle at 85% 85%, #F9C9B6 0%, transparent 55%), linear-gradient(150deg, #FFE7DA 0%, #FCD3C1 100%)',
+  },
+  {
+    id: 'aurora',
+    label: 'Aurore',
+    color: '#FDF1EA',
+    image:
+      'radial-gradient(circle at 10% 10%, #FFE3C2 0%, transparent 50%), radial-gradient(circle at 90% 20%, #FBD3E0 0%, transparent 50%), radial-gradient(circle at 50% 100%, #FFF1C9 0%, transparent 60%)',
+  },
+  { id: 'dunes', label: 'Dunes', color: '#FBF1E3', image: 'linear-gradient(180deg, #FBF1E3 0%, #F3DFC6 100%)' },
+  {
+    id: 'lavender',
+    label: 'Lavande',
+    color: '#F4EFFB',
+    image:
+      'radial-gradient(circle at 80% 15%, #FBE4EF 0%, transparent 50%), radial-gradient(circle at 15% 85%, #E4DDF7 0%, transparent 55%), linear-gradient(160deg, #F4EFFB 0%, #F9ECF2 100%)',
+  },
+  { id: 'garden', label: 'Jardin', color: '#F1F7EC', image: 'linear-gradient(160deg, #F1F7EC 0%, #FBF3E2 100%)' },
+  {
+    id: 'dawn',
+    label: 'Ciel doux',
+    color: '#E7F0FA',
+    image:
+      'radial-gradient(circle at 50% 110%, #FFD9BF 0%, transparent 55%), linear-gradient(180deg, #E7F0FA 0%, #F6EEF2 55%, #FDE9DC 100%)',
+  },
+  { id: 'linen', label: 'Lin', color: '#F8F2EA', image: 'linear-gradient(160deg, #F8F2EA 0%, #EFE5D8 100%)' },
+];
+
+/** Anciens fonds retirés du site → équivalent actuel (même table que le site). */
+const LEGACY_PRESETS: Record<string, string> = {
+  doodle: 'cocoon', dots: 'linen', sunset: 'peach', ocean: 'dawn',
+  forest: 'garden', night: 'lavender', candy: 'aurora', gold: 'dunes',
+};
+
+export function findPreset(value: string | null | undefined) {
+  if (!value?.startsWith('preset:')) return undefined;
+  const id = value.slice(7);
+  return WALLPAPER_PRESETS.find((p) => p.id === (LEGACY_PRESETS[id] ?? id));
+}
+
+export function wallpaperLabel(value: string | null | undefined) {
+  if (!value) return 'Par défaut';
+  if (value.startsWith('url:')) return 'Image perso';
+  return findPreset(value)?.label ?? 'Par défaut';
+}
+
+/** Fond de discussion en couche absolue, derrière les messages. */
+export function Wallpaper({ value, style }: { value: string | null | undefined; style?: ViewStyle }) {
+  if (value?.startsWith('url:')) {
+    const uri = mediaUrl(value.slice(4));
+    if (!uri) return null;
+    return (
+      <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
+        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        {/* Voile léger pour garder les bulles lisibles, comme sur le site */}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.28)' }]} />
+      </View>
+    );
+  }
+  const preset = findPreset(value);
+  if (!preset) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: preset.color, backgroundImage: preset.image }, style]}
+    />
+  );
+}
+
+export interface ConvTheme {
+  /** Couleur principale de la conversation (boutons, micro, vocaux…). */
+  accent: string;
+  /** Deuxième couleur du dégradé des bulles. */
+  accent2: string;
+  /** Fond des bulles envoyées (dégradé). */
+  bubbleImage: string;
+  /** Teinte claire de l'accent (citations, réactions). */
+  soft: string;
+}
+
+function hexToRgb(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function luminance([r, g, b]: [number, number, number]) {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/**
+ * Assombrit une couleur juste assez pour que le blanc dessus atteigne le
+ * contraste voulu. Même calcul que convAccent() sur le site.
+ */
+function readable(hex: string, minContrast: number): string {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+  let [r, g, b] = rgb;
+  for (let i = 0; i < 40 && 1.05 / (luminance([r, g, b]) + 0.05) < minContrast; i++) {
+    r *= 0.95;
+    g *= 0.95;
+    b *= 0.95;
+  }
+  return '#' + [r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('');
+}
+
+function softOf(hex: string) {
+  const rgb = hexToRgb(hex);
+  return rgb ? `rgba(${rgb.join(', ')}, 0.12)` : Colors.primarySoft;
+}
+
+/** Paire de couleurs de la conversation (couleur de Saturn si aucune n'est choisie). */
+export function makeConvTheme(bubble: string | undefined): ConvTheme {
+  const [c1, c2] = (bubble ?? '').split('|');
+  const custom = !!(c1 && c2);
+  const accent = custom ? readable(c1, 4.5) : Colors.primary;
+  const accent2 = custom ? readable(c2, 2.5) : Colors.secondary;
+  return {
+    accent,
+    accent2,
+    bubbleImage: `linear-gradient(135deg, ${accent}, ${accent2})`,
+    soft: softOf(accent),
+  };
+}
+
+const DEFAULT_THEME = makeConvTheme(undefined);
+const ConvThemeContext = createContext<ConvTheme>(DEFAULT_THEME);
+
+/** Donne la couleur choisie à tout ce qui est dans la conversation. */
+export function ConvThemeProvider({ bubble, children }: { bubble: string | undefined; children: ReactNode }) {
+  const theme = useMemo(() => makeConvTheme(bubble), [bubble]);
+  return <ConvThemeContext.Provider value={theme}>{children}</ConvThemeContext.Provider>;
+}
+
+export function useConvTheme() {
+  return useContext(ConvThemeContext);
+}
