@@ -14,7 +14,7 @@
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Saturn a besoin d'accéder à tes photos pour les envoyer dans une discussion ou changer ta photo de profil.",
         "NSCameraUsageDescription": "Saturn a besoin de la caméra pour les appels vidéo et pour prendre une photo à envoyer.",
-        "NSMicrophoneUsageDescription": "Saturn a besoin du micro pour les appels audio et vidéo.",
+        "NSMicrophoneUsageDescription": "Saturn a besoin du micro pour les appels et pour enregistrer des messages vocaux.",
         "UIBackgroundModes": [
           "audio"
         ]
@@ -56,6 +56,13 @@
       ],
       "expo-secure-store",
       [
+        "expo-audio",
+        {
+          "microphonePermission": "Saturn a besoin du micro pour enregistrer des messages vocaux.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Saturn a besoin d'accéder à tes photos pour les envoyer dans une discussion ou changer ta photo de profil."
@@ -75,7 +82,7 @@
         "@config-plugins/react-native-webrtc",
         {
           "cameraPermission": "Saturn a besoin de la caméra pour les appels vidéo et pour prendre une photo à envoyer.",
-          "microphonePermission": "Saturn a besoin du micro pour les appels audio et vidéo."
+          "microphonePermission": "Saturn a besoin du micro pour les appels et pour enregistrer des messages vocaux."
         }
       ],
       "expo-dev-client"

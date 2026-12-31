@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -27,6 +28,7 @@ import { Avatar } from '@/components/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
 import { MessageActions } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
+import { formatDuration } from '@/components/chat/voice-message';
 import { EmptyState } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
@@ -43,6 +45,7 @@ import { emitWithAck, getSocket } from '@/lib/socket';
 import { callsAvailable, callsUnavailableReason } from '@/lib/webrtc';
 import type { ChatMessage, ChatUser, Conversation, MessagesPage } from '@/lib/types';
 import { openedChannels } from '@/hooks/use-realtime';
+import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
 import { useCallStore, type CallType } from '@/store/call';
 import { useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
@@ -362,6 +365,11 @@ export default function ChatScreen() {
    * iPhone stockent en HEIC, que le serveur refuse) et on la réduit à
    * 2048 px de large au plus.
    */
+  // ── Message vocal ──
+  const voice = useVoiceRecorder(({ uri }) => {
+    sendAttachment({ uri, name: `vocal-${Date.now()}.m4a`, type: 'audio/mp4' });
+  });
+
   const onPickRecent = async (photo: RecentPhoto) => {
     setAttachOpen(false);
     try {
@@ -493,51 +501,90 @@ export default function ChatScreen() {
           </View>
         )}
 
-        {/* Zone de saisie (façon WhatsApp) : « + », champ, puis appareil photo ou envoyer */}
-        <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-          {!editing && (
+        {/* Zone de saisie (façon WhatsApp) : « + », champ avec appareil photo, puis micro ou envoyer */}
+        {voice.recording ? (
+          <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
             <Pressable
-              onPress={() => setAttachOpen(true)}
+              onPress={() => voice.finish(false)}
               style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
-              disabled={sending}
-              accessibilityLabel="Joindre un fichier"
+              accessibilityLabel="Annuler le message vocal"
             >
-              <Ionicons name="add" size={28} color={Colors.text} />
+              <Ionicons name="trash-outline" size={22} color={Colors.error} />
             </Pressable>
-          )}
-          <TextInput
-            ref={inputRef}
-            value={text}
-            onChangeText={onChangeText}
-            placeholder="Message"
-            placeholderTextColor={Colors.faint}
-            style={styles.input}
-            multiline
-            maxLength={4000}
-          />
-          {!text.trim() && !editing && !sending ? (
+            <View style={[styles.input, styles.recordingPill]}>
+              <RecordingDot />
+              <Text style={styles.recordingTime}>{formatDuration(voice.seconds)}</Text>
+              <Text style={styles.recordingHint} numberOfLines={1}>
+                Enregistrement…
+              </Text>
+            </View>
             <Pressable
-              onPress={() => onAttach('camera')}
-              style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
-              accessibilityLabel="Prendre une photo"
+              onPress={() => voice.finish(true)}
+              style={styles.send}
+              accessibilityLabel="Envoyer le message vocal"
             >
-              <Ionicons name="camera-outline" size={24} color={Colors.text} />
+              <Ionicons name="send" size={20} color="#fff" />
             </Pressable>
-          ) : (
-            <Pressable
-              onPress={send}
-              disabled={!text.trim() || sending}
-              style={[styles.send, (!text.trim() || sending) && { opacity: 0.45 }]}
-              accessibilityLabel="Envoyer"
-            >
-              {sending ? (
-                <ActivityIndicator color="#fff" size="small" />
-              ) : (
-                <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
+          </View>
+        ) : (
+          <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+            {!editing && (
+              <Pressable
+                onPress={() => setAttachOpen(true)}
+                style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
+                disabled={sending}
+                accessibilityLabel="Joindre un fichier"
+              >
+                <Ionicons name="add" size={28} color={Colors.text} />
+              </Pressable>
+            )}
+            <View style={{ flex: 1 }}>
+              <TextInput
+                ref={inputRef}
+                value={text}
+                onChangeText={onChangeText}
+                placeholder="Message"
+                placeholderTextColor={Colors.faint}
+                style={[styles.input, !text && !editing && { paddingRight: 48 }]}
+                multiline
+                maxLength={4000}
+              />
+              {!text && !editing && (
+                <Pressable
+                  onPress={() => onAttach('camera')}
+                  disabled={sending}
+                  style={styles.inputCamera}
+                  hitSlop={6}
+                  accessibilityLabel="Prendre une photo"
+                >
+                  <Ionicons name="camera-outline" size={24} color={Colors.muted} />
+                </Pressable>
               )}
-            </Pressable>
-          )}
-        </View>
+            </View>
+            {!text.trim() && !editing && !sending ? (
+              <Pressable
+                onPress={voice.start}
+                style={({ pressed }) => [styles.send, pressed && { opacity: 0.85 }]}
+                accessibilityLabel="Enregistrer un message vocal"
+              >
+                <Ionicons name="mic" size={22} color="#fff" />
+              </Pressable>
+            ) : (
+              <Pressable
+                onPress={send}
+                disabled={!text.trim() || sending}
+                style={[styles.send, (!text.trim() || sending) && { opacity: 0.45 }]}
+                accessibilityLabel="Envoyer"
+              >
+                {sending ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
+                )}
+              </Pressable>
+            )}
+          </View>
+        )}
       </KeyboardAvoidingView>
 
       {/* En-tête flottant (façon WhatsApp) : bouton retour et pastille du contact */}
@@ -623,6 +670,22 @@ export default function ChatScreen() {
       </Modal>
     </View>
   );
+}
+
+/** Point rouge qui clignote pendant l'enregistrement. */
+function RecordingDot() {
+  const [opacity] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 0.25, duration: 600, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [opacity]);
+  return <Animated.View style={[styles.recordingDot, { opacity }]} />;
 }
 
 const styles = StyleSheet.create({
@@ -722,6 +785,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.text,
   },
+  inputCamera: {
+    position: 'absolute',
+    right: 12,
+    bottom: 11,
+  },
+  recordingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingTop: 0,
+    paddingBottom: 0,
+    height: 46,
+  },
+  recordingDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.error },
+  recordingTime: { fontSize: 16, fontWeight: '600', color: Colors.text, fontVariant: ['tabular-nums'] },
+  recordingHint: { flex: 1, fontSize: 14, color: Colors.muted },
   send: {
     width: 46,
     height: 46,

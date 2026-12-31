@@ -4,6 +4,8 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/errors';
+import { prepareAvatarImage } from '@/lib/media';
 import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
 
 // Format Tailwind attendu par <Avatar /> (bg-gradient-to-br ${color})
@@ -35,43 +37,72 @@ export default function SignupPage() {
   const [checkEmail, setCheckEmail] = useState(false);
   const [color, setColor] = useState(AVATAR_COLORS[0]);
   const [showColors, setShowColors] = useState(false);
+  // Erreur affichée sous la photo (et non en bas du formulaire, où on ne la voyait pas)
+  const [photoError, setPhotoError] = useState('');
+  const [preparing, setPreparing] = useState(false);
+  // Compte déjà créé mais photo pas encore envoyée : le bouton ne fait plus que l'envoi
+  const [accountCreated, setAccountCreated] = useState(false);
 
   const initial = (nickname || firstName || '?').charAt(0).toUpperCase();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { setError('Image trop lourde (max 5 Mo).'); return; }
-    if (image) URL.revokeObjectURL(image);
-    setPhoto(file);
-    setImage(URL.createObjectURL(file));
-    setShowColors(false);
+    setPhotoError('');
+    // Même limite que la page Profil : une photo de téléphone dépasse souvent 5 Mo
+    if (file.size > 15 * 1024 * 1024) { setPhotoError('Image trop lourde (max 15 Mo).'); return; }
+    setPreparing(true);
+    try {
+      // Compressée et convertie (HEIC…) dès maintenant : l'aperçu montre
+      // exactement ce qui sera envoyé, et un format illisible est signalé ici.
+      const prepared = await prepareAvatarImage(file);
+      if (image) URL.revokeObjectURL(image);
+      setPhoto(prepared);
+      setImage(URL.createObjectURL(prepared));
+      setShowColors(false);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'Image illisible.');
+    } finally {
+      setPreparing(false);
+    }
   };
 
   const removePhoto = () => {
     if (image) URL.revokeObjectURL(image);
     setImage(null);
     setPhoto(null);
+    setPhotoError('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (preparing) return;
     setError('');
+    setPhotoError('');
     setLoading(true);
-    const { data, error: authError } = await authClient.signUp.email({
-      email, password, name: nickname, firstName, lastName, nickname,
-    } as Parameters<typeof authClient.signUp.email>[0]); // champs additionnels déclarés côté serveur
-    if (authError) { setError(authError.message || "Erreur lors de l'inscription"); setLoading(false); return; }
-    // Vérification d'e-mail activée : pas de session tant que l'adresse n'est pas confirmée
-    if (!data?.token) { setCheckEmail(true); setLoading(false); return; }
+    if (!accountCreated) {
+      const { data, error: authError } = await authClient.signUp.email({
+        email, password, name: nickname, firstName, lastName, nickname,
+      } as Parameters<typeof authClient.signUp.email>[0]); // champs additionnels déclarés côté serveur
+      if (authError) { setError(authError.message || "Erreur lors de l'inscription"); setLoading(false); return; }
+      // Vérification d'e-mail activée : pas de session tant que l'adresse n'est pas confirmée
+      if (!data?.token) { setCheckEmail(true); setLoading(false); return; }
+      setAccountCreated(true);
+    }
     let uploaded: string | null = null;
     if (photo) {
       try {
         const fd = new FormData();
         fd.append('file', photo);
         uploaded = (await api.post('/upload', fd)).data.url;
-      } catch { /* non bloquant : la photo pourra être ajoutée depuis le profil */ }
+      } catch (err) {
+        // Avant, l'échec était ignoré et la photo disparaissait sans un mot
+        const reason = apiErrorMessage(err, "La photo n'a pas pu être envoyée").replace(/[.!]?$/, '.');
+        setPhotoError(`${reason} Réessaie, change de photo ou supprime-la pour continuer.`);
+        setLoading(false);
+        return;
+      }
     }
     try {
       await api.patch('/users/me', { image: uploaded, avatarColor: uploaded ? null : color });
@@ -134,6 +165,8 @@ export default function SignupPage() {
                 <button type="button" onClick={() => setShowColors((v) => !v)} className="font-medium text-[#6B655C] hover:text-[#C96442] transition-colors">Couleur</button></>
               )}
             </div>
+            {preparing && <p className="text-xs text-[#6B655C] mt-1.5">Préparation de la photo…</p>}
+            {photoError && <p role="alert" className="text-xs text-[#EF4444] mt-1.5">{photoError}</p>}
             {showColors && !image && (
               <div className="flex gap-1.5 mt-2">
                 {AVATAR_COLORS.map((c) => (
@@ -156,7 +189,10 @@ export default function SignupPage() {
         <AuthInput label="Mot de passe" type="password" value={password} onChange={setPassword} placeholder="••••••••" hint="Minimum 6 caractères" minLength={6} autoComplete="new-password" />
 
         <AuthError message={error} />
-        <AuthButton loading={loading}>Créer mon compte</AuthButton>
+        {accountCreated && (
+          <p className="text-xs text-[#6B655C]">Ton compte est créé. Il ne reste plus qu&apos;à envoyer ta photo.</p>
+        )}
+        <AuthButton loading={loading || preparing}>{accountCreated ? 'Continuer' : 'Créer mon compte'}</AuthButton>
       </form>
 
       <p className="text-center text-sm mt-6 text-[#6B655C]">

@@ -25,7 +25,10 @@ export function useVoiceRecorder({
     if (recording) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg', 'audio/mp4']
+      // AAC/MP4 d'abord quand le navigateur sait le faire (Chrome récent,
+      // Safari) : c'est le seul format que l'appli iPhone sait lire. Sinon
+      // WebM/Opus (Firefox), lisible sur Android et sur le site.
+      const mimeType = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg', 'audio/mp4']
         .find((t) => MediaRecorder.isTypeSupported(t)) || '';
       const mr = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       audioChunksRef.current = [];

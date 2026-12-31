@@ -2,13 +2,14 @@ import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SaturnLogo } from '@/components/SaturnLogo';
+import { SiteFooter } from '@/components/SiteFooter';
 import { HeaderAction, LandingActions } from '@/components/LandingActions';
 import { SendIcon, UsersIcon, VideoIcon, MicIcon } from '@/components/Icons';
 import shotConversation from '@/public/landing/conversation.jpg';
 import shotGroup from '@/public/landing/groupe.jpg';
 import shotCommunity from '@/public/landing/communaute.jpg';
 
-const GITHUB_URL = 'https://github.com/Franckprivat/Saturn';
+import { GITHUB_URL } from '@/components/SiteFooter';
 
 // Ce qu'on peut faire dans Saturn, en une phrase chacun
 const FEATURES: { title: string; text: string; icon: ReactNode }[] = [
@@ -226,18 +227,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[rgba(60,52,40,0.08)]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-[#6B655C]">
-          <p>Saturn, un projet personnel de Franck.</p>
-          <nav className="flex flex-wrap gap-5 font-semibold">
-            <Link href="/login" className="hover:text-[#2B2A27]">Se connecter</Link>
-            <Link href="/signup" className="hover:text-[#2B2A27]">Créer un compte</Link>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#2B2A27]">
-              GitHub
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
