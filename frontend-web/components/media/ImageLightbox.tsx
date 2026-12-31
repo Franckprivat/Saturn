@@ -57,7 +57,7 @@ export function ImageLightbox({ src, alt = '', onClose }: ImageLightboxProps) {
           target="_blank"
           rel="noreferrer"
           title="Télécharger"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white transition hover:scale-105"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-white transition"
           style={{ background: 'rgba(255,255,255,0.14)' }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -67,7 +67,7 @@ export function ImageLightbox({ src, alt = '', onClose }: ImageLightboxProps) {
         <button
           onClick={close}
           title="Fermer (Échap)"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white transition hover:scale-105"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-white transition"
           style={{ background: 'rgba(255,255,255,0.14)' }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">

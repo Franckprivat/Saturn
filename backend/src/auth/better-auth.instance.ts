@@ -33,7 +33,7 @@ export const requireEmailVerification =
 function emailLayout(title: string, text: string, url: string, cta: string) {
   return `
     <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:32px;background:#080810;color:#fff;border-radius:16px;">
-      <h2 style="color:#A016D9;margin-bottom:8px;">🪐 Saturn</h2>
+      <h2 style="color:#A016D9;margin-bottom:8px;">Saturn</h2>
       <h3 style="margin-bottom:16px;">${title}</h3>
       <p style="color:#aaa;margin-bottom:24px;">${text}</p>
       <a href="${url}" style="display:inline-block;background:linear-gradient(135deg,#A016D9,#CF11BC);color:#fff;text-decoration:none;padding:14px 28px;border-radius:12px;font-weight:700;">

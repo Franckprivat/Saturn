@@ -39,19 +39,19 @@ export function DemoLoginButton({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div className={className}>
+    <div className={`rounded-xl border border-dashed border-[#C96442]/40 bg-white/60 px-4 py-3 ${className}`}>
       <button
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="w-full py-3.5 rounded-xl font-bold text-[15px] text-[#C96442] bg-white border border-[#C96442]/30 transition-all hover:border-[#C96442] hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+        className="font-bold text-[15px] text-[#C96442] hover:underline disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {loading ? 'Connexion…' : 'Essayer le compte démo'}
+        {loading ? 'Connexion au compte démo…' : 'Essayer sans inscription, avec le compte démo →'}
       </button>
-      <p className="mt-2 text-xs text-center text-[#9C968B]">
-        Sans inscription · {demo.email} / {demo.password}
+      <p className="mt-1 text-sm text-[#6B655C]">
+        Identifiants : {demo.email} / {demo.password}
       </p>
-      {error && <p className="mt-2 text-sm text-center text-[#EF4444]">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-[#B42318]">{error}</p>}
     </div>
   );
 }

@@ -43,7 +43,6 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center space-y-3">
-        <div className="text-4xl">⚠️</div>
         <p className="text-[#EF4444] font-semibold text-sm">Lien invalide</p>
         <p className="text-[#64748B] text-xs">Ce lien de réinitialisation est invalide ou a expiré.</p>
         <Link href="/forgot-password" className="block text-xs text-[#2563EB] hover:underline mt-2">
@@ -56,7 +55,6 @@ function ResetPasswordForm() {
   if (done) {
     return (
       <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-3">
-        <div className="text-4xl">✅</div>
         <p className="text-[#10B981] font-semibold text-sm">Mot de passe mis à jour !</p>
         <p className="text-[#64748B] text-xs">Redirection vers la connexion dans 3 secondes...</p>
       </div>
@@ -84,7 +82,7 @@ function ResetPasswordForm() {
             onClick={() => setShowPass((v) => !v)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B] transition text-xs"
           >
-            {showPass ? '🙈' : '👁'}
+            {showPass ? 'Masquer' : 'Afficher'}
           </button>
         </div>
         {/* Barre de force */}
