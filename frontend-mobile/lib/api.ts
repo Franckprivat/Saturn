@@ -83,9 +83,16 @@ export interface UploadResult {
 }
 
 /** Envoie un fichier local (URI renvoyée par l'image picker) sur POST /upload. */
-export function uploadFile(file: { uri: string; name: string; type: string }) {
+export async function uploadFile(file: { uri: string; name: string; type: string }) {
   const form = new FormData();
-  // React Native accepte { uri, name, type } comme fichier multipart
-  form.append('file', file as unknown as Blob);
+  if (Platform.OS === 'web') {
+    // Version web : l'objet { uri, name, type } deviendrait le texte « [object Object] »,
+    // il faut un vrai Blob (l'URI du picker est une data: ou blob: URL)
+    const blob = await (await fetch(file.uri)).blob();
+    form.append('file', blob, file.name);
+  } else {
+    // React Native accepte { uri, name, type } comme fichier multipart
+    form.append('file', file as unknown as Blob);
+  }
   return api<UploadResult>('/upload', { method: 'POST', form });
 }

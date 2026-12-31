@@ -1,10 +1,38 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Colors } from '@/constants/theme';
 import { Button, EmptyState, ErrorText, TextField } from '@/components/ui';
+import { api, uploadFile } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
+import type { Profile } from '@/lib/types';
+import { useSessionStore } from '@/store/session';
+
+/**
+ * Envoie la photo choisie à l'inscription, une fois la session ouverte
+ * (l'upload l'exige). L'écran d'inscription a déjà laissé place à l'app à ce
+ * moment-là : en cas d'échec, une alerte prévient au lieu de perdre la photo en silence.
+ */
+async function uploadSignupPhoto(asset: ImagePicker.ImagePickerAsset) {
+  try {
+    const uploaded = await uploadFile({
+      uri: asset.uri,
+      name: asset.fileName || 'avatar.jpg',
+      type: asset.mimeType || 'image/jpeg',
+    });
+    const updated = await api<Profile>('/users/me', { method: 'PATCH', body: { image: uploaded.url } });
+    const { profile, setProfile } = useSessionStore.getState();
+    setProfile({ ...(profile ?? {}), ...updated } as Profile);
+  } catch (e) {
+    Alert.alert(
+      'Photo de profil non ajoutée',
+      `${(e as Error).message}\nTon compte est bien créé : tu peux ajouter ta photo depuis l'onglet Profil.`,
+    );
+  }
+}
 
 export default function SignupScreen() {
   const [nickname, setNickname] = useState('');
@@ -14,6 +42,18 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [checkEmail, setCheckEmail] = useState(false);
+  const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
+
+  // Mêmes réglages que l'onglet Profil : recadrage carré, JPEG compressé
+  const pickPhoto = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+    if (!res.canceled && res.assets[0]) setPhoto(res.assets[0]);
+  };
 
   const submit = async () => {
     setError('');
@@ -42,7 +82,11 @@ export default function SignupScreen() {
         return;
       }
       // Vérification d'e-mail activée côté serveur : pas de session tout de suite
-      if (!data?.token) setCheckEmail(true);
+      if (!data?.token) {
+        setCheckEmail(true);
+        return;
+      }
+      if (photo) void uploadSignupPhoto(photo);
     } catch {
       setError('Serveur injoignable. Vérifie ta connexion.');
     } finally {
@@ -55,7 +99,7 @@ export default function SignupScreen() {
       <EmptyState
         icon="mail-unread-outline"
         title="Vérifie ta boîte mail"
-        text={`Un lien de confirmation a été envoyé à ${email.trim()}. Clique dessus puis reviens te connecter.`}
+        text={`Un lien de confirmation a été envoyé à ${email.trim()}. Clique dessus puis reviens te connecter.${photo ? ' Tu pourras ensuite ajouter ta photo depuis l\'onglet Profil.' : ''}`}
         action={<Button title="Retour à la connexion" onPress={() => router.back()} style={{ marginTop: 12 }} />}
       />
     );
@@ -68,6 +112,31 @@ export default function SignupScreen() {
           <Ionicons name="planet-outline" size={36} color={Colors.primary} />
           <Text style={styles.title}>Rejoins Saturn</Text>
           <Text style={styles.subtitle}>Discute avec tes amis et tes communautés.</Text>
+        </View>
+        <View style={styles.photoRow}>
+          <Pressable onPress={pickPhoto} accessibilityLabel="Choisir une photo de profil" style={styles.photo}>
+            {photo ? (
+              <Image source={{ uri: photo.uri }} style={styles.photoImage} contentFit="cover" />
+            ) : (
+              <Text style={styles.photoInitial}>{(nickname.trim().charAt(0) || '?').toUpperCase()}</Text>
+            )}
+            <View style={styles.photoBadge}>
+              <Ionicons name="camera" size={13} color="#fff" />
+            </View>
+          </Pressable>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={styles.photoLabel}>Photo de profil (facultatif)</Text>
+            <View style={{ flexDirection: 'row', gap: 14 }}>
+              <Pressable onPress={pickPhoto} hitSlop={8}>
+                <Text style={styles.photoAction}>{photo ? 'Changer' : 'Ajouter'}</Text>
+              </Pressable>
+              {photo && (
+                <Pressable onPress={() => setPhoto(null)} hitSlop={8}>
+                  <Text style={[styles.photoAction, { color: Colors.muted }]}>Supprimer</Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
         </View>
         <TextField label="Pseudo" value={nickname} onChangeText={setNickname} placeholder="Ton pseudo" maxLength={50} />
         <TextField
@@ -108,4 +177,30 @@ const styles = StyleSheet.create({
   header: { alignItems: 'center', gap: 6, marginBottom: 10 },
   title: { fontSize: 24, fontWeight: '800', color: Colors.text },
   subtitle: { fontSize: 15, color: Colors.muted, textAlign: 'center' },
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  photo: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoImage: { width: 64, height: 64, borderRadius: 32 },
+  photoInitial: { color: '#fff', fontSize: 26, fontWeight: '800' },
+  photoBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Colors.secondary,
+    borderWidth: 2,
+    borderColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoLabel: { fontSize: 13, fontWeight: '600', color: Colors.muted },
+  photoAction: { fontSize: 15, fontWeight: '700', color: Colors.primary },
 });
