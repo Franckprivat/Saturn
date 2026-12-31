@@ -95,7 +95,7 @@ export class CommunitiesService {
 
   private async requireRole(communityId: string, userId: string, min: Role) {
     const m = await this.getMembership(communityId, userId);
-    if (RANK[m.role as Role] < RANK[min]) {
+    if (RANK[m.role] < RANK[min]) {
       throw new ForbiddenException('Permissions insuffisantes');
     }
     return m;
@@ -382,7 +382,7 @@ export class CommunitiesService {
     const target = await this.getMembership(communityId, targetUserId);
     if (target.role === 'OWNER')
       throw new ForbiddenException('Impossible de modifier le propriétaire');
-    if (RANK[target.role as Role] >= RANK[me.role as Role])
+    if (RANK[target.role as Role] >= RANK[me.role])
       throw new ForbiddenException(
         'Vous ne pouvez pas modifier un membre de rang égal ou supérieur',
       );
@@ -398,7 +398,7 @@ export class CommunitiesService {
     const target = await this.getMembership(communityId, targetUserId);
     if (target.role === 'OWNER')
       throw new ForbiddenException("Impossible d'exclure le propriétaire");
-    if (RANK[target.role as Role] >= RANK[me.role as Role])
+    if (RANK[target.role as Role] >= RANK[me.role])
       throw new ForbiddenException('Permissions insuffisantes');
     await this.prisma.communityMember.delete({
       where: { communityId_userId: { communityId, userId: targetUserId } },
