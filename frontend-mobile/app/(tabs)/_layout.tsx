@@ -1,10 +1,13 @@
 import { Tabs } from 'expo-router/js-tabs';
-import type { ColorValue } from 'react-native';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar } from '@/components/avatar';
 import { HapticTab } from '@/components/haptic-tab';
 import { Colors } from '@/constants/theme';
 import { totalUnread, useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
+import { useSessionStore } from '@/store/session';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -15,16 +18,47 @@ function icon(active: IconName, inactive: IconName) {
   return TabIcon;
 }
 
+/** Onglet Profil : ta photo, entourée quand l'onglet est actif. */
+function ProfileTabIcon({ focused }: { focused: boolean }) {
+  const profile = useSessionStore((s) => s.profile);
+  return (
+    <View style={[styles.avatarRing, focused && { borderColor: Colors.primary }]}>
+      <Avatar user={profile} size={24} />
+    </View>
+  );
+}
+
 export default function TabLayout() {
   const unread = useChatStore((s) => totalUnread(s.unread));
   const requests = usePresenceStore((s) => s.friendRequests);
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.faint,
-        tabBarStyle: { backgroundColor: Colors.surface, borderTopColor: Colors.border },
+        // Barre flottante arrondie, posée au-dessus du bas de l'écran
+        tabBarStyle: {
+          backgroundColor: Colors.surface,
+          marginHorizontal: 12,
+          marginBottom: Math.max(insets.bottom, 12),
+          height: 64,
+          paddingTop: 6,
+          paddingBottom: 6,
+          borderRadius: 32,
+          borderTopWidth: 0,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: Colors.border2,
+          shadowColor: '#3C3428',
+          shadowOpacity: 0.1,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 4 },
+          elevation: 6,
+        },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
+        tabBarItemStyle: { borderRadius: 26, overflow: 'hidden' },
+        tabBarActiveBackgroundColor: Colors.primarySoft,
         tabBarButton: HapticTab,
         tabBarBadgeStyle: { backgroundColor: Colors.primary, fontSize: 11 },
         headerStyle: { backgroundColor: Colors.surface },
@@ -56,8 +90,12 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: 'Profil', tabBarIcon: icon('person-circle', 'person-circle-outline') }}
+        options={{ title: 'Profil', headerShown: false, tabBarIcon: ProfileTabIcon }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  avatarRing: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', padding: 1 },
+});

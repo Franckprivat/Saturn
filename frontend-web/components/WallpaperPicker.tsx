@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { api } from '@/lib/api';
-import { WALLPAPER_PRESETS } from '@/lib/wallpapers';
+import { WALLPAPER_PRESETS, normalizeWallpaper } from '@/lib/wallpapers';
 
 interface WallpaperPickerProps {
   /** Valeur actuelle (`preset:<id>`, `url:<...>` ou null). */
@@ -69,7 +69,7 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
             </button>
 
             {WALLPAPER_PRESETS.map((p) => {
-              const active = value === `preset:${p.id}`;
+              const active = normalizeWallpaper(value) === `preset:${p.id}`;
               return (
                 <button key={p.id} onClick={() => persist(`preset:${p.id}`)} disabled={saving} title={p.label}
                   className="h-14 rounded-xl transition"
