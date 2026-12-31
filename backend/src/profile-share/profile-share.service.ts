@@ -178,7 +178,7 @@ export class ProfileShareService {
     });
     if (!user) {
       throw new NotFoundException(
-        'Ce lien n’est plus valide : son propriétaire l’a réinitialisé.',
+        'Ce lien de profil n’existe pas ou a été réinitialisé.',
       );
     }
     return user;

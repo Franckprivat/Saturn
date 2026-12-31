@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { compressImage, mediaUrl } from '@/lib/media';
-import { QRCodeSVG } from 'qrcode.react';
+import { ShareProfilePanel } from '@/components/profile/ShareProfilePanel';
 import { useThemeStore, THEMES, ACCENTS, type ThemeName, type AccentColor } from '@/store/themeStore';
 import { PageLoader } from '@/components/Spinner';
 import type { ChatUser } from '@/store/chatStore';
@@ -542,17 +542,15 @@ export default function ProfilePage() {
 
               {/* ── PARTAGER ── */}
               {panel === 'partager' && (
-                <div className={`${CARD} p-6 flex flex-col items-center gap-4 text-center`}>
-                  <p className="text-sm text-[var(--sat-muted)] max-w-xs">Fais scanner ce code pour qu&apos;on te retrouve sur Saturn.</p>
-                  {/* Fond blanc volontaire : nécessaire pour la lisibilité du QR */}
-                  <div className="p-4 bg-white rounded-3xl shadow-xl">
-                    <QRCodeSVG value={`saturn://user/${user.id}`} size={200} level="M" includeMargin={false} />
-                  </div>
-                  <div>
-                    <p className="font-bold">{user.nickname || displayName || user.email}</p>
-                    <p className="text-[10px] text-[var(--sat-faint)] mt-1">ID : {user.id}</p>
-                  </div>
-                </div>
+                <ShareProfilePanel
+                  user={{
+                    id: user.id,
+                    name: user.nickname || displayName || user.email.split('@')[0],
+                    bio: user.bio,
+                    image,
+                    avatarColor,
+                  }}
+                />
               )}
 
               {/* ── LIENS ── */}
