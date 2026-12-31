@@ -3,6 +3,7 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar } from '@/components/avatar';
+import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Button, Loading, TextField } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
@@ -125,6 +126,12 @@ function ProfileForm({ profile }: { profile: Profile }) {
           />
           <Button title="Enregistrer" onPress={save} loading={saving} disabled={!dirty} />
         </View>
+
+        <SettingsCard>
+          <SettingsRow href="/settings/notifications" icon="notifications-outline" label="Notifications" />
+          <SettingsRow href="/settings/privacy" icon="shield-checkmark-outline" label="Confidentialité" />
+          <SettingsRow href="/settings/faq" icon="help-circle-outline" label="Questions fréquentes" last />
+        </SettingsCard>
 
         <Button title="Se déconnecter" icon="log-out-outline" variant="danger" onPress={signOut} loading={signingOut} />
         <Text style={styles.server}>Serveur : {SERVER_URL}</Text>
