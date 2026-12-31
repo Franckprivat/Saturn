@@ -14,13 +14,13 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import * as MediaLibrary from 'expo-media-library/legacy';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { Colors, Radius } from '@/constants/theme';
 
 export type AttachChoice = 'gallery' | 'camera' | 'document';
 export type RecentPhoto = MediaLibrary.Asset;
 
-const OPTIONS: { key: AttachChoice; label: string; icon: keyof typeof Ionicons.glyphMap; color: string }[] = [
+const OPTIONS: { key: AttachChoice; label: string; icon: IconName; color: string }[] = [
   { key: 'gallery', label: 'Photos', icon: 'images', color: Colors.primary },
   { key: 'camera', label: 'Caméra', icon: 'camera', color: Colors.text },
   { key: 'document', label: 'Document', icon: 'document-text', color: Colors.secondary },
@@ -173,7 +173,7 @@ function AttachOption({
   index: number;
   progress: SharedValue<number>;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   color: string;
   onPress: () => void;
 }) {
@@ -188,7 +188,7 @@ function AttachOption({
       {({ pressed }) => (
         <Animated.View style={[styles.optionInner, style]}>
           <View style={[styles.optionTile, pressed && { backgroundColor: Colors.active }]}>
-            <Ionicons name={icon} size={28} color={color} />
+            <Icon name={icon} size={28} color={color} />
           </View>
           <Text style={styles.label} numberOfLines={1}>{label}</Text>
         </Animated.View>

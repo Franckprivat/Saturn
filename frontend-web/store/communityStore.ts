@@ -42,7 +42,6 @@ export interface CommunityDetail {
   image?: string | null;
   ownerId: string;
   myRole: CommunityRole;
-  inviteToken?: string | null;
   categories: ChannelCategory[];
   channels: Channel[];
   members: CommunityMemberEntry[];

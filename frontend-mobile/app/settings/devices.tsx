@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Button, Loading } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
@@ -50,7 +50,7 @@ export default function DevicesScreen() {
             const d = deviceName(s.userAgent);
             return (
               <View key={s.id} style={[styles.row, i < sessions.length - 1 && styles.rowBorder]}>
-                <Ionicons name={d.icon} size={22} color={Colors.muted} />
+                <Icon name={d.icon} size={22} color={Colors.muted} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.label}>{d.label}</Text>
                   <Text style={styles.sub}>
@@ -60,7 +60,7 @@ export default function DevicesScreen() {
                 </View>
                 {!s.current && (
                   <Pressable onPress={() => revoke(s)} hitSlop={8} accessibilityLabel="Déconnecter cet appareil">
-                    <Ionicons name="close-circle-outline" size={22} color={Colors.error} />
+                    <Icon name="close-circle-outline" size={22} color={Colors.error} />
                   </Pressable>
                 )}
               </View>

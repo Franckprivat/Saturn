@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, Segmented } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
@@ -159,7 +159,7 @@ export default function FriendsScreen() {
       />
       {tab === 'add' && (
         <View style={styles.search}>
-          <Ionicons name="search" size={18} color={Colors.faint} />
+          <Icon name="search" size={18} color={Colors.faint} />
           <TextInput
             value={query}
             onChangeText={(value) => {
@@ -196,7 +196,7 @@ export default function FriendsScreen() {
             onPress={() => openDm(item)}
             right={
               <Pressable hitSlop={10} onPress={() => confirmRemove(item)}>
-                <Ionicons name="ellipsis-horizontal" size={20} color={Colors.muted} />
+                <Icon name="ellipsis-horizontal" size={20} color={Colors.muted} />
               </Pressable>
             }
           />
@@ -243,7 +243,7 @@ export default function FriendsScreen() {
                     style={styles.decline}
                     onPress={() => run(`dec-${r.id}`, () => api(`/friends/requests/${r.id}/decline`, { method: 'POST' }))}
                   >
-                    <Ionicons name="close" size={18} color={Colors.muted} />
+                    <Icon name="close" size={18} color={Colors.muted} />
                   </Pressable>
                 </View>
               }

@@ -1,15 +1,18 @@
 'use client';
 
-import { useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { ChatMessage, Conversation } from '@/store/chatStore';
 import { api } from '@/lib/api';
-import { EmojiPicker } from '@/components/EmojiPicker';
+import dynamic from 'next/dynamic';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
 import { AttachMenu } from '@/components/chat/AttachMenu';
 import { EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
 import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
+
+// Sélecteur d'émojis Fluent : son catalogue n'est chargé qu'à l'ouverture
+const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
 
 // Types acceptés par le serveur (backend/src/upload/file-types.ts), hors images
 const ACCEPTED_FILE_TYPES = [
@@ -76,6 +79,17 @@ export function ChatComposer({
       } catch { setError('Erreur lors de l\'envoi du vocal'); }
     },
   });
+
+  // Pendant l'enregistrement : Entrée envoie le vocal, Échap l'annule
+  useEffect(() => {
+    if (!recording) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') { e.preventDefault(); finishRecording(false); }
+      else if (e.key === 'Escape') { e.preventDefault(); finishRecording(true); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [recording, finishRecording]);
 
   // ── Typing (émis une seule fois par salve de frappe, pas à chaque touche) ──
   const handleTyping = (value: string) => {
@@ -219,7 +233,7 @@ export function ChatComposer({
                   }} />
               ))}
             </div>
-            <span className="hidden sm:inline text-[11px] flex-shrink-0" style={{ color: 'var(--sat-faint)' }}>Glisse pour annuler</span>
+            <span className="hidden sm:inline text-[11px] flex-shrink-0" style={{ color: 'var(--sat-faint)' }}>Entrée pour envoyer · Échap pour annuler</span>
           </div>
 
           {/* Envoyer le vocal */}
@@ -249,7 +263,7 @@ export function ChatComposer({
             <SmileyIcon size={19} />
           </button>
           {showEmoji && (
-            <EmojiPicker onSelect={(e) => setNewMessage((m) => m + e)} onClose={() => setShowEmoji(false)} />
+            <EmojiPicker onSelect={(e) => setNewMessage((m) => m + e)} onClose={() => setShowEmoji(false)} keepOpen />
           )}
         </div>
 
@@ -293,12 +307,10 @@ export function ChatComposer({
 
           {/* Micro — s'affiche si rien à envoyer */}
           {!newMessage.trim() && (
-            <button onClick={startRecording} title="Enregistrer un message vocal"
-              className="w-8 h-8 flex items-center justify-center rounded transition"
-              style={{ color: 'var(--sat-muted)' }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-              <MicIcon size={17} />
+            <button onClick={startRecording} title="Enregistrer un message vocal" aria-label="Enregistrer un message vocal"
+              className="w-8 h-8 flex items-center justify-center rounded-full transition ml-0.5 text-white hover:brightness-110 active:scale-95"
+              style={{ background: 'linear-gradient(135deg, var(--sat-accent), var(--sat-accent2))' }}>
+              <MicIcon size={16} />
             </button>
           )}
 
