@@ -21,8 +21,9 @@ Une application web, et une application mobile qui utilise le même serveur.
 4. [Lancer le projet](#4-lancer-le-projet)
 5. [Configuration](#5-configuration)
 6. [Tests](#6-tests)
-7. [Feuille de route](#7-feuille-de-route)
-8. [Auteur](#8-auteur)
+7. [Méthode de travail](#7-méthode-de-travail)
+8. [Feuille de route](#8-feuille-de-route)
+9. [Auteur](#9-auteur)
 
 ---
 
@@ -269,7 +270,13 @@ La CI GitHub Actions lance tout cela à chaque push, avec un Postgres 16 pour le
 
 ---
 
-## 7. Feuille de route
+## 7. Méthode de travail
+
+Chaque changement passe par une branche, une pull request et la CI avant d'être fusionné. Le détail (contenu de la CI, tests, sécurité, conventions, place de l'assistant IA) est dans [`docs/methode-de-travail.md`](docs/methode-de-travail.md).
+
+---
+
+## 8. Feuille de route
 
 - [ ] Salons vocaux, appels et notifications push sur mobile
 - [ ] Rôles et modération dans les communautés
@@ -278,7 +285,7 @@ La CI GitHub Actions lance tout cela à chaque push, avec un Postgres 16 pour le
 
 ---
 
-## 8. Auteur
+## 9. Auteur
 
 **Franck Privat KIEMDE**, en recherche d'une alternance en développement logiciel.
 
