@@ -83,6 +83,12 @@ export default function LoginScreen() {
               returnKeyType="go"
               onSubmitEditing={() => signIn({ email, password }, 'form')}
             />
+            <Link
+              href={{ pathname: '/forgot-password', params: email.trim() ? { email: email.trim() } : {} }}
+              style={styles.forgot}
+            >
+              Mot de passe oublié ?
+            </Link>
             <ErrorText>{error}</ErrorText>
             <Button title="Se connecter" loading={loading === 'form'} onPress={() => signIn({ email, password }, 'form')} />
 
@@ -103,6 +109,19 @@ export default function LoginScreen() {
             Pas encore de compte ?{' '}
             <Link href="/signup" style={styles.link}>
               Créer un compte
+            </Link>
+          </Text>
+          <Text style={styles.legal}>
+            <Link href="/legal/conditions" style={styles.legalLink}>
+              Conditions
+            </Link>
+            {'  ·  '}
+            <Link href="/legal/confidentialite" style={styles.legalLink}>
+              Confidentialité
+            </Link>
+            {'  ·  '}
+            <Link href="/legal/cookies" style={styles.legalLink}>
+              Cookies
             </Link>
           </Text>
           <Text style={styles.server}>{SERVER_URL}</Text>
@@ -132,5 +151,8 @@ const styles = StyleSheet.create({
   hint: { textAlign: 'center', fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   footer: { textAlign: 'center', color: Colors.muted, fontSize: 15, fontFamily: Fonts.regular },
   link: { color: Colors.primary, fontFamily: Fonts.bold },
+  forgot: { alignSelf: 'flex-end', marginTop: -6, color: Colors.primary, fontSize: 14, fontFamily: Fonts.semibold },
+  legal: { textAlign: 'center', color: Colors.faint, fontSize: 13, fontFamily: Fonts.regular },
+  legalLink: { color: Colors.muted, fontFamily: Fonts.medium },
   server: { textAlign: 'center', color: Colors.faint, fontSize: 11, fontFamily: Fonts.regular },
 });

@@ -167,6 +167,17 @@ export default function SignupScreen() {
         />
         <ErrorText>{error}</ErrorText>
         <Button title="Créer mon compte" loading={loading} onPress={submit} />
+        <Text style={styles.terms}>
+          En créant un compte, tu acceptes les{' '}
+          <Text style={styles.termsLink} onPress={() => router.push('/legal/conditions')}>
+            conditions d’utilisation
+          </Text>{' '}
+          et la{' '}
+          <Text style={styles.termsLink} onPress={() => router.push('/legal/confidentialite')}>
+            politique de confidentialité
+          </Text>
+          .
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -202,5 +213,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   photoLabel: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
+  terms: { textAlign: 'center', fontSize: 13, lineHeight: 19, fontFamily: Fonts.regular, color: Colors.muted },
+  termsLink: { color: Colors.primary, fontFamily: Fonts.semibold },
   photoAction: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
 });

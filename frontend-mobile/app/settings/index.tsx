@@ -18,7 +18,10 @@ export default function SettingsScreen() {
         <SettingsRow href="/settings/privacy" icon="shield-checkmark-outline" label="Confidentialité" last />
       </SettingsCard>
       <SettingsCard>
-        <SettingsRow href="/settings/faq" icon="help-circle-outline" label="Questions fréquentes" last />
+        <SettingsRow href="/settings/faq" icon="help-circle-outline" label="Questions fréquentes" />
+        <SettingsRow href="/legal/conditions" icon="document-text-outline" label="Conditions d’utilisation" />
+        <SettingsRow href="/legal/confidentialite" icon="shield-half-outline" label="Politique de confidentialité" />
+        <SettingsRow href="/legal/cookies" icon="document-outline" label="Politique de cookies" last />
       </SettingsCard>
       <SettingsCard>
         <SettingsRow onPress={confirmSignOut} icon="log-out-outline" label="Se déconnecter" danger last />
