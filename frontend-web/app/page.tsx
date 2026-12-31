@@ -76,20 +76,25 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#F5F4EE] text-[#2B2A27] overflow-x-clip">
       {/* ── En-tête ── */}
-      <header className="sticky top-0 z-20 bg-[#C96442] text-white shadow-[0_1px_12px_rgba(120,50,25,0.25)]">
+      {/* Couleurs du thème de l'appli (variables --sat-*) : beige doux par défaut,
+          et le même fond que la barre latérale de l'appli en thème sombre */}
+      <header
+        className="sticky top-0 z-20 backdrop-blur border-b"
+        style={{ background: 'color-mix(in srgb, var(--sat-sidebar) 92%, transparent)', borderColor: 'var(--sat-border)', color: 'var(--sat-text)' }}
+      >
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 px-5 sm:px-8 py-3">
           <Link href="/" className="flex items-center gap-2" aria-label="Saturn, accueil">
-            <SaturnLogo size={40} tone="light" />
+            <SaturnLogo size={40} />
             <span className="font-display font-semibold text-xl tracking-tight">Saturn</span>
           </Link>
-          <nav className="flex items-center gap-6 text-[15px] font-semibold text-white">
-            <a href="#fonctionnalites" className="hidden md:inline hover:underline underline-offset-4 decoration-2">
+          <nav className="flex items-center gap-1 sm:gap-2 text-[15px] font-semibold">
+            <a href="#fonctionnalites" className="landing-nav-link hidden md:inline-flex">
               Fonctionnalités
             </a>
-            <a href="#apercu" className="hidden md:inline hover:underline underline-offset-4 decoration-2">
+            <a href="#apercu" className="landing-nav-link hidden md:inline-flex">
               Aperçu
             </a>
-            <a href="#projet" className="hidden md:inline hover:underline underline-offset-4 decoration-2">
+            <a href="#projet" className="landing-nav-link hidden md:inline-flex">
               Le projet
             </a>
             <HeaderAction />

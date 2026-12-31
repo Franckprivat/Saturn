@@ -51,7 +51,7 @@ export function HeaderAction() {
     <Link
       href={href}
       prefetch={false}
-      className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-[#C96442] bg-white hover:bg-[#F5F4EE] shadow-sm transition-colors whitespace-nowrap"
+      className="landing-header-action ml-2 inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap"
     >
       {session?.user ? 'Mes discussions' : 'Se connecter'}
     </Link>
