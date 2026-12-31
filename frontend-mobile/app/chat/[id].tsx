@@ -17,11 +17,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import * as Clipboard from 'expo-clipboard';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { Avatar } from '@/components/avatar';
+import { AttachSheet, type AttachChoice } from '@/components/chat/attach-sheet';
 import { MessageActions } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { EmptyState } from '@/components/ui';
@@ -45,6 +47,24 @@ import { usePresenceStore } from '@/store/presence';
 type Row = { kind: 'message'; message: ChatMessage; first: boolean } | { kind: 'day'; id: string; label: string };
 
 const EMPTY: ChatMessage[] = [];
+
+// Types acceptés par le serveur (backend/src/upload/file-types.ts)
+const ACCEPTED_TYPES = [
+  'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+  'video/mp4', 'video/webm',
+  'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4',
+  'application/pdf', 'text/plain',
+];
+// Noms alternatifs que donnent certains téléphones pour les mêmes formats
+const TYPE_ALIASES: Record<string, string> = {
+  'audio/x-m4a': 'audio/mp4',
+  'audio/m4a': 'audio/mp4',
+  'audio/mp3': 'audio/mpeg',
+  'image/jpg': 'image/jpeg',
+};
+const DOCUMENT_TYPES = ['application/pdf', 'text/plain', 'audio/*'];
+// Même plafond que le serveur (backend/src/upload/upload.controller.ts)
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<{ id: string; title?: string; channel?: string }>();
@@ -229,22 +249,27 @@ export default function ChatScreen() {
     }
   };
 
-  const pickImage = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-      allowsEditing: false,
-    });
-    if (res.canceled || !res.assets[0]) return;
-    const asset = res.assets[0];
+  // ── Pièces jointes ──
+  const [attachOpen, setAttachOpen] = useState(false);
+
+  /** Envoie un fichier local déjà choisi (galerie, appareil photo ou document). */
+  const sendAttachment = async (file: { uri: string; name: string; type: string; size?: number | null }) => {
+    const raw = file.type.split(';')[0].toLowerCase();
+    const type = TYPE_ALIASES[raw] ?? raw;
+    if (!ACCEPTED_TYPES.includes(type)) {
+      Alert.alert(
+        'Format non pris en charge',
+        'Saturn accepte les photos (JPEG, PNG, GIF, WebP), les vidéos MP4 ou WebM, les PDF, les fichiers texte et l\'audio.',
+      );
+      return;
+    }
+    if (file.size && file.size > MAX_UPLOAD_BYTES) {
+      Alert.alert('Fichier trop lourd', 'La taille maximale est de 50 Mo.');
+      return;
+    }
     setSending(true);
     try {
-      const type = asset.mimeType || 'image/jpeg';
-      const uploaded = await uploadFile({
-        uri: asset.uri,
-        name: asset.fileName || `photo.${type.split('/')[1] || 'jpg'}`,
-        type,
-      });
+      const uploaded = await uploadFile({ uri: file.uri, name: file.name, type });
       const msg = await emitWithAck<ChatMessage>('send_message', {
         conversationId: id,
         content: text.trim() || undefined,
@@ -260,6 +285,56 @@ export default function ChatScreen() {
       Alert.alert('Envoi impossible', (e as Error).message);
     } finally {
       setSending(false);
+    }
+  };
+
+  const sendPickerAsset = (asset: ImagePicker.ImagePickerAsset) => {
+    const fallback = asset.type === 'video' ? 'video/mp4' : 'image/jpeg';
+    const type = asset.mimeType || fallback;
+    return sendAttachment({
+      uri: asset.uri,
+      name: asset.fileName || `${asset.type === 'video' ? 'video' : 'photo'}.${type.split('/')[1] || 'jpg'}`,
+      type,
+      size: asset.fileSize,
+    });
+  };
+
+  const onAttach = async (choice: AttachChoice) => {
+    setAttachOpen(false);
+    try {
+      if (choice === 'gallery') {
+        const res = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images', 'videos'],
+          quality: 0.8,
+          allowsEditing: false,
+        });
+        if (!res.canceled && res.assets[0]) await sendPickerAsset(res.assets[0]);
+      } else if (choice === 'camera') {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert('Caméra', 'Autorise l\'accès à la caméra dans les réglages pour prendre une photo.');
+          return;
+        }
+        const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
+        if (!res.canceled && res.assets[0]) await sendPickerAsset(res.assets[0]);
+      } else {
+        const res = await DocumentPicker.getDocumentAsync({
+          type: DOCUMENT_TYPES,
+          copyToCacheDirectory: true,
+          multiple: false,
+        });
+        const doc = !res.canceled ? res.assets[0] : undefined;
+        if (doc) {
+          await sendAttachment({
+            uri: doc.uri,
+            name: doc.name,
+            type: doc.mimeType || 'application/octet-stream',
+            size: doc.size,
+          });
+        }
+      }
+    } catch (e) {
+      Alert.alert('Envoi impossible', (e as Error).message);
     }
   };
 
@@ -401,8 +476,13 @@ export default function ChatScreen() {
 
         <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           {!editing && (
-            <Pressable onPress={pickImage} style={styles.iconButton} disabled={sending} accessibilityLabel="Envoyer une photo">
-              <Ionicons name="image-outline" size={24} color={Colors.muted} />
+            <Pressable
+              onPress={() => setAttachOpen(true)}
+              style={styles.iconButton}
+              disabled={sending}
+              accessibilityLabel="Joindre un fichier"
+            >
+              <Ionicons name="add-circle-outline" size={26} color={Colors.muted} />
             </Pressable>
           )}
           <TextInput
@@ -429,6 +509,8 @@ export default function ChatScreen() {
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+
+      <AttachSheet visible={attachOpen} onClose={() => setAttachOpen(false)} onChoose={onAttach} />
 
       <MessageActions
         message={selected}
