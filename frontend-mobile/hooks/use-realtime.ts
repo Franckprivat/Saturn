@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { connectSocket, disconnectSocket } from '@/lib/socket';
 import type { ChatMessage, Conversation, Friendship, MessageReaction } from '@/lib/types';
 import { useChatStore } from '@/store/chat';
+import { useActivityStore } from '@/store/activity';
 import { usePresenceStore } from '@/store/presence';
 
 /** Salons de communauté ouverts : leurs messages n'appartiennent pas à la liste des discussions. */
@@ -110,8 +111,18 @@ export function useRealtime(userId: string | undefined) {
         user_online: ({ userId: id }: { userId: string }) => presence().setOnline(id),
         user_offline: ({ userId: id, lastSeenAt }: { userId: string; lastSeenAt?: string }) =>
           presence().setOffline(id, lastSeenAt),
-        friend_request: () => presence().setFriendRequests(presence().friendRequests + 1),
-        friend_request_update: () => void refreshFriendRequests(userId),
+        friend_request: () => {
+          presence().setFriendRequests(presence().friendRequests + 1);
+          void useActivityStore.getState().refresh(userId);
+        },
+        friend_request_update: () => {
+          void refreshFriendRequests(userId);
+          void useActivityStore.getState().refresh(userId);
+        },
+        // Invitations, demandes d'adhésion, réponses… : le centre d'activité se met à jour
+        notification: (n: { type?: string }) => {
+          if (n?.type && n.type !== 'message') void useActivityStore.getState().refresh(userId);
+        },
         connect: () => {
           // Les rooms sont perdues à chaque reconnexion
           joined.clear();
@@ -123,6 +134,7 @@ export function useRealtime(userId: string | undefined) {
 
       if (socket.connected) handlers.connect();
       void refreshFriendRequests(userId);
+      void useActivityStore.getState().refresh(userId);
 
       // Retour au premier plan : rattrape ce qui a pu être manqué
       const appState = AppState.addEventListener('change', (state) => {
@@ -130,6 +142,7 @@ export function useRealtime(userId: string | undefined) {
         if (!socket.connected) socket.connect();
         else void sync();
         void refreshFriendRequests(userId);
+        void useActivityStore.getState().refresh(userId);
       });
 
       cleanup = () => {
