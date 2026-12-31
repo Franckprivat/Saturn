@@ -8,6 +8,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -26,7 +27,7 @@ import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
-import { MessageActions } from '@/components/chat/message-actions';
+import { MessageActions, type MessageAction } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { formatDuration } from '@/components/chat/voice-message';
 import { EmojiSheet } from '@/components/emoji/emoji-picker';
@@ -51,12 +52,15 @@ import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
 import { useCallStore, type CallType } from '@/store/call';
 import { useChatStore } from '@/store/chat';
 import { useAlias, useConvPrefs } from '@/store/conv-prefs';
+import { useHiddenMessagesStore } from '@/store/hidden-messages';
 import { useSessionStore } from '@/store/session';
 import { usePresenceStore } from '@/store/presence';
 
 type Row = { kind: 'message'; message: ChatMessage; first: boolean } | { kind: 'day'; id: string; label: string };
 
 const EMPTY: ChatMessage[] = [];
+/** Couleur des chuchotements (violet, comme le badge du site). */
+const WHISPER = '#7C3AED';
 
 // Types acceptés par le serveur (backend/src/upload/file-types.ts)
 const ACCEPTED_TYPES = [
@@ -88,7 +92,13 @@ export default function ChatScreen() {
   const storeConv = useChatStore((s) => s.conversations.find((c) => c.id === id));
   const [fetchedConv, setFetchedConv] = useState<Conversation | null>(null);
   const conv = storeConv ?? fetchedConv;
-  const messages = useChatStore((s) => s.messages[id] ?? EMPTY);
+  const allMessages = useChatStore((s) => s.messages[id] ?? EMPTY);
+  // « Supprimer pour moi » : messages masqués sur ce téléphone
+  const hiddenIds = useHiddenMessagesStore((s) => s.ids);
+  const messages = useMemo(
+    () => (hiddenIds.size ? allMessages.filter((m) => !hiddenIds.has(m.id)) : allMessages),
+    [allMessages, hiddenIds],
+  );
   const pagination = useChatStore((s) => s.pagination[id]);
   const typingIds = useChatStore((s) => s.typing[id]);
 
@@ -100,6 +110,11 @@ export default function ChatScreen() {
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [selected, setSelected] = useState<ChatMessage | null>(null);
+  // Heure de l'appui long : sert à la fenêtre de 24 h de « Supprimer pour tout le monde »
+  const [selectedAt, setSelectedAt] = useState(0);
+  // Chuchotement (groupes) : seuls les membres choisis voient le message
+  const [whisperMode, setWhisperMode] = useState(false);
+  const [whisperTargets, setWhisperTargets] = useState<string[]>([]);
   const [viewer, setViewer] = useState<string | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -268,10 +283,15 @@ export default function ChatScreen() {
         await emitWithAck('edit_message', { messageId: editing.id, content });
         setEditing(null);
       } else {
+        if (whisperMode && !whisperTargets.length) {
+          Alert.alert('Chuchotement', 'Choisis au moins un membre à qui chuchoter.');
+          return;
+        }
         const msg = await emitWithAck<ChatMessage>('send_message', {
           conversationId: id,
           content,
           replyToId: replyTo?.id,
+          ...(whisperMode ? { whisperTo: whisperTargets } : {}),
         });
         // Le message revient aussi par la room ; addMessage déduplique
         if (msg?.id) useChatStore.getState().addMessage(msg);
@@ -318,6 +338,7 @@ export default function ChatScreen() {
         fileName: uploaded.name,
         fileType: uploaded.type,
         replyToId: replyTo?.id,
+        ...(whisperMode && whisperTargets.length ? { whisperTo: whisperTargets } : {}),
       });
       if (msg?.id) useChatStore.getState().addMessage(msg);
       setText('');
@@ -342,6 +363,12 @@ export default function ChatScreen() {
 
   const onAttach = async (choice: AttachChoice) => {
     setAttachOpen(false);
+    if (choice === 'whisper') {
+      setEditing(null);
+      setWhisperMode(true);
+      setWhisperTargets([]);
+      return;
+    }
     try {
       if (choice === 'gallery') {
         const res = await ImagePicker.launchImageLibraryAsync({
@@ -409,7 +436,7 @@ export default function ChatScreen() {
     emitWithAck('add_reaction', { messageId: m.id, emoji }).catch(() => {});
   }, []);
 
-  const onAction = async (action: 'reply' | 'copy' | 'edit' | 'delete') => {
+  const onAction = async (action: MessageAction) => {
     const m = selected;
     setSelected(null);
     if (!m) return;
@@ -424,22 +451,31 @@ export default function ChatScreen() {
       setEditing(m);
       setText(m.content);
       inputRef.current?.focus();
-    } else if (action === 'delete') {
-      Alert.alert('Supprimer le message ?', 'Il sera supprimé pour tout le monde.', [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Supprimer',
-          style: 'destructive',
-          onPress: () =>
-            emitWithAck('delete_message', { messageId: m.id }).catch((e: Error) =>
-              Alert.alert('Suppression impossible', e.message),
-            ),
-        },
-      ]);
+    } else if (action === 'deleteForMe') {
+      void useHiddenMessagesStore.getState().hide(m.id);
+    } else if (action === 'deleteForAll') {
+      emitWithAck('delete_message', { messageId: m.id }).catch((e: Error) =>
+        Alert.alert('Suppression impossible', e.message),
+      );
     }
   };
 
-  const onLongPress = useCallback((m: ChatMessage) => setSelected(m), []);
+  // Pour tous : son message de moins de 24 h, ou modération par un admin du groupe (règle du serveur)
+  const myRole = conv?.participants.find((p) => p.user.id === myId)?.role;
+  const canDeleteForAll = (m: ChatMessage | null) =>
+    !!m &&
+    ((m.sender?.id === myId && selectedAt - new Date(m.createdAt).getTime() < 24 * 60 * 60 * 1000) ||
+      (conv?.type === 'GROUP' && myRole === 'ADMIN'));
+
+  const whisperCandidates = useMemo(
+    () => (conv?.type === 'GROUP' ? conv.participants.map((p) => p.user).filter((u) => u.id !== myId) : []),
+    [conv, myId],
+  );
+
+  const onLongPress = useCallback((m: ChatMessage) => {
+    setSelectedAt(Date.now());
+    setSelected(m);
+  }, []);
 
   return (
     <ConvThemeProvider bubble={prefs.bubble}>
@@ -493,6 +529,48 @@ export default function ChatScreen() {
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
           />
+        )}
+
+        {whisperMode && !editing && (
+          <View style={styles.whisperBar}>
+            <View style={styles.whisperHead}>
+              <Icon name="eye-off-outline" size={17} color={WHISPER} />
+              <Text style={styles.whisperTitle}>
+                {whisperTargets.length
+                  ? `Chuchoter à ${whisperTargets.length} membre${whisperTargets.length > 1 ? 's' : ''}`
+                  : 'Chuchoter à…'}
+              </Text>
+              <Pressable
+                hitSlop={10}
+                onPress={() => {
+                  setWhisperMode(false);
+                  setWhisperTargets([]);
+                }}
+                accessibilityLabel="Arrêter de chuchoter"
+              >
+                <Icon name="close" size={20} color={Colors.muted} />
+              </Pressable>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
+              {whisperCandidates.map((u) => {
+                const on = whisperTargets.includes(u.id);
+                return (
+                  <Pressable
+                    key={u.id}
+                    onPress={() => setWhisperTargets((t) => (on ? t.filter((x) => x !== u.id) : [...t, u.id]))}
+                    style={[styles.whisperChip, on && styles.whisperChipOn]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Avatar user={u} size={22} />
+                    <Text style={[styles.whisperChipText, on && { color: Colors.text }]} numberOfLines={1}>
+                      {displayName(u)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
         )}
 
         {(replyTo || editing) && (
@@ -565,9 +643,14 @@ export default function ChatScreen() {
                 ref={inputRef}
                 value={text}
                 onChangeText={onChangeText}
-                placeholder="Message"
+                placeholder={whisperMode && !editing ? 'Message chuchoté…' : 'Message'}
                 placeholderTextColor={Colors.faint}
-                style={[styles.input, styles.inputWithEmoji, !text && !editing && { paddingRight: 48 }]}
+                style={[
+                  styles.input,
+                  styles.inputWithEmoji,
+                  !text && !editing && { paddingRight: 48 },
+                  whisperMode && !editing && { borderColor: WHISPER, borderWidth: 1 },
+                ]}
                 multiline
                 maxLength={4000}
               />
@@ -684,6 +767,7 @@ export default function ChatScreen() {
         onClose={() => setAttachOpen(false)}
         onChoose={onAttach}
         onPickRecent={onPickRecent}
+        whisper={conv?.type === 'GROUP'}
       />
 
       <EmojiSheet
@@ -696,6 +780,7 @@ export default function ChatScreen() {
         message={selected}
         myId={myId}
         mine={selected?.sender?.id === myId}
+        canDeleteForAll={canDeleteForAll(selected)}
         onClose={() => setSelected(null)}
         onReact={(emoji) => {
           if (selected) toggleReaction(selected, emoji);
@@ -783,6 +868,31 @@ const styles = themedStyles(() => ({
     borderRadius: 10,
     overflow: 'hidden',
   },
+  whisperBar: {
+    gap: 8,
+    backgroundColor: Colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border2,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  whisperHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  whisperTitle: { flex: 1, fontSize: 13, fontFamily: Fonts.bold, color: WHISPER },
+  whisperChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    maxWidth: 160,
+    paddingLeft: 4,
+    paddingRight: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.border2,
+    backgroundColor: Colors.bg,
+  },
+  whisperChipOn: { borderColor: WHISPER, backgroundColor: 'rgba(124, 58, 237, 0.12)' },
+  whisperChipText: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   contextBar: {
     flexDirection: 'row',
     alignItems: 'center',

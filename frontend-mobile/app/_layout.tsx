@@ -15,6 +15,7 @@ import { authClient } from '@/lib/auth-client';
 import type { Profile } from '@/lib/types';
 import { useRealtime } from '@/hooks/use-realtime';
 import { useConvPrefsStore } from '@/store/conv-prefs';
+import { useHiddenMessagesStore } from '@/store/hidden-messages';
 import { useSessionStore } from '@/store/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -79,6 +80,7 @@ function SessionEffects({ userId }: { userId: string }) {
   useRealtime(userId);
   useEffect(() => {
     void useConvPrefsStore.getState().load(userId);
+    void useHiddenMessagesStore.getState().load(userId);
   }, [userId]);
   useEffect(() => {
     api<Profile>('/users/me')
@@ -137,11 +139,16 @@ function ThemedNavigator({ signedIn, version }: { signedIn: boolean; version: nu
           <Stack.Screen name="group/edit" options={{ title: 'Modifier le groupe', presentation: 'modal' }} />
           <Stack.Screen name="group/add-members" options={{ title: 'Ajouter des membres', presentation: 'modal' }} />
           <Stack.Screen name="new-group" options={{ title: 'Nouveau groupe', presentation: 'modal' }} />
+          <Stack.Screen name="activity" options={{ title: 'Activité' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
           <Stack.Screen name="signup" options={{ title: 'Créer un compte' }} />
+          <Stack.Screen name="forgot-password" options={{ title: 'Mot de passe oublié' }} />
         </Stack.Protected>
+        {/* Accessibles connecté ou non : lien de l'e-mail, pages légales */}
+        <Stack.Screen name="reset-password" options={{ title: 'Nouveau mot de passe' }} />
+        <Stack.Screen name="legal/[page]" options={{ title: '' }} />
       </Stack>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
     </ThemeProvider>

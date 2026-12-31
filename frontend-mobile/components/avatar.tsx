@@ -19,7 +19,7 @@ export function Avatar({ user, name, image, size = 44, online }: Props) {
   const label = user?.nickname || user?.email || name || '?';
   const initial = label.trim().charAt(0).toUpperCase() || '?';
   const src = !failed ? mediaUrl(image ?? user?.image) : undefined;
-  const [c1] = avatarColors(user?.avatarColor);
+  const [c1, c2] = avatarColors(user?.avatarColor);
   const dot = Math.max(10, Math.round(size * 0.28));
 
   return (
@@ -28,6 +28,8 @@ export function Avatar({ user, name, image, size = 44, online }: Props) {
         style={[
           styles.circle,
           { width: size, height: size, borderRadius: size / 2, backgroundColor: user ? c1 : Colors.secondary },
+          // Dégradé comme sur le site (bg-gradient-to-br)
+          user && !src && c1 !== c2 && { backgroundImage: `linear-gradient(135deg, ${c1}, ${c2})` },
         ]}
       >
         {src ? (

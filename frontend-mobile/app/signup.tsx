@@ -35,6 +35,8 @@ async function uploadSignupPhoto(asset: ImagePicker.ImagePickerAsset) {
 }
 
 export default function SignupScreen() {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,7 +59,7 @@ export default function SignupScreen() {
 
   const submit = async () => {
     setError('');
-    if (!nickname.trim() || !email.trim() || !password) {
+    if (!firstName.trim() || !lastName.trim() || !nickname.trim() || !email.trim() || !password) {
       setError('Tous les champs sont obligatoires.');
       return;
     }
@@ -76,6 +78,8 @@ export default function SignupScreen() {
         password,
         name: nickname.trim(),
         nickname: nickname.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
       });
       if (authError) {
         setError(authError.message || "Erreur lors de l'inscription.");
@@ -138,6 +142,14 @@ export default function SignupScreen() {
             </View>
           </View>
         </View>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <TextField label="Prénom" value={firstName} onChangeText={setFirstName} placeholder="Jean" autoComplete="given-name" maxLength={50} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <TextField label="Nom" value={lastName} onChangeText={setLastName} placeholder="Dupont" autoComplete="family-name" maxLength={50} />
+          </View>
+        </View>
         <TextField label="Pseudo" value={nickname} onChangeText={setNickname} placeholder="Ton pseudo" maxLength={50} />
         <TextField
           label="E-mail"
@@ -167,6 +179,17 @@ export default function SignupScreen() {
         />
         <ErrorText>{error}</ErrorText>
         <Button title="Créer mon compte" loading={loading} onPress={submit} />
+        <Text style={styles.terms}>
+          En créant un compte, tu acceptes les{' '}
+          <Text style={styles.termsLink} onPress={() => router.push('/legal/conditions')}>
+            conditions d’utilisation
+          </Text>{' '}
+          et la{' '}
+          <Text style={styles.termsLink} onPress={() => router.push('/legal/confidentialite')}>
+            politique de confidentialité
+          </Text>
+          .
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -202,5 +225,7 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   photoLabel: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
+  terms: { textAlign: 'center', fontSize: 13, lineHeight: 19, fontFamily: Fonts.regular, color: Colors.muted },
+  termsLink: { color: Colors.primary, fontFamily: Fonts.semibold },
   photoAction: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
 }));

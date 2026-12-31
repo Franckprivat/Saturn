@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icon';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
@@ -10,29 +10,34 @@ import { addRecentEmoji } from '@/lib/emoji/recents';
 
 export const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
-type Action = 'reply' | 'copy' | 'edit' | 'delete';
+export type MessageAction = 'reply' | 'copy' | 'edit' | 'deleteForMe' | 'deleteForAll';
 
 interface Props {
   message: ChatMessage | null;
   myId?: string;
   mine: boolean;
+  /** « Supprimer pour tout le monde » possible : son message de moins de 24 h, ou admin du groupe. */
+  canDeleteForAll: boolean;
   onClose: () => void;
   onReact: (emoji: string) => void;
-  onAction: (action: Action) => void;
+  onAction: (action: MessageAction) => void;
 }
 
 /** Menu d'un message (appui long) : réactions rapides puis actions. */
-export function MessageActions({ message, myId, mine, onClose, onReact, onAction }: Props) {
+export function MessageActions({ message, myId, mine, canDeleteForAll, onClose, onReact, onAction }: Props) {
   const insets = useSafeAreaInsets();
   // « + » : le sélecteur complet remplace les actions dans la même feuille
   const [fullFor, setFullFor] = useState<string | null>(null);
   const full = !!message && fullFor === message.id;
-  const items: { action: Action; label: string; icon: IconName; danger?: boolean }[] = [
+  // « Supprimer » : le choix (pour moi / pour tous) remplace les actions, comme le dialogue du site
+  const [deleteFor, setDeleteFor] = useState<string | null>(null);
+  const confirmDelete = !!message && deleteFor === message.id;
+  const items: { action: MessageAction | 'delete'; label: string; icon: IconName; danger?: boolean }[] = [
     { action: 'reply', label: 'Répondre', icon: 'arrow-undo-outline' },
   ];
   if (message?.content) items.push({ action: 'copy', label: 'Copier le texte', icon: 'copy-outline' });
   if (mine && message?.content) items.push({ action: 'edit', label: 'Modifier', icon: 'create-outline' });
-  if (mine) items.push({ action: 'delete', label: 'Supprimer', icon: 'trash-outline', danger: true });
+  items.push({ action: 'delete', label: 'Supprimer', icon: 'trash-outline', danger: true });
 
   return (
     <Modal visible={!!message} transparent animationType="fade" onRequestClose={onClose}>
@@ -40,6 +45,34 @@ export function MessageActions({ message, myId, mine, onClose, onReact, onAction
         <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} onPress={() => {}}>
           {full ? (
             <EmojiPicker onSelect={onReact} height={320} />
+          ) : confirmDelete ? (
+            <View style={styles.confirm}>
+              <Text style={styles.confirmTitle}>Supprimer ce message ?</Text>
+              <Text style={styles.confirmText}>
+                {canDeleteForAll
+                  ? 'La suppression pour tout le monde est possible pendant 24 h.'
+                  : 'Le message sera masqué uniquement sur ce téléphone.'}
+              </Text>
+              {canDeleteForAll && (
+                <Pressable
+                  onPress={() => onAction('deleteForAll')}
+                  style={({ pressed }) => [styles.confirmButton, { backgroundColor: Colors.error }, pressed && { opacity: 0.85 }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={[styles.confirmButtonText, { color: '#fff' }]}>Supprimer pour tout le monde</Text>
+                </Pressable>
+              )}
+              <Pressable
+                onPress={() => onAction('deleteForMe')}
+                style={({ pressed }) => [styles.confirmButton, styles.confirmSecondary, pressed && { opacity: 0.85 }]}
+                accessibilityRole="button"
+              >
+                <Text style={styles.confirmButtonText}>Supprimer pour moi</Text>
+              </Pressable>
+              <Pressable onPress={onClose} style={styles.confirmButton} accessibilityRole="button">
+                <Text style={[styles.confirmButtonText, { color: Colors.muted }]}>Annuler</Text>
+              </Pressable>
+            </View>
           ) : (
             <>
               <View style={styles.reactions}>
@@ -67,7 +100,7 @@ export function MessageActions({ message, myId, mine, onClose, onReact, onAction
               {items.map((it) => (
                 <Pressable
                   key={it.action}
-                  onPress={() => onAction(it.action)}
+                  onPress={() => (it.action === 'delete' ? setDeleteFor(message?.id ?? null) : onAction(it.action))}
                   style={({ pressed }) => [styles.item, pressed && { backgroundColor: Colors.hover }]}
                 >
                   <Icon name={it.icon} size={21} color={it.danger ? Colors.error : Colors.text} />
@@ -104,5 +137,11 @@ const styles = themedStyles(() => ({
   more: { width: 42, height: 42, backgroundColor: Colors.surface },
   emojiActive: { backgroundColor: Colors.primarySoft },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 12, borderRadius: Radius.md },
+  confirm: { gap: 8, paddingHorizontal: 4, paddingBottom: 4 },
+  confirmTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.text },
+  confirmText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, marginBottom: 6 },
+  confirmButton: { borderRadius: Radius.md, paddingVertical: 13, alignItems: 'center' },
+  confirmSecondary: { backgroundColor: Colors.hover, borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border2 },
+  confirmButtonText: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.text },
   itemText: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
 }));
