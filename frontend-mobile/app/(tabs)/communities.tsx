@@ -7,6 +7,7 @@ import { GroupTitle, PillAction, Sheet, communityStyles } from '@/components/com
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
+import { extractInviteToken } from '@/lib/community-links';
 import { displayName } from '@/lib/format';
 import type { ChatUser, CommunitySummary } from '@/lib/types';
 
@@ -22,13 +23,6 @@ const ROLE_LABELS: Record<string, string> = {
   MODERATOR: 'Modérateur',
   MEMBER: 'Membre',
 };
-
-/** Accepte un lien complet (https://…/communities/join/abc) ou le code seul. */
-function extractToken(input: string): string {
-  const trimmed = input.trim();
-  const match = trimmed.match(/join\/([^/?#\s]+)/);
-  return match ? match[1] : trimmed.split(/[/?#]/).filter(Boolean).pop() || '';
-}
 
 export default function CommunitiesScreen() {
   const [communities, setCommunities] = useState<CommunitySummary[] | null>(null);
@@ -76,17 +70,9 @@ export default function CommunitiesScreen() {
     setSubmitting(true);
     try {
       if (sheet === 'join') {
-        const res = await api<{ id: string; name: string; joined?: boolean; requested?: boolean }>(
-          `/community-invitations/link/${encodeURIComponent(extractToken(value))}/join`,
-          { body: {} },
-        );
+        // Aperçu de la communauté d'abord (adhésion directe ou demande, selon ses réglages)
         setSheet(null);
-        await load();
-        if (res.requested) {
-          Alert.alert('Demande envoyée', `Les modérateurs de « ${res.name} » vont examiner ta demande.`);
-        } else {
-          router.push({ pathname: '/community/[id]', params: { id: res.id } });
-        }
+        router.push({ pathname: '/communities/join/[token]', params: { token: extractInviteToken(value) } });
       } else {
         const created = await api<{ id: string }>('/communities', {
           body: { name: value.trim(), description: description.trim() || undefined },
@@ -261,7 +247,7 @@ export default function CommunitiesScreen() {
           />
         )}
         <ErrorText>{error}</ErrorText>
-        <Button title={sheet === 'join' ? 'Rejoindre' : 'Créer'} loading={submitting} onPress={submit} />
+        <Button title={sheet === 'join' ? 'Continuer' : 'Créer'} loading={submitting} onPress={submit} />
       </Sheet>
     </View>
   );

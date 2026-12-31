@@ -1,20 +1,35 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar } from '@/components/avatar';
 import { ActionList, GroupTitle, PillAction, Sheet, communityStyles, type SheetAction } from '@/components/community-ui';
 import { SettingsCard, SettingsRow } from '@/components/settings';
-import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
+import { Badge, Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
-import { SERVER_URL } from '@/lib/config';
+import { inviteMessage } from '@/lib/community-links';
 import { displayName } from '@/lib/format';
 import type { Channel, ChatUser, CommunityDetail, CommunityRole, Conversation } from '@/lib/types';
 import { usePresenceStore } from '@/store/presence';
 
 type Member = CommunityDetail['members'][number];
+
+/** Réglages d'invitation (GET /communities/:id/invite-settings) : rôle minimal par action. */
+interface InviteSettings {
+  joinPolicy: 'OPEN' | 'APPROVAL';
+  permissions: Partial<Record<'invite' | 'createLink' | 'approveRequests', CommunityRole>>;
+}
+
+interface JoinRequest {
+  id: string;
+  message?: string | null;
+  createdAt: string;
+  user: ChatUser;
+  mutualFriendsCount?: number;
+}
 
 const ROLE_LABELS: Record<CommunityRole, string> = {
   OWNER: 'Propriétaire',
@@ -68,7 +83,9 @@ export default function CommunityScreen() {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [showAllMembers, setShowAllMembers] = useState(false);
-  const [sheet, setSheet] = useState<null | 'invite' | 'edit' | 'channel' | 'member'>(null);
+  const [sheet, setSheet] = useState<null | 'invite' | 'edit' | 'channel' | 'member' | 'requests'>(null);
+  const [settings, setSettings] = useState<InviteSettings | null>(null);
+  const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [selected, setSelected] = useState<Member | null>(null);
 
   const presence = usePresenceStore((s) => s.online);
@@ -78,8 +95,17 @@ export default function CommunityScreen() {
 
   const load = useCallback(async () => {
     try {
-      setCommunity(await api<CommunityDetail>(`/communities/${id}`));
+      const detail = await api<CommunityDetail>(`/communities/${id}`);
+      setCommunity(detail);
       setError('');
+      const s = await api<InviteSettings>(`/communities/${id}/invite-settings`).catch(() => null);
+      setSettings(s);
+      const minApprove = s?.permissions.approveRequests ?? 'MODERATOR';
+      setRequests(
+        RANK[detail.myRole] >= RANK[minApprove]
+          ? await api<JoinRequest[]>(`/communities/${id}/join-requests`).catch(() => [])
+          : [],
+      );
     } catch (e) {
       setError((e as Error).message);
     }
@@ -105,6 +131,24 @@ export default function CommunityScreen() {
   if (!community) return <Loading />;
 
   const myRole = community.myRole;
+  const allowed = (action: keyof InviteSettings['permissions'], fallback: CommunityRole) =>
+    RANK[myRole] >= RANK[settings?.permissions[action] ?? fallback];
+  const canCreateLink = allowed('createLink', 'MODERATOR');
+  const canApprove = allowed('approveRequests', 'MODERATOR');
+  const approval = settings?.joinPolicy === 'APPROVAL';
+
+  const toggleApproval = async (on: boolean) => {
+    try {
+      setSettings(
+        await api<InviteSettings>(`/communities/${id}/invite-settings`, {
+          method: 'PATCH',
+          body: { joinPolicy: on ? 'APPROVAL' : 'OPEN' },
+        }),
+      );
+    } catch (e) {
+      Alert.alert('Oups', (e as Error).message);
+    }
+  };
   // Les salons vocaux ne marchent que sur le site pour l'instant : on n'affiche ici que les salons écrits
   const textOnly = (list: Channel[]) => list.filter((c) => c.type === 'TEXT');
   const sections = [
@@ -188,7 +232,9 @@ export default function CommunityScreen() {
         </View>
 
         <View style={styles.actions}>
-          <PillAction icon="person-add-outline" label="Inviter" onPress={() => setSheet('invite')} />
+          {(allowed('invite', 'MEMBER') || canCreateLink) && (
+            <PillAction icon="person-add-outline" label="Inviter" onPress={() => setSheet('invite')} />
+          )}
           {canAdmin(myRole) && <PillAction icon="pencil" label="Modifier" onPress={() => setSheet('edit')} />}
         </View>
 
@@ -266,6 +312,46 @@ export default function CommunityScreen() {
           </View>
         </View>
 
+        {(canAdmin(myRole) || (canApprove && (approval || requests.length > 0))) && (
+          <View style={styles.section}>
+            <GroupTitle>Adhésion</GroupTitle>
+            <View style={communityStyles.card}>
+              {canAdmin(myRole) && settings && (
+                <View style={communityStyles.row}>
+                  <Ionicons name="shield-checkmark-outline" size={22} color={Colors.text} />
+                  <View style={[communityStyles.rowBody, styles.switchBody, canApprove && communityStyles.rowBorder]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.rowLabel}>Valider les nouveaux membres</Text>
+                      <Text style={styles.rowSub}>
+                        {approval ? 'Un lien envoie une demande, à accepter ici.' : 'Un lien valide suffit pour entrer.'}
+                      </Text>
+                    </View>
+                    <Switch
+                      value={approval}
+                      onValueChange={toggleApproval}
+                      trackColor={{ true: Colors.primary, false: Colors.border2 }}
+                      thumbColor={Colors.white}
+                    />
+                  </View>
+                </View>
+              )}
+              {canApprove && (
+                <Pressable
+                  onPress={() => setSheet('requests')}
+                  style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]}
+                >
+                  <Ionicons name="person-add-outline" size={22} color={Colors.text} />
+                  <View style={[communityStyles.rowBody, styles.switchBody]}>
+                    <Text style={styles.rowLabel}>Demandes d&apos;adhésion</Text>
+                    {requests.length > 0 ? <Badge count={requests.length} /> : <Text style={styles.rowSub}>Aucune</Text>}
+                    <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
+                  </View>
+                </Pressable>
+              )}
+            </View>
+          </View>
+        )}
+
         <SettingsCard>
           {myRole === 'OWNER' ? (
             <SettingsRow icon="trash-outline" label="Supprimer la communauté" danger onPress={remove} last />
@@ -275,7 +361,19 @@ export default function CommunityScreen() {
         </SettingsCard>
       </ScrollView>
 
-      <InviteSheet visible={sheet === 'invite'} community={community} onClose={() => setSheet(null)} />
+      <InviteSheet
+        visible={sheet === 'invite'}
+        community={community}
+        canCreateLink={canCreateLink}
+        onClose={() => setSheet(null)}
+      />
+      <RequestsSheet
+        visible={sheet === 'requests'}
+        communityId={community.id}
+        requests={requests}
+        onClose={() => setSheet(null)}
+        onChanged={load}
+      />
       <EditSheet
         visible={sheet === 'edit'}
         community={community}
@@ -324,7 +422,17 @@ function NewChannelRow({ onPress }: { onPress: () => void }) {
 }
 
 /** Inviter : amis qui ne sont pas encore membres, et lien à partager quand on y a droit. */
-function InviteSheet({ visible, community, onClose }: { visible: boolean; community: CommunityDetail; onClose: () => void }) {
+function InviteSheet({
+  visible,
+  community,
+  canCreateLink,
+  onClose,
+}: {
+  visible: boolean;
+  community: CommunityDetail;
+  canCreateLink: boolean;
+  onClose: () => void;
+}) {
   const [friends, setFriends] = useState<ChatUser[] | null>(null);
   const [sent, setSent] = useState<Record<string, 'sending' | 'sent'>>({});
   const [error, setError] = useState('');
@@ -356,30 +464,21 @@ function InviteSheet({ visible, community, onClose }: { visible: boolean; commun
   };
 
   const candidates = (friends ?? []).filter((f) => !memberIds.has(f.id));
-  const siteLink = SERVER_URL.startsWith('https://') && community.inviteToken ? `\n${SERVER_URL}/communities/join/${community.inviteToken}` : '';
 
   return (
     <Sheet
       visible={visible}
       onClose={onClose}
       onShow={onShow}
-      title="Inviter des amis"
-      subtitle={`Ils recevront une invitation à rejoindre « ${community.name} ».`}
+      title={canCreateLink ? 'Inviter' : 'Inviter des amis'}
+      subtitle={
+        canCreateLink
+          ? 'Partage un lien, ou invite directement tes amis.'
+          : `Ils recevront une invitation à rejoindre « ${community.name} ».`
+      }
     >
-      {community.inviteToken && (
-        <ActionList
-          actions={[
-            {
-              icon: 'share-outline',
-              label: "Partager le code d'invitation",
-              onPress: () =>
-                Share.share({
-                  message: `Rejoins « ${community.name} » sur Saturn avec ce code : ${community.inviteToken}${siteLink}`,
-                }),
-            },
-          ]}
-        />
-      )}
+      {canCreateLink && <LinkCreator communityId={community.id} communityName={community.name} />}
+      <GroupTitle>Mes amis</GroupTitle>
       {friends === null ? (
         <Loading />
       ) : candidates.length === 0 ? (
@@ -410,6 +509,171 @@ function InviteSheet({ visible, community, onClose }: { visible: boolean; commun
                 </View>
               );
             })}
+          </View>
+        </ScrollView>
+      )}
+      <ErrorText>{error}</ErrorText>
+    </Sheet>
+  );
+}
+
+const DURATIONS: { label: string; hours: number | null }[] = [
+  { label: '24 h', hours: 24 },
+  { label: '7 jours', hours: 24 * 7 },
+  { label: 'Sans limite', hours: null },
+];
+const USES: { label: string; value: number | null }[] = [
+  { label: 'Illimité', value: null },
+  { label: '1 personne', value: 1 },
+  { label: '10', value: 10 },
+];
+
+/** Crée un lien d'invitation (durée et nombre d'usages au choix), puis le partage. */
+function LinkCreator({ communityId, communityName }: { communityId: string; communityName: string }) {
+  const [hours, setHours] = useState<number | null>(24 * 7);
+  const [uses, setUses] = useState<number | null>(null);
+  const [link, setLink] = useState<{ token: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+
+  const create = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const created = await api<{ token: string }>(`/communities/${communityId}/invite-links`, {
+        body: { expiresInHours: hours, maxUses: uses },
+      });
+      setLink(created);
+      await Share.share({ message: inviteMessage(communityName, created.token) });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (link) {
+    return (
+      <View style={styles.linkBox}>
+        <Text style={styles.linkLabel}>Code d&apos;invitation</Text>
+        <Text style={styles.linkCode} selectable>
+          {link.token}
+        </Text>
+        <View style={styles.linkActions}>
+          <PillAction
+            icon={copied ? 'checkmark' : 'copy-outline'}
+            label={copied ? 'Copié' : 'Copier'}
+            onPress={async () => {
+              await Clipboard.setStringAsync(link.token);
+              setCopied(true);
+            }}
+          />
+          <PillAction
+            icon="share-outline"
+            label="Partager"
+            primary
+            onPress={() => Share.share({ message: inviteMessage(communityName, link.token) })}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.linkBox}>
+      <Text style={styles.linkLabel}>Lien d&apos;invitation</Text>
+      <Chips options={DURATIONS.map((d) => ({ label: d.label, active: hours === d.hours, onPress: () => setHours(d.hours) }))} title="Valable" />
+      <Chips options={USES.map((u) => ({ label: u.label, active: uses === u.value, onPress: () => setUses(u.value) }))} title="Utilisations" />
+      <ErrorText>{error}</ErrorText>
+      <Button title="Créer et partager le lien" icon="link-outline" loading={busy} onPress={create} />
+    </View>
+  );
+}
+
+function Chips({ title, options }: { title: string; options: { label: string; active: boolean; onPress: () => void }[] }) {
+  return (
+    <View style={styles.chipsRow}>
+      <Text style={styles.chipsTitle}>{title}</Text>
+      <View style={styles.chips}>
+        {options.map((o) => (
+          <Pressable
+            key={o.label}
+            onPress={o.onPress}
+            style={[styles.chip, o.active && styles.chipActive]}
+            accessibilityState={{ selected: o.active }}
+          >
+            <Text style={[styles.chipText, o.active && styles.chipTextActive]}>{o.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Demandes d'adhésion en attente : accepter ou refuser. */
+function RequestsSheet({
+  visible,
+  communityId,
+  requests,
+  onClose,
+  onChanged,
+}: {
+  visible: boolean;
+  communityId: string;
+  requests: JoinRequest[];
+  onClose: () => void;
+  onChanged: () => Promise<void>;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+
+  const respond = async (r: JoinRequest, approve: boolean) => {
+    setBusy(r.id);
+    setError('');
+    try {
+      await api(`/communities/${communityId}/join-requests/${r.id}/${approve ? 'approve' : 'reject'}`, { method: 'POST' });
+      await onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      onShow={() => setError('')}
+      title="Demandes d'adhésion"
+      subtitle={requests.length ? `${plural(requests.length, 'personne attend', 'personnes attendent')} ta réponse.` : undefined}
+    >
+      {requests.length === 0 ? (
+        <Text style={styles.emptyNote}>Aucune demande en attente.</Text>
+      ) : (
+        <ScrollView style={{ maxHeight: 420 }}>
+          <View style={communityStyles.card}>
+            {requests.map((r, i) => (
+              <View key={r.id} style={[styles.request, i < requests.length - 1 && communityStyles.rowBorder]}>
+                <View style={styles.requestHead}>
+                  <Avatar user={r.user} size={44} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.memberName} numberOfLines={1}>
+                      {displayName(r.user)}
+                    </Text>
+                    {!!r.mutualFriendsCount && (
+                      <Text style={styles.rowSub}>{plural(r.mutualFriendsCount, 'ami en commun', 'amis en commun')} ici</Text>
+                    )}
+                  </View>
+                </View>
+                {!!r.message && <Text style={styles.requestMessage}>« {r.message} »</Text>}
+                <View style={styles.linkActions}>
+                  <PillAction icon="close" label="Refuser" onPress={() => busy || respond(r, false)} />
+                  <PillAction icon="checkmark" label="Accepter" primary onPress={() => busy || respond(r, true)} />
+                </View>
+              </View>
+            ))}
           </View>
         </ScrollView>
       )}
@@ -669,6 +933,30 @@ const styles = StyleSheet.create({
   sentTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sentText: { fontSize: 14, fontWeight: '700', color: Colors.success },
   memberHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  switchBody: { paddingVertical: 14 },
+  rowLabel: { flex: 1, fontSize: 16, color: Colors.text },
+  rowSub: { fontSize: 13, color: Colors.faint },
+  linkBox: {
+    gap: 12,
+    padding: 16,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+  },
+  linkLabel: { fontSize: 13, fontWeight: '700', color: Colors.faint, letterSpacing: 0.4, textTransform: 'uppercase' },
+  linkCode: { fontSize: 20, fontWeight: '700', color: Colors.text, letterSpacing: 1, textAlign: 'center', paddingVertical: 4 },
+  linkActions: { flexDirection: 'row', gap: 10 },
+  chipsRow: { gap: 6 },
+  chipsTitle: { fontSize: 14, color: Colors.muted },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.hover },
+  chipActive: { backgroundColor: Colors.primarySoft },
+  chipText: { fontSize: 14, fontWeight: '600', color: Colors.muted },
+  chipTextActive: { color: Colors.primary },
+  request: { padding: 14, gap: 10 },
+  requestHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  requestMessage: { fontSize: 15, color: Colors.text, fontStyle: 'italic' },
   memberHeadName: { fontSize: 20, fontWeight: '800', color: Colors.text },
   memberHeadRole: { fontSize: 14, color: Colors.muted },
 });
