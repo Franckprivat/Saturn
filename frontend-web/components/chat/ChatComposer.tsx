@@ -6,9 +6,16 @@ import type { ChatMessage, Conversation } from '@/store/chatStore';
 import { api } from '@/lib/api';
 import { EmojiPicker } from '@/components/EmojiPicker';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
-import { AttachIcon, EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
+import { AttachMenu } from '@/components/chat/AttachMenu';
+import { EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
 import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
+
+// Types acceptés par le serveur (backend/src/upload/file-types.ts), hors images
+const ACCEPTED_FILE_TYPES = [
+  'video/mp4', 'video/webm', 'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4',
+  'application/pdf', 'text/plain',
+];
 
 interface Props {
   socket: Socket | null;
@@ -33,7 +40,6 @@ export function ChatComposer({
   const [whisperMode, setWhisperMode] = useState(false);
   const [whisperTargets, setWhisperTargets] = useState<string[]>([]);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
 
@@ -109,13 +115,16 @@ export function ChatComposer({
   };
 
   // ── Pièce jointe ──
-  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !socket) return;
+  const handleFile = async (file: File) => {
+    if (!socket) return;
     // Image → prévisualisation avec compression + légende (façon WhatsApp)
     if (file.type.startsWith('image/')) { setPendingImage(file); return; }
-    if (file.size > 10 * 1024 * 1024) { setError('Fichier trop lourd (max 10 Mo)'); return; }
+    if (!ACCEPTED_FILE_TYPES.includes(file.type.split(';')[0])) {
+      setError('Ce type de fichier n\'est pas pris en charge (photos, vidéos MP4/WebM, PDF, texte ou audio)');
+      return;
+    }
+    // Même plafond que le serveur (backend/src/upload/upload.controller.ts)
+    if (file.size > 50 * 1024 * 1024) { setError('Fichier trop lourd (max 50 Mo)'); return; }
     try {
       const fd = new FormData();
       fd.append('file', file);
@@ -227,15 +236,8 @@ export function ChatComposer({
       <div className="relative flex items-center rounded-lg"
         style={{ background: 'var(--sat-surface)', border: whisperMode ? '1px solid rgba(160,22,217,0.4)' : '1px solid var(--sat-border-2)' }}>
 
-        {/* Bouton pièce jointe */}
-        <button onClick={() => fileInputRef.current?.click()} title="Joindre un fichier"
-          className="flex-shrink-0 w-10 h-11 flex items-center justify-center transition"
-          style={{ color: 'var(--sat-muted)' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-          <AttachIcon size={20} />
-        </button>
-        <input ref={fileInputRef} type="file" className="hidden" onChange={handleFile} />
+        {/* Pièce jointe : menu « Photos et vidéos » / « Document » */}
+        <AttachMenu onFile={handleFile} disabled={!socket} />
 
         {/* Emoji — à gauche */}
         <div className="relative flex-shrink-0">
