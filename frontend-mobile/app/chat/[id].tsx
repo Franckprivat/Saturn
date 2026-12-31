@@ -14,20 +14,21 @@ import {
   type TextInputInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { Avatar } from '@/components/avatar';
-import { AttachSheet, type AttachChoice } from '@/components/chat/attach-sheet';
+import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
 import { MessageActions } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { EmptyState } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import {
@@ -73,7 +74,7 @@ export default function ChatScreen() {
   const { data: session } = authClient.useSession();
   const myId = session?.user?.id;
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
+  const [headerH, setHeaderH] = useState(insets.top + 60);
 
   const storeConv = useChatStore((s) => s.conversations.find((c) => c.id === id));
   const [fetchedConv, setFetchedConv] = useState<Conversation | null>(null);
@@ -338,6 +339,27 @@ export default function ChatScreen() {
     }
   };
 
+  /**
+   * Photo récente touchée dans le panneau : on la réencode en JPEG (les
+   * iPhone stockent en HEIC, que le serveur refuse) et on la réduit à
+   * 2048 px de large au plus.
+   */
+  const onPickRecent = async (photo: RecentPhoto) => {
+    setAttachOpen(false);
+    try {
+      const info = await MediaLibrary.getAssetInfoAsync(photo);
+      const source = info.localUri || info.uri;
+      const ctx = ImageManipulator.manipulate(source);
+      if (photo.width > 2048) ctx.resize({ width: 2048 });
+      const image = await ctx.renderAsync();
+      const out = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
+      const base = (photo.filename || 'photo').replace(/\.[^.]+$/, '');
+      await sendAttachment({ uri: out.uri, name: `${base}.jpg`, type: 'image/jpeg' });
+    } catch (e) {
+      Alert.alert('Envoi impossible', (e as Error).message);
+    }
+  };
+
   const toggleReaction = useCallback((m: ChatMessage, emoji: string) => {
     emitWithAck('add_reaction', { messageId: m.id, emoji }).catch(() => {});
   }, []);
@@ -376,33 +398,11 @@ export default function ChatScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
-      <Stack.Screen
-        options={{
-          headerTitle: () => (
-            <View style={styles.headerTitle}>
-              {other ? (
-                <Avatar user={other} size={34} online={online} />
-              ) : !isChannel && conv ? (
-                <Avatar name={title} image={conv.image} size={34} />
-              ) : null}
-              <View style={{ flexShrink: 1 }}>
-                <Text style={styles.headerName} numberOfLines={1}>
-                  {title}
-                </Text>
-                {!!subtitle && (
-                  <Text style={[styles.headerSub, (typingLabel || online) && { color: Colors.primary }]} numberOfLines={1}>
-                    {subtitle}
-                  </Text>
-                )}
-              </View>
-            </View>
-          ),
-        }}
-      />
+      <Stack.Screen options={{ headerShown: false }} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={headerHeight}
+        keyboardVerticalOffset={0}
       >
         {loading ? (
           <View style={styles.center}>
@@ -440,7 +440,8 @@ export default function ChatScreen() {
                 <Text style={styles.emptyText}>Aucun message pour l&apos;instant. Dis bonjour !</Text>
               </View>
             }
-            contentContainerStyle={{ paddingVertical: 8, flexGrow: 1 }}
+            // Liste inversée : le bas du contenu est en haut de l'écran, sous les boutons flottants
+            contentContainerStyle={{ paddingTop: 8, paddingBottom: headerH + 8, flexGrow: 1 }}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
           />
@@ -474,15 +475,16 @@ export default function ChatScreen() {
           </View>
         )}
 
+        {/* Zone de saisie (façon WhatsApp) : « + », champ, puis appareil photo ou envoyer */}
         <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           {!editing && (
             <Pressable
               onPress={() => setAttachOpen(true)}
-              style={styles.iconButton}
+              style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
               disabled={sending}
               accessibilityLabel="Joindre un fichier"
             >
-              <Ionicons name="add-circle-outline" size={26} color={Colors.muted} />
+              <Ionicons name="add" size={28} color={Colors.text} />
             </Pressable>
           )}
           <TextInput
@@ -495,22 +497,70 @@ export default function ChatScreen() {
             multiline
             maxLength={4000}
           />
-          <Pressable
-            onPress={send}
-            disabled={!text.trim() || sending}
-            style={[styles.send, (!text.trim() || sending) && { opacity: 0.45 }]}
-            accessibilityLabel="Envoyer"
-          >
-            {sending ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Ionicons name={editing ? 'checkmark' : 'send'} size={18} color="#fff" />
-            )}
-          </Pressable>
+          {!text.trim() && !editing && !sending ? (
+            <Pressable
+              onPress={() => onAttach('camera')}
+              style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
+              accessibilityLabel="Prendre une photo"
+            >
+              <Ionicons name="camera-outline" size={24} color={Colors.text} />
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={send}
+              disabled={!text.trim() || sending}
+              style={[styles.send, (!text.trim() || sending) && { opacity: 0.45 }]}
+              accessibilityLabel="Envoyer"
+            >
+              {sending ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
+              )}
+            </Pressable>
+          )}
         </View>
       </KeyboardAvoidingView>
 
-      <AttachSheet visible={attachOpen} onClose={() => setAttachOpen(false)} onChoose={onAttach} />
+      {/* En-tête flottant (façon WhatsApp) : bouton retour et pastille du contact */}
+      <View
+        style={[styles.floatingHeader, { paddingTop: insets.top + 6 }]}
+        pointerEvents="box-none"
+        onLayout={(e) => setHeaderH(e.nativeEvent.layout.height)}
+      >
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          style={({ pressed }) => [styles.pill, styles.backPill, pressed && styles.pillPressed]}
+          accessibilityLabel="Retour"
+          hitSlop={6}
+        >
+          <Ionicons name="chevron-back" size={24} color={Colors.primary} />
+        </Pressable>
+        <View style={[styles.pill, styles.titlePill]}>
+          {other ? (
+            <Avatar user={other} size={34} online={online} />
+          ) : !isChannel && conv ? (
+            <Avatar name={title} image={conv.image} size={34} />
+          ) : null}
+          <View style={{ flexShrink: 1 }}>
+            <Text style={styles.headerName} numberOfLines={1}>
+              {title}
+            </Text>
+            {!!subtitle && (
+              <Text style={[styles.headerSub, (typingLabel || online) && { color: Colors.primary }]} numberOfLines={1}>
+                {subtitle}
+              </Text>
+            )}
+          </View>
+        </View>
+      </View>
+
+      <AttachSheet
+        visible={attachOpen}
+        onClose={() => setAttachOpen(false)}
+        onChoose={onAttach}
+        onPickRecent={onPickRecent}
+      />
 
       <MessageActions
         message={selected}
@@ -537,7 +587,40 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   emptyText: { color: Colors.muted, fontSize: 15, textAlign: 'center' },
-  headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 260 },
+  floatingHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingBottom: 6,
+  },
+  pill: {
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(251, 250, 247, 0.94)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+    shadowColor: '#2B2A27',
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+  pillPressed: { backgroundColor: Colors.hover },
+  backPill: { width: 48, alignItems: 'center', justifyContent: 'center' },
+  titlePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingLeft: 7,
+    paddingRight: 16,
+    flexShrink: 1,
+    maxWidth: 280,
+  },
   headerName: { fontSize: 16, fontWeight: '700', color: Colors.text },
   headerSub: { fontSize: 12, color: Colors.muted },
   day: { alignItems: 'center', marginVertical: 10 },
@@ -566,30 +649,40 @@ const styles = StyleSheet.create({
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 6,
-    paddingHorizontal: 8,
+    gap: 8,
+    paddingHorizontal: 10,
     paddingTop: 8,
-    backgroundColor: Colors.surface,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
+    backgroundColor: Colors.bg,
   },
-  iconButton: { width: 40, height: 42, alignItems: 'center', justifyContent: 'center' },
+  roundButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: Colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundPressed: { backgroundColor: Colors.hover },
   input: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 46,
     maxHeight: 120,
-    backgroundColor: Colors.bg,
-    borderRadius: Radius.xl,
+    backgroundColor: Colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+    borderRadius: 23,
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingTop: 12,
+    paddingBottom: 12,
     fontSize: 16,
     color: Colors.text,
   },
   send: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',

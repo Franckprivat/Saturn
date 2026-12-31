@@ -26,8 +26,8 @@ interface Option {
 }
 
 const OPTIONS: Option[] = [
-  { key: 'document', label: 'Document', hint: 'PDF, texte, audio', Icon: FileIcon, color: 'var(--sat-text)', accept: DOCUMENT_ACCEPT },
-  { key: 'media', label: 'Photos et vidéos', hint: 'Depuis la galerie', Icon: ImageIcon, color: 'var(--sat-accent)', accept: MEDIA_ACCEPT },
+  { key: 'media', label: 'Photos', hint: 'Photos et vidéos de la galerie', Icon: ImageIcon, color: 'var(--sat-accent)', accept: MEDIA_ACCEPT },
+  { key: 'document', label: 'Document', hint: 'PDF, texte ou audio', Icon: FileIcon, color: 'var(--sat-accent2)', accept: DOCUMENT_ACCEPT },
 ];
 
 /**
@@ -86,7 +86,7 @@ export function AttachMenu({ disabled, onFile }: Props) {
         className={`sat-attach-menu absolute bottom-full left-0 mb-3 z-40 ${open ? 'is-open' : ''}`}
       >
         <div
-          className="flex flex-col gap-1 p-1.5 rounded-2xl min-w-[220px]"
+          className="flex gap-1 p-3 rounded-3xl"
           style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)', boxShadow: '0 12px 32px rgba(43, 42, 39, 0.14)' }}
         >
           {OPTIONS.map((opt, i) => (
@@ -96,18 +96,17 @@ export function AttachMenu({ disabled, onFile }: Props) {
               role="menuitem"
               tabIndex={open ? 0 : -1}
               onClick={() => choose(opt)}
-              className="sat-attach-item flex items-center gap-3 px-2.5 py-2 rounded-xl text-left transition-colors hover:bg-[var(--sat-hover)]"
-              // Les options apparaissent l'une après l'autre, la plus proche du bouton en dernier
-              style={{ '--sat-delay': `${(OPTIONS.length - 1 - i) * 45}ms` } as CSSProperties}
+              title={opt.hint}
+              className="sat-attach-item group flex flex-col items-center gap-1.5 w-24 py-1 rounded-2xl"
+              // Les options apparaissent l'une après l'autre, de gauche à droite
+              style={{ '--sat-delay': `${i * 50}ms` } as CSSProperties}
             >
-              <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-white"
-                style={{ background: opt.color }}>
-                <opt.Icon size={19} />
+              {/* Pastille arrondie avec l'icône en couleur (façon WhatsApp) */}
+              <span className="w-[68px] h-[46px] rounded-full flex items-center justify-center transition-colors group-hover:bg-[var(--sat-active)]"
+                style={{ background: 'var(--sat-hover)', color: opt.color }}>
+                <opt.Icon size={24} />
               </span>
-              <span className="flex flex-col min-w-0">
-                <span className="text-sm font-semibold" style={{ color: 'var(--sat-text)' }}>{opt.label}</span>
-                <span className="text-xs" style={{ color: 'var(--sat-faint)' }}>{opt.hint}</span>
-              </span>
+              <span className="text-[13px] font-medium" style={{ color: 'var(--sat-text)' }}>{opt.label}</span>
             </button>
           ))}
         </div>
