@@ -18,7 +18,7 @@ export function Spinner({ size = 24, className = '' }: SpinnerProps) {
   );
 }
 
-/** Écran de chargement plein — badge Saturn (anneau qui tourne + halo + respiration) */
+/** Écran de chargement plein — logo Saturn entouré d'un anneau qui tourne */
 export function PageLoader({ label = 'Chargement...' }: { label?: string }) {
   return (
     <div
@@ -26,13 +26,12 @@ export function PageLoader({ label = 'Chargement...' }: { label?: string }) {
       style={{ background: 'var(--sat-void)' }}
     >
       <div className="relative flex items-center justify-center" style={{ width: 160, height: 160 }}>
-        {/* Halo large qui respire */}
+        {/* Halo */}
         <span
           className="absolute rounded-full"
           style={{
             width: 160, height: 160,
             background: 'radial-gradient(circle, var(--sat-accent-glow), transparent 65%)',
-            animation: 'loader-breathe 1.8s ease-in-out infinite',
           }}
         />
         {/* Anneau qui tourne */}
@@ -44,7 +43,7 @@ export function PageLoader({ label = 'Chargement...' }: { label?: string }) {
             borderTopColor: 'var(--sat-accent)',
           }}
         />
-        {/* Logo avec respiration douce */}
+        {/* Logo */}
         <img
           src="/logo.png"
           alt="Saturn"
@@ -55,7 +54,6 @@ export function PageLoader({ label = 'Chargement...' }: { label?: string }) {
             objectFit: 'contain',
             display: 'block',
             filter: 'invert(var(--logo-invert, 0)) drop-shadow(0 0 12px var(--sat-accent-glow)) drop-shadow(0 0 24px var(--sat-accent-glow)) drop-shadow(0 4px 10px rgba(0,0,0,0.15))',
-            animation: 'loader-bob 1.8s ease-in-out infinite',
           }}
         />
       </div>

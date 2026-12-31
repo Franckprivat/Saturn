@@ -43,7 +43,7 @@ export const viewport: Viewport = {
 };
 
 // Anti-FOUC : applique le thème mémorisé avant le premier paint.
-// ⚠️ Les palettes ci-dessous doivent refléter store/themeStore.ts
+// Attention : les palettes ci-dessous doivent refléter store/themeStore.ts
 const themeBootstrap = `(function(){try{
 var raw=localStorage.getItem('saturn-theme');
 var st=raw?(JSON.parse(raw).state||{}):{};var theme=st.theme||'amber';var accent=st.accent||'amber';

@@ -38,7 +38,7 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
     setLoading(true);
     try {
       const res = await api.post('/communities', { name: name.trim(), description: description.trim() || undefined, image: image || undefined });
-      toast('Communauté créée 🚀', 'success');
+      toast('Communauté créée', 'success');
       onCreated(res.data.id);
     } catch { toast('Erreur lors de la création', 'error'); }
     finally { setLoading(false); }
@@ -50,7 +50,7 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
     setLoading(true);
     try {
       const res = await api.post(`/communities/join/${t}`);
-      toast(`Tu as rejoint ${res.data.name} 🎉`, 'success');
+      toast(`Tu as rejoint ${res.data.name}`, 'success');
       onCreated(res.data.id);
     } catch { toast('Invitation invalide ou expirée', 'error'); }
     finally { setLoading(false); }
@@ -114,7 +114,6 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
           </div>
         ) : (
           <div className="p-5 space-y-4">
-            <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl" style={{ background: 'var(--sat-hover)' }}>🔗</div>
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--sat-muted)' }}>Lien ou code d&apos;invitation</label>
               <input autoFocus type="text" value={token} onChange={(e) => setToken(e.target.value)}

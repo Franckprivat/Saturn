@@ -37,17 +37,17 @@ type CastId = (typeof CAST)[number]['id'];
 type Line = [from: CastId | 'me', minutesAgo: number, text: string];
 
 const DM_LEA: Line[] = [
-  ['demo-lea', 180, 'Salut ! Tu as vu la nouvelle version de Saturn ? 🪐'],
+  ['demo-lea', 180, 'Salut ! Tu as vu la nouvelle version de Saturn ?'],
   ['me', 176, 'Oui, les communautés façon Discord sont top'],
   ['demo-lea', 175, 'Et les appels vidéo marchent direct dans le navigateur'],
-  ['me', 170, 'WebRTC + Socket.IO pour la signalisation 👌'],
+  ['me', 170, 'WebRTC + Socket.IO pour la signalisation'],
   ['demo-lea', 42, 'On se fait un appel cet aprem pour la démo ?'],
 ];
 
 const DM_KARIM: Line[] = [
   ['demo-karim', 1440, 'Hello, tu as pu regarder ma PR ?'],
   ['me', 1430, 'Oui, deux petits commentaires mais ça me va'],
-  ['demo-karim', 1425, 'Parfait, je corrige et je merge 🚀'],
+  ['demo-karim', 1425, 'Parfait, je corrige et je merge'],
   [
     'demo-karim',
     95,
@@ -56,19 +56,15 @@ const DM_KARIM: Line[] = [
 ];
 
 const GROUP: Line[] = [
-  ['demo-sofia', 300, 'Bienvenue dans le groupe ! 👋'],
+  ['demo-sofia', 300, 'Bienvenue dans le groupe !'],
   ['demo-karim', 290, 'Qui est dispo vendredi pour la rétro ?'],
-  ['demo-lea', 285, 'Moi ✋'],
+  ['demo-lea', 285, 'Moi'],
   ['me', 280, 'Moi aussi'],
-  [
-    'demo-sofia',
-    20,
-    "Je réserve une salle. Pensez à épingler l'ordre du jour 📌",
-  ],
+  ['demo-sofia', 20, "Je réserve une salle. Pensez à épingler l'ordre du jour"],
 ];
 
 const COMMUNITY_GENERAL: Line[] = [
-  ['demo-sofia', 600, 'Bienvenue sur Dev & Café ☕ Présentez-vous ici !'],
+  ['demo-sofia', 600, 'Bienvenue sur Dev & Café. Présentez-vous ici !'],
   ['demo-karim', 590, 'Salut tout le monde, dev backend NestJS'],
   ['demo-lea', 585, 'Hello ! Plutôt front, React et Next.js'],
   ['demo-thomas', 60, "Quelqu'un a déjà testé Prisma 7 ?"],
@@ -80,7 +76,7 @@ const COMMUNITY_HELP: Line[] = [
     240,
     "Astuce : un lien d'invitation peut expirer ou avoir un nombre d'utilisations max",
   ],
-  ['demo-lea', 230, 'Pratique pour les communautés privées 👍'],
+  ['demo-lea', 230, 'Pratique pour les communautés privées'],
 ];
 
 /**
@@ -137,7 +133,7 @@ export class DemoService implements OnApplicationBootstrap {
       'demo-group',
       {
         type: 'GROUP',
-        name: 'Projet Saturn 🪐',
+        name: 'Projet Saturn',
         description: 'Le groupe de l’équipe',
         creatorId: 'demo-sofia',
       },
@@ -322,7 +318,7 @@ export class DemoService implements OnApplicationBootstrap {
       update: {},
       create: {
         id: communityId,
-        name: 'Dev & Café ☕',
+        name: 'Dev & Café',
         description: 'La communauté des devs qui carburent au café',
         ownerId: 'demo-sofia',
       },

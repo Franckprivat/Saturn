@@ -56,7 +56,7 @@ export function CreateGroupModal({ friends, onClose, onCreated }: CreateGroupMod
       const res = await api.post('/conversations/group', { name: name.trim(), memberIds: selected, image: image || undefined });
       // image est posée à la création via PATCH si nécessaire
       if (image) await api.patch(`/conversations/${res.data.id}`, { image }).catch(() => {});
-      toast('Groupe créé 🎉', 'success');
+      toast('Groupe créé', 'success');
       onCreated(res.data.id);
     } catch { toast('Erreur lors de la création', 'error'); }
     finally { setCreating(false); }

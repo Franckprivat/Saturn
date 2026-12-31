@@ -55,7 +55,7 @@ export default function LoginScreen() {
               <Image source={require('@/assets/images/logo.png')} style={styles.logo} tintColor={Colors.white} />
             </View>
             <Text style={styles.title}>Saturn</Text>
-            <Text style={styles.subtitle}>Content de te revoir 👋</Text>
+            <Text style={styles.subtitle}>Content de te revoir</Text>
           </View>
 
           <View style={styles.form}>
