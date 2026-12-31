@@ -10,7 +10,7 @@ import { api } from '@/lib/api';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { useThemeStore, ACCENTS } from '@/store/themeStore';
-import { profileUrl, qrColor, type ShareLink, type ShareQr } from '@/lib/profileShare';
+import { profileUrl, QR_INK, type ShareLink, type ShareQr } from '@/lib/profileShare';
 import { renderProfileCard } from '@/lib/profileCardImage';
 import { QrScanner } from './QrScanner';
 import { SendProfileModal } from './SendProfileModal';
@@ -37,8 +37,9 @@ function formatLeft(s: number) {
  */
 export function ShareProfilePanel({ user }: Props) {
   const accentKey = useThemeStore((s) => s.accent);
-  const palette = ACCENTS[accentKey] ?? ACCENTS.clay;
-  const fg = qrColor(palette.primary);
+  const palette = ACCENTS[accentKey] ?? ACCENTS.amber;
+  // QR code en gris anthracite : plus doux que la couleur d'accent, et toujours bien lisible
+  const fg = QR_INK;
 
   const [link, setLink] = useState<ShareLink | null>(null);
   const [qr, setQr] = useState<ShareQr | null>(null);
@@ -133,7 +134,6 @@ export function ShareProfilePanel({ user }: Props) {
         avatarColor: user.avatarColor,
         link: url,
         accent: palette.primary,
-        accent2: palette.secondary,
         qr: cardQrRef.current,
       });
       const file = new File([blob], 'profil-saturn.png', { type: 'image/png' });
@@ -212,7 +212,7 @@ export function ShareProfilePanel({ user }: Props) {
           <button
             onClick={copy}
             disabled={!url}
-            className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--sat-accent)] hover:bg-[var(--sat-accent2)] text-white text-sm font-semibold transition disabled:opacity-50"
+            className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--sat-text)] hover:opacity-85 text-[var(--sat-surface)] text-sm font-semibold transition disabled:opacity-50"
           >
             {copied ? <Check size={16} /> : <Copy size={16} />}
             <span className="hidden sm:inline">{copied ? 'Copié' : 'Copier'}</span>

@@ -137,7 +137,7 @@ export default function ShareProfileScreen() {
         <Text style={styles.hint}>Fais scanner ce code pour qu’on t’ajoute en ami sur Saturn.</Text>
         <View style={styles.qrBox}>
           {qr ? (
-            <QrCode value={qr.url} size={232} color={Colors.primary} />
+            <QrCode value={qr.url} size={232} color={Colors.text} />
           ) : (
             <View style={styles.qrPlaceholder}>
               <ActivityIndicator color={Colors.primary} />
@@ -202,7 +202,7 @@ export default function ShareProfileScreen() {
               <Text style={styles.storyName} numberOfLines={1}>{name}</Text>
               {profile.bio ? <Text style={styles.storyBio} numberOfLines={2}>{profile.bio}</Text> : null}
               <View style={{ marginTop: 20 }}>
-                <QrCode value={link.url} size={260} color={Colors.primary} />
+                <QrCode value={link.url} size={260} color={Colors.text} />
               </View>
               <Text style={styles.storyCaption}>Scanne pour m’ajouter sur Saturn</Text>
             </View>
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     overflow: 'hidden',
   },
-  copyBtn: { backgroundColor: Colors.primary, borderRadius: Radius.md, padding: 11 },
+  copyBtn: { backgroundColor: Colors.text, borderRadius: Radius.md, padding: 11 },
   resetBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -293,16 +293,18 @@ const styles = StyleSheet.create({
   story: {
     width: 360,
     height: 640,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 28,
   },
-  storyBrand: { color: '#fff', fontSize: 28, fontWeight: '800', marginBottom: 56 },
+  storyBrand: { color: Colors.text, fontSize: 28, fontWeight: '800', marginBottom: 56 },
   storyCard: {
     width: '100%',
     backgroundColor: '#fff',
     borderRadius: 28,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
     alignItems: 'center',
     paddingTop: 70,
     paddingBottom: 26,
@@ -312,5 +314,5 @@ const styles = StyleSheet.create({
   storyName: { fontSize: 26, fontWeight: '800', color: Colors.text },
   storyBio: { fontSize: 14, color: Colors.muted, textAlign: 'center', marginTop: 6 },
   storyCaption: { fontSize: 14, fontWeight: '600', color: Colors.muted, marginTop: 16 },
-  storyLink: { color: 'rgba(255,255,255,0.92)', fontSize: 13, fontWeight: '600', marginTop: 22 },
+  storyLink: { color: Colors.muted, fontSize: 13, fontWeight: '600', marginTop: 22 },
 });

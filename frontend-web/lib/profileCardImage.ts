@@ -7,8 +7,8 @@ interface CardInput {
   /** Classe Tailwind du dégradé de l'avatar, ex. « from-[#2563EB] to-[#60A5FA] ». */
   avatarColor?: string | null;
   link: string;
+  /** Couleur d'accent, en petite touche seulement (filet sous le pseudo). */
   accent: string;
-  accent2: string;
   /** Canvas du QR code (lien permanent), déjà dessiné. */
   qr: HTMLCanvasElement;
 }
@@ -69,15 +69,15 @@ export async function renderProfileCard(input: CardInput): Promise<Blob> {
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
 
-  // Fond : dégradé aux couleurs de Saturn
+  // Fond : papier chaud de Saturn, doux
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, input.accent);
-  bg.addColorStop(1, input.accent2);
+  bg.addColorStop(0, '#F5F4EE');
+  bg.addColorStop(1, '#EAE7DC');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   // Marque
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = '#2B2A27';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.font = `700 72px ${font}`;
@@ -89,9 +89,9 @@ export async function renderProfileCard(input: CardInput): Promise<Blob> {
   // Hauteur de la carte : pseudo, bio (0 à 2 lignes), QR code et légende
   ctx.font = `500 40px ${font}`;
   const bioLines = input.bio ? wrap(ctx, input.bio, cw - 160, 2) : [];
-  const ch = 280 + bioLines.length * 54 + 40 + qs + 170;
+  const ch = 300 + bioLines.length * 54 + 40 + qs + 170;
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.18)';
+  ctx.shadowColor = 'rgba(60,52,40,0.12)';
   ctx.shadowBlur = 60;
   ctx.shadowOffsetY = 20;
   ctx.fillStyle = '#fff';
@@ -118,7 +118,7 @@ export async function renderProfileCard(input: CardInput): Promise<Blob> {
     const hex = input.avatarColor?.match(/#[0-9a-fA-F]{6}/g) ?? [];
     const g = ctx.createLinearGradient(ax - r, ay - r, ax + r, ay + r);
     g.addColorStop(0, hex[0] ?? input.accent);
-    g.addColorStop(1, hex[1] ?? input.accent2);
+    g.addColorStop(1, hex[1] ?? input.accent);
     ctx.fillStyle = g;
     ctx.fillRect(ax - r, ay - r, r * 2, r * 2);
     ctx.fillStyle = '#fff';
@@ -135,7 +135,10 @@ export async function renderProfileCard(input: CardInput): Promise<Blob> {
   ctx.font = `700 72px ${font}`;
   const name = wrap(ctx, input.name, cw - 120, 1)[0] ?? input.name;
   ctx.fillText(name, W / 2, cy + 210);
-  let y = cy + 280;
+  ctx.fillStyle = input.accent;
+  roundRect(ctx, W / 2 - 40, cy + 236, 80, 6, 3);
+  ctx.fill();
+  let y = cy + 300;
   ctx.fillStyle = '#6B655C';
   ctx.font = `500 40px ${font}`;
   for (const line of bioLines) {
@@ -160,7 +163,7 @@ export async function renderProfileCard(input: CardInput): Promise<Blob> {
   ctx.fillText('Scanne pour m’ajouter sur Saturn', W / 2, qy + qs + 100);
 
   // Lien en bas de l'image
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillStyle = '#6B655C';
   ctx.font = `600 36px ${font}`;
   ctx.fillText(input.link.replace(/^https?:\/\//, ''), W / 2, Math.min(H - 120, cy + ch + 110));
 

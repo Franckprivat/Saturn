@@ -40,29 +40,8 @@ export function profileUrl(token: string) {
   return `${window.location.origin}/u/${token}`;
 }
 
-function luminance(hex: string) {
-  const n = parseInt(hex.replace('#', ''), 16);
-  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
-}
-
-/**
- * Couleur du QR code : la couleur d'accent de Saturn, assombrie si elle est trop
- * claire pour qu'un téléphone lise le code sur fond blanc (contraste ≥ 4:1).
- */
-export function qrColor(hex: string) {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) return '#1F1E1D';
-  let [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  for (let i = 0; i < 10; i++) {
-    const cur = `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
-    if (1.05 / (luminance(cur) + 0.05) >= 4) return cur;
-    [r, g, b] = [r, g, b].map((c) => Math.round(c * 0.85));
-  }
-  return '#1F1E1D';
-}
+/** Couleur du QR code : gris anthracite, discret et lisible par tous les téléphones. */
+export const QR_INK = '#2B2A27';
 
 export function displayName(u: { nickname?: string | null; name?: string | null; email?: string | null }) {
   return u.nickname?.trim() || u.name?.trim() || u.email?.split('@')[0] || 'Moi';
