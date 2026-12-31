@@ -104,7 +104,8 @@ function TabBadge({ count }: { count?: number }) {
   );
 }
 
-// Onglet de la barre du bas (téléphone)
+// Onglet de la barre du bas (téléphone) : largeur selon le libellé (flex-basis auto),
+// pour que « Communautés » tienne entier jusqu'à 320 px
 function MobileTab({ href, label, active, badge, children }: {
   href: string; label: string; active: boolean; badge?: number; children: React.ReactNode;
 }) {
@@ -112,14 +113,14 @@ function MobileTab({ href, label, active, badge, children }: {
     <Link
       href={href}
       aria-label={label}
-      className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold min-w-0"
+      className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
       style={{ color: active ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
     >
       <span className="relative">
         {children}
         <TabBadge count={badge} />
       </span>
-      <span className="truncate max-w-full">{label}</span>
+      <span>{label}</span>
     </Link>
   );
 }
@@ -309,11 +310,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <MobileTab href="/calls" label="Appels" active={pathname.startsWith('/calls')} badge={missedCallsBadge}>
             <PhoneIcon size={22} />
           </MobileTab>
-          <div ref={notifRefMobile} className="flex-1 flex">
+          <div ref={notifRefMobile} className="flex-[1_1_auto] flex">
             <button
               onClick={() => setNotifOpen((v) => !v)}
               aria-label="Activité"
-              className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold"
+              className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
               style={{ color: notifOpen ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
             >
               <span className="relative">
@@ -327,7 +328,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/profile"
             aria-label="Profil"
-            className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold"
+            className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
             style={{ color: pathname.startsWith('/profile') ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
           >
             <span
