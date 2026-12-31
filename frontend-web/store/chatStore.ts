@@ -28,7 +28,7 @@ export interface ChatMessage {
   fileType?: string | null;
   isWhisper?: boolean;
   whisperTo?: string[];
-  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE';
+  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE' | 'PROFILE';
   metadata?: Record<string, unknown> | null;
   deletedAt?: string | null;
   replyToId?: string | null;

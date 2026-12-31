@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 // Pages accessibles sans être connecté
 const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
 
-// Pages légales (conditions, confidentialité, cookies)
-const PUBLIC_PREFIXES = ['/legal/'];
+// Pages légales (conditions, confidentialité, cookies) et profils partagés (lien ou QR code)
+const PUBLIC_PREFIXES = ['/legal/', '/u/'];
 
 // Liens d'invitation : on garde la destination après connexion
 const INVITE_PREFIXES = ['/join/', '/communities/join/'];

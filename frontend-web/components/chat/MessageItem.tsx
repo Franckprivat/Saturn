@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ChatMessage, Conversation, MessageReaction } from '@/store/chatStore';
+import { ProfileCard } from '@/components/chat/ProfileCard';
 import { Avatar } from '@/components/Avatar';
 import { FilePreview } from '@/components/media/FilePreview';
 import { EditIcon, EyeOffIcon, ReadReceipt, ReplyIcon, SmileyIcon, TrashIcon } from '@/components/Icons';
@@ -132,6 +133,8 @@ return (
           </div>
         ) : msg.type === 'INVITE' || msg.metadata?.communityName ? (
           <CommunityInviteCard msg={msg} />
+        ) : msg.type === 'PROFILE' ? (
+          <ProfileCard msg={msg} mine={isMe} />
         ) : msg.fileUrl ? (
           <div className={cx('flex flex-col gap-1', isMe ? 'items-end' : 'items-start')}>
             <FilePreview url={msg.fileUrl} name={msg.fileName} type={msg.fileType} mine={isMe} />
@@ -196,7 +199,7 @@ return (
               style={{ color: 'var(--sat-muted)' }} title="Répondre">
               <ReplyIcon size={13} strokeWidth={2.25} />
             </button>
-            {isMe && !msg.fileUrl && msg.type !== 'INVITE' && (
+            {isMe && !msg.fileUrl && msg.type !== 'INVITE' && msg.type !== 'PROFILE' && (
               <button onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }}
                 className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
                 style={{ color: 'var(--sat-muted)' }} title="Modifier">

@@ -12,6 +12,7 @@ import { UsersModule } from './users/users.module';
 import { ConversationsModule } from './conversations/conversations.module';
 import { MessagesModule } from './messages/messages.module';
 import { FriendsModule } from './friends/friends.module';
+import { ProfileShareModule } from './profile-share/profile-share.module';
 import { ChatModule } from './chat/chat.module';
 import { UploadModule } from './upload/upload.module';
 import { CommunitiesModule } from './communities/communities.module';
@@ -55,6 +56,7 @@ import { SessionGuard } from './auth/session.guard';
     AuthModule,
     UsersModule,
     FriendsModule,
+    ProfileShareModule,
     ConversationsModule,
     MessagesModule,
     ChatModule,
