@@ -1,25 +1,38 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Link, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Colors, Radius } from '@/constants/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-/** Ligne de la carte « Paramètres » du profil, qui ouvre une page. */
-export function SettingsRow({ href, icon, label, last }: { href: Href; icon: IconName; label: string; last?: boolean }) {
-  return (
-    <Link href={href} asChild>
-      <Pressable
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.row, !last && styles.rowBorder, pressed && { backgroundColor: Colors.hover }]}
-      >
-        <Ionicons name={icon} size={20} color={Colors.muted} />
-        <Text style={styles.rowLabel}>{label}</Text>
-        <Ionicons name="chevron-forward" size={16} color={Colors.faint} />
-      </Pressable>
-    </Link>
+type RowProps = {
+  icon: IconName;
+  label: string;
+  /** Valeur grise à droite (ex. « 2 appareils ») */
+  value?: string;
+  last?: boolean;
+  danger?: boolean;
+} & ({ href: Href; onPress?: never } | { onPress: () => void; href?: never });
+
+/** Ligne d'un groupe arrondi : icône, libellé, valeur et chevron. */
+export function SettingsRow({ href, onPress, icon, label, value, last, danger }: RowProps) {
+  // Pas de <Link asChild> : il ignore les styles « pressed » sur la version web
+  const row = (
+    <Pressable
+      accessibilityRole="button"
+      onPress={href ? () => router.push(href) : onPress}
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.hover }]}
+    >
+      <Ionicons name={icon} size={22} color={danger ? Colors.error : Colors.text} />
+      <View style={[styles.rowBody, !last && styles.rowBorder]}>
+        <Text style={[styles.rowLabel, danger && { color: Colors.error }]}>{label}</Text>
+        {value ? <Text style={styles.rowValue}>{value}</Text> : null}
+        {!danger && <Ionicons name="chevron-forward" size={18} color={Colors.faint} />}
+      </View>
+    </Pressable>
   );
+  return row;
 }
 
 export function SettingsCard({ children }: { children: ReactNode }) {
@@ -56,14 +69,16 @@ export function Bullet({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
     overflow: 'hidden',
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 18 },
+  rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 16, paddingRight: 16 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
-  rowLabel: { flex: 1, fontSize: 16, color: Colors.text },
+  rowLabel: { flex: 1, fontSize: 17, color: Colors.text },
+  rowValue: { fontSize: 15, color: Colors.faint },
   page: { padding: 20, gap: 20, paddingBottom: 40 },
   section: { gap: 8 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.text },
