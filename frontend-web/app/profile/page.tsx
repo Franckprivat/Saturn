@@ -12,6 +12,7 @@ import type { ChatUser } from '@/store/chatStore';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { PushToggle } from '@/components/PushToggle';
+import { WallpaperPicker } from '@/components/WallpaperPicker';
 import { disablePush } from '@/lib/push';
 
 type Tab = 'profil' | 'liens' | 'parametres';
@@ -105,6 +106,7 @@ export default function ProfilePage() {
   const [diceSeeds, setDiceSeeds] = useState<string[]>(() => makeSeeds());
 
   // Social links
+  const [chatWallpaper, setChatWallpaper] = useState<string | null>(null);
   const [socialLinks, setSocialLinks] = useState<Record<string, string>>({});
 
   // Paramètres — création de groupe
@@ -130,6 +132,7 @@ export default function ProfilePage() {
         setAvatarColor(u.avatarColor || AVATAR_COLORS[0]);
         setImage(u.image || null);
         setSocialLinks((u.socialLinks as Record<string, string>) || {});
+        setChatWallpaper(u.chatWallpaper ?? null);
       }).catch(() => {
         setUser(data.user);
       });
@@ -582,6 +585,10 @@ export default function ProfilePage() {
                       />
                     ))}
                   </div>
+                </div>
+                <div>
+                  <p className="text-xs text-[var(--sat-muted)] mb-2">Fond d&apos;écran des discussions</p>
+                  <WallpaperPicker value={chatWallpaper} onChange={setChatWallpaper} />
                 </div>
               </div>
             </div>

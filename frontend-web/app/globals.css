@@ -172,3 +172,32 @@ h1 { font-weight: 600; }
     .modal.modal-open > .modal-box { opacity: 0; scale: 0.95; }
   }
 }
+
+/* Accusé de lecture : au passage à « lu », la pastille apparaît en rebondissant
+   légèrement, puis la coche se dessine. */
+@media (prefers-reduced-motion: no-preference) {
+  .sat-receipt-read .sat-receipt-ring {
+    transform-origin: center;
+    animation: sat-receipt-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .sat-receipt-read .sat-receipt-check {
+    stroke-dasharray: 1;
+    animation: sat-receipt-draw 260ms ease-out 180ms both;
+  }
+  .sat-receipt-delivered .sat-receipt-ring {
+    transform-origin: center;
+    animation: sat-receipt-fade 200ms ease-out both;
+  }
+}
+@keyframes sat-receipt-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes sat-receipt-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sat-receipt-fade {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}

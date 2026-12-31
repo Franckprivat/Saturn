@@ -376,8 +376,6 @@ function ChatPageContent() {
                   getTitle={getTitle}
                   isOnline={isOnline}
                   lastSeenById={lastSeenById}
-                  wallpaper={wallpaper}
-                  setWallpaper={setWallpaper}
                   openGroupPanel={openGroupPanel}
                   onToggleContact={() => setShowContactPanel((v) => !v)}
                 />

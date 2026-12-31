@@ -5,8 +5,7 @@ import { formatLastSeen } from '@/store/presenceStore';
 import { useCallStore } from '@/store/callStore';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { PhoneIcon, VideoIcon } from '@/components/Icons';
-import { WallpaperPicker } from '@/components/WallpaperPicker';
+import { PhoneIcon, UsersIcon, VideoIcon } from '@/components/Icons';
 
 interface Props {
   currentConv: Conversation;
@@ -14,16 +13,14 @@ interface Props {
   getTitle: (conv: Conversation) => string;
   isOnline: (userId: string) => boolean;
   lastSeenById: Record<string, string | null | undefined>;
-  wallpaper: string | null;
-  setWallpaper: (value: string | null) => void;
   openGroupPanel: () => void;
   onToggleContact: () => void;
 }
 
-// En-tête de la conversation ouverte : avatar, statut, fond d'écran, appels
+// En-tête de la conversation ouverte : avatar, statut, appels
 export function ChatHeader({
   currentConv, getOtherUser, getTitle, isOnline, lastSeenById,
-  wallpaper, setWallpaper, openGroupPanel, onToggleContact,
+  openGroupPanel, onToggleContact,
 }: Props) {
   const startCall = useCallStore((s) => s.startCall);
           const otherUser = getOtherUser(currentConv);
@@ -64,7 +61,6 @@ export function ChatHeader({
 
           {/* Actions header */}
           <div className="flex items-center gap-0.5">
-            <WallpaperPicker value={wallpaper} onChange={setWallpaper} />
             {currentConv.type === 'DM' && (() => {
               const peerName = getTitle(currentConv);
               const peerImage = otherUser?.image ?? undefined;
@@ -97,10 +93,7 @@ export function ChatHeader({
                 style={{ color: 'var(--sat-muted)' }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
                 onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
+                <UsersIcon size={18} />
               </button>
             )}
           </div>
