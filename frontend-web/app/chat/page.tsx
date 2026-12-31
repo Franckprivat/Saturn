@@ -12,6 +12,7 @@ import { PageLoader } from '@/components/Spinner';
 import { MessagesSkeleton } from '@/components/Skeletons';
 import { wallpaperStyle } from '@/lib/wallpapers';
 import { ContactPanel } from '@/components/ContactPanel';
+import { SidePanelFrame } from '@/components/SidePanelFrame';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
 import { getConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
 import { getHiddenMessageIds, hideMessageForMe } from '@/lib/hiddenMessages';
@@ -476,6 +477,7 @@ function ChatPageContent() {
         const other = getOtherUser(currentConv);
         if (!other) return null;
         return (
+          <SidePanelFrame onClose={() => setShowContactPanel(false)}>
           <ContactPanel
             conversationId={currentConv.id}
             currentUserId={currentUser.id}
@@ -486,11 +488,13 @@ function ChatPageContent() {
             onPrefsChange={setConvPrefsState}
             onClose={() => setShowContactPanel(false)}
           />
+          </SidePanelFrame>
         );
       })()}
 
       {/* ── Panel groupe ── */}
       {showGroupPanel && groupDetail && currentConv && (
+        <SidePanelFrame onClose={() => setShowGroupPanel(false)}>
         <GroupPanel
           conversationId={currentConv.id}
           name={groupDetail.name || ''}
@@ -504,6 +508,7 @@ function ChatPageContent() {
           onClose={() => setShowGroupPanel(false)}
           onUpdated={refreshGroupDetail}
         />
+        </SidePanelFrame>
       )}
     </div>
   );
