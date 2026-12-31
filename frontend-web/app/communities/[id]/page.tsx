@@ -26,6 +26,15 @@ import { MobileBackButton } from '@/components/MobileBackButton';
 import { cx } from '@/components/chat/utils';
 import { useHideMobileNav } from '@/store/mobileNavStore';
 import { IconSwap } from '@/components/IconSwap';
+import { SidePanelFrame } from '@/components/SidePanelFrame';
+import {
+  Check, ChevronDown, FolderPlus, Hash, HeadphoneOff, Headphones, LogOut, MessageCircle, Plus,
+  Settings, ShieldCheck, Trash2, UserMinus, UserPlus, Users, Ban, X,
+} from 'lucide-react';
+import { ConfirmDialog, PromptDialog } from '@/components/communities/CommunityUI';
+
+type ConfirmState = { title: string; text?: string; label: string; danger?: boolean; run: () => Promise<void> | void };
+type PromptState = { title: string; label?: string; placeholder?: string; confirmLabel: string; required?: boolean; run: (v: string) => Promise<void> | void };
 
 type MemberUser = CommunityMemberEntry['user'];
 
@@ -48,9 +57,9 @@ export default function CommunityPage() {
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const loading = loadedId !== communityId;
   const [currentChannel, setCurrentChannel] = useState<Channel | null>(null);
-  // Liste des membres ouverte d'office sur ordinateur, fermée sur téléphone
+  // Liste des membres ouverte d'office sur grand écran, fermée sur téléphone et tablette
   const [showMembers, setShowMembers] = useState(
-    () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches,
+    () => typeof window === 'undefined' || window.matchMedia('(min-width: 1280px)').matches,
   );
   // Téléphone : liste des salons, ou salon ouvert en plein écran
   // (lié à la communauté : changer de communauté ramène à la liste des salons)
@@ -67,6 +76,9 @@ export default function CommunityPage() {
   const [showInvite, setShowInvite] = useState(false);
   const [showManage, setShowManage] = useState(false);
   const [friends, setFriends] = useState<ChatUser[]>([]);
+  // Fenêtres de confirmation et de saisie (à la place de window.confirm / window.prompt)
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
+  const [promptState, setPromptState] = useState<PromptState | null>(null);
 
   const voice = useVoiceChannel(socket);
 
@@ -141,7 +153,14 @@ export default function CommunityPage() {
 
   const openInvite = () => { setSettingsOpen(false); setShowInvite(true); };
 
-  const leaveCommunity = async () => {
+  const leaveCommunity = () => setConfirmState({
+    title: 'Quitter la communauté ?',
+    text: `Tu ne verras plus les salons de « ${detail?.name ?? ''} ». Tu pourras revenir avec une invitation.`,
+    label: 'Quitter',
+    danger: true,
+    run: doLeave,
+  });
+  const doLeave = async () => {
     try {
       await api.post(`/communities/${communityId}/leave`);
       router.push('/communities');
@@ -150,7 +169,14 @@ export default function CommunityPage() {
     }
   };
 
-  const deleteCommunity = async () => {
+  const deleteCommunity = () => setConfirmState({
+    title: 'Supprimer la communauté ?',
+    text: `« ${detail?.name ?? ''} », ses salons et tous leurs messages seront supprimés pour tout le monde. C'est définitif.`,
+    label: 'Supprimer',
+    danger: true,
+    run: doDelete,
+  });
+  const doDelete = async () => {
     try {
       await api.delete(`/communities/${communityId}`);
       router.push('/communities');
@@ -166,35 +192,74 @@ export default function CommunityPage() {
     setAddChannel(null);
   };
 
-  const addCategory = async () => {
-    const name = window.prompt('Nom de la catégorie');
-    if (!name?.trim()) return;
-    await api.post(`/communities/${communityId}/categories`, { name: name.trim() }).then((r) => setDetail(r.data))
-      .catch((err) => toast(apiErrorMessage(err, 'Création de la catégorie impossible'), 'error'));
-  };
+  const addCategory = () => setPromptState({
+    title: 'Nouvelle catégorie',
+    label: 'Nom de la catégorie',
+    placeholder: 'Ex. Projets',
+    confirmLabel: 'Créer',
+    run: async (name) => {
+      await api.post(`/communities/${communityId}/categories`, { name }).then((r) => setDetail(r.data))
+        .catch((err) => toast(apiErrorMessage(err, 'Création de la catégorie impossible'), 'error'));
+      setPromptState(null);
+    },
+  });
 
-  const deleteChannel = async (ch: Channel) => {
-    if (!confirm(`Supprimer le salon « ${ch.name} » ?`)) return;
-    await api.delete(`/communities/${communityId}/channels/${ch.id}`).then((r) => setDetail(r.data))
-      .catch((err) => toast(apiErrorMessage(err, 'Suppression du salon impossible'), 'error'));
-  };
+  const deleteChannel = (ch: Channel) => setConfirmState({
+    title: `Supprimer « ${ch.name} » ?`,
+    text: ch.type === 'TEXT' ? 'Le salon et tous ses messages seront supprimés pour tout le monde.' : 'Le salon vocal sera supprimé pour tout le monde.',
+    label: 'Supprimer',
+    danger: true,
+    run: async () => {
+      await api.delete(`/communities/${communityId}/channels/${ch.id}`).then((r) => setDetail(r.data))
+        .catch((err) => toast(apiErrorMessage(err, 'Suppression du salon impossible'), 'error'));
+      if (currentChannel?.id === ch.id) setCurrentChannel(null);
+      setConfirmState(null);
+    },
+  });
 
   const setMemberRole = async (userId: string, role: CommunityRole) => {
     await api.patch(`/communities/${communityId}/members/${userId}/role`, { role }).then((r) => setDetail(r.data)).catch(() => toast('Action refusée', 'error'));
     setMemberMenu(null);
   };
-  const kickMember = async (userId: string) => {
-    if (!confirm('Exclure ce membre ? Il pourra revenir via une invitation.')) return;
-    await api.delete(`/communities/${communityId}/members/${userId}`).then(loadDetail).catch(() => toast('Action refusée', 'error'));
+  const kickMember = (userId: string) => {
     setMemberMenu(null);
+    setConfirmState({
+      title: `Exclure ${dn(userById[userId])} ?`,
+      text: 'Ce membre quitte la communauté. Il pourra revenir avec une nouvelle invitation.',
+      label: 'Exclure',
+      danger: true,
+      run: async () => {
+        await api.delete(`/communities/${communityId}/members/${userId}`).then(loadDetail).catch(() => toast('Action refusée', 'error'));
+        setConfirmState(null);
+      },
+    });
   };
 
-  const banMember = async (userId: string) => {
-    const reason = window.prompt('Bannir ce membre ? Il ne pourra plus rejoindre, même avec un lien.\nRaison (optionnelle) :');
-    if (reason === null) return;
-    await api.post(`/communities/${communityId}/bans`, { userId, reason: reason || undefined })
-      .then(loadDetail).catch(() => toast('Action refusée', 'error'));
+  const banMember = (userId: string) => {
     setMemberMenu(null);
+    setPromptState({
+      title: `Bannir ${dn(userById[userId])} ?`,
+      label: 'Raison (facultative)',
+      placeholder: 'Visible dans le journal de la communauté',
+      confirmLabel: 'Bannir',
+      required: false,
+      run: async (reason) => {
+        await api.post(`/communities/${communityId}/bans`, { userId, reason: reason || undefined })
+          .then(loadDetail).catch(() => toast('Action refusée', 'error'));
+        setPromptState(null);
+      },
+    });
+  };
+
+  /** Ouvre (ou crée) la conversation privée avec un membre. */
+  const messageMember = async (userId: string) => {
+    setMemberMenu(null);
+    try {
+      const res = await api.post('/conversations/dm', { userId });
+      router.push(`/chat?conversationId=${res.data.id}`);
+    } catch (err) {
+      toast(apiErrorMessage(err, 'Impossible d\'ouvrir la conversation'), 'error');
+    }
   };
 
   if (loading) return <PageLoader label="Chargement de la communauté..." />;
@@ -223,7 +288,7 @@ export default function CommunityPage() {
         })}
         <button onClick={() => setShowCreate(true)} title="Ajouter une communauté"
           className="w-11 h-11 rounded-full flex items-center justify-center text-xl flex-shrink-0 transition"
-          style={{ background: 'var(--sat-hover)', color: 'var(--sat-accent)' }}>+</button>
+          style={{ background: 'var(--sat-hover)', color: 'var(--sat-accent)' }}><Plus size={20} /></button>
       </div>
 
       {/* ── Sidebar salons ── */}
@@ -236,29 +301,32 @@ export default function CommunityPage() {
             onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-hover)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
             <span className="font-bold text-[15px] truncate" style={{ color: 'var(--sat-text)' }}>{detail.name}</span>
-            <span className="text-xs" style={{ color: 'var(--sat-muted)' }}>{settingsOpen ? '▲' : '▼'}</span>
+            <ChevronDown size={18} className="transition-transform flex-shrink-0" style={{ color: 'var(--sat-muted)', transform: settingsOpen ? 'rotate(180deg)' : 'none' }} />
           </button>
           {settingsOpen && (
-            <div className="absolute top-12 left-2 right-2 z-30 rounded-xl py-1.5 shadow-xl"
-              style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-              <button onClick={openInvite} className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition hover:bg-[var(--sat-hover)]" style={{ color: 'var(--sat-accent)' }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-hover)')} onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
-                Inviter des gens
-              </button>
-              {canManage(myRole) && (
-                <button onClick={() => { setSettingsOpen(false); setShowManage(true); }}
-                  className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition"
-                  style={{ color: 'var(--sat-text)' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-hover)')} onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
-                  Gestion des invitations
-                </button>
-              )}
-              <button onClick={() => { setSettingsOpen(false); setShowSettings(true); }} className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition"
-                style={{ color: 'var(--sat-text)' }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-hover)')} onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
-                Paramètres
-              </button>
-            </div>
+            <>
+              <div className="fixed inset-0 z-20" onClick={() => setSettingsOpen(false)} />
+              <div className="absolute top-12 left-2 right-2 z-30 rounded-2xl py-1.5 shadow-xl"
+                style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
+                <MenuItem icon={UserPlus} label="Inviter des gens" accent onClick={openInvite} />
+                {canManage(myRole) && (
+                  <MenuItem icon={ShieldCheck} label="Invitations et demandes" onClick={() => { setSettingsOpen(false); setShowManage(true); }} />
+                )}
+                {canManage(myRole) && (
+                  <MenuItem icon={Plus} label="Créer un salon" onClick={() => { setSettingsOpen(false); setAddChannel({ categoryId: null }); }} />
+                )}
+                {canAdmin(myRole) && (
+                  <MenuItem icon={FolderPlus} label="Créer une catégorie" onClick={() => { setSettingsOpen(false); addCategory(); }} />
+                )}
+                <MenuItem icon={Settings} label={canAdmin(myRole) ? 'Paramètres' : 'À propos'} onClick={() => { setSettingsOpen(false); setShowSettings(true); }} />
+                {myRole !== 'OWNER' && (
+                  <>
+                    <div className="h-px my-1.5 mx-3" style={{ background: 'var(--sat-border)' }} />
+                    <MenuItem icon={LogOut} label="Quitter la communauté" danger onClick={() => { setSettingsOpen(false); leaveCommunity(); }} />
+                  </>
+                )}
+              </div>
+            </>
           )}
         </div>
 
@@ -270,7 +338,7 @@ export default function CommunityPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--sat-muted)' }}>{cat.name}</span>
                 {canManage(myRole) && (
                   <button onClick={() => setAddChannel({ categoryId: cat.id })} title="Ajouter un salon"
-                    className="text-sm md:opacity-0 md:group-hover:opacity-100 transition" style={{ color: 'var(--sat-muted)' }}>+</button>
+                    className="md:opacity-0 md:group-hover:opacity-100 transition" style={{ color: 'var(--sat-muted)' }}><Plus size={15} /></button>
                 )}
               </div>
               {cat.channels.map((ch) => (
@@ -292,8 +360,8 @@ export default function CommunityPage() {
           )}
 
           {canAdmin(myRole) && (
-            <button onClick={addCategory} className="w-full text-left px-2 py-1 text-[11px] font-bold uppercase tracking-wider transition hover:opacity-80" style={{ color: 'var(--sat-faint)' }}>
-              + Catégorie
+            <button onClick={addCategory} className="w-full flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold uppercase tracking-wider transition hover:opacity-80" style={{ color: 'var(--sat-faint)' }}>
+              <FolderPlus size={14} /> Catégorie
             </button>
           )}
         </div>
@@ -316,11 +384,7 @@ export default function CommunityPage() {
             <button onClick={voice.toggleDeafen} title={voice.deafened ? 'Réactiver le son' : 'Se rendre sourd'}
               className="w-8 h-8 rounded-lg flex items-center justify-center transition"
               style={{ background: voice.deafened ? 'rgba(239,68,68,0.12)' : 'var(--sat-hover)', color: voice.deafened ? '#EF4444' : 'var(--sat-text)' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
-                <path d="M21 16a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 16a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z" />
-                {voice.deafened && <line x1="2" y1="2" x2="22" y2="22" />}
-              </svg>
+              <IconSwap active={voice.deafened} on={<HeadphoneOff size={16} />} off={<Headphones size={16} />} />
             </button>
             <button onClick={voice.leave} title="Se déconnecter"
               className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.12)', color: '#EF4444' }}>
@@ -347,11 +411,12 @@ export default function CommunityPage() {
       <button onClick={() => setShowMembers((v) => !v)} title="Membres"
         className={cx('absolute top-2.5 md:top-1.5 right-3 z-20 w-9 h-9 rounded-lg items-center justify-center transition', mobileShowMain ? 'flex' : 'hidden md:flex')}
         style={{ background: showMembers ? 'var(--sat-active)' : 'var(--sat-hover)', color: 'var(--sat-text)' }}>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+        <Users size={17} />
       </button>
 
       {/* ── Membres ── */}
       {showMembers && (
+        <SidePanelFrame onClose={() => setShowMembers(false)}>
         <div className="fixed inset-0 z-30 md:static md:z-auto flex flex-col flex-shrink-0 overflow-y-auto w-full md:w-[220px]" style={{ background: 'var(--sat-panel)', borderLeft: '1px solid var(--sat-border)' }}>
           <div className="h-14 md:h-12 px-4 flex items-center justify-between gap-2 flex-shrink-0" style={{ borderBottom: '1px solid var(--sat-border)' }}>
             <MobileBackButton onClick={() => setShowMembers(false)} label="Fermer la liste des membres" />
@@ -362,7 +427,7 @@ export default function CommunityPage() {
                 style={{ color: 'var(--sat-muted)', background: 'var(--sat-hover)' }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'var(--sat-accent)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--sat-muted)'; e.currentTarget.style.background = 'var(--sat-hover)'; }}>
-                +
+                <UserPlus size={14} />
               </button>
             )}
           </div>
@@ -373,36 +438,48 @@ export default function CommunityPage() {
                   {ROLE_LABELS[role]} — {list.length}
                 </p>
                 {list.map((mem) => {
-                  const canActOn = canManage(myRole) && RANK[myRole] > RANK[mem.role] && mem.user.id !== currentUser?.id;
+                  const isMe = mem.user.id === currentUser?.id;
+                  const canActOn = canManage(myRole) && RANK[myRole] > RANK[mem.role] && !isMe;
+                  const open = memberMenu === mem.user.id;
                   return (
                     <div key={mem.id} className="relative">
-                      <button onClick={() => canActOn && setMemberMenu(memberMenu === mem.user.id ? null : mem.user.id)}
-                        className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg transition text-left"
-                        onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-hover)')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
+                      <button onClick={() => !isMe && setMemberMenu(open ? null : mem.user.id)}
+                        disabled={isMe}
+                        className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl transition text-left hover:bg-[var(--sat-hover)] disabled:hover:bg-transparent disabled:cursor-default"
+                        style={{ background: open ? 'var(--sat-hover)' : undefined }}>
                         <Avatar user={mem.user} size="xs" className="w-8 h-8" />
-                        <span className="flex-1 text-sm font-medium truncate" style={{ color: ROLE_COLORS[mem.role] }}>{dn(mem.user)}</span>
-                        {mem.role === 'OWNER' && <span className="text-[10px] font-semibold" style={{ color: 'var(--sat-faint)' }}>Propriétaire</span>}
+                        <span className="flex-1 min-w-0 text-sm font-medium truncate" style={{ color: 'var(--sat-text)' }}>
+                          {dn(mem.user)}{isMe && <span style={{ color: 'var(--sat-faint)' }}> (toi)</span>}
+                        </span>
                       </button>
-                      {memberMenu === mem.user.id && canActOn && (
-                        <div className="absolute right-2 top-10 z-30 rounded-xl py-1.5 shadow-xl w-44" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-                          {canAdmin(myRole) && (['ADMIN', 'MODERATOR', 'MEMBER'] as CommunityRole[]).map((r) => (
-                            <button key={r} onClick={() => setMemberRole(mem.user.id, r)}
-                              className="w-full text-left px-3 py-1.5 text-sm transition hover:bg-[var(--sat-hover)]"
-                              style={{ color: mem.role === r ? 'var(--sat-accent)' : 'var(--sat-text)' }}>
-                              {mem.role === r ? '✓ ' : ''}{ROLE_LABELS[r]}
-                            </button>
-                          ))}
-                          <div className="h-px my-1" style={{ background: 'var(--sat-border)' }} />
-                          <button onClick={() => kickMember(mem.user.id)} className="w-full text-left px-3 py-1.5 text-sm transition hover:bg-[var(--sat-hover)]" style={{ color: '#EF4444' }}>
-                            Exclure
-                          </button>
-                          {canAdmin(myRole) && (
-                            <button onClick={() => banMember(mem.user.id)} className="w-full text-left px-3 py-1.5 text-sm transition hover:bg-[var(--sat-hover)]" style={{ color: '#EF4444' }}>
-                              Bannir
-                            </button>
-                          )}
-                        </div>
+                      {open && !isMe && (
+                        <>
+                          <div className="fixed inset-0 z-20" onClick={() => setMemberMenu(null)} />
+                          <div className="absolute right-2 top-10 z-30 rounded-2xl py-1.5 shadow-xl w-52" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
+                            <MenuItem icon={MessageCircle} label="Envoyer un message" accent onClick={() => messageMember(mem.user.id)} />
+                            {canActOn && canAdmin(myRole) && (
+                              <>
+                                <div className="h-px my-1.5 mx-3" style={{ background: 'var(--sat-border)' }} />
+                                <p className="px-3 pt-0.5 pb-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--sat-faint)' }}>Rôle</p>
+                                {(['ADMIN', 'MODERATOR', 'MEMBER'] as CommunityRole[]).filter((r) => myRole === 'OWNER' || RANK[r] < RANK[myRole]).map((r) => (
+                                  <button key={r} onClick={() => setMemberRole(mem.user.id, r)}
+                                    className="w-full flex items-center gap-2.5 px-3 py-1.5 text-sm transition hover:bg-[var(--sat-hover)]"
+                                    style={{ color: mem.role === r ? 'var(--sat-accent)' : 'var(--sat-text)' }}>
+                                    <span className="w-4 flex justify-center">{mem.role === r && <Check size={15} strokeWidth={2.4} />}</span>
+                                    {ROLE_LABELS[r]}
+                                  </button>
+                                ))}
+                              </>
+                            )}
+                            {canActOn && (
+                              <>
+                                <div className="h-px my-1.5 mx-3" style={{ background: 'var(--sat-border)' }} />
+                                <MenuItem icon={UserMinus} label="Exclure" danger onClick={() => kickMember(mem.user.id)} />
+                                {canAdmin(myRole) && <MenuItem icon={Ban} label="Bannir" danger onClick={() => banMember(mem.user.id)} />}
+                              </>
+                            )}
+                          </div>
+                        </>
                       )}
                     </div>
                   );
@@ -411,6 +488,7 @@ export default function CommunityPage() {
             ))}
           </div>
         </div>
+        </SidePanelFrame>
       )}
 
       {/* Modale ajout salon */}
@@ -447,7 +525,30 @@ export default function CommunityPage() {
           onDelete={deleteCommunity}
         />
       )}
+      {confirmState && (
+        <ConfirmDialog title={confirmState.title} text={confirmState.text} confirmLabel={confirmState.label} danger={confirmState.danger}
+          onConfirm={confirmState.run} onClose={() => setConfirmState(null)} />
+      )}
+      {promptState && (
+        <PromptDialog title={promptState.title} label={promptState.label} placeholder={promptState.placeholder}
+          confirmLabel={promptState.confirmLabel} required={promptState.required}
+          onSubmit={promptState.run} onClose={() => setPromptState(null)} />
+      )}
     </div>
+  );
+}
+
+// ── Entrée de menu ──
+function MenuItem({ icon: Icon, label, onClick, accent, danger }: {
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; label: string; onClick: () => void; accent?: boolean; danger?: boolean;
+}) {
+  return (
+    <button onClick={onClick}
+      className="w-full text-left px-3 py-2 text-sm font-medium flex items-center gap-2.5 transition hover:bg-[var(--sat-hover)]"
+      style={{ color: danger ? '#EF4444' : accent ? 'var(--sat-accent)' : 'var(--sat-text)' }}>
+      <Icon size={17} strokeWidth={2} />
+      {label}
+    </button>
   );
 }
 
@@ -463,14 +564,14 @@ function ChannelRow({ ch, active, voiceUsers, userById, canManage, onSelect, onD
         style={{ background: active ? 'var(--sat-active)' : 'transparent', color: active ? 'var(--sat-text)' : 'var(--sat-muted)' }}
         onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'var(--sat-hover)'; }}
         onMouseLeave={(e) => { if (!active) e.currentTarget.style.background = 'transparent'; }}>
-        <span className="text-base flex-shrink-0" style={{ color: 'var(--sat-faint)' }}>
+        <span className="flex-shrink-0" style={{ color: 'var(--sat-faint)' }}>
           {ch.type === 'VOICE'
             ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
-            : '#'}
+            : <Hash size={16} />}
         </span>
         <span className="flex-1 text-sm font-medium truncate">{ch.name}</span>
         {canManage && (
-          <button aria-label="Supprimer le salon" onClick={(e) => { e.stopPropagation(); onDelete(); }} className="text-xs md:opacity-0 md:group-hover:opacity-100 transition" style={{ color: 'var(--sat-faint)' }}>✕</button>
+          <button aria-label="Supprimer le salon" title="Supprimer le salon" onClick={(e) => { e.stopPropagation(); onDelete(); }} className="md:opacity-0 md:group-hover:opacity-100 transition hover:text-[#EF4444]" style={{ color: 'var(--sat-faint)' }}><Trash2 size={14} /></button>
         )}
       </div>
       {/* Présence vocale */}
@@ -634,7 +735,7 @@ function CommunitySettingsModal({ detail, myRole, communityId, onClose, onUpdate
           ))}
           <div className="flex-1" />
           <button aria-label="Fermer" onClick={onClose} className="w-10 h-10 m-1 flex items-center justify-center rounded-lg transition"
-            style={{ color: 'var(--sat-faint)', background: 'var(--sat-hover)' }}>✕</button>
+            style={{ color: 'var(--sat-faint)', background: 'var(--sat-hover)' }}><X size={16} /></button>
         </div>
 
         <div className="p-5">
@@ -728,8 +829,8 @@ function AddChannelModal({ categoryId, onClose, onCreate }: {
           {(['TEXT', 'VOICE'] as const).map((t) => (
             <button key={t} onClick={() => setType(t)}
               className="flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2"
-              style={{ background: type === t ? 'rgba(37,99,235,0.1)' : 'var(--sat-hover)', border: `1.5px solid ${type === t ? 'var(--sat-accent)' : 'transparent'}`, color: type === t ? 'var(--sat-accent)' : 'var(--sat-muted)' }}>
-              {t === 'TEXT' ? <># Textuel</> : <><SpeakerIcon size={15} /> Vocal</>}
+              style={{ background: type === t ? 'var(--sat-accent-glow)' : 'var(--sat-hover)', border: `1.5px solid ${type === t ? 'var(--sat-accent)' : 'transparent'}`, color: type === t ? 'var(--sat-accent)' : 'var(--sat-muted)' }}>
+              {t === 'TEXT' ? <><Hash size={15} /> Textuel</> : <><SpeakerIcon size={15} /> Vocal</>}
             </button>
           ))}
         </div>

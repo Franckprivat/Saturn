@@ -10,6 +10,9 @@ import { displayName, formatTime } from '@/lib/format';
 import { makeConvTheme, useConvTheme } from '@/lib/conv-theme';
 import { mediaUrl } from '@/lib/media';
 import type { ChatMessage } from '@/lib/types';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { EmojiText, FluentEmoji } from '@/components/emoji/fluent-emoji';
+import { emojiOnlyCount } from '@/lib/emoji/fluent';
 
 interface Props {
   message: ChatMessage;
@@ -72,6 +75,8 @@ export const MessageBubble = memo(function MessageBubble({
   const file = !deleted && m.fileUrl && !image && !voice ? mediaUrl(m.fileUrl) : undefined;
   const reactions = groupReactions(m, myId);
   const fg = mine ? Colors.white : Colors.text;
+  // Un à trois émojis seuls : affichés en grand, sans bulle
+  const bigEmoji = !deleted && !m.fileUrl && !m.replyTo && emojiOnlyCount(m.content) > 0;
   const subtle = mine ? 'rgba(255,255,255,0.75)' : Colors.faint;
 
   return (
@@ -90,6 +95,7 @@ export const MessageBubble = memo(function MessageBubble({
               : styles.bubbleOther,
             m.isWhisper && styles.whisper,
             image && !m.content && { padding: 4 },
+            bigEmoji && styles.bubbleEmoji,
           ]}
         >
           {showSender && !mine && firstOfGroup && <Text style={[styles.sender, { color: theme.accent }]}>{displayName(m.sender)}</Text>}
@@ -125,9 +131,9 @@ export const MessageBubble = memo(function MessageBubble({
           {deleted ? (
             <Text style={[styles.text, styles.deleted, { color: subtle }]}>Message supprimé</Text>
           ) : m.content && !voice ? (
-            <Text style={[styles.text, { color: fg }, image && { paddingHorizontal: 6, paddingTop: 4 }]}>{m.content}</Text>
+            <EmojiText text={m.content} style={[styles.text, { color: fg }, image && { paddingHorizontal: 6, paddingTop: 4 }]} />
           ) : null}
-          <View style={[styles.footer, image && !m.content && styles.footerOnImage]}>
+          <View style={[styles.footer, image && !m.content && styles.footerOnImage, bigEmoji && mine && styles.footerOnEmoji]}>
             {m.editedAt && !deleted && <Text style={[styles.meta, { color: subtle }]}>modifié</Text>}
             <Text style={[styles.meta, { color: image && !m.content ? '#fff' : subtle }]}>{formatTime(m.createdAt)}</Text>
             {mine && !deleted && <Ticks message={m} myId={myId} />}
@@ -141,7 +147,10 @@ export const MessageBubble = memo(function MessageBubble({
                 onPress={() => onToggleReaction(m, emoji)}
                 style={[styles.reaction, reacted && { borderColor: theme.accent, backgroundColor: theme.soft }]}
               >
-                <Text style={{ fontSize: 13 }}>{emoji}</Text>
+                {/* Rebond quand la réaction arrive ou que son compte change */}
+                <Animated.View key={count} entering={ZoomIn.springify().damping(9)}>
+                  <FluentEmoji emoji={emoji} size={17} />
+                </Animated.View>
                 {count > 1 && <Text style={styles.reactionCount}>{count}</Text>}
               </Pressable>
             ))}
@@ -165,6 +174,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
+  bubbleEmoji: { backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 2 },
   whisper: { borderStyle: 'dashed', borderWidth: 1, borderColor: Colors.secondary },
   sender: { fontSize: 13, fontWeight: '700', color: Colors.primary, marginBottom: 2 },
   text: { fontSize: 16, lineHeight: 21 },
@@ -179,6 +189,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
+  // Heure et coches lisibles sous un grand émoji (pas de bulle derrière)
+  footerOnEmoji: { alignSelf: 'flex-end', backgroundColor: Colors.bubbleMine, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 },
   meta: { fontSize: 11 },
   reply: {
     borderLeftWidth: 3,

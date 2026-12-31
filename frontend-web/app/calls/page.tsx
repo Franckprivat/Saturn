@@ -114,7 +114,7 @@ export default function CallsPage() {
             </div>
           </div>
         ) : (
-          <div className="divide-y" style={{ borderColor: 'var(--sat-border)' }}>
+          <div className="divide-y max-w-3xl" style={{ borderColor: 'var(--sat-border)' }}>
             {displayed.map((call) => {
               const isMissed = call.status === 'missed';
               const isOutgoing = call.direction === 'outgoing';

@@ -29,6 +29,7 @@ import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/c
 import { MessageActions } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { formatDuration } from '@/components/chat/voice-message';
+import { EmojiSheet } from '@/components/emoji/emoji-picker';
 import { EmptyState } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
@@ -290,6 +291,7 @@ export default function ChatScreen() {
 
   // ── Pièces jointes ──
   const [attachOpen, setAttachOpen] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
 
   /** Envoie un fichier local déjà choisi (galerie, appareil photo ou document). */
   const sendAttachment = async (file: { uri: string; name: string; type: string; size?: number | null }) => {
@@ -565,10 +567,18 @@ export default function ChatScreen() {
                 onChangeText={onChangeText}
                 placeholder="Message"
                 placeholderTextColor={Colors.faint}
-                style={[styles.input, !text && !editing && { paddingRight: 48 }]}
+                style={[styles.input, styles.inputWithEmoji, !text && !editing && { paddingRight: 48 }]}
                 multiline
                 maxLength={4000}
               />
+              <Pressable
+                onPress={() => { inputRef.current?.blur(); setEmojiOpen(true); }}
+                style={styles.inputEmoji}
+                hitSlop={6}
+                accessibilityLabel="Insérer un émoji"
+              >
+                <Icon name="happy-outline" size={24} color={Colors.muted} />
+              </Pressable>
               {!text && !editing && (
                 <Pressable
                   onPress={() => onAttach('camera')}
@@ -674,6 +684,12 @@ export default function ChatScreen() {
         onClose={() => setAttachOpen(false)}
         onChoose={onAttach}
         onPickRecent={onPickRecent}
+      />
+
+      <EmojiSheet
+        visible={emojiOpen}
+        onClose={() => setEmojiOpen(false)}
+        onSelect={(e) => onChangeText(text + e)}
       />
 
       <MessageActions
@@ -811,6 +827,12 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     fontSize: 16,
     color: Colors.text,
+  },
+  inputWithEmoji: { paddingLeft: 46 },
+  inputEmoji: {
+    position: 'absolute',
+    left: 12,
+    bottom: 11,
   },
   inputCamera: {
     position: 'absolute',
