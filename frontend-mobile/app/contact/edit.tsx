@@ -112,7 +112,7 @@ function EditContactForm({ id }: { id: string }) {
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
       <Stack.Screen
         options={{
-          title: 'Modifier',
+          title: contact ? 'Modifier' : 'Thème de la discussion',
           headerTintColor: theme.accent,
           headerLeft: () => (
             <Pressable onPress={() => router.back()} hitSlop={8} accessibilityRole="button">
@@ -149,6 +149,7 @@ function EditContactForm({ id }: { id: string }) {
             </View>
           </View>
 
+          {contact && (
           <Group title="Surnom" hint="Visible seulement par toi.">
             <TextInput
               value={alias}
@@ -160,6 +161,7 @@ function EditContactForm({ id }: { id: string }) {
               returnKeyType="done"
             />
           </Group>
+          )}
 
           <Group title="Couleur de la discussion" value={colorLabel(bubble)}>
             <View style={styles.swatches}>

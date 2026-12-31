@@ -93,6 +93,10 @@ export default function RootLayout() {
           <Stack.Screen name="contact/[id]" options={{ title: 'Infos du contact' }} />
           <Stack.Screen name="contact/edit" options={{ title: 'Modifier', presentation: 'modal' }} />
           <Stack.Screen name="contact/messages" options={{ title: '' }} />
+          <Stack.Screen name="contact/media" options={{ title: '' }} />
+          <Stack.Screen name="group/[id]" options={{ title: 'Infos du groupe' }} />
+          <Stack.Screen name="group/edit" options={{ title: 'Modifier le groupe', presentation: 'modal' }} />
+          <Stack.Screen name="group/add-members" options={{ title: 'Ajouter des membres', presentation: 'modal' }} />
           <Stack.Screen name="new-group" options={{ title: 'Nouveau groupe', presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>

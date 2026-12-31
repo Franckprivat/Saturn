@@ -45,9 +45,12 @@ export interface Conversation {
   createdAt: string;
   type: 'DM' | 'GROUP' | 'CHANNEL';
   name?: string | null;
+  description?: string | null;
   image?: string | null;
+  /** Créateur d'un groupe : propriétaire, seul à gérer les autres admins. */
+  creatorId?: string | null;
   lastMessageAt?: string | null;
-  participants: { user: ChatUser; role?: string }[];
+  participants: { user: ChatUser; role?: 'ADMIN' | 'MEMBER' | string }[];
   messages?: ChatMessage[];
 }
 
