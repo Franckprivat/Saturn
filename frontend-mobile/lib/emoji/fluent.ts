@@ -2,19 +2,20 @@
  * Émojis Fluent (Microsoft, licence MIT) : mêmes dessins 3D sur tous les
  * appareils, au lieu des émojis du système.
  *
- * Les images viennent du CDN jsDelivr (paquet npm figé à une version) ; une
- * autre adresse peut être donnée par EXPO_PUBLIC_EMOJI_CDN_URL (même
- * arborescence : <base>/<points-de-code>.webp). Un émoji sans image Fluent
- * (drapeaux récents, émojis très récents) reste affiché en texte.
+ * Les images sont servies par Saturn lui-même, sous <serveur>/emoji/ (le site
+ * les copie dans public/emoji/, Nginx les sert avec le site) : aucun service
+ * extérieur ne reçoit l'adresse des utilisateurs. EXPO_PUBLIC_EMOJI_URL peut
+ * désigner un autre emplacement, par exemple http://<ip>:3000/emoji quand le
+ * site tourne en local sans Nginx. Un émoji sans image, ou dont l'image ne
+ * charge pas, reste affiché avec l'émoji du système.
  *
- * Ce fichier existe à l'identique dans frontend-web/lib/emoji/fluent.ts,
- * à la variable d'environnement près.
+ * frontend-web/lib/emoji/fluent.ts est le même fichier, à l'adresse des
+ * images près.
  */
-import { FLUENT_FILES, FLUENT_PACKAGE } from './fluent-files';
+import { SERVER_URL } from '@/lib/config';
+import { FLUENT_FILES } from './fluent-files';
 
-const BASE_URL = (
-  process.env.EXPO_PUBLIC_EMOJI_CDN_URL || `https://cdn.jsdelivr.net/npm/${FLUENT_PACKAGE}/assets`
-).replace(/\/+$/, '');
+const BASE_URL = (process.env.EXPO_PUBLIC_EMOJI_URL || `${SERVER_URL}/emoji`).replace(/\/+$/, '');
 
 /** Clé d'un émoji : points de code en hexadécimal, sans le sélecteur FE0F. */
 function keyOf(emoji: string): string {

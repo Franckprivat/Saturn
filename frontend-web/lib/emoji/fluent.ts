@@ -2,19 +2,18 @@
  * Émojis Fluent (Microsoft, licence MIT) : mêmes dessins 3D sur tous les
  * appareils, au lieu des émojis du système.
  *
- * Les images viennent du CDN jsDelivr (paquet npm figé à une version) ; une
- * autre adresse peut être donnée par NEXT_PUBLIC_EMOJI_CDN_URL (même
- * arborescence : <base>/<points-de-code>.webp). Un émoji sans image Fluent
- * (drapeaux récents, émojis très récents) reste affiché en texte.
+ * Saturn sert lui-même les images, sous /emoji/ (copiées depuis le paquet npm
+ * par scripts/copy-emoji.mjs) : aucun service extérieur ne reçoit l'adresse
+ * des utilisateurs. NEXT_PUBLIC_EMOJI_URL peut désigner un autre emplacement
+ * (même arborescence : <base>/<points-de-code>.webp). Un émoji sans image
+ * Fluent (quelques émojis très récents) reste affiché en texte.
  *
- * Ce fichier existe à l'identique dans frontend-mobile/lib/emoji/fluent.ts,
- * à la variable d'environnement près.
+ * frontend-mobile/lib/emoji/fluent.ts est le même fichier, à l'adresse des
+ * images près.
  */
-import { FLUENT_FILES, FLUENT_PACKAGE } from './fluent-files';
+import { FLUENT_FILES } from './fluent-files';
 
-const BASE_URL = (
-  process.env.NEXT_PUBLIC_EMOJI_CDN_URL || `https://cdn.jsdelivr.net/npm/${FLUENT_PACKAGE}/assets`
-).replace(/\/+$/, '');
+const BASE_URL = (process.env.NEXT_PUBLIC_EMOJI_URL || '/emoji').replace(/\/+$/, '');
 
 /** Clé d'un émoji : points de code en hexadécimal, sans le sélecteur FE0F. */
 function keyOf(emoji: string): string {

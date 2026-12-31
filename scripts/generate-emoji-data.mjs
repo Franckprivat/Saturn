@@ -6,8 +6,10 @@
  *
  * Sources (licence MIT, téléchargées depuis le registre npm) :
  * - @lobehub/fluent-emoji-3d : les images 3D de Fluent Emoji (Microsoft, MIT),
- *   nommées par points de code. Elles sont servies par le CDN jsDelivr :
- *   seule la liste des noms de fichiers est gardée ici.
+ *   nommées par points de code. Le site les sert lui-même (copiées dans
+ *   public/emoji/ par frontend-web/scripts/copy-emoji.mjs) : seule la liste des
+ *   noms de fichiers est gardée ici. Garder la même version que la
+ *   devDependency de frontend-web.
  * - emojibase-data : noms et mots-clés en français, groupes et ordre Unicode.
  *
  * Écrit, à l'identique dans les deux applis :
