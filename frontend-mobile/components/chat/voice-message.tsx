@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import { useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Colors } from '@/constants/theme';
 
@@ -20,6 +20,24 @@ const SPEEDS = [1, 1.5, 2];
 
 // Un seul vocal à la fois : lancer un vocal met le précédent en pause
 let activePlayer: AudioPlayer | null = null;
+
+/**
+ * Par défaut, iOS coupe le son de l'appli quand l'iPhone est en mode
+ * silencieux : le vocal « joue » mais reste muet. On demande la lecture même
+ * en silencieux, comme WhatsApp, et par le haut-parleur (pas l'écouteur).
+ */
+let audioModeReady: Promise<void> | null = null;
+export function preparePlayback() {
+  audioModeReady ??= setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {
+    audioModeReady = null;
+  });
+  return audioModeReady;
+}
+/** À appeler après un enregistrement, qui change le mode audio. */
+export function resetPlaybackMode() {
+  audioModeReady = null;
+  return preparePlayback();
+}
 
 export function formatDuration(seconds: number) {
   const s = Math.max(0, Math.floor(seconds));
@@ -61,7 +79,7 @@ export function VoiceMessage({ url, mine, fileType }: { url: string; mine: boole
     [player],
   );
 
-  const toggle = () => {
+  const toggle = async () => {
     if (unsupported) {
       Linking.openURL(url);
       return;
@@ -78,6 +96,7 @@ export function VoiceMessage({ url, mine, fileType }: { url: string; mine: boole
       }
     }
     activePlayer = player;
+    await preparePlayback();
     player.setPlaybackRate(SPEEDS[speedIdx]);
     player.play();
   };
@@ -88,14 +107,26 @@ export function VoiceMessage({ url, mine, fileType }: { url: string; mine: boole
     player.setPlaybackRate(SPEEDS[next]);
   };
 
+  // Les MP4 enregistrés par Chrome n'annoncent pas toujours leur durée : on
+  // garde alors la plus longue position atteinte, et on n'affiche que le
+  // temps écoulé tant qu'on ne la connaît pas.
+  const [learned, setLearned] = useState(0);
+  const reported = Number.isFinite(status.duration) && status.duration > 0 ? status.duration : 0;
+  const duration = reported || learned;
+  useEffect(() => {
+    const sub = player.addListener('playbackStatusUpdate', (st) => {
+      if (st.didJustFinish && st.currentTime > 0) setLearned((d) => Math.max(d, st.currentTime));
+    });
+    return () => sub.remove();
+  }, [player]);
+
   const seek = (x: number) => {
-    if (!width || !status.duration) return;
+    if (!width || !duration) return;
     const ratio = Math.min(1, Math.max(0, x / width));
-    player.seekTo(ratio * status.duration).catch(() => {});
+    player.seekTo(ratio * duration).catch(() => {});
   };
 
-  const duration = status.duration || 0;
-  const progress = duration ? status.currentTime / duration : 0;
+  const progress = duration ? Math.min(1, status.currentTime / duration) : 0;
   const started = status.playing || status.currentTime > 0.05;
   const timeLabel = unsupported
     ? 'Ouvrir dans le navigateur'
@@ -103,7 +134,9 @@ export function VoiceMessage({ url, mine, fileType }: { url: string; mine: boole
       ? formatDuration(status.currentTime)
       : duration
         ? formatDuration(duration)
-        : '· · ·';
+        : status.isLoaded
+          ? 'Vocal'
+          : '· · ·';
 
   const fg = mine ? Colors.white : Colors.primary;
   const dim = mine ? 'rgba(255,255,255,0.45)' : Colors.faint;
