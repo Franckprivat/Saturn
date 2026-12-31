@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+import { LaunchScreen } from '@/components/launch-screen';
 import { Colors } from '@/constants/theme';
 import { api, setUnauthorizedHandler } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
@@ -12,6 +13,9 @@ import { useRealtime } from '@/hooks/use-realtime';
 import { useSessionStore } from '@/store/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** Durée minimale de l'écran de lancement, pour qu'il ne clignote pas. */
+const LAUNCH_MIN_MS = 1000;
 
 const navTheme = {
   ...DefaultTheme,
@@ -41,9 +45,12 @@ export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user?.id;
 
+  // L'écran de lancement reste au moins LAUNCH_MIN_MS, et tant que la session charge
+  const [minElapsed, setMinElapsed] = useState(false);
   useEffect(() => {
-    if (!isPending) SplashScreen.hideAsync().catch(() => {});
-  }, [isPending]);
+    const t = setTimeout(() => setMinElapsed(true), LAUNCH_MIN_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   // 401 du backend : on relit la session ; si elle a expiré, retour au login
   useEffect(() => {
@@ -56,7 +63,10 @@ export default function RootLayout() {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  if (isPending) return null;
+  if (isPending || !minElapsed) {
+    // L'écran natif s'efface une fois sa copie affichée : aucun changement visible
+    return <LaunchScreen onReady={() => SplashScreen.hideAsync().catch(() => {})} />;
+  }
   const signedIn = !!userId;
 
   return (
