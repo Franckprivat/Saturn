@@ -3,8 +3,8 @@ import {
   Bell, Camera, Check, ChevronLeft, ChevronRight, Circle, CircleAlert, CircleCheck,
   CircleHelp, CircleUserRound, CircleX, Copy, Ellipsis, ExternalLink, FileText, Globe,
   Heart, Images, Laptop, LogIn, LogOut, Mail, MailOpen, MessageCircle, MessageSquareText,
-  Mic, Orbit, Pause, Pencil, Play, Plus, Reply, Search, SendHorizontal, Share, ShieldCheck,
-  Smartphone, SquarePen, Trash2, UserPlus, Users, Volume1, X,
+  Mic, Orbit, Pause, Pencil, Phone, Play, Plus, Reply, Search, SendHorizontal, Share, ShieldCheck,
+  Smartphone, SquarePen, Trash2, UserPlus, Users, Video, Volume1, X,
   type LucideIcon,
 } from 'lucide-react-native';
 
@@ -17,6 +17,7 @@ const ICONS = {
   'add': Plus,
   'alert-circle-outline': CircleAlert,
   'arrow-undo-outline': Reply,
+  'call-outline': Phone,
   'camera': Camera,
   'camera-outline': Camera,
   'chatbox-ellipses-outline': MessageSquareText,
@@ -62,6 +63,7 @@ const ICONS = {
   'share-outline': Share,
   'shield-checkmark-outline': ShieldCheck,
   'trash-outline': Trash2,
+  'videocam-outline': Video,
   'volume-medium-outline': Volume1,
 } satisfies Record<string, LucideIcon>;
 

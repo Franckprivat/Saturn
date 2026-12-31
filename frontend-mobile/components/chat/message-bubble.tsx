@@ -20,6 +20,8 @@ interface Props {
   onLongPress: (m: ChatMessage) => void;
   onToggleReaction: (m: ChatMessage, emoji: string) => void;
   onOpenImage: (url: string) => void;
+  /** Couleur choisie pour la conversation (vocaux) */
+  tint?: string;
 }
 
 /** Une seule coche : envoyé · distribué (cerclée) · lu (pastille pleine) */
@@ -48,6 +50,7 @@ export const MessageBubble = memo(function MessageBubble({
   onLongPress,
   onToggleReaction,
   onOpenImage,
+  tint,
 }: Props) {
   if (m.type === 'SYSTEM') {
     return (
@@ -105,7 +108,7 @@ export const MessageBubble = memo(function MessageBubble({
               <Image source={{ uri: image }} style={styles.image} contentFit="cover" transition={150} />
             </Pressable>
           )}
-          {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} />}
+          {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} tint={tint} />}
           {file && (
             <Pressable onPress={() => Linking.openURL(file)} style={styles.file}>
               <Icon name="document-attach" size={22} color={fg} />

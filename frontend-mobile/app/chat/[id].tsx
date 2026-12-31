@@ -42,9 +42,11 @@ import {
   otherParticipant,
 } from '@/lib/format';
 import { emitWithAck, getSocket } from '@/lib/socket';
+import { callsAvailable, callsUnavailableReason } from '@/lib/webrtc';
 import type { ChatMessage, ChatUser, Conversation, MessagesPage } from '@/lib/types';
 import { openedChannels } from '@/hooks/use-realtime';
 import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
+import { useCallStore, type CallType } from '@/store/call';
 import { useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
 
@@ -131,6 +133,22 @@ export default function ChatScreen() {
         : isChannel
           ? 'Salon de communauté'
           : '';
+
+  // Appels (DM uniquement, comme sur le site)
+  const startCall = (callType: CallType) => {
+    if (!conv || !other) return;
+    if (!callsAvailable()) {
+      Alert.alert('Appels indisponibles', callsUnavailableReason());
+      return;
+    }
+    const started = useCallStore.getState().startCall({
+      conversationId: conv.id,
+      callType,
+      peerName: title,
+      peerImage: other.image ?? null,
+    });
+    if (!started) Alert.alert('Appel en cours', 'Termine ton appel actuel avant d’en lancer un autre.');
+  };
 
   const markRead = useCallback(() => {
     getSocket()?.emit('mark_read', { conversationId: id });
@@ -600,6 +618,29 @@ export default function ChatScreen() {
             )}
           </View>
         </View>
+        {other && (
+          <>
+            <View style={{ flex: 1 }} />
+            <View style={[styles.pill, styles.callPill]}>
+              <Pressable
+                onPress={() => startCall('video')}
+                style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
+                accessibilityLabel="Appel vidéo"
+                hitSlop={4}
+              >
+                <Icon name="videocam-outline" size={23} color={Colors.text} />
+              </Pressable>
+              <Pressable
+                onPress={() => startCall('audio')}
+                style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
+                accessibilityLabel="Appel audio"
+                hitSlop={4}
+              >
+                <Icon name="call-outline" size={21} color={Colors.text} />
+              </Pressable>
+            </View>
+          </>
+        )}
       </View>
 
       <AttachSheet
@@ -675,6 +716,8 @@ const styles = StyleSheet.create({
   },
   pillPressed: { backgroundColor: Colors.hover },
   backPill: { width: 48, alignItems: 'center', justifyContent: 'center' },
+  callPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
+  callBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   titlePill: {
     flexDirection: 'row',
     alignItems: 'center',
