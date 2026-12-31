@@ -13,7 +13,8 @@
       "bundleIdentifier": "com.saturn.app",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Saturn a besoin d'accéder à tes photos pour les envoyer dans une discussion ou changer ta photo de profil.",
-        "NSCameraUsageDescription": "Saturn a besoin de la caméra pour prendre une photo à envoyer."
+        "NSCameraUsageDescription": "Saturn a besoin de la caméra pour prendre une photo à envoyer.",
+        "NSMicrophoneUsageDescription": "Saturn a besoin du micro pour enregistrer des messages vocaux."
       }
     },
     "android": {
@@ -42,6 +43,13 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Saturn a besoin du micro pour enregistrer des messages vocaux.",
+          "enableBackgroundPlayback": false
+        }
+      ],
       [
         "expo-image-picker",
         {
