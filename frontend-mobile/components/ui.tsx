@@ -12,14 +12,14 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { Colors, Radius } from '@/constants/theme';
 
 type ButtonProps = Omit<PressableProps, 'style'> & {
   title: string;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   loading?: boolean;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: IconName;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
 };
@@ -44,7 +44,7 @@ export function Button({ title, variant = 'primary', loading, icon, style, small
         <ActivityIndicator color={v.fg} />
       ) : (
         <>
-          {icon && <Ionicons name={icon} size={small ? 16 : 18} color={v.fg} />}
+          {icon && <Icon name={icon} size={small ? 16 : 18} color={v.fg} />}
           <Text style={[styles.buttonText, small && { fontSize: 14 }, { color: v.fg }]}>{title}</Text>
         </>
       )}
@@ -87,7 +87,7 @@ export function EmptyState({
   text,
   action,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   title: string;
   text?: string;
   action?: ReactNode;
@@ -95,7 +95,7 @@ export function EmptyState({
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Ionicons name={icon} size={30} color={Colors.primary} />
+        <Icon name={icon} size={30} color={Colors.primary} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       {text && <Text style={styles.emptyText}>{text}</Text>}

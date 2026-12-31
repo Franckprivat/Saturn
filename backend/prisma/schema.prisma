@@ -24,6 +24,8 @@ model User {
   chatWallpaper String?
   /// Dernière déconnexion — affiché « Vu à HH:MM » quand l'utilisateur est hors ligne
   lastSeenAt    DateTime?
+  /// Jeton du lien de partage du profil (/u/<jeton>), régénérable par l'utilisateur
+  shareToken    String?   @unique
 
   sessions Session[]
   accounts Account[]
@@ -169,6 +171,8 @@ enum MessageType {
   MESSAGE
   SYSTEM
   INVITE
+  /// Carte de contact : un utilisateur partage son profil dans une discussion
+  PROFILE
 }
 
 model Friendship {
@@ -242,7 +246,6 @@ model Community {
   description   String?
   image         String?
   ownerId       String
-  inviteToken   String?                @unique
   /// OPEN : un lien valide suffit. APPROVAL : le lien crée une demande d'adhésion.
   joinPolicy    JoinPolicy             @default(OPEN)
   /// Rôle minimal par action ({ invite: "MEMBER", ban: "ADMIN", … }) — défauts en service.

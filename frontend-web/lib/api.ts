@@ -25,7 +25,7 @@ api.interceptors.response.use(
   (error) => {
     // Session expirée : retour à la page d'accueil (sauf si on y est déjà,
     // ou sur une page de connexion)
-    if (error.response?.status === 401 && !PUBLIC_PAGES.includes(window.location.pathname) && !window.location.pathname.startsWith('/legal/')) {
+    if (error.response?.status === 401 && !PUBLIC_PAGES.includes(window.location.pathname) && !window.location.pathname.startsWith('/legal/') && !window.location.pathname.startsWith('/u/')) {
       window.location.href = '/';
     }
     return Promise.reject(error);

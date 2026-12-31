@@ -211,7 +211,7 @@ export default function FriendsPage() {
           </div>
         )}
 
-        <div className="flex-1 px-3 md:px-6 py-4 overflow-y-auto space-y-2">
+        <div className="flex-1 px-3 md:px-6 py-4 overflow-y-auto space-y-2 [&>*]:max-w-3xl">
 
           {/* ── Amis ── */}
           {tab === 'friends' && (
@@ -291,7 +291,7 @@ export default function FriendsPage() {
                             Accepter
                           </button>
                           <button onClick={() => handleRespond(r.id, false)}
-                            className="px-3 py-1.5 rounded-xl bg-[#F1F5F9] hover:bg-red-50 hover:text-[#EF4444] text-[#64748B] text-xs font-semibold transition">
+                            className="px-3 py-1.5 rounded-xl bg-[var(--sat-hover)] hover:bg-red-500/10 hover:text-[#EF4444] text-[var(--sat-muted)] text-xs font-semibold transition">
                             Refuser
                           </button>
                         </div>

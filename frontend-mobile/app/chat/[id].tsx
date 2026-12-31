@@ -22,16 +22,18 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
 import { MessageActions } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { formatDuration } from '@/components/chat/voice-message';
+import { EmojiSheet } from '@/components/emoji/emoji-picker';
 import { EmptyState } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
+import { ConvThemeProvider, Wallpaper, makeConvTheme } from '@/lib/conv-theme';
 import { authClient } from '@/lib/auth-client';
 import {
   conversationTitle,
@@ -48,6 +50,8 @@ import { openedChannels } from '@/hooks/use-realtime';
 import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
 import { useCallStore, type CallType } from '@/store/call';
 import { useChatStore } from '@/store/chat';
+import { useAlias, useConvPrefs } from '@/store/conv-prefs';
+import { useSessionStore } from '@/store/session';
 import { usePresenceStore } from '@/store/presence';
 
 type Row = { kind: 'message'; message: ChatMessage; first: boolean } | { kind: 'day'; id: string; label: string };
@@ -104,7 +108,19 @@ export default function ChatScreen() {
   const other = conv?.type === 'DM' ? otherParticipant(conv, myId) : undefined;
   const online = usePresenceStore((s) => (other ? !!s.online[other.id] : false));
   const lastSeen = usePresenceStore((s) => (other ? s.lastSeen[other.id] : undefined));
-  const title = isChannel ? `# ${params.title ?? 'salon'}` : conv ? conversationTitle(conv, myId) : (params.title ?? '');
+  const alias = useAlias(other?.id);
+  const title = isChannel
+    ? `# ${params.title ?? 'salon'}`
+    : alias || (conv ? conversationTitle(conv, myId) : (params.title ?? ''));
+
+  // Réglages locaux de la conversation (fiche contact) : couleur et fond
+  const prefs = useConvPrefs(isChannel ? undefined : id);
+  const profileWallpaper = useSessionStore((s) => s.profile?.chatWallpaper ?? null);
+  const wallpaper = isChannel ? null : (prefs.wallpaper ?? profileWallpaper);
+  const theme = useMemo(() => makeConvTheme(prefs.bubble), [prefs.bubble]);
+  const openContact = () => {
+    if (other) router.push({ pathname: '/contact/[id]', params: { id } });
+  };
   const showSender = conv?.type !== 'DM';
 
   // Utilisateurs connus (pour afficher « X écrit… »)
@@ -273,6 +289,7 @@ export default function ChatScreen() {
 
   // ── Pièces jointes ──
   const [attachOpen, setAttachOpen] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
 
   /** Envoie un fichier local déjà choisi (galerie, appareil photo ou document). */
   const sendAttachment = async (file: { uri: string; name: string; type: string; size?: number | null }) => {
@@ -423,8 +440,10 @@ export default function ChatScreen() {
   const onLongPress = useCallback((m: ChatMessage) => setSelected(m), []);
 
   return (
+    <ConvThemeProvider bubble={prefs.bubble}>
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
       <Stack.Screen options={{ headerShown: false }} />
+      <Wallpaper value={wallpaper} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -432,7 +451,7 @@ export default function ChatScreen() {
       >
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator color={Colors.primary} />
+            <ActivityIndicator color={theme.accent} />
           </View>
         ) : error && !messages.length ? (
           <EmptyState icon="alert-circle-outline" title="Impossible de charger les messages" text={error} />
@@ -455,12 +474,13 @@ export default function ChatScreen() {
                   onLongPress={onLongPress}
                   onToggleReaction={toggleReaction}
                   onOpenImage={setViewer}
+                  tint={theme.accent}
                 />
               )
             }
             onEndReached={loadOlder}
             onEndReachedThreshold={0.3}
-            ListFooterComponent={loadingMore ? <ActivityIndicator style={{ margin: 12 }} color={Colors.primary} /> : undefined}
+            ListFooterComponent={loadingMore ? <ActivityIndicator style={{ margin: 12 }} color={theme.accent} /> : undefined}
             ListEmptyComponent={
               <View style={[styles.center, { transform: [{ scaleY: -1 }] }]}>
                 <Text style={styles.emptyText}>Aucun message pour l&apos;instant. Dis bonjour !</Text>
@@ -475,13 +495,13 @@ export default function ChatScreen() {
 
         {(replyTo || editing) && (
           <View style={styles.contextBar}>
-            <Ionicons
+            <Icon
               name={editing ? 'create-outline' : 'arrow-undo-outline'}
               size={18}
-              color={Colors.primary}
+              color={theme.accent}
             />
             <View style={{ flex: 1 }}>
-              <Text style={styles.contextTitle}>
+              <Text style={[styles.contextTitle, { color: theme.accent }]}>
                 {editing ? 'Modifier le message' : `Réponse à ${displayName(replyTo?.sender)}`}
               </Text>
               <Text style={styles.contextText} numberOfLines={1}>
@@ -496,7 +516,7 @@ export default function ChatScreen() {
                 setReplyTo(null);
               }}
             >
-              <Ionicons name="close" size={20} color={Colors.muted} />
+              <Icon name="close" size={20} color={Colors.muted} />
             </Pressable>
           </View>
         )}
@@ -509,7 +529,7 @@ export default function ChatScreen() {
               style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
               accessibilityLabel="Annuler le message vocal"
             >
-              <Ionicons name="trash-outline" size={22} color={Colors.error} />
+              <Icon name="trash-outline" size={22} color={Colors.error} />
             </Pressable>
             <View style={[styles.input, styles.recordingPill]}>
               <RecordingDot />
@@ -520,10 +540,10 @@ export default function ChatScreen() {
             </View>
             <Pressable
               onPress={() => voice.finish(true)}
-              style={styles.send}
+              style={[styles.send, { backgroundColor: theme.accent }]}
               accessibilityLabel="Envoyer le message vocal"
             >
-              <Ionicons name="send" size={20} color="#fff" />
+              <Icon name="send" size={20} color="#fff" />
             </Pressable>
           </View>
         ) : (
@@ -535,7 +555,7 @@ export default function ChatScreen() {
                 disabled={sending}
                 accessibilityLabel="Joindre un fichier"
               >
-                <Ionicons name="add" size={28} color={Colors.text} />
+                <Icon name="add" size={28} color={Colors.text} />
               </Pressable>
             )}
             <View style={{ flex: 1 }}>
@@ -545,10 +565,18 @@ export default function ChatScreen() {
                 onChangeText={onChangeText}
                 placeholder="Message"
                 placeholderTextColor={Colors.faint}
-                style={[styles.input, !text && !editing && { paddingRight: 48 }]}
+                style={[styles.input, styles.inputWithEmoji, !text && !editing && { paddingRight: 48 }]}
                 multiline
                 maxLength={4000}
               />
+              <Pressable
+                onPress={() => { inputRef.current?.blur(); setEmojiOpen(true); }}
+                style={styles.inputEmoji}
+                hitSlop={6}
+                accessibilityLabel="Insérer un émoji"
+              >
+                <Icon name="happy-outline" size={24} color={Colors.muted} />
+              </Pressable>
               {!text && !editing && (
                 <Pressable
                   onPress={() => onAttach('camera')}
@@ -557,29 +585,29 @@ export default function ChatScreen() {
                   hitSlop={6}
                   accessibilityLabel="Prendre une photo"
                 >
-                  <Ionicons name="camera-outline" size={24} color={Colors.muted} />
+                  <Icon name="camera-outline" size={24} color={Colors.muted} />
                 </Pressable>
               )}
             </View>
             {!text.trim() && !editing && !sending ? (
               <Pressable
                 onPress={voice.start}
-                style={({ pressed }) => [styles.send, pressed && { opacity: 0.85 }]}
+                style={({ pressed }) => [styles.send, { backgroundColor: theme.accent }, pressed && { opacity: 0.85 }]}
                 accessibilityLabel="Enregistrer un message vocal"
               >
-                <Ionicons name="mic" size={22} color="#fff" />
+                <Icon name="mic" size={22} color="#fff" />
               </Pressable>
             ) : (
               <Pressable
                 onPress={send}
                 disabled={!text.trim() || sending}
-                style={[styles.send, (!text.trim() || sending) && { opacity: 0.45 }]}
+                style={[styles.send, { backgroundColor: theme.accent }, (!text.trim() || sending) && { opacity: 0.45 }]}
                 accessibilityLabel="Envoyer"
               >
                 {sending ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
-                  <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
+                  <Icon name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
                 )}
               </Pressable>
             )}
@@ -599,9 +627,15 @@ export default function ChatScreen() {
           accessibilityLabel="Retour"
           hitSlop={6}
         >
-          <Ionicons name="chevron-back" size={24} color={Colors.primary} />
+          <Icon name="chevron-back" size={24} color={theme.accent} />
         </Pressable>
-        <View style={[styles.pill, styles.titlePill]}>
+        <Pressable
+          onPress={openContact}
+          disabled={!other}
+          style={({ pressed }) => [styles.pill, styles.titlePill, pressed && styles.pillPressed]}
+          accessibilityRole={other ? 'button' : undefined}
+          accessibilityLabel={other ? `Infos du contact ${title}` : undefined}
+        >
           {other ? (
             <Avatar user={other} size={34} online={online} />
           ) : !isChannel && conv ? (
@@ -612,12 +646,12 @@ export default function ChatScreen() {
               {title}
             </Text>
             {!!subtitle && (
-              <Text style={[styles.headerSub, (typingLabel || online) && { color: Colors.primary }]} numberOfLines={1}>
+              <Text style={[styles.headerSub, (typingLabel || online) && { color: theme.accent }]} numberOfLines={1}>
                 {subtitle}
               </Text>
             )}
           </View>
-        </View>
+        </Pressable>
         {other && (
           <>
             <View style={{ flex: 1 }} />
@@ -628,7 +662,7 @@ export default function ChatScreen() {
                 accessibilityLabel="Appel vidéo"
                 hitSlop={4}
               >
-                <Ionicons name="videocam-outline" size={23} color={Colors.text} />
+                <Icon name="videocam-outline" size={23} color={Colors.text} />
               </Pressable>
               <Pressable
                 onPress={() => startCall('audio')}
@@ -636,7 +670,7 @@ export default function ChatScreen() {
                 accessibilityLabel="Appel audio"
                 hitSlop={4}
               >
-                <Ionicons name="call-outline" size={21} color={Colors.text} />
+                <Icon name="call-outline" size={21} color={Colors.text} />
               </Pressable>
             </View>
           </>
@@ -648,6 +682,12 @@ export default function ChatScreen() {
         onClose={() => setAttachOpen(false)}
         onChoose={onAttach}
         onPickRecent={onPickRecent}
+      />
+
+      <EmojiSheet
+        visible={emojiOpen}
+        onClose={() => setEmojiOpen(false)}
+        onSelect={(e) => onChangeText(text + e)}
       />
 
       <MessageActions
@@ -665,10 +705,11 @@ export default function ChatScreen() {
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewer(null)}>
           {viewer && <Image source={{ uri: viewer }} style={{ width: '100%', height: '80%' }} contentFit="contain" />}
-          <Ionicons name="close" size={30} color="#fff" style={[styles.viewerClose, { top: insets.top + 12 }]} />
+          <Icon name="close" size={30} color="#fff" style={[styles.viewerClose, { top: insets.top + 12 }]} />
         </Pressable>
       </Modal>
     </View>
+    </ConvThemeProvider>
   );
 }
 
@@ -784,6 +825,12 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     fontSize: 16,
     color: Colors.text,
+  },
+  inputWithEmoji: { paddingLeft: 46 },
+  inputEmoji: {
+    position: 'absolute',
+    left: 12,
+    bottom: 11,
   },
   inputCamera: {
     position: 'absolute',

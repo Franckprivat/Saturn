@@ -4,12 +4,15 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { ChatMessage, Conversation } from '@/store/chatStore';
 import { api } from '@/lib/api';
-import { EmojiPicker } from '@/components/EmojiPicker';
+import dynamic from 'next/dynamic';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
 import { AttachMenu } from '@/components/chat/AttachMenu';
 import { EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
 import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
+
+// Sélecteur d'émojis Fluent : son catalogue n'est chargé qu'à l'ouverture
+const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
 
 // Types acceptés par le serveur (backend/src/upload/file-types.ts), hors images
 const ACCEPTED_FILE_TYPES = [
@@ -260,7 +263,7 @@ export function ChatComposer({
             <SmileyIcon size={19} />
           </button>
           {showEmoji && (
-            <EmojiPicker onSelect={(e) => setNewMessage((m) => m + e)} onClose={() => setShowEmoji(false)} />
+            <EmojiPicker onSelect={(e) => setNewMessage((m) => m + e)} onClose={() => setShowEmoji(false)} keepOpen />
           )}
         </div>
 

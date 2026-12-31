@@ -56,6 +56,13 @@
       ],
       "expo-secure-store",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Saturn a besoin de la caméra pour scanner le QR code d'un ami.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "Saturn a besoin du micro pour enregistrer des messages vocaux.",
@@ -72,7 +79,7 @@
         "expo-media-library",
         {
           "photosPermission": "Saturn a besoin d'accéder à tes photos pour les envoyer dans une discussion ou changer ta photo de profil.",
-          "savePhotosPermission": false,
+          "savePhotosPermission": "Saturn enregistre ta carte de profil dans tes photos quand tu le demandes.",
           "granularPermissions": [
             "photo"
           ]

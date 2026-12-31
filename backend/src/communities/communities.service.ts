@@ -134,7 +134,6 @@ export class CommunitiesService {
         description: optionalText(description, 1000),
         image: validateImage(image),
         ownerId: userId,
-        inviteToken: randomBytes(8).toString('hex'),
         members: { create: { userId, role: 'OWNER' } },
       },
     });
@@ -429,20 +428,24 @@ export class CommunitiesService {
   ) {
     await this.requireRole(communityId, actorId, 'ADMIN');
 
-    let community = await this.prisma.community.findUnique({
+    const community = await this.prisma.community.findUnique({
       where: { id: communityId },
-      select: { name: true, image: true, inviteToken: true },
+      select: { name: true, image: true },
     });
     if (!community) throw new NotFoundException('Communauté introuvable');
 
-    if (!community.inviteToken) {
-      const updated = await this.prisma.community.update({
-        where: { id: communityId },
-        data: { inviteToken: randomBytes(8).toString('hex') },
-        select: { name: true, image: true, inviteToken: true },
-      });
-      community = updated;
-    }
+    // Lien à usage unique, valable 7 jours : visible et désactivable dans Gestion > Liens
+    const link = await this.prisma.communityInviteLink.create({
+      data: {
+        communityId,
+        creatorId: actorId,
+        token: randomBytes(10).toString('hex'),
+        label: 'Invitation par message',
+        maxUses: 1,
+        expiresAt: new Date(Date.now() + 7 * 24 * 3600_000),
+      },
+      select: { token: true },
+    });
 
     const dm = await this.conversationsService.getOrCreateDmConversation(
       actorId,
@@ -455,7 +458,7 @@ export class CommunitiesService {
         communityId,
         communityName: community.name,
         communityImage: community.image,
-        token: community.inviteToken,
+        token: link.token,
       },
     );
 
@@ -466,7 +469,7 @@ export class CommunitiesService {
       type: 'community_invite',
       title: `Invitation — ${community.name}`,
       body: `Tu as reçu une invitation à rejoindre ${community.name}`,
-      href: `/communities/join/${community.inviteToken}`,
+      href: `/communities/join/${link.token}`,
       image: community.image,
     });
 

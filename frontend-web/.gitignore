@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# émojis Fluent copiés depuis node_modules (scripts/copy-emoji.mjs)
+/public/emoji/

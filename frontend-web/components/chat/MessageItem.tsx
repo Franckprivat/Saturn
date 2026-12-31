@@ -2,12 +2,16 @@
 
 import { useState } from 'react';
 import type { ChatMessage, Conversation, MessageReaction } from '@/store/chatStore';
+import { ProfileCard } from '@/components/chat/ProfileCard';
 import { Avatar } from '@/components/Avatar';
 import { FilePreview } from '@/components/media/FilePreview';
 import { EditIcon, EyeOffIcon, ReadReceipt, ReplyIcon, SmileyIcon, TrashIcon } from '@/components/Icons';
 import { bubbleGradient, type ConvPrefs } from '@/lib/convPrefs';
 import { CommunityInviteCard } from './CommunityInviteCard';
-import { cx, QUICK_REACTIONS } from './utils';
+import { cx } from './utils';
+import { EmojiText } from '@/components/emoji/FluentEmoji';
+import { emojiOnlyCount } from '@/lib/emoji/fluent';
+import { QuickReactionBar, ReactionChip } from '@/components/emoji/Reactions';
 
 interface Props {
   msg: ChatMessage;
@@ -62,6 +66,9 @@ const receivers = new Set((msg.deliveredTo ?? []).map((d) => d.userId));
 const readByAll = others.length > 0 && others.every((o) => readers.has(o.user.id));
 const deliveredToAll = others.length > 0 &&
   others.every((o) => receivers.has(o.user.id) || readers.has(o.user.id));
+
+// Message fait seulement d'un à trois émojis : affiché en grand, sans bulle
+const bigEmoji = !isDeleted && !msg.fileUrl && emojiOnlyCount(msg.content) > 0;
 
 // Regroupement des réactions par emoji
 const reactionGroups: Record<string, MessageReaction[]> = {};
@@ -126,6 +133,8 @@ return (
           </div>
         ) : msg.type === 'INVITE' || msg.metadata?.communityName ? (
           <CommunityInviteCard msg={msg} />
+        ) : msg.type === 'PROFILE' ? (
+          <ProfileCard msg={msg} mine={isMe} />
         ) : msg.fileUrl ? (
           <div className={cx('flex flex-col gap-1', isMe ? 'items-end' : 'items-start')}>
             <FilePreview url={msg.fileUrl} name={msg.fileName} type={msg.fileType} mine={isMe} />
@@ -139,14 +148,14 @@ return (
                     : 'var(--sat-surface)',
                   color: isMe ? '#fff' : 'var(--sat-text)',
                 }}>
-                {msg.content}
+                <EmojiText text={msg.content} jumbo={false} />
               </div>
             )}
           </div>
         ) : (
           <div
-            className="px-3.5 py-2 text-sm leading-relaxed break-words shadow-sm"
-            style={{
+            className={cx('px-3.5 py-2 text-sm leading-relaxed break-words', !bigEmoji && 'shadow-sm')}
+            style={bigEmoji ? { padding: '2px 4px', color: 'var(--sat-text)' } : {
               background: isMe
                 ? (bubbleGradient(convPrefs.bubble) ?? 'linear-gradient(135deg, var(--sat-accent), var(--sat-accent2))')
                 : 'var(--sat-surface)',
@@ -158,9 +167,9 @@ return (
               borderBottomLeftRadius: !isMe && sameNext ? 6 : 18,
             }}
           >
-            {msg.content}
+            <EmojiText text={msg.content} />
             {msg.editedAt && (
-              <span className="text-[10px] ml-1.5" style={{ color: isMe ? 'rgba(255,255,255,0.65)' : 'var(--sat-faint)' }}>(modifié)</span>
+              <span className="text-[10px] ml-1.5" style={{ color: isMe && !bigEmoji ? 'rgba(255,255,255,0.65)' : 'var(--sat-faint)' }}>(modifié)</span>
             )}
           </div>
         )}
@@ -178,15 +187,11 @@ return (
                 className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center text-[13px]"
                 style={{ color: 'var(--sat-muted)' }} title="Réagir"><SmileyIcon size={13} /></button>
               {reactionPicker === msg.id && (
-                <div className={cx('absolute bottom-7 flex gap-0.5 p-1.5 rounded-xl shadow-xl z-30',
-                  // Téléphone : s'ouvre vers le centre de l'écran pour ne pas déborder
-                  isMe ? 'left-0 md:left-auto md:right-0' : 'right-0 md:right-auto md:left-0')}
-                  style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-                  {QUICK_REACTIONS.map((e) => (
-                    <button key={e} onClick={() => toggleReaction(msg.id, e)}
-                      className="w-7 h-7 rounded transition text-base">{e}</button>
-                  ))}
-                </div>
+                <QuickReactionBar onPick={(e) => toggleReaction(msg.id, e)}
+                  className={cx('absolute bottom-9 md:bottom-7 flex gap-0.5 p-1 rounded-xl shadow-xl z-30 sat-emoji-picker',
+                    // Téléphone : s'ouvre vers le centre de l'écran pour ne pas déborder
+                    isMe ? 'left-0 md:left-auto md:right-0' : 'right-0 md:right-auto md:left-0')}
+                  style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} />
               )}
             </div>
             <button onClick={() => onReply(msg)}
@@ -194,7 +199,7 @@ return (
               style={{ color: 'var(--sat-muted)' }} title="Répondre">
               <ReplyIcon size={13} strokeWidth={2.25} />
             </button>
-            {isMe && !msg.fileUrl && msg.type !== 'INVITE' && (
+            {isMe && !msg.fileUrl && msg.type !== 'INVITE' && msg.type !== 'PROFILE' && (
               <button onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }}
                 className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
                 style={{ color: 'var(--sat-muted)' }} title="Modifier">
@@ -216,15 +221,9 @@ return (
           {Object.entries(reactionGroups).map(([emoji, users]) => {
             const mine = users.some((u) => u.userId === currentUserId);
             return (
-              <button key={emoji} onClick={() => toggleReaction(msg.id, emoji)}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs transition"
-                style={{
-                  background: mine ? 'rgba(160,22,217,0.12)' : 'var(--sat-hover)',
-                  border: `1px solid ${mine ? 'var(--sat-accent)' : 'var(--sat-border)'}`,
-                }}
-                title={users.map((u) => u.user?.nickname || u.user?.email || '').join(', ')}>
-                {emoji} <span style={{ color: mine ? 'var(--sat-accent)' : 'var(--sat-muted)', fontWeight: 600 }}>{users.length}</span>
-              </button>
+              <ReactionChip key={emoji} emoji={emoji} count={users.length} mine={mine}
+                onClick={() => toggleReaction(msg.id, emoji)}
+                title={users.map((u) => u.user?.nickname || u.user?.email || '').join(', ')} />
             );
           })}
         </div>

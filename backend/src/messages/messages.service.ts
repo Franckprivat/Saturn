@@ -349,6 +349,33 @@ export class MessagesService {
     });
   }
 
+  /** Carte de contact : `senderId` partage son propre profil dans une discussion. */
+  async createProfileCardMessage(
+    senderId: string,
+    conversationId: string,
+    meta: {
+      userId: string;
+      nickname: string;
+      image?: string | null;
+      avatarColor?: string | null;
+      bio?: string | null;
+      token: string;
+    },
+  ) {
+    await this.ensureParticipant(senderId, conversationId);
+    await this.ensureNotBlocked(senderId, conversationId);
+    return this.prisma.message.create({
+      data: {
+        senderId,
+        conversationId,
+        content: `Profil de ${meta.nickname}`,
+        type: 'PROFILE',
+        metadata: { kind: 'profile', ...meta },
+      },
+      include: MESSAGE_INCLUDE,
+    });
+  }
+
   /** Fenêtre pendant laquelle on peut supprimer son propre message pour tous. */
   private static readonly DELETE_FOR_ALL_WINDOW_MS = 24 * 60 * 60 * 1000;
 

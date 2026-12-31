@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { compressImage, mediaUrl } from '@/lib/media';
-import { QRCodeSVG } from 'qrcode.react';
+import { ShareProfilePanel } from '@/components/profile/ShareProfilePanel';
 import { useThemeStore, THEMES, ACCENTS, type ThemeName, type AccentColor } from '@/store/themeStore';
 import { PageLoader } from '@/components/Spinner';
 import type { ChatUser } from '@/store/chatStore';
@@ -321,7 +321,7 @@ export default function ProfilePage() {
         {/* ── Colonne gauche : en-tête + rubriques ── */}
         <section
           className={classNames(
-            'w-full md:w-[400px] lg:w-[420px] md:flex-shrink-0 overflow-y-auto px-4 sm:px-6 pt-8 pb-10 md:border-r md:border-[var(--sat-border)]',
+            'w-full md:w-[340px] lg:w-[400px] xl:w-[420px] md:flex-shrink-0 overflow-y-auto px-4 sm:px-6 pt-8 pb-10 md:border-r md:border-[var(--sat-border)]',
             view !== 'accueil' && 'hidden md:block',
           )}
         >
@@ -512,7 +512,7 @@ export default function ProfilePage() {
                         </button>
                       ))}
                     </div>
-                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-4 lg:grid-cols-6 gap-2">
                       {diceList.map((seed, i) => {
                         const url = dicebearUrl(diceStyle, seed);
                         const active = image === url;
@@ -542,17 +542,15 @@ export default function ProfilePage() {
 
               {/* ── PARTAGER ── */}
               {panel === 'partager' && (
-                <div className={`${CARD} p-6 flex flex-col items-center gap-4 text-center`}>
-                  <p className="text-sm text-[var(--sat-muted)] max-w-xs">Fais scanner ce code pour qu&apos;on te retrouve sur Saturn.</p>
-                  {/* Fond blanc volontaire : nécessaire pour la lisibilité du QR */}
-                  <div className="p-4 bg-white rounded-3xl shadow-xl">
-                    <QRCodeSVG value={`saturn://user/${user.id}`} size={200} level="M" includeMargin={false} />
-                  </div>
-                  <div>
-                    <p className="font-bold">{user.nickname || displayName || user.email}</p>
-                    <p className="text-[10px] text-[var(--sat-faint)] mt-1">ID : {user.id}</p>
-                  </div>
-                </div>
+                <ShareProfilePanel
+                  user={{
+                    id: user.id,
+                    name: user.nickname || displayName || user.email.split('@')[0],
+                    bio: user.bio,
+                    image,
+                    avatarColor,
+                  }}
+                />
               )}
 
               {/* ── LIENS ── */}

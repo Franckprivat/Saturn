@@ -30,7 +30,7 @@ export interface ChatMessage {
   fileType?: string | null;
   isWhisper?: boolean;
   whisperTo?: string[];
-  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE';
+  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE' | 'PROFILE';
   metadata?: Record<string, unknown> | null;
   deletedAt?: string | null;
   replyToId?: string | null;
@@ -92,7 +92,6 @@ export interface CommunityDetail {
   name: string;
   description?: string | null;
   image?: string | null;
-  inviteToken?: string | null;
   myRole: CommunityRole;
   categories: { id: string; name: string; position: number; channels: Channel[] }[];
   channels: Channel[];
@@ -103,4 +102,7 @@ export interface Profile extends ChatUser {
   email: string;
   name?: string;
   bio?: string | null;
+  /** Fond de discussion par défaut (`preset:<id>` ou `url:<adresse>`), réglé sur le site. */
+  chatWallpaper?: string | null;
+  socialLinks?: Record<string, string> | null;
 }

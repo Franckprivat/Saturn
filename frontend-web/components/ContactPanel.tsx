@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 import { Spinner } from '@/components/Spinner';
 import { WALLPAPER_PRESETS, normalizeWallpaper, wallpaperStyle } from '@/lib/wallpapers';
-import { BUBBLE_COLORS, bubbleGradient, getConvPrefs, setConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
+import { BUBBLE_COLORS, bubbleGradient, convAccentStyle, getConvPrefs, setConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
 import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
@@ -25,7 +25,8 @@ interface ContactPanelProps {
   onClose: () => void;
 }
 
-const THEME_GRADIENT = 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))';
+// Couleur du thème, figée sur <aside> avant que la couleur de la conversation ne la remplace dans le contenu.
+const THEME_GRADIENT = 'linear-gradient(135deg,var(--theme-accent,var(--sat-accent)),var(--theme-accent2,var(--sat-accent2)))';
 
 function CheckIcon({ color = '#fff' }: { color?: string }) {
   return (
@@ -101,7 +102,11 @@ export function ContactPanel({
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [aliasInput, setAliasInput] = useState(alias);
-  const [prefs, setPrefs] = useState<ConvPrefs>(() => getConvPrefs(currentUserId, conversationId));
+  /** Réglages enregistrés (appliqués à la conversation). */
+  const [saved, setSaved] = useState<ConvPrefs>(() => getConvPrefs(currentUserId, conversationId));
+  /** Brouillon affiché dans le panneau : appliqué seulement avec « Mettre à jour ». */
+  const [prefs, setPrefs] = useState<ConvPrefs>(saved);
+  const [justSaved, setJustSaved] = useState(false);
   const currentWallpaper = normalizeWallpaper(prefs.wallpaper);
   const [uploadError, setUploadError] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -116,11 +121,29 @@ export function ContactPanel({
   }, [contact.id]);
 
   const applyPrefs = (patch: Partial<ConvPrefs>) => {
-    setConvPrefs(currentUserId, conversationId, patch);
+    setJustSaved(false);
+    setPrefs((p) => ({ ...p, ...patch }));
+  };
+
+  const dirty = (prefs.bubble ?? null) !== (saved.bubble ?? null)
+    || (prefs.wallpaper ?? null) !== (saved.wallpaper ?? null);
+
+  const commitPrefs = () => {
+    setConvPrefs(currentUserId, conversationId, { bubble: prefs.bubble, wallpaper: prefs.wallpaper ?? undefined });
     const next = getConvPrefs(currentUserId, conversationId);
+    setSaved(next);
     setPrefs(next);
     onPrefsChange(next);
+    setJustSaved(true);
   };
+
+  const resetDraft = () => { setPrefs(saved); setUploadError(''); };
+
+  useEffect(() => {
+    if (!justSaved) return;
+    const t = setTimeout(() => setJustSaved(false), 2200);
+    return () => clearTimeout(t);
+  }, [justSaved]);
 
   const saveAlias = () => onAliasChange(aliasInput.trim());
 
@@ -174,7 +197,7 @@ export function ContactPanel({
 
   return (
     <aside className="fixed inset-0 z-40 md:static md:z-auto flex flex-col flex-shrink-0 w-full md:w-80 overflow-y-auto"
-      style={{ background: 'var(--sat-panel)', borderLeft: '1px solid var(--sat-border)' }}>
+      style={{ background: 'var(--sat-panel)', borderLeft: '1px solid var(--sat-border)', '--theme-accent': 'var(--sat-accent)', '--theme-accent2': 'var(--sat-accent2)' } as React.CSSProperties}>
 
       {/* Header */}
       <div className="h-14 md:h-12 px-4 flex items-center justify-between flex-shrink-0" style={{ borderBottom: '1px solid var(--sat-border)' }}>
@@ -185,7 +208,7 @@ export function ContactPanel({
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>✕</button>
       </div>
 
-      <div className="p-4 space-y-5">
+      <div className="p-4 space-y-5" style={convAccentStyle(saved.bubble)}>
         {/* Identité */}
         <div className="flex flex-col items-center text-center gap-2 py-2">
           <div className="relative">
@@ -301,6 +324,25 @@ export function ContactPanel({
             </div>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleWallpaperUpload} />
             {uploadError && <p className="text-[11px] mt-1.5" style={{ color: '#EF4444' }}>{uploadError}</p>}
+          </div>
+
+          {/* Validation */}
+          <div className="flex gap-2">
+            {dirty && (
+              <button type="button" onClick={resetDraft}
+                className="px-4 py-2.5 rounded-xl text-xs font-bold transition"
+                style={{ background: 'var(--sat-hover)', color: 'var(--sat-text)', border: '1px solid var(--sat-border-2)' }}>
+                Annuler
+              </button>
+            )}
+            <button type="button" onClick={commitPrefs} disabled={!dirty || uploading}
+              className="flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-1.5 disabled:cursor-default"
+              style={{
+                background: dirty ? (bubbleGradient(prefs.bubble) ?? THEME_GRADIENT) : 'var(--sat-active)',
+                color: dirty ? '#fff' : justSaved ? 'var(--sat-text)' : 'var(--sat-faint)',
+              }}>
+              {justSaved && !dirty ? <><CheckIcon color="currentColor" /> Mis à jour</> : 'Mettre à jour'}
+            </button>
           </div>
         </div>
 

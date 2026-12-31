@@ -5,7 +5,7 @@ import type { Socket } from 'socket.io-client';
 import { api } from '@/lib/api';
 import { useChatStore, type ChatMessage, type MessageReaction } from '@/store/chatStore';
 import { Avatar } from '@/components/Avatar';
-import { EmojiPicker } from '@/components/EmojiPicker';
+import dynamic from 'next/dynamic';
 import { MessagesSkeleton } from '@/components/Skeletons';
 import { FilePreview } from '@/components/media/FilePreview';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
@@ -15,7 +15,11 @@ import { toast } from '@/components/Toast';
 import { SmileyIcon, ReplyIcon, EditIcon, TrashIcon, PaperclipIcon, SendIcon } from '@/components/Icons';
 import { apiErrorMessage } from '@/lib/errors';
 import { MobileBackButton } from '@/components/MobileBackButton';
-import { QUICK_REACTIONS } from '@/components/chat/utils';
+import { EmojiText } from '@/components/emoji/FluentEmoji';
+import { QuickReactionBar, ReactionChip } from '@/components/emoji/Reactions';
+
+// Sélecteur d'émojis Fluent : son catalogue n'est chargé qu'à l'ouverture
+const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
 
 function dn(u: { nickname?: string | null; email?: string | null } | null | undefined) {
   if (!u) return 'Inconnu';
@@ -235,12 +239,12 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
                     <FilePreview url={msg.fileUrl} name={msg.fileName || ''} type={msg.fileType || ''} maxWidth={260} />
                     {/* Jamais de légende pour un vocal : le lecteur EST le message */}
                     {msg.content && !msg.fileType?.startsWith('audio/') && (
-                      <p className="text-sm leading-relaxed break-words" style={{ color: 'var(--sat-text)' }}>{msg.content}</p>
+                      <p className="text-sm leading-relaxed break-words" style={{ color: 'var(--sat-text)' }}><EmojiText text={msg.content} jumbo={false} /></p>
                     )}
                   </div>
                 ) : (
                   <p className="text-sm leading-relaxed break-words" style={{ color: 'var(--sat-text)' }}>
-                    {msg.content}
+                    <EmojiText text={msg.content} />
                     {msg.editedAt && <span className="text-[10px] ml-1.5" style={{ color: 'var(--sat-faint)' }}>(modifié)</span>}
                   </p>
                 )}
@@ -250,11 +254,9 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
                     {Object.entries(reactionGroups).map(([emoji, users]) => {
                       const mine = users.some((u) => u.userId === currentUser?.id);
                       return (
-                        <button key={emoji} onClick={() => socket?.emit('add_reaction', { messageId: msg.id, emoji })}
-                          className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs"
-                          style={{ background: mine ? 'rgba(37,99,235,0.12)' : 'var(--sat-hover)', border: `1px solid ${mine ? 'var(--sat-accent)' : 'var(--sat-border)'}` }}>
-                          {emoji} <span style={{ color: mine ? 'var(--sat-accent)' : 'var(--sat-muted)', fontWeight: 600 }}>{users.length}</span>
-                        </button>
+                        <ReactionChip key={emoji} emoji={emoji} count={users.length} mine={mine}
+                          onClick={() => socket?.emit('add_reaction', { messageId: msg.id, emoji })}
+                          title={users.map((u) => u.user?.nickname || u.user?.email || '').join(', ')} />
                       );
                     })}
                   </div>
@@ -268,9 +270,10 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
                   <div className="relative">
                     <button onClick={() => setReactionPicker(reactionPicker === msg.id ? null : msg.id)} className="w-7 h-7 rounded hover:bg-[var(--sat-hover)] flex items-center justify-center" style={{ color: 'var(--sat-muted)' }} title="Réagir"><SmileyIcon size={15} /></button>
                     {reactionPicker === msg.id && (
-                      <div className="absolute bottom-8 right-0 flex gap-0.5 p-1.5 rounded-xl shadow-xl z-30" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-                        {QUICK_REACTIONS.map((e) => <button key={e} onClick={() => { socket?.emit('add_reaction', { messageId: msg.id, emoji: e }); setReactionPicker(null); }} className="w-8 h-8 rounded hover:bg-[var(--sat-hover)] text-lg">{e}</button>)}
-                      </div>
+                      <QuickReactionBar
+                        onPick={(e) => { socket?.emit('add_reaction', { messageId: msg.id, emoji: e }); setReactionPicker(null); }}
+                        className="absolute bottom-8 right-0 flex gap-0.5 p-1 rounded-xl shadow-xl z-30 sat-emoji-picker"
+                        style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} />
                     )}
                   </div>
                   <button onClick={() => { setReplyTo(msg); inputRef.current?.focus(); }} className="w-7 h-7 rounded hover:bg-[var(--sat-hover)] flex items-center justify-center" style={{ color: 'var(--sat-muted)' }} title="Répondre">
@@ -326,7 +329,7 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
             className="flex-1 min-w-0 py-3 text-sm bg-transparent focus:outline-none" style={{ color: 'var(--sat-text)' }} />
           <div className="relative">
             <button aria-label="Insérer un emoji" onClick={() => setShowEmoji((v) => !v)} className="w-8 h-8 flex items-center justify-center rounded-lg" style={{ color: 'var(--sat-faint)' }}><SmileyIcon size={19} /></button>
-            {showEmoji && <EmojiPicker onSelect={(e) => setText((m) => m + e)} onClose={() => setShowEmoji(false)} />}
+            {showEmoji && <EmojiPicker onSelect={(e) => setText((m) => m + e)} onClose={() => setShowEmoji(false)} keepOpen />}
           </div>
           <button aria-label="Envoyer" onClick={() => send()} disabled={!text.trim()} className="w-8 h-8 rounded-lg flex items-center justify-center transition"
             style={{ background: text.trim() ? 'var(--sat-accent)' : 'var(--sat-hover)', color: text.trim() ? '#fff' : 'var(--sat-faint)' }}>

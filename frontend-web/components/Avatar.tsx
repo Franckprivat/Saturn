@@ -1,9 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { mediaUrl } from '@/lib/media';
 
 const DEFAULT_GRADIENT = 'from-[#2563EB] to-[#60A5FA]';
+
+/**
+ * Les couleurs d'avatar sont stockées comme classes Tailwind (« from-[#…] to-[#…] »).
+ * Tailwind ne génère que les classes écrites en dur dans le code : une couleur
+ * venue de la base (compte démo, application mobile) donnait un avatar vide.
+ * On lit donc les deux couleurs et on pose le dégradé en style.
+ */
+function gradientStyle(value: string): CSSProperties | undefined {
+  const from = value.match(/from-\[(#[0-9a-fA-F]{3,8})\]/)?.[1];
+  const to = value.match(/to-\[(#[0-9a-fA-F]{3,8})\]/)?.[1];
+  if (!from) return undefined;
+  return { backgroundImage: `linear-gradient(to bottom right, ${from}, ${to ?? from})` };
+}
 
 interface AvatarProps {
   user: {
@@ -39,6 +52,7 @@ export function Avatar({ user, size = 'md', className = '' }: AvatarProps) {
       className={`${sizeClass} rounded-full flex items-center justify-center font-bold flex-shrink-0 overflow-hidden ${
         src ? '' : `bg-gradient-to-br ${gradient}`
       } ${className}`}
+      style={src ? undefined : gradientStyle(gradient)}
     >
       {src ? (
         <img

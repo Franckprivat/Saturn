@@ -1,13 +1,19 @@
+import { ProfileCard } from '@/components/chat/profile-card';
 import { memo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { VoiceMessage } from '@/components/chat/voice-message';
+import { ReadReceipt } from '@/components/chat/read-receipt';
 import { Colors, Radius } from '@/constants/theme';
 import { displayName, formatTime } from '@/lib/format';
+import { makeConvTheme, useConvTheme } from '@/lib/conv-theme';
 import { mediaUrl } from '@/lib/media';
 import type { ChatMessage } from '@/lib/types';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { EmojiText, FluentEmoji } from '@/components/emoji/fluent-emoji';
+import { emojiOnlyCount } from '@/lib/emoji/fluent';
 
 interface Props {
   message: ChatMessage;
@@ -19,21 +25,15 @@ interface Props {
   onLongPress: (m: ChatMessage) => void;
   onToggleReaction: (m: ChatMessage, emoji: string) => void;
   onOpenImage: (url: string) => void;
-  /** Couleur choisie pour la conversation (vocaux) */
+  /** Couleur de la conversation (fiche contact). Absent = couleur de l'écran. */
   tint?: string;
 }
 
-/** ✓ envoyé · ✓✓ gris distribué · ✓✓ couleur lu */
+/** Une seule coche : envoyé · distribué (cerclée) · lu (pastille pleine) */
 function Ticks({ message, myId }: { message: ChatMessage; myId?: string }) {
   const read = message.readBy?.some((r) => r.userId !== myId);
   const delivered = read || message.deliveredTo?.some((r) => r.userId !== myId);
-  return (
-    <Ionicons
-      name={delivered ? 'checkmark-done' : 'checkmark'}
-      size={15}
-      color={read ? '#BFE3FF' : 'rgba(255,255,255,0.75)'}
-    />
-  );
+  return <ReadReceipt status={read ? 'read' : delivered ? 'delivered' : 'sent'} />;
 }
 
 function groupReactions(message: ChatMessage, myId?: string) {
@@ -57,6 +57,8 @@ export const MessageBubble = memo(function MessageBubble({
   onOpenImage,
   tint,
 }: Props) {
+  const convTheme = useConvTheme();
+  const theme = tint && tint !== convTheme.accent ? makeConvTheme(`${tint}|${tint}`) : convTheme;
   if (m.type === 'SYSTEM') {
     return (
       <View style={styles.system}>
@@ -67,6 +69,11 @@ export const MessageBubble = memo(function MessageBubble({
     );
   }
 
+  // Carte de contact (« Envoyer mon profil »)
+  if (m.type === 'PROFILE' && !m.deletedAt && m.metadata) {
+    return <ProfileCard message={m} mine={m.sender?.id === myId} onLongPress={() => onLongPress(m)} />;
+  }
+
   const mine = m.sender?.id === myId;
   const deleted = !!m.deletedAt;
   const image = !deleted && m.fileType?.startsWith('image/') ? mediaUrl(m.fileUrl) : undefined;
@@ -74,6 +81,8 @@ export const MessageBubble = memo(function MessageBubble({
   const file = !deleted && m.fileUrl && !image && !voice ? mediaUrl(m.fileUrl) : undefined;
   const reactions = groupReactions(m, myId);
   const fg = mine ? Colors.white : Colors.text;
+  // Un à trois émojis seuls : affichés en grand, sans bulle
+  const bigEmoji = !deleted && !m.fileUrl && !m.replyTo && emojiOnlyCount(m.content) > 0;
   const subtle = mine ? 'rgba(255,255,255,0.75)' : Colors.faint;
 
   return (
@@ -87,18 +96,21 @@ export const MessageBubble = memo(function MessageBubble({
           delayLongPress={300}
           style={[
             styles.bubble,
-            mine ? styles.bubbleMine : styles.bubbleOther,
+            mine
+              ? [styles.bubbleMine, { backgroundColor: theme.accent, backgroundImage: theme.bubbleImage }]
+              : styles.bubbleOther,
             m.isWhisper && styles.whisper,
             image && !m.content && { padding: 4 },
+            bigEmoji && styles.bubbleEmoji,
           ]}
         >
-          {showSender && !mine && firstOfGroup && <Text style={styles.sender}>{displayName(m.sender)}</Text>}
+          {showSender && !mine && firstOfGroup && <Text style={[styles.sender, { color: theme.accent }]}>{displayName(m.sender)}</Text>}
           {m.isWhisper && (
             <Text style={[styles.meta, { color: subtle, marginBottom: 2 }]}>Chuchotement</Text>
           )}
           {m.replyTo && !deleted && (
-            <View style={[styles.reply, mine && { backgroundColor: 'rgba(255,255,255,0.18)', borderLeftColor: '#fff' }]}>
-              <Text style={[styles.replyName, mine && { color: '#fff' }]} numberOfLines={1}>
+            <View style={[styles.reply, { borderLeftColor: theme.accent, backgroundColor: theme.soft }, mine && { backgroundColor: 'rgba(255,255,255,0.18)', borderLeftColor: '#fff' }]}>
+              <Text style={[styles.replyName, { color: theme.accent }, mine && { color: '#fff' }]} numberOfLines={1}>
                 {displayName(m.replyTo.sender)}
               </Text>
               <Text style={[styles.replyText, { color: mine ? 'rgba(255,255,255,0.85)' : Colors.muted }]} numberOfLines={2}>
@@ -113,10 +125,10 @@ export const MessageBubble = memo(function MessageBubble({
               <Image source={{ uri: image }} style={styles.image} contentFit="cover" transition={150} />
             </Pressable>
           )}
-          {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} tint={tint} />}
+          {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} tint={theme.accent} />}
           {file && (
             <Pressable onPress={() => Linking.openURL(file)} style={styles.file}>
-              <Ionicons name="document-attach" size={22} color={fg} />
+              <Icon name="document-attach" size={22} color={fg} />
               <Text style={[styles.text, { color: fg, flexShrink: 1 }]} numberOfLines={1}>
                 {m.fileName || 'Fichier'}
               </Text>
@@ -125,9 +137,9 @@ export const MessageBubble = memo(function MessageBubble({
           {deleted ? (
             <Text style={[styles.text, styles.deleted, { color: subtle }]}>Message supprimé</Text>
           ) : m.content && !voice ? (
-            <Text style={[styles.text, { color: fg }, image && { paddingHorizontal: 6, paddingTop: 4 }]}>{m.content}</Text>
+            <EmojiText text={m.content} style={[styles.text, { color: fg }, image && { paddingHorizontal: 6, paddingTop: 4 }]} />
           ) : null}
-          <View style={[styles.footer, image && !m.content && styles.footerOnImage]}>
+          <View style={[styles.footer, image && !m.content && styles.footerOnImage, bigEmoji && mine && styles.footerOnEmoji]}>
             {m.editedAt && !deleted && <Text style={[styles.meta, { color: subtle }]}>modifié</Text>}
             <Text style={[styles.meta, { color: image && !m.content ? '#fff' : subtle }]}>{formatTime(m.createdAt)}</Text>
             {mine && !deleted && <Ticks message={m} myId={myId} />}
@@ -139,9 +151,12 @@ export const MessageBubble = memo(function MessageBubble({
               <Pressable
                 key={emoji}
                 onPress={() => onToggleReaction(m, emoji)}
-                style={[styles.reaction, reacted && styles.reactionMine]}
+                style={[styles.reaction, reacted && { borderColor: theme.accent, backgroundColor: theme.soft }]}
               >
-                <Text style={{ fontSize: 13 }}>{emoji}</Text>
+                {/* Rebond quand la réaction arrive ou que son compte change */}
+                <Animated.View key={count} entering={ZoomIn.springify().damping(9)}>
+                  <FluentEmoji emoji={emoji} size={17} />
+                </Animated.View>
                 {count > 1 && <Text style={styles.reactionCount}>{count}</Text>}
               </Pressable>
             ))}
@@ -165,6 +180,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
+  bubbleEmoji: { backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 2 },
   whisper: { borderStyle: 'dashed', borderWidth: 1, borderColor: Colors.secondary },
   sender: { fontSize: 13, fontWeight: '700', color: Colors.primary, marginBottom: 2 },
   text: { fontSize: 16, lineHeight: 21 },
@@ -179,6 +195,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
+  // Heure et coches lisibles sous un grand émoji (pas de bulle derrière)
+  footerOnEmoji: { alignSelf: 'flex-end', backgroundColor: Colors.bubbleMine, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 },
   meta: { fontSize: 11 },
   reply: {
     borderLeftWidth: 3,
@@ -205,7 +223,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border2,
   },
-  reactionMine: { borderColor: Colors.primary, backgroundColor: Colors.primarySoft },
   reactionCount: { fontSize: 12, color: Colors.muted, fontWeight: '600' },
   system: { alignItems: 'center', marginVertical: 8, paddingHorizontal: 24 },
   systemText: {
