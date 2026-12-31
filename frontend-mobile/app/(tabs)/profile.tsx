@@ -10,6 +10,7 @@ import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { SERVER_URL } from '@/lib/config';
 import { useDeviceSessions } from '@/lib/devices';
+import { memberSince } from '@/lib/profile-options';
 import type { ChatUser, Profile } from '@/lib/types';
 import { useSessionStore } from '@/store/session';
 
@@ -42,6 +43,9 @@ function ProfileHome({ profile }: { profile: Profile }) {
         .catch(() => {});
     }, []),
   );
+
+  const fullName = `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim();
+  const linkCount = Object.values(profile.socialLinks ?? {}).filter((v) => v?.trim()).length;
 
   // Le lien n'est utile que vers un vrai serveur, pas vers l'adresse locale de développement
   const siteLink = SERVER_URL.startsWith('https://') ? `\n${SERVER_URL}` : '';
@@ -80,9 +84,15 @@ function ProfileHome({ profile }: { profile: Profile }) {
           <Text style={styles.name} numberOfLines={2}>
             {profile.nickname}
           </Text>
-          <Text style={styles.email} numberOfLines={1}>
-            {profile.email}
+          {/* Trois lignes au plus : la bulle du statut reste au-dessus du nom */}
+          <Text style={fullName ? styles.fullName : styles.email} numberOfLines={1}>
+            {fullName || profile.email}
           </Text>
+          {profile.createdAt ? (
+            <Text style={styles.since} numberOfLines={1}>
+              Membre depuis {memberSince(profile.createdAt)}
+            </Text>
+          ) : null}
         </View>
       </View>
 
@@ -107,6 +117,13 @@ function ProfileHome({ profile }: { profile: Profile }) {
 
       <SettingsCard>
         <SettingsRow
+          href="/settings/links"
+          icon="link-outline"
+          label="Mes liens"
+          value={linkCount ? String(linkCount) : 'Aucun'}
+        />
+        <SettingsRow href="/settings/appearance" icon="color-palette-outline" label="Apparence" />
+        <SettingsRow
           href="/settings/devices"
           icon="laptop-outline"
           label="Appareils connectés"
@@ -130,8 +147,8 @@ function ProfileHome({ profile }: { profile: Profile }) {
       </SettingsCard>
 
       <Text style={styles.footnote}>
-        <Text style={{ fontFamily: Fonts.bold }}>Paramètres</Text> (notifications, confidentialité, questions fréquentes,
-        déconnexion) se trouve en haut de cet écran.
+        <Text style={{ fontFamily: Fonts.bold }}>Paramètres</Text> (compte, notifications, confidentialité, questions
+        fréquentes, déconnexion) se trouve en haut de cet écran.
       </Text>
     </ScrollView>
   );
@@ -178,6 +195,8 @@ const styles = StyleSheet.create({
   },
   identity: { flex: 1, paddingBottom: 14, gap: 4 },
   name: { fontSize: 26, fontFamily: Fonts.headingBold, color: Colors.text },
+  fullName: { fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text },
+  since: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint },
   email: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted },
   actions: { flexDirection: 'row', gap: 12 },
   action: {
