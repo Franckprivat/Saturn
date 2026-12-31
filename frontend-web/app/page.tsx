@@ -74,22 +74,22 @@ function SectionTitle({ eyebrow, title, id }: { eyebrow: string; title: string; 
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#F5F4EE] text-[#2B2A27] overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F4EE] text-[#2B2A27] overflow-x-clip">
       {/* ── En-tête ── */}
-      <header className="sticky top-0 z-20 bg-[#F5F4EE]/95 backdrop-blur border-b border-[rgba(60,52,40,0.08)]">
+      <header className="sticky top-0 z-20 bg-[#C96442] text-white shadow-[0_1px_12px_rgba(120,50,25,0.25)]">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 px-5 sm:px-8 py-3">
           <Link href="/" className="flex items-center gap-2" aria-label="Saturn, accueil">
-            <SaturnLogo size={40} tone="dark" />
+            <SaturnLogo size={40} tone="light" />
             <span className="font-display font-semibold text-xl tracking-tight">Saturn</span>
           </Link>
-          <nav className="flex items-center gap-6 text-[15px] font-semibold text-[#6B655C]">
-            <a href="#fonctionnalites" className="hidden md:inline hover:text-[#2B2A27] transition-colors">
+          <nav className="flex items-center gap-6 text-[15px] font-semibold text-white">
+            <a href="#fonctionnalites" className="hidden md:inline hover:underline underline-offset-4 decoration-2">
               Fonctionnalités
             </a>
-            <a href="#apercu" className="hidden md:inline hover:text-[#2B2A27] transition-colors">
+            <a href="#apercu" className="hidden md:inline hover:underline underline-offset-4 decoration-2">
               Aperçu
             </a>
-            <a href="#projet" className="hidden md:inline hover:text-[#2B2A27] transition-colors">
+            <a href="#projet" className="hidden md:inline hover:underline underline-offset-4 decoration-2">
               Le projet
             </a>
             <HeaderAction />
