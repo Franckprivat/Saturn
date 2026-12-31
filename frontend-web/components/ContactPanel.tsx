@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 import { Spinner } from '@/components/Spinner';
-import { WALLPAPER_PRESETS } from '@/lib/wallpapers';
+import { WALLPAPER_PRESETS, wallpaperStyle } from '@/lib/wallpapers';
 import { BUBBLE_COLORS, bubbleGradient, getConvPrefs, setConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
 import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
 import { toast } from '@/components/Toast';
@@ -23,6 +23,60 @@ interface ContactPanelProps {
   /** Notifie la page que les préférences (fond / couleur) ont changé. */
   onPrefsChange: (prefs: ConvPrefs) => void;
   onClose: () => void;
+}
+
+const THEME_GRADIENT = 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))';
+
+function CheckIcon({ color = '#fff' }: { color?: string }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+  );
+}
+
+/** Pastille ronde de couleur de bulles. */
+function Swatch({ label, active, background, onClick }: {
+  label: string; active: boolean; background: string; onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} title={label} aria-label={label} aria-pressed={active}
+      className="w-full max-w-8 aspect-square mx-auto rounded-full flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline-none"
+      style={{
+        background,
+        boxShadow: active
+          ? '0 0 0 2px var(--sat-panel), 0 0 0 4px var(--sat-text)'
+          : 'inset 0 0 0 1px rgba(0,0,0,0.08)',
+      }}>
+      {active && <CheckIcon />}
+    </button>
+  );
+}
+
+/** Vignette de fond d'écran (format portrait, comme un écran de discussion). */
+function WallpaperTile({ label, active, style, onClick, children, dashed, disabled }: {
+  label: string; active: boolean; style: React.CSSProperties; onClick: () => void;
+  children?: React.ReactNode; dashed?: boolean; disabled?: boolean;
+}) {
+  return (
+    <button type="button" onClick={onClick} title={label} aria-label={label} aria-pressed={active} disabled={disabled}
+      className="relative aspect-[3/4] rounded-xl overflow-hidden flex items-center justify-center transition-transform duration-150 hover:-translate-y-0.5 disabled:opacity-60"
+      style={{
+        ...style,
+        border: dashed ? '1.5px dashed var(--sat-border-2)' : 'none',
+        boxShadow: active
+          ? '0 0 0 2px var(--sat-panel), 0 0 0 4px var(--sat-accent)'
+          : dashed ? 'none' : 'inset 0 0 0 1px var(--sat-border-2)',
+      }}>
+      {children}
+      {active && (
+        <span className="absolute top-1 right-1 w-4 h-4 rounded-full flex items-center justify-center"
+          style={{ background: 'var(--sat-accent)' }}>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+        </span>
+      )}
+    </button>
+  );
 }
 
 const SOCIAL_LABELS: Record<string, string> = {
@@ -109,6 +163,13 @@ export function ContactPanel({
   const socialEntries = Object.entries(socials).filter(([, v]) => v?.trim());
 
   const SECTION = 'text-[10px] font-bold uppercase tracking-widest mb-2';
+  const customActive = !!prefs.wallpaper?.startsWith('url:');
+  const activeColorLabel = BUBBLE_COLORS.find((c) => c.value === prefs.bubble)?.label ?? 'Thème';
+  const activeWallpaperLabel = !prefs.wallpaper
+    ? 'Par défaut'
+    : customActive
+      ? 'Image perso'
+      : WALLPAPER_PRESETS.find((p) => `preset:${p.id}` === prefs.wallpaper)?.label ?? 'Par défaut';
 
   return (
     <aside className="fixed inset-0 z-40 md:static md:z-auto flex flex-col flex-shrink-0 w-full md:w-80 overflow-y-auto"
@@ -167,7 +228,7 @@ export function ContactPanel({
 
         {/* Surnom local */}
         <div>
-          <p className={SECTION} style={{ color: 'var(--sat-muted)' }}>Surnom (visible par toi uniquement)</p>
+          <p className={SECTION} style={{ color: 'var(--sat-muted)' }}>Surnom</p>
           <div className="flex gap-2">
             <input value={aliasInput} onChange={(e) => setAliasInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') saveAlias(); }}
@@ -180,66 +241,66 @@ export function ContactPanel({
           </div>
         </div>
 
-        {/* Couleur de la conversation */}
-        <div>
-          <p className={SECTION} style={{ color: 'var(--sat-muted)' }}>Couleur de la conversation</p>
-          <div className="grid grid-cols-5 gap-2">
-            <button onClick={() => applyPrefs({ bubble: undefined })} title="Couleur du thème"
-              className="h-9 rounded-xl text-[9px] font-bold transition"
-              style={{
-                background: 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))',
-                border: !prefs.bubble ? '2px solid var(--sat-text)' : '1px solid var(--sat-border-2)',
-                color: '#fff',
-              }}>Auto</button>
-            {BUBBLE_COLORS.map((c) => (
-              <button key={c.id} onClick={() => applyPrefs({ bubble: c.value })} title={c.label}
-                className="h-9 rounded-xl transition hover:scale-105"
-                style={{
-                  background: bubbleGradient(c.value),
-                  border: prefs.bubble === c.value ? '2px solid var(--sat-text)' : '1px solid var(--sat-border-2)',
-                }} />
-            ))}
+        {/* Apparence : aperçu + couleur + fond */}
+        <div className="space-y-4">
+          {/* Aperçu en direct */}
+          <div className="relative h-28 rounded-2xl overflow-hidden px-3 py-3 flex flex-col justify-center gap-1.5"
+            style={{ backgroundColor: 'var(--sat-main)', ...wallpaperStyle(prefs.wallpaper), border: '1px solid var(--sat-border-2)' }}>
+            <span className="self-start max-w-[70%] px-3 py-1.5 rounded-2xl rounded-bl-md text-xs shadow-sm"
+              style={{ background: 'var(--sat-surface)', color: 'var(--sat-text)' }}>Salut, ça va ?</span>
+            <span className="self-end max-w-[70%] px-3 py-1.5 rounded-2xl rounded-br-md text-xs text-white shadow-sm"
+              style={{ background: bubbleGradient(prefs.bubble) ?? THEME_GRADIENT }}>Oui et toi ?</span>
           </div>
-        </div>
 
-        {/* Fond d'écran de cette conversation */}
-        <div>
-          <p className={SECTION} style={{ color: 'var(--sat-muted)' }}>Fond de cette conversation</p>
-          <div className="grid grid-cols-3 gap-2">
-            <button onClick={() => applyPrefs({ wallpaper: undefined })}
-              className="h-12 rounded-xl text-[10px] font-semibold transition"
-              style={{
-                background: 'var(--sat-main)',
-                border: prefs.wallpaper === undefined ? '2px solid var(--sat-accent)' : '1px solid var(--sat-border-2)',
-                color: 'var(--sat-muted)',
-              }}>Global</button>
-            {WALLPAPER_PRESETS.map((p) => {
-              const active = prefs.wallpaper === `preset:${p.id}`;
-              return (
-                <button key={p.id} onClick={() => applyPrefs({ wallpaper: `preset:${p.id}` })} title={p.label}
-                  className="h-12 rounded-xl transition hover:scale-[1.03]"
-                  style={{
-                    background: p.css,
-                    backgroundColor: 'var(--sat-main)',
-                    border: active ? '2px solid var(--sat-accent)' : '1px solid var(--sat-border-2)',
-                  }} />
-              );
-            })}
+          {/* Couleur de la conversation */}
+          <div>
+            <div className="flex items-baseline justify-between mb-2.5">
+              <p className={SECTION + ' !mb-0'} style={{ color: 'var(--sat-muted)' }}>Couleur de la conversation</p>
+              <span className="text-[11px] font-semibold" style={{ color: 'var(--sat-text)' }}>{activeColorLabel}</span>
+            </div>
+            <div className="grid grid-cols-9 gap-1.5">
+              <Swatch label="Couleur du thème" active={!prefs.bubble} background={THEME_GRADIENT}
+                onClick={() => applyPrefs({ bubble: undefined })} />
+              {BUBBLE_COLORS.map((c) => (
+                <Swatch key={c.id} label={c.label} active={prefs.bubble === c.value}
+                  background={bubbleGradient(c.value) ?? ''} onClick={() => applyPrefs({ bubble: c.value })} />
+              ))}
+            </div>
           </div>
-          <button onClick={() => fileRef.current?.click()} disabled={uploading}
-            className="w-full mt-2 py-2 rounded-xl text-xs font-bold transition disabled:opacity-50"
-            style={{
-              background: prefs.wallpaper?.startsWith('url:') ? 'rgba(160,22,217,0.12)' : 'var(--sat-hover)',
-              border: prefs.wallpaper?.startsWith('url:') ? '1.5px solid var(--sat-accent)' : '1px solid var(--sat-border-2)',
-              color: prefs.wallpaper?.startsWith('url:') ? 'var(--sat-accent)' : 'var(--sat-text)',
-            }}>
-            {uploading ? 'Envoi…' : prefs.wallpaper?.startsWith('url:') ? '✓ Image personnalisée — en changer' : 'Importer une image'}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleWallpaperUpload} />
-          {uploadError && <p className="text-[11px] mt-1" style={{ color: '#EF4444' }}>{uploadError}</p>}
-          <p className="text-[10px] mt-2" style={{ color: 'var(--sat-faint)' }}>
-            Ces réglages ne sont visibles que par toi.
-          </p>
+
+          {/* Fond de cette conversation */}
+          <div>
+            <div className="flex items-baseline justify-between mb-2.5">
+              <p className={SECTION + ' !mb-0'} style={{ color: 'var(--sat-muted)' }}>Fond de cette conversation</p>
+              <span className="text-[11px] font-semibold" style={{ color: 'var(--sat-text)' }}>{activeWallpaperLabel}</span>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              <WallpaperTile label="Par défaut" active={!prefs.wallpaper}
+                style={{ background: 'var(--sat-main)' }} onClick={() => applyPrefs({ wallpaper: undefined })}>
+                <span className="text-[9px] font-bold" style={{ color: 'var(--sat-muted)' }}>Défaut</span>
+              </WallpaperTile>
+              {WALLPAPER_PRESETS.map((p) => (
+                <WallpaperTile key={p.id} label={p.label} active={prefs.wallpaper === `preset:${p.id}`}
+                  style={{ background: p.css, backgroundColor: 'var(--sat-main)' }}
+                  onClick={() => applyPrefs({ wallpaper: `preset:${p.id}` })} />
+              ))}
+              <WallpaperTile label={customActive ? 'Changer l\'image' : 'Importer une image'} active={customActive}
+                dashed={!customActive} disabled={uploading}
+                style={customActive ? wallpaperStyle(prefs.wallpaper) : { background: 'transparent' }}
+                onClick={() => fileRef.current?.click()}>
+                {uploading ? <Spinner size={14} /> : (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={customActive ? '#fff' : 'var(--sat-muted)'}
+                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {customActive
+                      ? <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>
+                      : <><path d="M12 5v14" /><path d="M5 12h14" /></>}
+                  </svg>
+                )}
+              </WallpaperTile>
+            </div>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleWallpaperUpload} />
+            {uploadError && <p className="text-[11px] mt-1.5" style={{ color: '#EF4444' }}>{uploadError}</p>}
+          </div>
         </div>
 
         {/* Zone dangereuse */}
