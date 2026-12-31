@@ -1,7 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import {
   ArrowDown, ArrowRight, ArrowUp, Bell, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, CircleAlert,
-  CircleCheck, CircleHelp, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink,
+  CircleCheck, CircleHelp, CirclePlay, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink,
   FileText, Globe, Heart, Image, Images, Laptop, Link, LogIn, LogOut, Mail, MailOpen, MessageCircle,
   MessageSquareText, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
   SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Tag, Trash2, User, UserMinus, UserPlus, Users,
@@ -86,6 +86,14 @@ const ICONS = {
   'trash-outline': Trash2,
   'videocam-outline': Video,
   'volume-medium-outline': Volume1,
+  // Fiches contact et groupe
+  'document-outline': FileText,
+  'document-text-outline': FileText,
+  'images-outline': Images,
+  'link': Link,
+  'mic-outline': Mic,
+  'person-add': UserPlus,
+  'play-circle': CirclePlay,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

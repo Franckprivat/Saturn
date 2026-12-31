@@ -118,8 +118,10 @@ export default function ChatScreen() {
   const profileWallpaper = useSessionStore((s) => s.profile?.chatWallpaper ?? null);
   const wallpaper = isChannel ? null : (prefs.wallpaper ?? profileWallpaper);
   const theme = useMemo(() => makeConvTheme(prefs.bubble), [prefs.bubble]);
+  const canOpenInfo = !!other || conv?.type === 'GROUP';
   const openContact = () => {
     if (other) router.push({ pathname: '/contact/[id]', params: { id } });
+    else if (conv?.type === 'GROUP') router.push({ pathname: '/group/[id]', params: { id } });
   };
   const showSender = conv?.type !== 'DM';
 
@@ -631,10 +633,10 @@ export default function ChatScreen() {
         </Pressable>
         <Pressable
           onPress={openContact}
-          disabled={!other}
+          disabled={!canOpenInfo}
           style={({ pressed }) => [styles.pill, styles.titlePill, pressed && styles.pillPressed]}
-          accessibilityRole={other ? 'button' : undefined}
-          accessibilityLabel={other ? `Infos du contact ${title}` : undefined}
+          accessibilityRole={canOpenInfo ? 'button' : undefined}
+          accessibilityLabel={canOpenInfo ? `${other ? 'Infos du contact' : 'Infos du groupe'} ${title}` : undefined}
         >
           {other ? (
             <Avatar user={other} size={34} online={online} />

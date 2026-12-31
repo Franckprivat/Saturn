@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
+import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/info';
 import { EmptyState } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
@@ -51,13 +52,19 @@ export default function ContactScreen() {
 
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [pinnedCount, setPinnedCount] = useState<number | null>(null);
+  const [fileCount, setFileCount] = useState<number | null>(null);
   const [isFriend, setIsFriend] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  // La conversation détaillée joint aussi ses fichiers partagés
   useEffect(() => {
-    if (storeConv) return;
-    api<Conversation>(`/conversations/${id}`).then(setFetchedConv).catch(() => {});
-  }, [id, storeConv]);
+    api<Conversation>(`/conversations/${id}`)
+      .then((c) => {
+        setFileCount((c.messages ?? []).filter((m) => m.fileUrl && !m.deletedAt).length);
+        if (!useChatStore.getState().conversations.some((x) => x.id === id)) setFetchedConv(c);
+      })
+      .catch(() => {});
+  }, [id]);
 
   useEffect(() => {
     if (!contact?.id) return;
@@ -214,6 +221,12 @@ export default function ContactScreen() {
 
         <Card>
           <Row
+            icon="images-outline"
+            label="Médias, liens et docs"
+            value={fileCount != null ? String(fileCount) : undefined}
+            onPress={() => router.push({ pathname: '/contact/media', params: { id } })}
+          />
+          <Row
             icon="pin-outline"
             label="Messages épinglés"
             value={pinnedCount != null ? String(pinnedCount) : undefined}
@@ -292,125 +305,6 @@ export default function ContactScreen() {
   );
 }
 
-function Card({ children }: { children: ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
-}
-
-function ActionButton({ icon, label, color, onPress }: { icon: IconName; label: string; color: string; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.action, pressed && { backgroundColor: Colors.hover }]}
-    >
-      <Icon name={icon} size={24} color={color} />
-      <Text style={styles.actionLabel}>{label}</Text>
-    </Pressable>
-  );
-}
-
-function Row({
-  icon,
-  label,
-  value,
-  swatch,
-  onPress,
-  last,
-}: {
-  icon: IconName;
-  label: string;
-  value?: string;
-  /** Pastille de couleur à côté de la valeur */
-  swatch?: string;
-  onPress: () => void;
-  last?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.hover }]}
-    >
-      <Icon name={icon} size={22} color={Colors.text} />
-      <View style={[styles.rowBody, !last && styles.rowBorder]}>
-        <Text style={styles.rowLabel}>{label}</Text>
-        {swatch && <View style={[styles.swatch, { backgroundImage: swatch }]} />}
-        {value ? <Text style={styles.rowValue} numberOfLines={1}>{value}</Text> : null}
-        <Icon name="chevron-forward" size={18} color={Colors.faint} />
-      </View>
-    </Pressable>
-  );
-}
-
-function GroupRow({
-  leading,
-  title,
-  subtitle,
-  onPress,
-  chevron,
-  last,
-}: {
-  leading: ReactNode;
-  title: string;
-  subtitle?: string;
-  onPress: () => void;
-  chevron?: boolean;
-  last?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.hover }]}
-    >
-      {leading}
-      <View style={[styles.rowBody, { paddingVertical: 12 }, !last && styles.rowBorder]}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.rowLabel} numberOfLines={1}>
-            {title}
-          </Text>
-          {!!subtitle && (
-            <Text style={styles.rowSub} numberOfLines={1}>
-              {subtitle}
-            </Text>
-          )}
-        </View>
-        {chevron && <Icon name="chevron-forward" size={18} color={Colors.faint} />}
-      </View>
-    </Pressable>
-  );
-}
-
-function TextRow({
-  label,
-  danger,
-  onPress,
-  disabled,
-  last,
-}: {
-  label: string;
-  danger?: boolean;
-  onPress: () => void;
-  disabled?: boolean;
-  last?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [styles.textRow, pressed && { backgroundColor: Colors.hover }, disabled && { opacity: 0.5 }]}
-    >
-      <View style={[styles.textRowBody, !last && styles.rowBorder]}>
-        <Text style={[styles.rowLabel, danger && { color: Colors.error }]} numberOfLines={1}>
-          {label}
-        </Text>
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   page: { padding: 16, gap: 18, paddingBottom: 48 },
@@ -420,38 +314,11 @@ const styles = StyleSheet.create({
   handle: { fontSize: 14, color: Colors.faint },
   status: { fontSize: 14, color: Colors.muted },
   actions: { flexDirection: 'row', gap: 10 },
-  action: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    borderRadius: Radius.lg,
-    backgroundColor: Colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border2,
-  },
-  actionLabel: { fontSize: 13, fontWeight: '600', color: Colors.text },
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.xl,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border2,
-    overflow: 'hidden',
-  },
   bio: { padding: 16, gap: 10 },
   bioText: { fontSize: 15, lineHeight: 22, color: Colors.text },
   socials: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   social: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 5 },
   socialText: { fontSize: 13, fontWeight: '600' },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.text, paddingHorizontal: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16 },
-  rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 15, paddingRight: 14 },
-  rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
-  rowLabel: { flex: 1, fontSize: 16, color: Colors.text },
-  rowSub: { fontSize: 13, color: Colors.muted, marginTop: 2 },
-  rowValue: { fontSize: 15, color: Colors.faint, maxWidth: 140 },
-  swatch: { width: 16, height: 16, borderRadius: 8 },
   groupIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  textRow: { paddingLeft: 16 },
-  textRowBody: { paddingVertical: 15, paddingRight: 16 },
 });
