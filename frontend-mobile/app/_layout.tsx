@@ -117,7 +117,11 @@ export default function RootLayout() {
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
           <Stack.Screen name="signup" options={{ title: 'Créer un compte' }} />
+          <Stack.Screen name="forgot-password" options={{ title: 'Mot de passe oublié' }} />
         </Stack.Protected>
+        {/* Accessibles connecté ou non : lien de l'e-mail, pages légales */}
+        <Stack.Screen name="reset-password" options={{ title: 'Nouveau mot de passe' }} />
+        <Stack.Screen name="legal/[page]" options={{ title: '' }} />
       </Stack>
       {userId && <SessionEffects userId={userId} />}
       <StatusBar style="dark" />
