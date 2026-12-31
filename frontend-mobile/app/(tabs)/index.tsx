@@ -10,6 +10,7 @@ import { conversationTitle, formatListDate, messagePreview, otherParticipant } f
 import type { Conversation } from '@/lib/types';
 import { loadConversations } from '@/hooks/use-realtime';
 import { useChatStore } from '@/store/chat';
+import { useConvPrefsStore } from '@/store/conv-prefs';
 import { usePresenceStore } from '@/store/presence';
 
 function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) {
@@ -18,7 +19,8 @@ function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) 
   const other = conv.type === 'DM' ? otherParticipant(conv, myId) : undefined;
   const online = usePresenceStore((s) => (other ? !!s.online[other.id] : false));
   const last = conv.messages?.[0];
-  const title = conversationTitle(conv, myId);
+  const alias = useConvPrefsStore((s) => (other ? s.aliases[other.id] : undefined));
+  const title = alias || conversationTitle(conv, myId);
 
   return (
     <Pressable
@@ -59,14 +61,19 @@ export default function ConversationsScreen() {
   const myId = session?.user?.id;
   const conversations = useChatStore((s) => s.conversations);
   const loaded = useChatStore((s) => s.loaded);
+  const aliases = useConvPrefsStore((s) => s.aliases);
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return conversations;
-    return conversations.filter((c) => conversationTitle(c, myId).toLowerCase().includes(q));
-  }, [conversations, query, myId]);
+    return conversations.filter((c) => {
+      const other = c.type === 'DM' ? otherParticipant(c, myId) : undefined;
+      const alias = other ? aliases[other.id] : undefined;
+      return [alias, conversationTitle(c, myId)].some((t) => t?.toLowerCase().includes(q));
+    });
+  }, [conversations, query, myId, aliases]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);

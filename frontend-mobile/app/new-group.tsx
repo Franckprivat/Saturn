@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
@@ -12,9 +12,11 @@ import { loadConversations } from '@/hooks/use-realtime';
 
 /** Création d'un groupe parmi ses amis (POST /conversations/group). */
 export default function NewGroupScreen() {
+  // « Créer un groupe avec … » depuis la fiche d'un contact : il est déjà coché
+  const { with: withId } = useLocalSearchParams<{ with?: string }>();
   const [friends, setFriends] = useState<ChatUser[] | null>(null);
   const [name, setName] = useState('');
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(withId ? [withId] : []));
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
 

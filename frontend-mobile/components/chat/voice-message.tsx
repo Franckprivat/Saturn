@@ -3,6 +3,7 @@ import { Linking, Platform, Pressable, StyleSheet, Text, View, type LayoutChange
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { Icon } from '@/components/icon';
 import { Colors } from '@/constants/theme';
+import { useConvTheme } from '@/lib/conv-theme';
 
 // Motif de barres déterministe (même calcul que le site : frontend-web/components/VoiceMessage.tsx)
 function bars(seed: string, count = 30): number[] {
@@ -56,14 +57,16 @@ export function VoiceMessage({
   url,
   mine,
   fileType,
-  tint = Colors.primary,
+  tint,
 }: {
   url: string;
   mine: boolean;
   fileType?: string | null;
-  /** Couleur de la conversation (bouton et progression des vocaux reçus). */
+  /** Couleur de la conversation ; par défaut celle de l'écran. */
   tint?: string;
 }) {
+  const convAccent = useConvTheme().accent;
+  const accent = tint ?? convAccent;
   const player = useAudioPlayer(url, { updateInterval: 200 });
   const status = useAudioPlayerStatus(player);
   const [speedIdx, setSpeedIdx] = useState(0);
@@ -149,7 +152,7 @@ export function VoiceMessage({
           ? 'Vocal'
           : '· · ·';
 
-  const fg = mine ? Colors.white : tint;
+  const fg = mine ? Colors.white : accent;
   const dim = mine ? 'rgba(255,255,255,0.45)' : Colors.faint;
   const sub = mine ? 'rgba(255,255,255,0.8)' : Colors.muted;
 
@@ -157,7 +160,7 @@ export function VoiceMessage({
     <View style={styles.row}>
       <Pressable
         onPress={toggle}
-        style={[styles.play, { backgroundColor: mine ? 'rgba(255,255,255,0.22)' : tint }]}
+        style={[styles.play, { backgroundColor: mine ? 'rgba(255,255,255,0.22)' : accent }]}
         accessibilityRole="button"
         accessibilityLabel={unsupported ? 'Ouvrir le vocal' : status.playing ? 'Pause' : 'Écouter le vocal'}
         hitSlop={6}

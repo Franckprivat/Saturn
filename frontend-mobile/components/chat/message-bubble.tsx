@@ -7,6 +7,7 @@ import { VoiceMessage } from '@/components/chat/voice-message';
 import { ReadReceipt } from '@/components/chat/read-receipt';
 import { Colors, Radius } from '@/constants/theme';
 import { displayName, formatTime } from '@/lib/format';
+import { makeConvTheme, useConvTheme } from '@/lib/conv-theme';
 import { mediaUrl } from '@/lib/media';
 import type { ChatMessage } from '@/lib/types';
 
@@ -20,7 +21,7 @@ interface Props {
   onLongPress: (m: ChatMessage) => void;
   onToggleReaction: (m: ChatMessage, emoji: string) => void;
   onOpenImage: (url: string) => void;
-  /** Couleur choisie pour la conversation (vocaux) */
+  /** Couleur de la conversation (fiche contact). Absent = couleur de l'écran. */
   tint?: string;
 }
 
@@ -52,6 +53,8 @@ export const MessageBubble = memo(function MessageBubble({
   onOpenImage,
   tint,
 }: Props) {
+  const convTheme = useConvTheme();
+  const theme = tint && tint !== convTheme.accent ? makeConvTheme(`${tint}|${tint}`) : convTheme;
   if (m.type === 'SYSTEM') {
     return (
       <View style={styles.system}>
@@ -82,18 +85,20 @@ export const MessageBubble = memo(function MessageBubble({
           delayLongPress={300}
           style={[
             styles.bubble,
-            mine ? styles.bubbleMine : styles.bubbleOther,
+            mine
+              ? [styles.bubbleMine, { backgroundColor: theme.accent, backgroundImage: theme.bubbleImage }]
+              : styles.bubbleOther,
             m.isWhisper && styles.whisper,
             image && !m.content && { padding: 4 },
           ]}
         >
-          {showSender && !mine && firstOfGroup && <Text style={styles.sender}>{displayName(m.sender)}</Text>}
+          {showSender && !mine && firstOfGroup && <Text style={[styles.sender, { color: theme.accent }]}>{displayName(m.sender)}</Text>}
           {m.isWhisper && (
             <Text style={[styles.meta, { color: subtle, marginBottom: 2 }]}>Chuchotement</Text>
           )}
           {m.replyTo && !deleted && (
-            <View style={[styles.reply, mine && { backgroundColor: 'rgba(255,255,255,0.18)', borderLeftColor: '#fff' }]}>
-              <Text style={[styles.replyName, mine && { color: '#fff' }]} numberOfLines={1}>
+            <View style={[styles.reply, { borderLeftColor: theme.accent, backgroundColor: theme.soft }, mine && { backgroundColor: 'rgba(255,255,255,0.18)', borderLeftColor: '#fff' }]}>
+              <Text style={[styles.replyName, { color: theme.accent }, mine && { color: '#fff' }]} numberOfLines={1}>
                 {displayName(m.replyTo.sender)}
               </Text>
               <Text style={[styles.replyText, { color: mine ? 'rgba(255,255,255,0.85)' : Colors.muted }]} numberOfLines={2}>
@@ -108,7 +113,7 @@ export const MessageBubble = memo(function MessageBubble({
               <Image source={{ uri: image }} style={styles.image} contentFit="cover" transition={150} />
             </Pressable>
           )}
-          {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} tint={tint} />}
+          {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} tint={theme.accent} />}
           {file && (
             <Pressable onPress={() => Linking.openURL(file)} style={styles.file}>
               <Icon name="document-attach" size={22} color={fg} />
@@ -134,7 +139,7 @@ export const MessageBubble = memo(function MessageBubble({
               <Pressable
                 key={emoji}
                 onPress={() => onToggleReaction(m, emoji)}
-                style={[styles.reaction, reacted && styles.reactionMine]}
+                style={[styles.reaction, reacted && { borderColor: theme.accent, backgroundColor: theme.soft }]}
               >
                 <Text style={{ fontSize: 13 }}>{emoji}</Text>
                 {count > 1 && <Text style={styles.reactionCount}>{count}</Text>}
@@ -200,7 +205,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border2,
   },
-  reactionMine: { borderColor: Colors.primary, backgroundColor: Colors.primarySoft },
   reactionCount: { fontSize: 12, color: Colors.muted, fontWeight: '600' },
   system: { alignItems: 'center', marginVertical: 8, paddingHorizontal: 24 },
   systemText: {
