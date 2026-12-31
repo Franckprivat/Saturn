@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Badge, Button, EmptyState, Loading } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 import { conversationTitle, formatListDate, messagePreview, otherParticipant } from '@/lib/format';
 import type { Conversation } from '@/lib/types';
@@ -38,13 +38,13 @@ function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) 
             {conv.type === 'GROUP' && <Icon name="people" size={14} color={Colors.muted} />}{' '}
             {title}
           </Text>
-          <Text style={[styles.rowDate, unread > 0 && { color: Colors.primary, fontWeight: '700' }]}>
+          <Text style={[styles.rowDate, unread > 0 && { color: Colors.primary, fontFamily: Fonts.bold }]}>
             {formatListDate(last?.createdAt ?? conv.lastMessageAt ?? conv.createdAt)}
           </Text>
         </View>
         <View style={styles.rowTop}>
           <Text
-            style={[styles.rowPreview, unread > 0 && { color: Colors.text, fontWeight: '600' }, typing && styles.typing]}
+            style={[styles.rowPreview, unread > 0 && { color: Colors.text, fontFamily: Fonts.semibold }, typing && styles.typing]}
             numberOfLines={1}
           >
             {typing ? 'écrit…' : messagePreview(last, myId)}
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 42,
   },
-  searchInput: { flex: 1, fontSize: 15, color: Colors.text },
+  searchInput: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
   newGroup: {
     width: 42,
     height: 42,
@@ -156,8 +156,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   rowBody: { flex: 1, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border, paddingBottom: 10 },
   rowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  rowTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: Colors.text },
-  rowDate: { fontSize: 12, color: Colors.faint },
-  rowPreview: { flex: 1, fontSize: 14, color: Colors.muted },
-  typing: { color: Colors.primary, fontStyle: 'italic' },
+  rowTitle: { flex: 1, fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
+  rowDate: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
+  rowPreview: { flex: 1, fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
+  typing: { color: Colors.primary, fontFamily: Fonts.italic },
 });

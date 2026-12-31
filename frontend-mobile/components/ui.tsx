@@ -13,7 +13,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 
 type ButtonProps = Omit<PressableProps, 'style'> & {
   title: string;
@@ -45,7 +45,7 @@ export function Button({ title, variant = 'primary', loading, icon, style, small
       ) : (
         <>
           {icon && <Icon name={icon} size={small ? 16 : 18} color={v.fg} />}
-          <Text style={[styles.buttonText, small && { fontSize: 14 }, { color: v.fg }]}>{title}</Text>
+          <Text style={[styles.buttonText, small && { fontSize: 14, fontFamily: Fonts.regular }, { color: v.fg }]}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -141,7 +141,7 @@ export function Segmented<T extends string>({
             onPress={() => onChange(o.value)}
             style={[styles.segment, active && styles.segmentActive]}
           >
-            <Text style={[styles.segmentText, active && { color: Colors.text, fontWeight: '700' }]}>{o.label}</Text>
+            <Text style={[styles.segmentText, active && { color: Colors.text, fontFamily: Fonts.bold }]}>{o.label}</Text>
             {!!o.badge && <Badge count={o.badge} />}
           </Pressable>
         );
@@ -162,8 +162,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: Radius.sm },
-  buttonText: { fontSize: 16, fontWeight: '700' },
-  label: { fontSize: 13, fontWeight: '600', color: Colors.muted },
+  buttonText: { fontSize: 16, fontFamily: Fonts.bold },
+  label: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   input: {
     minHeight: 50,
     borderRadius: Radius.md,
@@ -171,10 +171,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.border2,
     backgroundColor: Colors.surface,
     paddingHorizontal: 14,
-    fontSize: 16,
+    fontSize: 16, fontFamily: Fonts.regular,
     color: Colors.text,
   },
-  error: { color: Colors.error, fontSize: 13 },
+  error: { color: Colors.error, fontSize: 13, fontFamily: Fonts.regular },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 10 },
   emptyIcon: {
     width: 64,
@@ -185,8 +185,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: Colors.text, textAlign: 'center' },
-  emptyText: { fontSize: 14, color: Colors.muted, textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.text, textAlign: 'center' },
+  emptyText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center', lineHeight: 20 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bg },
   badge: {
     minWidth: 20,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  badgeText: { color: '#fff', fontSize: 11, fontFamily: Fonts.bold },
   segmented: {
     flexDirection: 'row',
     backgroundColor: Colors.sidebar,
@@ -215,5 +215,5 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   segmentActive: { backgroundColor: Colors.surface },
-  segmentText: { fontSize: 14, color: Colors.muted, fontWeight: '500' },
+  segmentText: { fontSize: 14, color: Colors.muted, fontFamily: Fonts.medium },
 });

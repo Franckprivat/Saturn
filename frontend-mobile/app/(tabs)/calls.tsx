@@ -4,7 +4,7 @@ import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { EmptyState, Segmented } from '@/components/ui';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { formatListDate, formatTime } from '@/lib/format';
 
@@ -203,7 +203,7 @@ export default function CallsScreen() {
 
 const styles = StyleSheet.create({
   header: { padding: 12, paddingBottom: 6, gap: 8 },
-  hint: { fontSize: 12, color: Colors.faint, paddingHorizontal: 4 },
+  hint: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint, paddingHorizontal: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16 },
   rowBody: {
     flex: 1,
@@ -215,9 +215,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
   },
-  name: { fontSize: 16, fontWeight: '700', color: Colors.text },
+  name: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sub: { flex: 1, fontSize: 13, color: Colors.muted },
+  sub: { flex: 1, fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
   typeIcon: {
     width: 40,
     height: 40,
@@ -227,5 +227,5 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primarySoft,
   },
   clear: { marginRight: 16 },
-  clearText: { color: Colors.error, fontSize: 15, fontWeight: '600' },
+  clearText: { color: Colors.error, fontSize: 15, fontFamily: Fonts.semibold },
 });

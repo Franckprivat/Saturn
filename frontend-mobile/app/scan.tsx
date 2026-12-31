@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-nat
 import { router, Stack } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Camera, Link2 } from 'lucide-react-native';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { extractShareToken } from '@/lib/profile-share';
 
 /** Scanner le QR code d'un ami avec la caméra, ou coller son lien. */
@@ -105,11 +105,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 28 },
-  placeholderText: { color: 'rgba(255,255,255,0.85)', fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  placeholderText: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontFamily: Fonts.regular, textAlign: 'center', lineHeight: 20 },
   allow: { backgroundColor: Colors.primary, borderRadius: Radius.full, paddingHorizontal: 18, paddingVertical: 10 },
-  allowText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  hint: { textAlign: 'center', color: Colors.muted, fontSize: 14 },
-  error: { textAlign: 'center', color: Colors.error, fontSize: 14 },
+  allowText: { color: '#fff', fontFamily: Fonts.bold, fontSize: 14 },
+  hint: { textAlign: 'center', color: Colors.muted, fontSize: 14, fontFamily: Fonts.regular },
+  error: { textAlign: 'center', color: Colors.error, fontSize: 14, fontFamily: Fonts.regular },
   pasteRow: { flexDirection: 'row', gap: 8 },
   input: {
     flex: 1,
@@ -122,6 +122,6 @@ const styles = StyleSheet.create({
     borderColor: Colors.border2,
     paddingHorizontal: 12,
   },
-  inputText: { flex: 1, paddingVertical: 12, fontSize: 15, color: Colors.text },
+  inputText: { flex: 1, paddingVertical: 12, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
   openBtn: { backgroundColor: Colors.primary, borderRadius: Radius.lg, paddingHorizontal: 16, justifyContent: 'center' },
 });

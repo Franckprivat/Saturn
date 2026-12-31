@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 
 /** Réponse de GET /community-invitations/link/:token */
@@ -141,12 +141,12 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  kicker: { marginTop: 8, fontSize: 14, color: Colors.muted },
-  title: { fontSize: 24, fontWeight: '800', color: Colors.text, textAlign: 'center' },
-  description: { fontSize: 15, color: Colors.muted, textAlign: 'center', lineHeight: 21 },
-  meta: { fontSize: 13, color: Colors.faint, textAlign: 'center' },
-  notice: { fontSize: 15, color: Colors.error, textAlign: 'center' },
+  kicker: { marginTop: 8, fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
+  title: { fontSize: 24, fontFamily: Fonts.headingBold, color: Colors.text, textAlign: 'center' },
+  description: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center', lineHeight: 21 },
+  meta: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center' },
+  notice: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.error, textAlign: 'center' },
   pending: { padding: 16, borderRadius: Radius.lg, backgroundColor: Colors.primarySoft, gap: 4 },
-  pendingTitle: { fontSize: 16, fontWeight: '700', color: Colors.primary },
-  pendingText: { fontSize: 14, color: Colors.text },
+  pendingTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.primary },
+  pendingText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.text },
 });

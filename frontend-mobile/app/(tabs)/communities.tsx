@@ -5,7 +5,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { GroupTitle, PillAction, Sheet, communityStyles } from '@/components/community-ui';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { extractInviteToken } from '@/lib/community-links';
 import { displayName } from '@/lib/format';
@@ -202,7 +202,7 @@ export default function CommunitiesScreen() {
                       <Text style={styles.meta}>
                         {item.memberCount} membre{item.memberCount > 1 ? 's' : ''}
                         {item.myRole !== 'MEMBER' && (
-                          <Text style={{ color: Colors.primary, fontWeight: '700' }}> · {ROLE_LABELS[item.myRole]}</Text>
+                          <Text style={{ color: Colors.primary, fontFamily: Fonts.bold }}> · {ROLE_LABELS[item.myRole]}</Text>
                         )}
                       </Text>
                     </View>
@@ -257,9 +257,9 @@ const styles = StyleSheet.create({
   container: { padding: 16, paddingBottom: 32, gap: 18, flexGrow: 1 },
   actions: { flexDirection: 'row', gap: 12 },
   section: { gap: 8 },
-  name: { fontSize: 16, fontWeight: '700', color: Colors.text },
-  sub: { fontSize: 14, color: Colors.muted },
-  meta: { fontSize: 12, color: Colors.faint },
+  name: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
+  sub: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
+  meta: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   roundBtn: {
     width: 34,
     height: 34,
@@ -277,6 +277,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     marginBottom: 6,
   },
-  searchInput: { flex: 1, paddingVertical: 10, fontSize: 16, color: Colors.text },
+  searchInput: { flex: 1, paddingVertical: 10, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
   noMatch: { padding: 16, color: Colors.faint, textAlign: 'center' },
 });

@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import * as Haptics from 'expo-haptics';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { EMOJI_GROUPS } from '@/lib/emoji/catalog';
 import { addRecentEmoji, loadRecentEmojis } from '@/lib/emoji/recents';
 import { normalizeSearch } from '@/lib/emoji/fluent';
@@ -184,13 +184,13 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  searchInput: { flex: 1, fontSize: 15, color: Colors.text, paddingVertical: 0 },
+  searchInput: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text, paddingVertical: 0 },
   tabs: { paddingHorizontal: 8, gap: 2, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
   tab: { width: 42, height: 40, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: Colors.primary },
   title: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     letterSpacing: 1,
     textTransform: 'uppercase',
     color: Colors.faint,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 4,
   },
-  empty: { textAlign: 'center', color: Colors.faint, fontSize: 13, paddingVertical: 40 },
+  empty: { textAlign: 'center', color: Colors.faint, fontSize: 13, fontFamily: Fonts.regular, paddingVertical: 40 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.25)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: Colors.surface,

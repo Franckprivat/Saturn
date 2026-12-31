@@ -11,7 +11,7 @@ import {
 } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
 import { QrCode } from '@/components/qr-code';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type { ShareLink, ShareQr } from '@/lib/profile-share';
 import { useSessionStore } from '@/store/session';
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 10,
   },
-  hint: { fontSize: 14, color: Colors.muted, textAlign: 'center' },
+  hint: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center' },
   qrBox: {
     alignSelf: 'center',
     padding: 14,
@@ -250,14 +250,14 @@ const styles = StyleSheet.create({
   progressFill: { height: 4, borderRadius: 2, backgroundColor: Colors.primary },
   timerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  small: { fontSize: 13, color: Colors.muted },
-  link: { fontSize: 13, fontWeight: '700', color: Colors.primary },
-  faint: { fontSize: 12, color: Colors.faint, textAlign: 'center', lineHeight: 17 },
-  label: { fontSize: 11, fontWeight: '700', color: Colors.muted, letterSpacing: 1.2 },
+  small: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
+  link: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  faint: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center', lineHeight: 17 },
+  label: { fontSize: 11, fontFamily: Fonts.bold, color: Colors.muted, letterSpacing: 1.2 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   linkText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 14, fontFamily: Fonts.regular,
     color: Colors.text,
     backgroundColor: Colors.hover,
     borderRadius: Radius.md,
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
-  resetText: { fontSize: 12, fontWeight: '700', color: Colors.error },
+  resetText: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.error },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: {
     flexBasis: '48%',
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 6,
   },
-  tileText: { fontSize: 13, fontWeight: '600', color: Colors.text, textAlign: 'center' },
+  tileText: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.text, textAlign: 'center' },
   offscreen: { position: 'absolute', left: -2000, top: 0 },
   story: {
     width: 360,
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 28,
   },
-  storyBrand: { color: Colors.text, fontSize: 28, fontWeight: '800', marginBottom: 56 },
+  storyBrand: { color: Colors.text, fontSize: 28, fontFamily: Fonts.headingBold, marginBottom: 56 },
   storyCard: {
     width: '100%',
     backgroundColor: '#fff',
@@ -311,8 +311,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   storyAvatar: { position: 'absolute', top: -60, borderRadius: 70, borderWidth: 6, borderColor: '#fff' },
-  storyName: { fontSize: 26, fontWeight: '800', color: Colors.text },
-  storyBio: { fontSize: 14, color: Colors.muted, textAlign: 'center', marginTop: 6 },
-  storyCaption: { fontSize: 14, fontWeight: '600', color: Colors.muted, marginTop: 16 },
-  storyLink: { color: Colors.muted, fontSize: 13, fontWeight: '600', marginTop: 22 },
+  storyName: { fontSize: 26, fontFamily: Fonts.headingBold, color: Colors.text },
+  storyBio: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center', marginTop: 6 },
+  storyCaption: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.muted, marginTop: 16 },
+  storyLink: { color: Colors.muted, fontSize: 13, fontFamily: Fonts.semibold, marginTop: 22 },
 });

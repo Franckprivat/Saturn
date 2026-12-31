@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, Segmented } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { displayName, formatLastSeen } from '@/lib/format';
@@ -314,10 +314,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 46,
   },
-  searchInput: { flex: 1, fontSize: 15, color: Colors.text },
+  searchInput: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
-  name: { fontSize: 16, fontWeight: '700', color: Colors.text },
-  sub: { fontSize: 13, color: Colors.muted, marginTop: 1 },
+  name: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
+  sub: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted, marginTop: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   decline: {
     width: 36,
@@ -327,5 +327,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pending: { fontSize: 13, color: Colors.faint, fontWeight: '600' },
+  pending: { fontSize: 13, color: Colors.faint, fontFamily: Fonts.semibold },
 });

@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { VoiceMessage } from '@/components/chat/voice-message';
 import { ReadReceipt } from '@/components/chat/read-receipt';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { displayName, formatTime } from '@/lib/format';
 import { makeConvTheme, useConvTheme } from '@/lib/conv-theme';
 import { mediaUrl } from '@/lib/media';
@@ -63,7 +63,7 @@ export const MessageBubble = memo(function MessageBubble({
     return (
       <View style={styles.system}>
         <Text style={styles.systemText}>
-          <Text style={{ fontWeight: '700' }}>{displayName(m.sender)}</Text> {m.content}
+          <Text style={{ fontFamily: Fonts.bold }}>{displayName(m.sender)}</Text> {m.content}
         </Text>
       </View>
     );
@@ -182,9 +182,9 @@ const styles = StyleSheet.create({
   },
   bubbleEmoji: { backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 2 },
   whisper: { borderStyle: 'dashed', borderWidth: 1, borderColor: Colors.secondary },
-  sender: { fontSize: 13, fontWeight: '700', color: Colors.primary, marginBottom: 2 },
-  text: { fontSize: 16, lineHeight: 21 },
-  deleted: { fontStyle: 'italic' },
+  sender: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary, marginBottom: 2 },
+  text: { fontSize: 16, fontFamily: Fonts.regular, lineHeight: 21 },
+  deleted: { fontFamily: Fonts.italic },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, marginTop: 2 },
   footerOnImage: {
     position: 'absolute',
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   // Heure et coches lisibles sous un grand émoji (pas de bulle derrière)
   footerOnEmoji: { alignSelf: 'flex-end', backgroundColor: Colors.bubbleMine, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 },
-  meta: { fontSize: 11 },
+  meta: { fontSize: 11, fontFamily: Fonts.regular },
   reply: {
     borderLeftWidth: 3,
     borderLeftColor: Colors.primary,
@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginBottom: 4,
   },
-  replyName: { fontSize: 12, fontWeight: '700', color: Colors.primary },
-  replyText: { fontSize: 13 },
+  replyName: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.primary },
+  replyText: { fontSize: 13, fontFamily: Fonts.regular },
   image: { width: 230, height: 230, borderRadius: Radius.md, backgroundColor: Colors.active },
   file: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: -4, paddingHorizontal: 6 },
@@ -223,10 +223,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border2,
   },
-  reactionCount: { fontSize: 12, color: Colors.muted, fontWeight: '600' },
+  reactionCount: { fontSize: 12, color: Colors.muted, fontFamily: Fonts.semibold },
   system: { alignItems: 'center', marginVertical: 8, paddingHorizontal: 24 },
   systemText: {
-    fontSize: 12,
+    fontSize: 12, fontFamily: Fonts.regular,
     color: Colors.muted,
     backgroundColor: Colors.sidebar,
     paddingHorizontal: 10,

@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Stack } from 'expo-router';
 import { SettingsCard, SettingsRow } from '@/components/settings';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { SERVER_URL } from '@/lib/config';
 import { confirmSignOut } from '@/lib/sign-out';
 
@@ -30,5 +30,5 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 20 },
-  server: { textAlign: 'center', fontSize: 12, color: Colors.faint },
+  server: { textAlign: 'center', fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
 });

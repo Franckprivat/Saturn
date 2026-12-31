@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { Text } from 'react-native';
 import { Bullet, Paragraph, Section, SettingsPage } from '@/components/settings';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { SERVER_URL } from '@/lib/config';
 
 /** Décrit ce que l'appli et le serveur font réellement (voir backend/prisma/schema.prisma). */
@@ -13,7 +13,7 @@ export default function PrivacyScreen() {
         Saturn est un projet personnel. Tes données sont enregistrées sur le serveur auquel l&apos;appli est
         connectée, et sur aucun autre service :
       </Paragraph>
-      <Text style={{ fontSize: 13, color: Colors.faint }}>{SERVER_URL}</Text>
+      <Text style={{ fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint }}>{SERVER_URL}</Text>
 
       <Section title="Ce que le serveur enregistre">
         <Bullet>ton compte : adresse e-mail, nom, pseudo, bio et photo de profil ;</Bullet>

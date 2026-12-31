@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, ErrorText, Loading } from '@/components/ui';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { displayName } from '@/lib/format';
 import type { ChatUser, Conversation } from '@/lib/types';
@@ -100,7 +100,7 @@ export default function AddMembersScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
-  name: { flex: 1, fontSize: 16, color: Colors.text, fontWeight: '600' },
+  name: { flex: 1, fontSize: 16, color: Colors.text, fontFamily: Fonts.semibold },
   footer: {
     padding: 16,
     gap: 8,

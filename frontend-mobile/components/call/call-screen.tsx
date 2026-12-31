@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar } from '@/components/avatar';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { webrtc } from '@/lib/webrtc';
 import type { ActiveCall } from '@/store/call';
 import { useCallSession, type CallQuality } from './use-call-session';
@@ -214,9 +214,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(201, 100, 66, 0.25)',
     marginBottom: 18,
   },
-  name: { color: Colors.white, fontSize: 28, fontWeight: '700', textAlign: 'center' },
+  name: { color: Colors.white, fontSize: 28, fontFamily: Fonts.headingBold, textAlign: 'center' },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  status: { color: 'rgba(255,255,255,0.75)', fontSize: 16, fontVariant: ['tabular-nums'], textAlign: 'center' },
+  status: { color: 'rgba(255,255,255,0.75)', fontSize: 16, fontFamily: Fonts.regular, fontVariant: ['tabular-nums'], textAlign: 'center' },
   shadow: { textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   badge: {
     flexDirection: 'row',
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.08)',
   },
-  badgeText: { color: 'rgba(255,255,255,0.7)', fontSize: 12 },
+  badgeText: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontFamily: Fonts.regular },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
   pip: {
     position: 'absolute',
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 28 },
   btnWrap: { alignItems: 'center', gap: 8, minWidth: 64 },
   btn: { alignItems: 'center', justifyContent: 'center' },
-  btnLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 12 },
+  btnLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontFamily: Fonts.regular },
   endedDot: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.1)' },
   hangIcon: { transform: [{ rotate: '135deg' }] },
 });

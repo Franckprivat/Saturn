@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 
 
 /** Feuille qui monte du bas de l'écran (titre, contenu libre). */
@@ -123,15 +123,15 @@ const styles = StyleSheet.create({
     maxHeight: '88%',
   },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: Colors.border2, marginBottom: 4 },
-  title: { fontSize: 19, fontWeight: '800', color: Colors.text },
-  subtitle: { fontSize: 14, color: Colors.muted },
+  title: { fontSize: 19, fontFamily: Fonts.bold, color: Colors.text },
+  subtitle: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   card: communityStyles.card,
   row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 18 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 15, paddingRight: 16 },
   rowBorder: communityStyles.rowBorder,
-  rowLabel: { flex: 1, fontSize: 17, color: Colors.text },
+  rowLabel: { flex: 1, fontSize: 17, fontFamily: Fonts.regular, color: Colors.text },
   groupTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6 },
-  groupTitle: { fontSize: 13, fontWeight: '700', color: Colors.faint, letterSpacing: 0.4, textTransform: 'uppercase' },
+  groupTitle: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.faint, letterSpacing: 0.4, textTransform: 'uppercase' },
   pill: {
     flex: 1,
     flexDirection: 'row',
@@ -145,5 +145,5 @@ const styles = StyleSheet.create({
     borderColor: Colors.border2,
   },
   pillPrimary: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  pillText: { fontSize: 16, fontWeight: '700', color: Colors.text },
+  pillText: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
 });

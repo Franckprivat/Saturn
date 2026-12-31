@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 
 export type AttachChoice = 'gallery' | 'camera' | 'document';
 export type RecentPhoto = MediaLibrary.Asset;
@@ -227,11 +227,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: 13, color: Colors.text, fontWeight: '500' },
+  label: { fontSize: 13, color: Colors.text, fontFamily: Fonts.medium },
   photo: { backgroundColor: Colors.hover, borderRadius: 4, overflow: 'hidden' },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, paddingHorizontal: 8, paddingBottom: 12 },
   notice: { marginHorizontal: 16, padding: 14, borderRadius: Radius.lg, backgroundColor: Colors.bg, gap: 10, alignItems: 'flex-start' },
-  noticeText: { fontSize: 14, color: Colors.muted },
+  noticeText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   noticeButton: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.primarySoft },
-  noticeButtonText: { fontSize: 14, fontWeight: '600', color: Colors.primary },
+  noticeButtonText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primary },
 });

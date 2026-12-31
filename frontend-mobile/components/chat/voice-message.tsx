@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { Icon } from '@/components/icon';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { useConvTheme } from '@/lib/conv-theme';
 
 // Motif de barres déterministe (même calcul que le site : frontend-web/components/VoiceMessage.tsx)
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   bar: { flex: 1, minWidth: 2, borderRadius: 2 },
   under: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  time: { fontSize: 11, fontVariant: ['tabular-nums'] },
+  time: { fontSize: 11, fontFamily: Fonts.regular, fontVariant: ['tabular-nums'] },
   speed: { borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 },
-  speedText: { fontSize: 11, fontWeight: '700' },
+  speedText: { fontSize: 11, fontFamily: Fonts.bold },
 });

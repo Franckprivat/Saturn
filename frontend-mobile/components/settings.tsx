@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 
 
 
@@ -77,11 +77,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 18 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 16, paddingRight: 16 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
-  rowLabel: { flex: 1, fontSize: 17, color: Colors.text },
-  rowValue: { fontSize: 15, color: Colors.faint },
+  rowLabel: { flex: 1, fontSize: 17, fontFamily: Fonts.regular, color: Colors.text },
+  rowValue: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.faint },
   page: { padding: 20, gap: 20, paddingBottom: 40 },
   section: { gap: 8 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.text },
-  paragraph: { fontSize: 15, lineHeight: 22, color: Colors.muted },
+  sectionTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.text },
+  paragraph: { fontSize: 15, fontFamily: Fonts.regular, lineHeight: 22, color: Colors.muted },
   bullet: { flexDirection: 'row', gap: 8, paddingLeft: 4 },
 });

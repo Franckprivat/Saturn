@@ -7,7 +7,7 @@ import { Avatar } from '@/components/avatar';
 import { ActionList, GroupTitle, PillAction, Sheet, communityStyles, type SheetAction } from '@/components/community-ui';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Badge, Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { inviteMessage } from '@/lib/community-links';
@@ -896,10 +896,10 @@ function MemberSheet({
 const styles = StyleSheet.create({
   container: { padding: 16, paddingBottom: 40, gap: 18 },
   hero: { alignItems: 'center', paddingTop: 8, gap: 6 },
-  title: { fontSize: 24, fontWeight: '800', color: Colors.text, textAlign: 'center', marginTop: 6 },
-  description: { fontSize: 15, color: Colors.muted, textAlign: 'center', lineHeight: 21, paddingHorizontal: 12 },
+  title: { fontSize: 24, fontFamily: Fonts.headingBold, color: Colors.text, textAlign: 'center', marginTop: 6 },
+  description: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center', lineHeight: 21, paddingHorizontal: 12 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { fontSize: 14, color: Colors.faint },
+  meta: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.faint },
   dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: Colors.faint },
   onlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.online },
   actions: { flexDirection: 'row', gap: 12 },
@@ -912,14 +912,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hashText: { fontSize: 18, fontWeight: '700', color: Colors.muted },
+  hashText: { fontSize: 18, fontFamily: Fonts.bold, color: Colors.muted },
   channelBody: { paddingVertical: 14 },
-  channelName: { flex: 1, fontSize: 16, fontWeight: '600', color: Colors.text },
-  hint: { fontSize: 12, color: Colors.faint, textAlign: 'center', marginTop: -8 },
-  emptyNote: { fontSize: 14, color: Colors.faint, textAlign: 'center', paddingVertical: 8 },
-  memberName: { flex: 1, fontSize: 16, color: Colors.text },
+  channelName: { flex: 1, fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text },
+  hint: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center', marginTop: -8 },
+  emptyNote: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center', paddingVertical: 8 },
+  memberName: { flex: 1, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
   roleTag: { backgroundColor: Colors.primarySoft, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 3 },
-  roleText: { fontSize: 12, fontWeight: '700', color: Colors.primary },
+  roleText: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.primary },
   moreRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -929,13 +929,13 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border2,
   },
-  moreText: { fontSize: 15, fontWeight: '700', color: Colors.primary },
+  moreText: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
   sentTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sentText: { fontSize: 14, fontWeight: '700', color: Colors.success },
+  sentText: { fontSize: 14, fontFamily: Fonts.bold, color: Colors.success },
   memberHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   switchBody: { paddingVertical: 14 },
-  rowLabel: { flex: 1, fontSize: 16, color: Colors.text },
-  rowSub: { fontSize: 13, color: Colors.faint },
+  rowLabel: { flex: 1, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
+  rowSub: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint },
   linkBox: {
     gap: 12,
     padding: 16,
@@ -944,19 +944,19 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  linkLabel: { fontSize: 13, fontWeight: '700', color: Colors.faint, letterSpacing: 0.4, textTransform: 'uppercase' },
-  linkCode: { fontSize: 20, fontWeight: '700', color: Colors.text, letterSpacing: 1, textAlign: 'center', paddingVertical: 4 },
+  linkLabel: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.faint, letterSpacing: 0.4, textTransform: 'uppercase' },
+  linkCode: { fontSize: 20, fontFamily: Fonts.headingBold, color: Colors.text, letterSpacing: 1, textAlign: 'center', paddingVertical: 4 },
   linkActions: { flexDirection: 'row', gap: 10 },
   chipsRow: { gap: 6 },
-  chipsTitle: { fontSize: 14, color: Colors.muted },
+  chipsTitle: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.hover },
   chipActive: { backgroundColor: Colors.primarySoft },
-  chipText: { fontSize: 14, fontWeight: '600', color: Colors.muted },
+  chipText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.muted },
   chipTextActive: { color: Colors.primary },
   request: { padding: 14, gap: 10 },
   requestHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  requestMessage: { fontSize: 15, color: Colors.text, fontStyle: 'italic' },
-  memberHeadName: { fontSize: 20, fontWeight: '800', color: Colors.text },
-  memberHeadRole: { fontSize: 14, color: Colors.muted },
+  requestMessage: { fontSize: 15, fontFamily: Fonts.italic, color: Colors.text },
+  memberHeadName: { fontSize: 20, fontFamily: Fonts.headingBold, color: Colors.text },
+  memberHeadRole: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
 });

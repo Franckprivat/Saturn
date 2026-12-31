@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import type { ChatMessage } from '@/lib/types';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';
 import { EmojiPicker } from '@/components/emoji/emoji-picker';
@@ -104,5 +104,5 @@ const styles = StyleSheet.create({
   more: { width: 42, height: 42, backgroundColor: Colors.surface },
   emojiActive: { backgroundColor: Colors.primarySoft },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 12, borderRadius: Radius.md },
-  itemText: { fontSize: 16, color: Colors.text },
+  itemText: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
 });

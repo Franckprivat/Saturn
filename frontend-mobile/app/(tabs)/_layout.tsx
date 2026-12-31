@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { HapticTab } from '@/components/haptic-tab';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { totalUnread, useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
 import { useSessionStore } from '@/store/session';
@@ -56,14 +56,14 @@ export default function TabLayout() {
           shadowOffset: { width: 0, height: 4 },
           elevation: 6,
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 10, fontFamily: Fonts.semibold },
         tabBarItemStyle: tabItem,
         tabBarActiveBackgroundColor: Colors.primarySoft,
         tabBarButton: HapticTab,
-        tabBarBadgeStyle: { backgroundColor: Colors.primary, fontSize: 11 },
+        tabBarBadgeStyle: { backgroundColor: Colors.primary, fontSize: 11, fontFamily: Fonts.regular },
         headerStyle: { backgroundColor: Colors.surface },
         headerShadowVisible: false,
-        headerTitleStyle: { color: Colors.text, fontWeight: '800', fontSize: 22 },
+        headerTitleStyle: { color: Colors.text, fontFamily: Fonts.headingBold, fontSize: 22 },
         headerTitleAlign: 'left',
         sceneStyle: { backgroundColor: Colors.bg },
       }}
