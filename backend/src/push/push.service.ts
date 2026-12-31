@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as webpush from 'web-push';
 import { PrismaService } from '../prisma/prisma.service';
+import { isAllowedPushEndpoint } from './push-endpoint';
 
 export interface PushPayload {
   title: string;
@@ -83,9 +84,11 @@ export class PushService {
     const subs = await this.prisma.pushSubscription.findMany({
       where: { userId: { in: userIds } },
     });
+    // Abonnements enregistrés avant la vérification de l'adresse : ignorés
+    const safeSubs = subs.filter((s) => isAllowedPushEndpoint(s.endpoint));
     const body = JSON.stringify(payload);
     await Promise.all(
-      subs.map(async (s) => {
+      safeSubs.map(async (s) => {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

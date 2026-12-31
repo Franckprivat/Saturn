@@ -1,5 +1,27 @@
 import { Type } from 'class-transformer';
-import { IsString, IsUrl, MaxLength, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  MaxLength,
+  ValidateBy,
+  ValidateNested,
+  ValidationOptions,
+} from 'class-validator';
+import { isAllowedPushEndpoint } from '../push-endpoint';
+
+/** Adresse d'abonnement sur un service de push connu (pas d'adresse interne). */
+function IsPushEndpoint(options?: ValidationOptions) {
+  return ValidateBy(
+    {
+      name: 'isPushEndpoint',
+      validator: {
+        validate: (value) => isAllowedPushEndpoint(value),
+        defaultMessage: () =>
+          "L'adresse d'abonnement doit être celle d'un service de push",
+      },
+    },
+    options,
+  );
+}
 
 class PushKeysDto {
   @IsString()
@@ -12,7 +34,7 @@ class PushKeysDto {
 }
 
 export class PushSubscribeDto {
-  @IsUrl({ protocols: ['https'], require_tld: false })
+  @IsPushEndpoint()
   @MaxLength(1000)
   endpoint: string;
 

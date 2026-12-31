@@ -107,7 +107,7 @@ export class InvitationsService {
     },
   ) {
     const m = await this.getMembership(communityId, userId);
-    if (RANK[m.role as Role] < RANK.ADMIN)
+    if (RANK[m.role] < RANK.ADMIN)
       throw new ForbiddenException('Réservé aux administrateurs');
 
     let permissions: Record<string, Role> | undefined;
@@ -118,7 +118,7 @@ export class InvitationsService {
           throw new BadRequestException(`Action inconnue : ${action}`);
         if (!role || !(role in RANK) || role === 'OWNER')
           throw new BadRequestException(`Rôle invalide : ${role}`);
-        permissions[action] = role as Role;
+        permissions[action] = role;
       }
     }
 
@@ -217,7 +217,7 @@ export class InvitationsService {
     if (target) {
       if (target.role === 'OWNER')
         throw new ForbiddenException('Impossible de bannir le propriétaire');
-      if (RANK[target.role as Role] >= RANK[me.role as Role]) {
+      if (RANK[target.role as Role] >= RANK[me.role]) {
         throw new ForbiddenException(
           'Impossible de bannir un membre de rang égal ou supérieur',
         );
@@ -926,7 +926,7 @@ export class InvitationsService {
       select: USER_BRIEF,
     });
     for (const m of approvers) {
-      if (RANK[m.role as Role] < RANK[minRole]) continue;
+      if (RANK[m.role] < RANK[minRole]) continue;
       void this.chatGateway.notify([m.userId], {
         type: 'join_request',
         title: `Demande d'adhésion — ${communityName}`,
