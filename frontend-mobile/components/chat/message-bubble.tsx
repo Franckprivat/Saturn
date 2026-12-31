@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar } from '@/components/avatar';
+import { VoiceMessage } from '@/components/chat/voice-message';
 import { Colors, Radius } from '@/constants/theme';
 import { displayName, formatTime } from '@/lib/format';
 import { mediaUrl } from '@/lib/media';
@@ -66,7 +67,8 @@ export const MessageBubble = memo(function MessageBubble({
   const mine = m.sender?.id === myId;
   const deleted = !!m.deletedAt;
   const image = !deleted && m.fileType?.startsWith('image/') ? mediaUrl(m.fileUrl) : undefined;
-  const file = !deleted && m.fileUrl && !image ? mediaUrl(m.fileUrl) : undefined;
+  const voice = !deleted && m.fileType?.startsWith('audio/') ? mediaUrl(m.fileUrl) : undefined;
+  const file = !deleted && m.fileUrl && !image && !voice ? mediaUrl(m.fileUrl) : undefined;
   const reactions = groupReactions(m, myId);
   const fg = mine ? Colors.white : Colors.text;
   const subtle = mine ? 'rgba(255,255,255,0.75)' : Colors.faint;
@@ -99,7 +101,7 @@ export const MessageBubble = memo(function MessageBubble({
               <Text style={[styles.replyText, { color: mine ? 'rgba(255,255,255,0.85)' : Colors.muted }]} numberOfLines={2}>
                 {m.replyTo.deletedAt
                   ? 'Message supprimé'
-                  : m.replyTo.content || (m.replyTo.fileType?.startsWith('image/') ? 'Photo' : 'Fichier')}
+                  : m.replyTo.content || (m.replyTo.fileType?.startsWith('image/') ? 'Photo' : m.replyTo.fileType?.startsWith('audio/') ? 'Message vocal' : 'Fichier')}
               </Text>
             </View>
           )}
@@ -108,21 +110,18 @@ export const MessageBubble = memo(function MessageBubble({
               <Image source={{ uri: image }} style={styles.image} contentFit="cover" transition={150} />
             </Pressable>
           )}
+          {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} />}
           {file && (
             <Pressable onPress={() => Linking.openURL(file)} style={styles.file}>
-              <Ionicons
-                name={m.fileType?.startsWith('audio/') ? 'mic' : 'document-attach'}
-                size={22}
-                color={fg}
-              />
+              <Ionicons name="document-attach" size={22} color={fg} />
               <Text style={[styles.text, { color: fg, flexShrink: 1 }]} numberOfLines={1}>
-                {m.fileType?.startsWith('audio/') ? 'Message vocal' : m.fileName || 'Fichier'}
+                {m.fileName || 'Fichier'}
               </Text>
             </Pressable>
           )}
           {deleted ? (
             <Text style={[styles.text, styles.deleted, { color: subtle }]}>Message supprimé</Text>
-          ) : m.content ? (
+          ) : m.content && !voice ? (
             <Text style={[styles.text, { color: fg }, image && { paddingHorizontal: 6, paddingTop: 4 }]}>{m.content}</Text>
           ) : null}
           <View style={[styles.footer, image && !m.content && styles.footerOnImage]}>
