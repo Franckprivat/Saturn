@@ -52,7 +52,18 @@ export function formatDuration(seconds: number) {
  * l'iPhone ne sait pas lire dans l'appli : on propose alors de les ouvrir
  * dans le navigateur.
  */
-export function VoiceMessage({ url, mine, fileType }: { url: string; mine: boolean; fileType?: string | null }) {
+export function VoiceMessage({
+  url,
+  mine,
+  fileType,
+  tint = Colors.primary,
+}: {
+  url: string;
+  mine: boolean;
+  fileType?: string | null;
+  /** Couleur de la conversation (bouton et progression des vocaux reçus). */
+  tint?: string;
+}) {
   const player = useAudioPlayer(url, { updateInterval: 200 });
   const status = useAudioPlayerStatus(player);
   const [speedIdx, setSpeedIdx] = useState(0);
@@ -138,7 +149,7 @@ export function VoiceMessage({ url, mine, fileType }: { url: string; mine: boole
           ? 'Vocal'
           : '· · ·';
 
-  const fg = mine ? Colors.white : Colors.primary;
+  const fg = mine ? Colors.white : tint;
   const dim = mine ? 'rgba(255,255,255,0.45)' : Colors.faint;
   const sub = mine ? 'rgba(255,255,255,0.8)' : Colors.muted;
 
@@ -146,7 +157,7 @@ export function VoiceMessage({ url, mine, fileType }: { url: string; mine: boole
     <View style={styles.row}>
       <Pressable
         onPress={toggle}
-        style={[styles.play, { backgroundColor: mine ? 'rgba(255,255,255,0.22)' : Colors.primary }]}
+        style={[styles.play, { backgroundColor: mine ? 'rgba(255,255,255,0.22)' : tint }]}
         accessibilityRole="button"
         accessibilityLabel={unsupported ? 'Ouvrir le vocal' : status.playing ? 'Pause' : 'Écouter le vocal'}
         hitSlop={6}
