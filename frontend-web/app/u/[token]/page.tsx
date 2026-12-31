@@ -74,11 +74,12 @@ export default function SharedProfilePage() {
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center px-4 py-10 bg-[var(--sat-void)] text-[var(--sat-text)]">
       <div className="w-full max-w-sm">
         <Link href="/" className="flex items-center justify-center gap-2 mb-6">
-          <img src="/qr-logo.png" alt="" className="w-8 h-8" />
+          {/* Logo noir, inversé en blanc sur les thèmes sombres */}
+          <img src="/saturn-mark.png" alt="" className="h-7 w-auto" style={{ filter: 'invert(calc(1 - var(--logo-invert, 1)))' }} />
           <span className="font-display text-xl font-bold">Saturn</span>
         </Link>
 
-        <div className="rounded-3xl border border-[var(--sat-border-2)] bg-[var(--sat-surface)] px-6 pb-7 pt-0 text-center shadow-[0_12px_40px_rgba(0,0,0,0.08)] mt-14">
+        <div className="rounded-3xl border border-[var(--sat-border-2)] bg-[var(--sat-surface)] px-6 pb-7 pt-0 text-center shadow-[0_12px_40px_rgba(0,0,0,0.08)] mt-20">
           {!profile && !error && (
             <div className="py-16 flex justify-center"><Spinner size={26} /></div>
           )}

@@ -9,7 +9,7 @@ import {
 import { api } from '@/lib/api';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
-import { useThemeStore, ACCENTS } from '@/store/themeStore';
+import { useThemeStore, ACCENTS, THEMES } from '@/store/themeStore';
 import { profileUrl, QR_INK, type ShareLink, type ShareQr } from '@/lib/profileShare';
 import { renderProfileCard } from '@/lib/profileCardImage';
 import { QrScanner } from './QrScanner';
@@ -37,6 +37,9 @@ function formatLeft(s: number) {
  */
 export function ShareProfilePanel({ user }: Props) {
   const accentKey = useThemeStore((s) => s.accent);
+  // Thème sombre : fond du QR légèrement cassé pour ne pas éblouir (toujours lisible)
+  const dark = useThemeStore((s) => THEMES[s.theme]?.isDark ?? false);
+  const qrBg = dark ? '#ECE9E2' : '#FFFFFF';
   const palette = ACCENTS[accentKey] ?? ACCENTS.amber;
   // QR code en gris anthracite : plus doux que la couleur d'accent, et toujours bien lisible
   const fg = QR_INK;
@@ -162,7 +165,7 @@ export function ShareProfilePanel({ user }: Props) {
       <div className="bg-[var(--sat-surface)] border border-[var(--sat-border)] rounded-3xl p-5 sm:p-6 flex flex-col items-center gap-4 text-center">
         <p className="text-sm text-[var(--sat-muted)] max-w-xs">Fais scanner ce code pour qu&apos;on t&apos;ajoute en ami sur Saturn.</p>
         {/* Fond blanc volontaire : nécessaire pour la lisibilité du QR */}
-        <div className="relative p-4 bg-white rounded-3xl shadow-xl w-[min(100%,252px)] aspect-square">
+        <div className={`relative p-4 rounded-3xl w-[min(100%,252px)] aspect-square ${dark ? 'ring-1 ring-white/10' : 'shadow-xl'}`} style={{ background: qrBg }}>
           {qrValue ? (
             <QRCodeSVG
               key={qr?.token}
@@ -170,16 +173,16 @@ export function ShareProfilePanel({ user }: Props) {
               size={220}
               level="H"
               fgColor={fg}
-              bgColor="#FFFFFF"
+              bgColor={qrBg}
               marginSize={0}
-              imageSettings={{ src: '/qr-logo.png', height: 46, width: 46, excavate: true }}
+              imageSettings={{ src: '/saturn-mark.png', height: 40, width: 44, excavate: true }}
               className="w-full h-full sat-panel-in"
               title="QR code de ton profil"
             />
           ) : (
             <div className="w-full h-full rounded-2xl bg-[var(--sat-hover)] animate-pulse" />
           )}
-          {loadingQr && qrValue && <div className="absolute inset-0 rounded-3xl bg-white/60" />}
+          {loadingQr && qrValue && <div className="absolute inset-0 rounded-3xl" style={{ background: qrBg, opacity: 0.6 }} />}
         </div>
 
         <div className="w-full max-w-[252px] space-y-1.5">
@@ -212,7 +215,7 @@ export function ShareProfilePanel({ user }: Props) {
           <button
             onClick={copy}
             disabled={!url}
-            className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--sat-text)] hover:opacity-85 text-[var(--sat-surface)] text-sm font-semibold transition disabled:opacity-50"
+            className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition disabled:opacity-50 ${dark ? 'bg-[var(--sat-active)] hover:bg-[var(--sat-hover)] text-[var(--sat-text)] ring-1 ring-[var(--sat-border-2)]' : 'bg-[var(--sat-text)] hover:opacity-85 text-[var(--sat-surface)]'}`}
           >
             {copied ? <Check size={16} /> : <Copy size={16} />}
             <span className="hidden sm:inline">{copied ? 'Copié' : 'Copier'}</span>
