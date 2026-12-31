@@ -7,7 +7,7 @@ import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { Button, ErrorText, TextField } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
 import type { Conversation } from '@/lib/types';
 import { loadConversations } from '@/hooks/use-realtime';
@@ -122,7 +122,7 @@ export default function EditGroupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   page: { padding: 20, gap: 16 },
   cancel: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.primary },
   photo: { alignSelf: 'center' },
@@ -146,4 +146,4 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border2,
   },
-});
+}));

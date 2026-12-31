@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
 
 /** Feuille qui monte du bas de l'écran (titre, contenu libre). */
@@ -98,7 +98,7 @@ export function PillAction({ icon, label, onPress, primary }: { icon: IconName; 
   );
 }
 
-export const communityStyles = StyleSheet.create({
+export const communityStyles = themedStyles(() => ({
   card: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,
@@ -109,9 +109,9 @@ export const communityStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingRight: 14 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
-});
+}));
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: Colors.bg,
@@ -146,4 +146,4 @@ const styles = StyleSheet.create({
   },
   pillPrimary: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   pillText: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
-});
+}));

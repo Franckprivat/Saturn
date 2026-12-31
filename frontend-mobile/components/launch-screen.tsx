@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
-import { Colors } from '@/constants/theme';
+import { Colors, themedStyles } from '@/constants/theme';
 
 /**
  * Écran de lancement côté appli : copie conforme de l'écran natif
@@ -12,13 +12,13 @@ import { Colors } from '@/constants/theme';
 export function LaunchScreen({ onReady }: { onReady?: () => void }) {
   return (
     <View style={styles.root} onLayout={onReady}>
-      <StatusBar style="dark" />
+      <StatusBar style={Colors.isDark ? 'light' : 'dark'} />
       <Image source={require('@/assets/images/splash-icon.png')} style={styles.logo} contentFit="contain" />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bg },
   logo: { width: 100, height: 100 },
-});
+}));

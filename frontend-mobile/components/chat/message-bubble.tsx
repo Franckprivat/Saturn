@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { VoiceMessage } from '@/components/chat/voice-message';
 import { ReadReceipt } from '@/components/chat/read-receipt';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { displayName, formatTime } from '@/lib/format';
 import { makeConvTheme, useConvTheme } from '@/lib/conv-theme';
 import { mediaUrl } from '@/lib/media';
@@ -167,7 +167,7 @@ export const MessageBubble = memo(function MessageBubble({
   );
 });
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   line: { flexDirection: 'row', paddingHorizontal: 10, marginTop: 2, alignItems: 'flex-end' },
   lineMine: { justifyContent: 'flex-end' },
   lineOther: { justifyContent: 'flex-start' },
@@ -235,4 +235,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     textAlign: 'center',
   },
-});
+}));

@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Loading } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { SERVER_URL } from '@/lib/config';
 import { useDeviceSessions } from '@/lib/devices';
@@ -137,7 +137,7 @@ function ProfileHome({ profile }: { profile: Profile }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { paddingHorizontal: 16, paddingBottom: 32, gap: 18 },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
   pill: {
@@ -194,4 +194,4 @@ const styles = StyleSheet.create({
   },
   actionText: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
   footnote: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center', paddingHorizontal: 12, lineHeight: 19 },
-});
+}));

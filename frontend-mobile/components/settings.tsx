@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
 
 
@@ -66,7 +66,7 @@ export function Bullet({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,
@@ -84,4 +84,4 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.text },
   paragraph: { fontSize: 15, fontFamily: Fonts.regular, lineHeight: 22, color: Colors.muted },
   bullet: { flexDirection: 'row', gap: 8, paddingLeft: 4 },
-});
+}));

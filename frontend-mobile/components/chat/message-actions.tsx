@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import type { ChatMessage } from '@/lib/types';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';
 import { EmojiPicker } from '@/components/emoji/emoji-picker';
@@ -82,7 +82,7 @@ export function MessageActions({ message, myId, mine, onClose, onReact, onAction
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: Colors.surface,
@@ -105,4 +105,4 @@ const styles = StyleSheet.create({
   emojiActive: { backgroundColor: Colors.primarySoft },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 12, borderRadius: Radius.md },
   itemText: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
-});
+}));

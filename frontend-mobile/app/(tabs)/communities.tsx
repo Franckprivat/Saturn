@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { GroupTitle, PillAction, Sheet, communityStyles } from '@/components/community-ui';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { extractInviteToken } from '@/lib/community-links';
 import { displayName } from '@/lib/format';
@@ -253,7 +253,7 @@ export default function CommunitiesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, paddingBottom: 32, gap: 18, flexGrow: 1 },
   actions: { flexDirection: 'row', gap: 12 },
   section: { gap: 8 },
@@ -279,4 +279,4 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, paddingVertical: 10, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
   noMatch: { padding: 16, color: Colors.faint, textAlign: 'center' },
-});
+}));

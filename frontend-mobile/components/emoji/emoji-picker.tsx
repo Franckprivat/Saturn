@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import * as Haptics from 'expo-haptics';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { EMOJI_GROUPS } from '@/lib/emoji/catalog';
 import { addRecentEmoji, loadRecentEmojis } from '@/lib/emoji/recents';
 import { normalizeSearch } from '@/lib/emoji/fluent';
@@ -170,7 +170,7 @@ export function EmojiSheet({ visible, onClose, onSelect }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -207,4 +207,4 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.border2, marginBottom: 10 },
-});
+}));

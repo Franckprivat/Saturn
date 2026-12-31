@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Avatar } from '@/components/avatar';
 import { Button, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
 import type { Profile } from '@/lib/types';
 import { useSessionStore } from '@/store/session';
@@ -92,7 +92,7 @@ function EditForm({ profile }: { profile: Profile }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, gap: 16 },
   photo: { alignItems: 'center', gap: 10, paddingVertical: 8 },
   photoLink: { color: Colors.primary, fontSize: 15, fontFamily: Fonts.semibold },
@@ -104,4 +104,4 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-});
+}));

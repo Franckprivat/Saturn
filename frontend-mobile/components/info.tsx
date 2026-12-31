@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
 /** Briques des fiches contact et groupe (cartes arrondies, lignes, raccourcis). */
 
@@ -133,7 +133,7 @@ export function TextRow({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,
@@ -161,4 +161,4 @@ const styles = StyleSheet.create({
   swatch: { width: 16, height: 16, borderRadius: 8 },
   textRow: { paddingLeft: 16 },
   textRowBody: { paddingVertical: 15, paddingRight: 16 },
-});
+}));

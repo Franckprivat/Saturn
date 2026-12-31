@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Search, Send, Users } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { conversationTitle, otherParticipant } from '@/lib/format';
 import type { Conversation } from '@/lib/types';
@@ -104,7 +104,7 @@ export default function SendProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.bg },
   search: {
     flexDirection: 'row',
@@ -151,4 +151,4 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   sendText: { color: '#fff', fontSize: 15, fontFamily: Fonts.bold },
-});
+}));

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, Segmented } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { displayName, formatLastSeen } from '@/lib/format';
@@ -301,7 +301,7 @@ export default function FriendsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   header: { padding: 12, gap: 12 },
   search: {
     flexDirection: 'row',
@@ -328,4 +328,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pending: { fontSize: 13, color: Colors.faint, fontFamily: Fonts.semibold },
-});
+}));

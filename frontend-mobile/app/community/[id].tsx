@@ -7,7 +7,7 @@ import { Avatar } from '@/components/avatar';
 import { ActionList, GroupTitle, PillAction, Sheet, communityStyles, type SheetAction } from '@/components/community-ui';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Badge, Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { inviteMessage } from '@/lib/community-links';
@@ -893,7 +893,7 @@ function MemberSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, paddingBottom: 40, gap: 18 },
   hero: { alignItems: 'center', paddingTop: 8, gap: 6 },
   title: { fontSize: 24, fontFamily: Fonts.headingBold, color: Colors.text, textAlign: 'center', marginTop: 6 },
@@ -959,4 +959,4 @@ const styles = StyleSheet.create({
   requestMessage: { fontSize: 15, fontFamily: Fonts.italic, color: Colors.text },
   memberHeadName: { fontSize: 20, fontFamily: Fonts.headingBold, color: Colors.text },
   memberHeadRole: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
-});
+}));

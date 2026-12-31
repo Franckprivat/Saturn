@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { avatarColors, mediaUrl } from '@/lib/media';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 
 interface Props {
   user?: { nickname?: string | null; email?: string | null; image?: string | null; avatarColor?: string | null } | null;
@@ -59,8 +59,8 @@ export function Avatar({ user, name, image, size = 44, online }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   circle: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   initial: { color: '#fff', fontFamily: Fonts.bold },
   dot: { position: 'absolute', right: 0, bottom: 0, borderWidth: 2, borderColor: Colors.surface },
-});
+}));

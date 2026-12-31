@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar } from '@/components/avatar';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { webrtc } from '@/lib/webrtc';
 import type { ActiveCall } from '@/store/call';
 import { useCallSession, type CallQuality } from './use-call-session';
@@ -204,7 +204,7 @@ export function CallScreen({ call, onClose }: { call: ActiveCall; onClose: () =>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: INK },
   centerInfo: { alignItems: 'center', paddingHorizontal: 24, gap: 6 },
   topInfo: { alignItems: 'center', paddingHorizontal: 24, gap: 2 },
@@ -255,4 +255,4 @@ const styles = StyleSheet.create({
   btnLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontFamily: Fonts.regular },
   endedDot: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.1)' },
   hangIcon: { transform: [{ rotate: '135deg' }] },
-});
+}));

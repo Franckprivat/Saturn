@@ -18,7 +18,7 @@ import { Icon } from '@/components/icon';
 
 import { VoiceMessage } from '@/components/chat/voice-message';
 import { EmptyState, Segmented } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { ConvThemeProvider, makeConvTheme } from '@/lib/conv-theme';
 import { displayName, formatDayLabel } from '@/lib/format';
@@ -150,7 +150,7 @@ export default function ConversationMediaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   videoTile: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   item: {
     backgroundColor: Colors.surface,
@@ -166,4 +166,4 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' },
   viewerClose: { position: 'absolute', right: 18 },
-});
+}));

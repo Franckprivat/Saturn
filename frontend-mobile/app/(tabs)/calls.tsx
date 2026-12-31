@@ -4,7 +4,7 @@ import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { EmptyState, Segmented } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { formatListDate, formatTime } from '@/lib/format';
 
@@ -201,7 +201,7 @@ export default function CallsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   header: { padding: 12, paddingBottom: 6, gap: 8 },
   hint: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint, paddingHorizontal: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16 },
@@ -228,4 +228,4 @@ const styles = StyleSheet.create({
   },
   clear: { marginRight: 16 },
   clearText: { color: Colors.error, fontSize: 15, fontFamily: Fonts.semibold },
-});
+}));

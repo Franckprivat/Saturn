@@ -31,7 +31,7 @@ import { MessageBubble } from '@/components/chat/message-bubble';
 import { formatDuration } from '@/components/chat/voice-message';
 import { EmojiSheet } from '@/components/emoji/emoji-picker';
 import { EmptyState } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
 import { ConvThemeProvider, Wallpaper, makeConvTheme } from '@/lib/conv-theme';
 import { authClient } from '@/lib/auth-client';
@@ -731,7 +731,7 @@ function RecordingDot() {
   return <Animated.View style={[styles.recordingDot, { opacity }]} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   emptyText: { color: Colors.muted, fontSize: 15, fontFamily: Fonts.regular, textAlign: 'center' },
   floatingHeader: {
@@ -748,7 +748,7 @@ const styles = StyleSheet.create({
   pill: {
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(251, 250, 247, 0.94)',
+    backgroundColor: Colors.glass,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
     shadowColor: '#2B2A27',
@@ -860,4 +860,4 @@ const styles = StyleSheet.create({
   },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' },
   viewerClose: { position: 'absolute', right: 18 },
-});
+}));

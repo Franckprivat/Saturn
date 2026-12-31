@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 
 /** Réponse de GET /community-invitations/link/:token */
@@ -130,7 +130,7 @@ export default function JoinCommunityScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, gap: 18, paddingBottom: 40 },
   card: {
     alignItems: 'center',
@@ -149,4 +149,4 @@ const styles = StyleSheet.create({
   pending: { padding: 16, borderRadius: Radius.lg, backgroundColor: Colors.primarySoft, gap: 4 },
   pendingTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.primary },
   pendingText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.text },
-});
+}));
