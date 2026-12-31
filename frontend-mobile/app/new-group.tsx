@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { displayName } from '@/lib/format';
 import type { ChatUser, Conversation } from '@/lib/types';
@@ -91,7 +91,7 @@ export default function NewGroupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   header: { padding: 16, gap: 14 },
   label: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
@@ -104,4 +104,4 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
   },
-});
+}));

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, type TextInputInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
@@ -131,7 +131,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   safe: { flex: 1, backgroundColor: Colors.bg },
   container: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 28 },
   brand: { alignItems: 'center', gap: 8 },
@@ -155,4 +155,4 @@ const styles = StyleSheet.create({
   legal: { textAlign: 'center', color: Colors.faint, fontSize: 13, fontFamily: Fonts.regular },
   legalLink: { color: Colors.muted, fontFamily: Fonts.medium },
   server: { textAlign: 'center', color: Colors.faint, fontSize: 11, fontFamily: Fonts.regular },
-});
+}));

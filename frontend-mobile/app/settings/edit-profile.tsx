@@ -16,7 +16,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/icon';
 import { Button, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
 import { avatarColors } from '@/lib/media';
 import { AVATAR_COLORS, DICEBEAR_STYLES, dicebearUrl, isDicebear, makeSeeds } from '@/lib/profile-options';
@@ -210,7 +210,7 @@ function EditForm({ profile }: { profile: Profile }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, gap: 16, paddingBottom: 40 },
   preview: { alignItems: 'center', gap: 8, paddingVertical: 8 },
   previewHint: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint },
@@ -255,4 +255,4 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   diceImage: { flex: 1 },
-});
+}));

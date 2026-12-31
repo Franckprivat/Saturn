@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Badge, Button, EmptyState, Loading } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 import { conversationTitle, formatListDate, messagePreview, otherParticipant } from '@/lib/format';
 import type { Conversation } from '@/lib/types';
@@ -131,7 +131,7 @@ export default function ConversationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   header: { flexDirection: 'row', gap: 10, padding: 12, paddingBottom: 6 },
   search: {
     flex: 1,
@@ -160,4 +160,4 @@ const styles = StyleSheet.create({
   rowDate: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   rowPreview: { flex: 1, fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   typing: { color: Colors.primary, fontFamily: Fonts.italic },
-});
+}));

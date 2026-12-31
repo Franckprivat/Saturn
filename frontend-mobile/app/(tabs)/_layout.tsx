@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { HapticTab } from '@/components/haptic-tab';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { usePendingCount } from '@/store/activity';
 import { totalUnread, useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
@@ -138,7 +138,7 @@ export default function TabLayout() {
 
 const tabItem = { borderRadius: 26, overflow: 'hidden' as const };
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bell: { marginRight: 16, padding: 4 },
   bellBadge: {
     position: 'absolute',
@@ -156,4 +156,4 @@ const styles = StyleSheet.create({
   },
   bellBadgeText: { color: '#fff', fontSize: 9, fontFamily: Fonts.bold },
   avatarRing: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', padding: 1 },
-});
+}));

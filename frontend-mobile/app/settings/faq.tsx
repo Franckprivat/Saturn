@@ -3,7 +3,7 @@ import { LayoutAnimation, Platform, Pressable, ScrollView, StyleSheet, Text, Tex
 import { Stack, router, type Href } from 'expo-router';
 import { Icon, type IconName } from '@/components/icon';
 import { EmptyState } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themedStyles } from '@/constants/theme';
 
 // Android ancienne architecture : LayoutAnimation doit être activé à la main
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -243,7 +243,7 @@ export default function FaqScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   page: { padding: 16, gap: 24, paddingBottom: 40 },
   hero: {
     backgroundColor: Colors.surface,
@@ -313,4 +313,4 @@ const styles = StyleSheet.create({
   },
   helpTitle: { fontSize: 15, fontWeight: '700', color: Colors.text },
   helpText: { fontSize: 14, lineHeight: 20, color: Colors.muted },
-});
+}));

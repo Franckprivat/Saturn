@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Button, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { SOCIAL_FIELDS } from '@/lib/profile-options';
 import type { Profile } from '@/lib/types';
@@ -72,7 +72,7 @@ function LinksForm({ profile }: { profile: Profile }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, gap: 16, paddingBottom: 40 },
   intro: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, paddingHorizontal: 4, lineHeight: 20 },
   card: {
@@ -83,4 +83,4 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-});
+}));

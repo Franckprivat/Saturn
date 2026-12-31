@@ -2,7 +2,6 @@ import { forwardRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -13,7 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
 type ButtonProps = Omit<PressableProps, 'style'> & {
   title: string;
@@ -25,7 +24,7 @@ type ButtonProps = Omit<PressableProps, 'style'> & {
 };
 
 export function Button({ title, variant = 'primary', loading, icon, style, small, disabled, ...rest }: ButtonProps) {
-  const v = buttonVariants[variant];
+  const v = buttonVariants()[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -52,12 +51,13 @@ export function Button({ title, variant = 'primary', loading, icon, style, small
   );
 }
 
-const buttonVariants = {
+// Fonction : les couleurs suivent le thème en cours
+const buttonVariants = () => ({
   primary: { bg: Colors.primary, fg: Colors.white, border: Colors.primary },
   secondary: { bg: Colors.surface, fg: Colors.primary, border: 'rgba(201,100,66,0.3)' },
   ghost: { bg: 'transparent', fg: Colors.muted, border: 'transparent' },
   danger: { bg: Colors.surface, fg: Colors.error, border: 'rgba(239,68,68,0.3)' },
-};
+});
 
 type FieldProps = TextInputProps & { label?: string; error?: string | null };
 
@@ -150,7 +150,7 @@ export function Segmented<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   button: {
     minHeight: 50,
     borderRadius: Radius.md,
@@ -216,4 +216,4 @@ const styles = StyleSheet.create({
   },
   segmentActive: { backgroundColor: Colors.surface },
   segmentText: { fontSize: 14, color: Colors.muted, fontFamily: Fonts.medium },
-});
+}));

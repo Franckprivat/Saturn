@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, Text, View, type TextInputInstance } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Button, ErrorText, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 
 /** Changer de mot de passe, connecté, avec l'ancien (route better-auth /change-password). */
@@ -93,7 +93,7 @@ export default function ChangePasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, gap: 16, paddingBottom: 40 },
   card: {
     backgroundColor: Colors.surface,
@@ -105,4 +105,4 @@ const styles = StyleSheet.create({
   },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   switchLabel: { flex: 1, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
-});
+}));

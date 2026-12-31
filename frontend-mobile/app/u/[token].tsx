@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Check, Clock, MessageCircle, UserPlus, X } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api, ApiError } from '@/lib/api';
 import type { SharedProfile } from '@/lib/profile-share';
 import type { Conversation } from '@/lib/types';
@@ -126,7 +126,7 @@ function Primary({ icon, label, onPress, disabled }: { icon: React.ReactNode; la
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, padding: 16, justifyContent: 'center', backgroundColor: Colors.bg },
   card: {
     backgroundColor: Colors.surface,
@@ -168,4 +168,4 @@ const styles = StyleSheet.create({
   },
   secondaryText: { color: Colors.text, fontSize: 15, fontFamily: Fonts.bold },
   notice: { textAlign: 'center', color: Colors.muted, fontSize: 13, fontFamily: Fonts.regular },
-});
+}));

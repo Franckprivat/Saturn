@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/icon';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { Button, EmptyState, ErrorText, TextField } from '@/components/ui';
 import { api, uploadFile } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
@@ -195,7 +195,7 @@ export default function SignupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 24, gap: 14 },
   header: { alignItems: 'center', gap: 6, marginBottom: 10 },
   title: { fontSize: 24, fontFamily: Fonts.headingBold, color: Colors.text },
@@ -228,4 +228,4 @@ const styles = StyleSheet.create({
   terms: { textAlign: 'center', fontSize: 13, lineHeight: 19, fontFamily: Fonts.regular, color: Colors.muted },
   termsLink: { color: Colors.primary, fontFamily: Fonts.semibold },
   photoAction: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
-});
+}));

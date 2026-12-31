@@ -16,8 +16,8 @@ export const BUBBLE_COLORS: { id: string; label: string; value: string }[] = [
   { id: 'slate', label: 'Ardoise', value: '#475569|#94A3B8' },
 ];
 
-/** Couleur de Saturn (argile), utilisée quand aucune couleur n'est choisie. */
-export const DEFAULT_BUBBLE = `${Colors.primary}|${Colors.secondary}`;
+/** Couleur d'accent de Saturn (réglage Apparence), utilisée quand aucune couleur n'est choisie. */
+export const defaultBubble = () => `${Colors.primary}|${Colors.secondary}`;
 
 export function colorLabel(value: string | undefined) {
   return BUBBLE_COLORS.find((c) => c.value === value)?.label ?? 'Saturn';
@@ -26,16 +26,21 @@ export function colorLabel(value: string | undefined) {
 /**
  * Fonds de discussion : mêmes noms et mêmes tons que sur le site. Les petits
  * motifs dessinés du site (cœurs, vagues, pois, feuilles) ne sont pas repris :
- * on garde leurs dégradés.
+ * on garde leurs dégradés. `dark` : même fond pour les thèmes sombres, la teinte du preset posée en
+ * voile léger sur le fond du thème (comme sur le site).
  */
-export const WALLPAPER_PRESETS: { id: string; label: string; color: string; image: string }[] = [
-  { id: 'cocoon', label: 'Cocon', color: '#FFF6EC', image: 'linear-gradient(160deg, #FFF6EC 0%, #FDE8D7 100%)' },
+export const WALLPAPER_PRESETS: { id: string; label: string; color: string; image: string; dark: string }[] = [
+  { id: 'cocoon', label: 'Cocon', color: '#FFF6EC', image: 'linear-gradient(160deg, #FFF6EC 0%, #FDE8D7 100%)',
+    dark: 'linear-gradient(160deg, rgba(244,177,131,0.07) 0%, rgba(244,177,131,0.02) 100%)',
+  },
   {
     id: 'peach',
     label: 'Pêche',
     color: '#FFE7DA',
     image:
       'radial-gradient(circle at 15% 20%, rgba(255,255,255,0.75) 0%, transparent 45%), radial-gradient(circle at 85% 85%, #F9C9B6 0%, transparent 55%), linear-gradient(150deg, #FFE7DA 0%, #FCD3C1 100%)',
+    dark:
+      'radial-gradient(circle at 85% 85%, rgba(249,160,130,0.10) 0%, transparent 55%), linear-gradient(150deg, rgba(249,180,150,0.05) 0%, rgba(249,160,130,0.03) 100%)',
   },
   {
     id: 'aurora',
@@ -43,24 +48,36 @@ export const WALLPAPER_PRESETS: { id: string; label: string; color: string; imag
     color: '#FDF1EA',
     image:
       'radial-gradient(circle at 10% 10%, #FFE3C2 0%, transparent 50%), radial-gradient(circle at 90% 20%, #FBD3E0 0%, transparent 50%), radial-gradient(circle at 50% 100%, #FFF1C9 0%, transparent 60%)',
+    dark:
+      'radial-gradient(circle at 10% 10%, rgba(255,200,140,0.08) 0%, transparent 50%), radial-gradient(circle at 90% 20%, rgba(240,150,190,0.08) 0%, transparent 50%), radial-gradient(circle at 50% 100%, rgba(255,220,140,0.06) 0%, transparent 60%)',
   },
-  { id: 'dunes', label: 'Dunes', color: '#FBF1E3', image: 'linear-gradient(180deg, #FBF1E3 0%, #F3DFC6 100%)' },
+  { id: 'dunes', label: 'Dunes', color: '#FBF1E3', image: 'linear-gradient(180deg, #FBF1E3 0%, #F3DFC6 100%)',
+    dark: 'linear-gradient(180deg, rgba(232,181,122,0.02) 0%, rgba(232,181,122,0.07) 100%)',
+  },
   {
     id: 'lavender',
     label: 'Lavande',
     color: '#F4EFFB',
     image:
       'radial-gradient(circle at 80% 15%, #FBE4EF 0%, transparent 50%), radial-gradient(circle at 15% 85%, #E4DDF7 0%, transparent 55%), linear-gradient(160deg, #F4EFFB 0%, #F9ECF2 100%)',
+    dark:
+      'radial-gradient(circle at 80% 15%, rgba(240,160,200,0.08) 0%, transparent 50%), radial-gradient(circle at 15% 85%, rgba(170,150,240,0.10) 0%, transparent 55%)',
   },
-  { id: 'garden', label: 'Jardin', color: '#F1F7EC', image: 'linear-gradient(160deg, #F1F7EC 0%, #FBF3E2 100%)' },
+  { id: 'garden', label: 'Jardin', color: '#F1F7EC', image: 'linear-gradient(160deg, #F1F7EC 0%, #FBF3E2 100%)',
+    dark: 'linear-gradient(160deg, rgba(134,199,154,0.06) 0%, rgba(232,200,140,0.03) 100%)',
+  },
   {
     id: 'dawn',
     label: 'Ciel doux',
     color: '#E7F0FA',
     image:
       'radial-gradient(circle at 50% 110%, #FFD9BF 0%, transparent 55%), linear-gradient(180deg, #E7F0FA 0%, #F6EEF2 55%, #FDE9DC 100%)',
+    dark:
+      'radial-gradient(circle at 50% 110%, rgba(255,180,130,0.09) 0%, transparent 55%), linear-gradient(180deg, rgba(140,180,230,0.06) 0%, transparent 60%)',
   },
-  { id: 'linen', label: 'Lin', color: '#F8F2EA', image: 'linear-gradient(160deg, #F8F2EA 0%, #EFE5D8 100%)' },
+  { id: 'linen', label: 'Lin', color: '#F8F2EA', image: 'linear-gradient(160deg, #F8F2EA 0%, #EFE5D8 100%)',
+    dark: 'linear-gradient(160deg, rgba(232,201,168,0.05) 0%, rgba(232,201,168,0.02) 100%)',
+  },
 ];
 
 /** Anciens fonds retirés du site → équivalent actuel (même table que le site). */
@@ -89,8 +106,8 @@ export function Wallpaper({ value, style }: { value: string | null | undefined; 
     return (
       <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
         <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-        {/* Voile léger pour garder les bulles lisibles, comme sur le site */}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.28)' }]} />
+        {/* Voile pour garder les bulles lisibles, comme sur le site (plus marqué en thème sombre) */}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.isDark ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.28)' }]} />
       </View>
     );
   }
@@ -99,7 +116,13 @@ export function Wallpaper({ value, style }: { value: string | null | undefined; 
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: preset.color, backgroundImage: preset.image }, style]}
+      style={[
+        StyleSheet.absoluteFill,
+        Colors.isDark
+          ? { backgroundColor: Colors.bg, backgroundImage: preset.dark }
+          : { backgroundColor: preset.color, backgroundImage: preset.image },
+        style,
+      ]}
     />
   );
 }
@@ -165,8 +188,7 @@ export function makeConvTheme(bubble: string | undefined): ConvTheme {
   };
 }
 
-const DEFAULT_THEME = makeConvTheme(undefined);
-const ConvThemeContext = createContext<ConvTheme>(DEFAULT_THEME);
+const ConvThemeContext = createContext<ConvTheme | null>(null);
 
 /** Donne la couleur choisie à tout ce qui est dans la conversation. */
 export function ConvThemeProvider({ bubble, children }: { bubble: string | undefined; children: ReactNode }) {
@@ -175,5 +197,6 @@ export function ConvThemeProvider({ bubble, children }: { bubble: string | undef
 }
 
 export function useConvTheme() {
-  return useContext(ConvThemeContext);
+  // Hors d'une conversation : couleur d'accent du thème en cours
+  return useContext(ConvThemeContext) ?? makeConvTheme(undefined);
 }

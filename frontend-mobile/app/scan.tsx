@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-nat
 import { router, Stack } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Camera, Link2 } from 'lucide-react-native';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { extractShareToken } from '@/lib/profile-share';
 
 /** Scanner le QR code d'un ami avec la caméra, ou coller son lien. */
@@ -91,7 +91,7 @@ export default function ScanScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, padding: 16, gap: 14, backgroundColor: Colors.bg },
   frame: { aspectRatio: 1, width: '100%', borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#111' },
   target: {
@@ -124,4 +124,4 @@ const styles = StyleSheet.create({
   },
   inputText: { flex: 1, paddingVertical: 12, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
   openBtn: { backgroundColor: Colors.primary, borderRadius: Radius.lg, paddingHorizontal: 16, justifyContent: 'center' },
-});
+}));

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { Linking, StyleSheet, Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Bullet, Paragraph, Section, SettingsPage } from '@/components/settings';
 import { EmptyState } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 
 /**
  * Pages légales, mêmes textes que le site (frontend-web/app/legal/*). Ouvertes
@@ -237,8 +237,8 @@ export default function LegalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   updated: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint },
   link: { color: Colors.primary, fontFamily: Fonts.semibold },
   bold: { fontFamily: Fonts.bold, color: Colors.text },
-});
+}));

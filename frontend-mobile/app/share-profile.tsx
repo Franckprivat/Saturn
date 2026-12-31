@@ -11,7 +11,7 @@ import {
 } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
 import { QrCode } from '@/components/qr-code';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type { ShareLink, ShareQr } from '@/lib/profile-share';
 import { useSessionStore } from '@/store/session';
@@ -223,7 +223,7 @@ function Tile({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string;
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, gap: 14 },
   card: {
     backgroundColor: Colors.surface,
@@ -315,4 +315,4 @@ const styles = StyleSheet.create({
   storyBio: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center', marginTop: 6 },
   storyCaption: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.muted, marginTop: 16 },
   storyLink: { color: Colors.muted, fontSize: 13, fontFamily: Fonts.semibold, marginTop: 22 },
-});
+}));

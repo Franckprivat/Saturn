@@ -15,12 +15,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
 export type AttachChoice = 'gallery' | 'camera' | 'document' | 'whisper';
 export type RecentPhoto = MediaLibrary.Asset;
 
-const OPTIONS: { key: AttachChoice; label: string; icon: IconName; color: string }[] = [
+// Fonction : les couleurs suivent le thème en cours
+const baseOptions = (): { key: AttachChoice; label: string; icon: IconName; color: string }[] => [
   { key: 'gallery', label: 'Photos', icon: 'images', color: Colors.primary },
   { key: 'camera', label: 'Caméra', icon: 'camera', color: Colors.text },
   { key: 'document', label: 'Document', icon: 'document-text', color: Colors.secondary },
@@ -48,7 +49,7 @@ type Access = 'unknown' | 'granted' | 'denied' | 'unavailable';
  * touchant le fond ou en le faisant glisser vers le bas.
  */
 export function AttachSheet({ visible, onClose, onChoose, onPickRecent, whisper }: Props) {
-  const options = whisper ? [...OPTIONS, WHISPER_OPTION] : OPTIONS;
+  const options = whisper ? [...baseOptions(), WHISPER_OPTION] : baseOptions();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const progress = useSharedValue(0);
@@ -202,8 +203,8 @@ function AttachOption({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(43, 42, 39, 0.32)' },
+const styles = themedStyles(() => ({
+  backdrop: { flex: 1, backgroundColor: Colors.scrim },
   sheet: {
     position: 'absolute',
     left: 0,
@@ -239,4 +240,4 @@ const styles = StyleSheet.create({
   noticeText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   noticeButton: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.primarySoft },
   noticeButtonText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primary },
-});
+}));

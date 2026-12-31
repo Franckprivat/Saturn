@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, type TextInputInstance } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Button, ErrorText, TextField } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 
 /**
@@ -111,7 +111,7 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 24, gap: 24 },
   header: { alignItems: 'center', gap: 8, marginTop: 12 },
   iconWrap: {
@@ -125,4 +125,4 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 24, fontFamily: Fonts.headingBold, color: Colors.text, textAlign: 'center' },
   subtitle: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center', lineHeight: 21 },
-});
+}));

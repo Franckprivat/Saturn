@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
 
 import { EmptyState } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { makeConvTheme } from '@/lib/conv-theme';
 import { displayName, formatDayLabel, formatTime, messagePreview } from '@/lib/format';
@@ -139,7 +139,7 @@ function Highlight({ text, query, color }: { text: string; query: string; color:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -167,4 +167,4 @@ const styles = StyleSheet.create({
   sender: { flex: 1, fontSize: 14, fontFamily: Fonts.bold },
   date: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   content: { fontSize: 15, fontFamily: Fonts.regular, lineHeight: 21, color: Colors.text },
-});
+}));

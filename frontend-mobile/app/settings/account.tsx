@@ -3,7 +3,7 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, Vi
 import { router, Stack } from 'expo-router';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Button, Loading, TextField } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { memberSince } from '@/lib/profile-options';
@@ -73,7 +73,7 @@ function InfoRow({ label, value, last }: { label: string; value: string; last?: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, gap: 16, paddingBottom: 40 },
   card: {
     backgroundColor: Colors.surface,
@@ -94,4 +94,4 @@ const styles = StyleSheet.create({
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
   rowLabel: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.muted },
   rowValue: { flex: 1, textAlign: 'right', fontSize: 16, fontFamily: Fonts.medium, color: Colors.text },
-});
+}));

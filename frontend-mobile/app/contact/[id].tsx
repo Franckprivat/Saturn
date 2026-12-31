@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/info';
 import { EmptyState } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { colorLabel, makeConvTheme, wallpaperLabel } from '@/lib/conv-theme';
@@ -305,7 +305,7 @@ export default function ContactScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   page: { padding: 16, gap: 18, paddingBottom: 48 },
   headerAction: { fontSize: 16, fontFamily: Fonts.semibold },
@@ -321,4 +321,4 @@ const styles = StyleSheet.create({
   socialText: { fontSize: 13, fontFamily: Fonts.semibold },
   sectionTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.text, paddingHorizontal: 4 },
   groupIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-});
+}));

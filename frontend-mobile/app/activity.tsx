@@ -4,7 +4,7 @@ import { Stack, router, useFocusEffect } from 'expo-router';
 import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/icon';
 import { EmptyState, Loading } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { refreshFriendRequests } from '@/hooks/use-realtime';
@@ -273,7 +273,7 @@ function Btn({ kind, disabled, onPress, children }: { kind: 'yes' | 'no'; disabl
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 12, gap: 8, paddingBottom: 32 },
   section: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingTop: 8, paddingBottom: 2 },
   sectionText: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.faint, textTransform: 'uppercase', letterSpacing: 1 },
@@ -297,4 +297,4 @@ const styles = StyleSheet.create({
   btnNo: { backgroundColor: 'rgba(239, 68, 68, 0.08)', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.25)' },
   btnText: { fontSize: 14, fontFamily: Fonts.bold },
   done: { textAlign: 'center', fontSize: 13, fontFamily: Fonts.semibold, color: Colors.success, paddingVertical: 6 },
-});
+}));

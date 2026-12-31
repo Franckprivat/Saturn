@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { UserPlus, UserRound } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import type { ProfileCardMeta } from '@/lib/profile-share';
@@ -60,7 +60,7 @@ export function ProfileCard({ message, mine, onLongPress }: { message: ChatMessa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   line: { flexDirection: 'row', paddingHorizontal: 12, marginTop: 6 },
   card: {
     width: 260,
@@ -82,4 +82,4 @@ const styles = StyleSheet.create({
   btnMain: { backgroundColor: Colors.primary },
   btnMainText: { fontSize: 13, fontFamily: Fonts.bold, color: '#fff' },
   time: { fontSize: 11, fontFamily: Fonts.regular, color: Colors.faint, alignSelf: 'flex-end', marginTop: -4 },
-});
+}));

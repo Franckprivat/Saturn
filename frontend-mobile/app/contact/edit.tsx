@@ -17,12 +17,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
 
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { uploadFile } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import {
   BUBBLE_COLORS,
-  DEFAULT_BUBBLE,
+  defaultBubble,
   WALLPAPER_PRESETS,
   Wallpaper,
   colorLabel,
@@ -165,7 +165,7 @@ function EditContactForm({ id }: { id: string }) {
 
           <Group title="Couleur de la discussion" value={colorLabel(bubble)}>
             <View style={styles.swatches}>
-              <Swatch label="Saturn" value={DEFAULT_BUBBLE} active={!bubble} onPress={() => setBubble(undefined)} />
+              <Swatch label="Saturn" value={defaultBubble()} active={!bubble} onPress={() => setBubble(undefined)} />
               {BUBBLE_COLORS.map((c) => (
                 <Swatch key={c.id} label={c.label} value={c.value} active={bubble === c.value} onPress={() => setBubble(c.value)} />
               ))}
@@ -185,7 +185,7 @@ function EditContactForm({ id }: { id: string }) {
                   active={findPreset(wallpaper)?.id === p.id}
                   onPress={() => setWallpaper(`preset:${p.id}`)}
                   accent={theme.accent}
-                  style={{ backgroundColor: p.color, backgroundImage: p.image }}
+                  style={Colors.isDark ? { backgroundColor: Colors.bg, backgroundImage: p.dark } : { backgroundColor: p.color, backgroundImage: p.image }}
                 />
               ))}
               <Tile
@@ -298,7 +298,7 @@ function Tile({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   page: { padding: 16, gap: 24, paddingBottom: 24 },
   headerAction: { fontSize: 16, fontFamily: Fonts.regular },
   preview: {
@@ -378,4 +378,4 @@ const styles = StyleSheet.create({
   },
   saveButton: { height: 52, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
   saveText: { color: '#fff', fontSize: 17, fontFamily: Fonts.bold },
-});
+}));
