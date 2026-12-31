@@ -27,12 +27,12 @@ export function DeleteMessageDialog({ canDeleteForAll, onDeleteForMe, onDeleteFo
       role="dialog"
       aria-modal="true"
       aria-label="Supprimer le message"
-      className="fixed inset-0 z-[9998] flex items-center justify-center p-4"
+      className="modal modal-open fixed inset-0 z-[9998] flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xs rounded-2xl p-5 shadow-2xl"
+        className="modal-box w-full max-w-xs rounded-2xl p-5 shadow-2xl"
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
         onClick={(e) => e.stopPropagation()}
       >

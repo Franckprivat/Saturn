@@ -7,6 +7,7 @@ import { saveCallEntry } from '@/lib/callLog';
 import { mediaUrl } from '@/lib/media';
 import { setCallTab, clearCallTab } from '@/lib/callTab';
 import { currentIceConfig, prefetchIceConfig } from '@/lib/iceServers';
+import { IconSwap } from '@/components/IconSwap';
 
 interface CallModalProps {
   socket: Socket | null;
@@ -520,7 +521,7 @@ function CallControls({
                 color: muted ? '#fff' : 'var(--sat-text)',
                 border: muted ? 'none' : '1px solid var(--sat-border-2)',
               }}>
-              {muted ? <MicOffIcon size={20} /> : <MicIcon size={20} />}
+              <IconSwap active={muted} on={<MicOffIcon size={20} />} off={<MicIcon size={20} />} />
             </button>
             <span className="text-[10px]" style={{ color: 'var(--sat-faint)' }}>{muted ? 'Muet' : 'Micro'}</span>
           </div>
@@ -532,7 +533,7 @@ function CallControls({
                   color: cameraOff ? '#fff' : 'var(--sat-text)',
                   border: cameraOff ? 'none' : '1px solid var(--sat-border-2)',
                 }}>
-                {cameraOff ? <VideoOffIcon size={20} /> : <VideoIcon size={20} />}
+                <IconSwap active={cameraOff} on={<VideoOffIcon size={20} />} off={<VideoIcon size={20} />} />
               </button>
               <span className="text-[10px]" style={{ color: 'var(--sat-faint)' }}>{cameraOff ? 'Off' : 'Caméra'}</span>
             </div>

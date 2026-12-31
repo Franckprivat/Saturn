@@ -25,6 +25,7 @@ import { apiErrorMessage } from '@/lib/errors';
 import { MobileBackButton } from '@/components/MobileBackButton';
 import { cx } from '@/components/chat/utils';
 import { useHideMobileNav } from '@/store/mobileNavStore';
+import { IconSwap } from '@/components/IconSwap';
 
 type MemberUser = CommunityMemberEntry['user'];
 
@@ -310,7 +311,7 @@ export default function CommunityPage() {
             <button onClick={voice.toggleMute} title={voice.selfMuted ? 'Activer le micro' : 'Couper le micro'}
               className="w-8 h-8 rounded-lg flex items-center justify-center transition"
               style={{ background: voice.selfMuted ? 'rgba(239,68,68,0.12)' : 'var(--sat-hover)', color: voice.selfMuted ? '#EF4444' : 'var(--sat-text)' }}>
-              {voice.selfMuted ? <MicOffIcon size={16} /> : <MicIcon size={16} />}
+              <IconSwap active={voice.selfMuted} on={<MicOffIcon size={16} />} off={<MicIcon size={16} />} />
             </button>
             <button onClick={voice.toggleDeafen} title={voice.deafened ? 'Réactiver le son' : 'Se rendre sourd'}
               className="w-8 h-8 rounded-lg flex items-center justify-center transition"
@@ -551,7 +552,7 @@ function VoiceStage({ channel, voice, userById, currentUserId, onBack }: {
               <button aria-label={voice.selfMuted ? 'Réactiver le micro' : 'Couper le micro'} onClick={voice.toggleMute}
                 className="w-14 h-14 rounded-full flex items-center justify-center transition"
                 style={{ background: voice.selfMuted ? '#EF4444' : 'var(--sat-surface)', color: voice.selfMuted ? '#fff' : 'var(--sat-text)' }}>
-                {voice.selfMuted ? <MicOffIcon size={22} /> : <MicIcon size={22} />}
+                <IconSwap active={voice.selfMuted} on={<MicOffIcon size={22} />} off={<MicIcon size={22} />} />
               </button>
               <button aria-label="Quitter le salon vocal" onClick={voice.leave} className="w-14 h-14 rounded-full flex items-center justify-center text-white" style={{ background: '#EF4444' }}><PhoneOffIcon size={24} /></button>
             </div>
@@ -599,9 +600,9 @@ function CommunitySettingsModal({ detail, myRole, communityId, onClose, onUpdate
   };
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4"
+    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)' }} onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl"
+      <div className="modal-box p-0 max-h-none w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl"
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
         onClick={(e) => e.stopPropagation()}>
 
@@ -720,8 +721,8 @@ function AddChannelModal({ categoryId, onClose, onCreate }: {
   const [name, setName] = useState('');
   const [type, setType] = useState<'TEXT' | 'VOICE'>('TEXT');
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)' }} onClick={onClose}>
-      <div className="w-full max-w-sm rounded-2xl p-5" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} onClick={(e) => e.stopPropagation()}>
+    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)' }} onClick={onClose}>
+      <div className="modal-box w-full max-w-sm rounded-2xl p-5" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} onClick={(e) => e.stopPropagation()}>
         <h2 className="text-base font-bold mb-4" style={{ color: 'var(--sat-text)' }}>Créer un salon</h2>
         <div className="flex gap-2 mb-4">
           {(['TEXT', 'VOICE'] as const).map((t) => (
