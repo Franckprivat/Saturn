@@ -2,13 +2,15 @@
 
 import { BellIcon, ChatIcon, HomeIcon, PhoneIcon, UsersIcon } from '@/components/Icons';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { useChatStore } from '@/store/chatStore';
 import { useThemeStore } from '@/store/themeStore';
-import { useNotificationStore, type AppNotification } from '@/store/notificationStore';
+import { useNotificationStore } from '@/store/notificationStore';
+import { useActivityStore } from '@/store/activityStore';
+import { ActivityPanel, recentOf } from '@/components/ActivityPanel';
 import { syncPush } from '@/lib/push';
 import { SaturnLogo } from '@/components/SaturnLogo';
 import { CallManager } from '@/components/CallManager';
@@ -122,155 +124,6 @@ function MobileTab({ href, label, active, badge, children }: {
   );
 }
 
-function NotificationDropdown({ onClose, mobile = false }: { onClose: () => void; mobile?: boolean }) {
-  const router = useRouter();
-  const { notifications, markAllRead, remove, clearAll } = useNotificationStore();
-  const [joiningId, setJoiningId] = useState<string | null>(null);
-  const [joinedIds, setJoinedIds] = useState<Set<string>>(new Set());
-  const [refusedIds, setRefusedIds] = useState<Set<string>>(new Set());
-
-  useEffect(() => { markAllRead(); }, []);
-
-  const handleJoinCommunity = async (n: AppNotification) => {
-    setJoiningId(n.id);
-    try {
-      let communityId: string | null = null;
-      if (n.inviteId) {
-        // Invitation directe : acceptation explicite (le serveur vérifie bans/expiration)
-        const res = await api.post(`/community-invitations/${n.inviteId}/accept`);
-        communityId = res.data.communityId;
-      } else {
-        // Ancien format : jonction par token
-        const token = n.href?.split('/').pop();
-        if (!token) return;
-        const res = await api.post(`/communities/join/${token}`);
-        communityId = res.data.id;
-      }
-      setJoinedIds((s) => new Set(s).add(n.id));
-      setTimeout(() => {
-        remove(n.id);
-        if (communityId) router.push(`/communities/${communityId}`);
-        onClose();
-      }, 800);
-    } catch {
-      setJoiningId(null);
-    }
-  };
-
-  const handleRefuseInvite = (n: AppNotification) => {
-    if (n.inviteId) {
-      api.post(`/community-invitations/${n.inviteId}/decline`).catch(() => {});
-    }
-    setRefusedIds((s) => new Set(s).add(n.id));
-    setTimeout(() => remove(n.id), 600);
-  };
-
-  return (
-    <div
-      className={mobile
-        ? 'fixed left-2 right-2 z-50 rounded-2xl shadow-2xl overflow-hidden'
-        : 'absolute left-[76px] z-50 w-80 rounded-2xl shadow-2xl overflow-hidden'}
-      style={{
-        ...(mobile ? { bottom: 'calc(64px + env(safe-area-inset-bottom))' } : { top: 0 }),
-        background: 'var(--sat-surface)',
-        border: '1px solid var(--sat-border-2)',
-        maxHeight: mobile ? '70dvh' : '80vh',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <div className="px-4 py-3 flex items-center justify-between flex-shrink-0" style={{ borderBottom: '1px solid var(--sat-border)' }}>
-        <span className="font-bold text-sm" style={{ color: 'var(--sat-text)' }}>Notifications</span>
-        {notifications.length > 0 && (
-          <button onClick={clearAll} className="text-[11px] font-semibold transition hover:opacity-70" style={{ color: 'var(--sat-faint)' }}>
-            Tout effacer
-          </button>
-        )}
-      </div>
-
-      <div className="overflow-y-auto flex-1">
-        {notifications.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 gap-3">
-            <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--sat-hover)' }}>
-              <BellIcon size={22} strokeWidth={1.5} style={{ color: 'var(--sat-faint)' }} />
-            </div>
-            <p className="text-xs" style={{ color: 'var(--sat-faint)' }}>Aucune notification</p>
-          </div>
-        ) : (
-          <div className="py-1.5">
-            {notifications.map((n) => {
-              const isInvite = n.type === 'community_invite';
-              const joined = joinedIds.has(n.id);
-              const refused = refusedIds.has(n.id);
-              return (
-                <div key={n.id} className="mx-2 mb-1 rounded-xl overflow-hidden transition"
-                  style={{ background: n.read ? 'transparent' : 'rgba(var(--sat-accent-rgb,193,118,41),0.06)', border: '1px solid var(--sat-border)' }}>
-                  <div className="flex gap-3 p-3">
-                    {n.image ? (
-                      <img src={mediaUrl(n.image)} alt="" loading="lazy" className="w-10 h-10 rounded-xl object-cover flex-shrink-0" />
-                    ) : (
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                        style={{ background: isInvite ? 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' : 'var(--sat-hover)' }}>
-                        {isInvite
-                          ? <HomeIcon size={18} style={{ color: '#fff' }} />
-                          : <ChatIcon size={18} style={{ color: 'var(--sat-muted)' }} />}
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold truncate" style={{ color: 'var(--sat-text)' }}>{n.title}</p>
-                      <p className="text-[11px] mt-0.5 line-clamp-2" style={{ color: 'var(--sat-muted)' }}>{n.body}</p>
-                      <p className="text-[10px] mt-1" style={{ color: 'var(--sat-faint)' }}>
-                        {new Date(n.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                      </p>
-                    </div>
-                    <button aria-label="Supprimer la notification" onClick={() => remove(n.id)} className="w-5 h-5 flex items-center justify-center flex-shrink-0 md:opacity-0 hover:opacity-100 transition"
-                      style={{ color: 'var(--sat-faint)' }}>✕</button>
-                  </div>
-
-                  {isInvite && !joined && !refused && (
-                    <div className="flex gap-2 px-3 pb-3">
-                      <button onClick={() => handleRefuseInvite(n)}
-                        className="flex-1 py-1.5 rounded-lg text-xs font-bold transition hover:opacity-80"
-                        style={{ background: 'rgba(239,68,68,0.1)', color: '#EF4444', border: '1px solid rgba(239,68,68,0.25)' }}>
-                        Refuser
-                      </button>
-                      <button onClick={() => handleJoinCommunity(n)} disabled={joiningId === n.id}
-                        className="flex-1 py-1.5 rounded-lg text-xs font-bold transition hover:opacity-90 disabled:opacity-60"
-                        style={{ background: 'var(--sat-accent)', color: '#fff' }}>
-                        {joiningId === n.id ? '...' : 'Rejoindre'}
-                      </button>
-                    </div>
-                  )}
-
-                  {(joined || refused) && (
-                    <div className="px-3 pb-3">
-                      <p className="text-[11px] font-semibold text-center" style={{ color: joined ? 'var(--sat-online)' : 'var(--sat-faint)' }}>
-                        {joined ? '✓ Communauté rejointe !' : 'Invitation refusée'}
-                      </p>
-                    </div>
-                  )}
-
-                  {!isInvite && n.href && (
-                    <div className="px-3 pb-3">
-                      <button onClick={() => { router.push(n.href); onClose(); }}
-                        className="w-full py-1.5 rounded-lg text-xs font-bold transition hover:opacity-80"
-                        style={{ background: 'var(--sat-hover)', color: 'var(--sat-accent)' }}>
-                        {n.type === 'message' ? 'Voir le message'
-                          : n.type === 'friend_request' ? 'Voir la demande'
-                          : 'Voir'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { void useNotificationStore.persist.rehydrate(); }, []);
   const pathname = usePathname();
@@ -287,7 +140,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const notifRef = useRef<HTMLDivElement>(null);
   const notifRefMobile = useRef<HTMLDivElement>(null);
   const mobileNavHidden = useMobileNavStore((s) => s.hidden);
-  const unreadCount = useNotificationStore((s) => s.unreadCount());
+  // Cloche = demandes à traiter (serveur) + nouveautés non lues (hors messages)
+  const pendingActivity = useActivityStore((s) => s.pendingCount());
+  const unreadRecent = useNotificationStore((s) => recentOf(s.notifications).filter((n) => !n.read).length);
+  const unreadCount = pendingActivity + unreadRecent;
 
   useEffect(() => { applyTheme(); }, []);
 
@@ -324,6 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       // Badges initiaux (demandes d'amis, appels manqués)
       useBadgeStore.getState().refreshFriendRequests(data.user.id);
       useBadgeStore.getState().refreshMissedCalls();
+      void useActivityStore.getState().refresh(data.user.id);
     }).catch(() => {});
   }, [pathname]);
 
@@ -375,7 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div ref={notifRef} className="relative flex justify-center">
           <button
             onClick={() => setNotifOpen((v) => !v)}
-            title="Notifications"
+            title="Activité"
             className="relative w-12 h-12 flex items-center justify-center transition-all duration-200"
             style={{
               borderRadius: notifOpen ? '30%' : '50%',
@@ -393,7 +250,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             )}
           </button>
-          {notifOpen && <NotificationDropdown onClose={() => setNotifOpen(false)} />}
+          {notifOpen && <ActivityPanel onClose={() => setNotifOpen(false)} />}
         </div>
 
         <div className="w-8 h-px mb-1 mt-1" style={{ background: 'var(--sat-border-2)' }} />
@@ -455,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div ref={notifRefMobile} className="flex-1 flex">
             <button
               onClick={() => setNotifOpen((v) => !v)}
-              aria-label="Notifications"
+              aria-label="Activité"
               className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold"
               style={{ color: notifOpen ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
             >
@@ -463,9 +320,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <BellIcon size={22} />
                 <TabBadge count={unreadCount} />
               </span>
-              Alertes
+              Activité
             </button>
-            {notifOpen && <NotificationDropdown mobile onClose={() => setNotifOpen(false)} />}
+            {notifOpen && <ActivityPanel mobile onClose={() => setNotifOpen(false)} />}
           </div>
           <Link
             href="/profile"

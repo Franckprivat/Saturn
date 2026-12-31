@@ -37,6 +37,13 @@ export class InvitationsController {
     return this.invitations.myInvites(user.id);
   }
 
+  /** Demandes d'adhésion à traiter, toutes communautés confondues. */
+  @Get('join-requests')
+  async joinRequestsToReview(@Req() req: Request) {
+    const user = await getSessionUser(req);
+    return this.invitations.joinRequestsToReview(user.id);
+  }
+
   @Post(':inviteId/accept')
   async accept(@Req() req: Request, @Param('inviteId') inviteId: string) {
     const user = await getSessionUser(req);

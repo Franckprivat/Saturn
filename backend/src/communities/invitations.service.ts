@@ -769,6 +769,42 @@ export class InvitationsService {
 
   // ── Demandes d'adhésion ────────────────────────────────────────────────────
 
+  /**
+   * Demandes d'adhésion en attente dans toutes les communautés où l'utilisateur
+   * peut les approuver (centre d'activité de la cloche).
+   */
+  async joinRequestsToReview(userId: string) {
+    const memberships = await this.prisma.communityMember.findMany({
+      where: { userId },
+      select: {
+        role: true,
+        communityId: true,
+        community: { select: { permissions: true } },
+      },
+    });
+    const communityIds = memberships
+      .filter((m) => {
+        if (m.role === 'OWNER') return true;
+        const overrides = (m.community?.permissions ?? {}) as Partial<
+          Record<PermissionAction, Role>
+        >;
+        const minRole =
+          overrides.approveRequests ?? DEFAULT_PERMISSIONS.approveRequests;
+        return RANK[m.role as Role] >= RANK[minRole];
+      })
+      .map((m) => m.communityId);
+    if (!communityIds.length) return [];
+    return this.prisma.communityJoinRequest.findMany({
+      where: { communityId: { in: communityIds }, status: 'PENDING' },
+      include: {
+        user: { select: USER_BRIEF },
+        community: { select: { id: true, name: true, image: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 30,
+    });
+  }
+
   async listJoinRequests(communityId: string, userId: string) {
     await this.requirePermission(communityId, userId, 'approveRequests');
     const requests = await this.prisma.communityJoinRequest.findMany({

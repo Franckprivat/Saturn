@@ -5,6 +5,7 @@ import { io, Socket } from 'socket.io-client';
 import { authClient } from '@/lib/auth-client';
 import { usePresenceStore } from '@/store/presenceStore';
 import { useNotificationStore, type AppNotification } from '@/store/notificationStore';
+import { useActivityStore } from '@/store/activityStore';
 
 let socketSingleton: Socket | null = null;
 let consumerCount = 0;
@@ -45,7 +46,10 @@ export function useChatSocket() {
         });
 
         socketSingleton.on('notification', (data: Omit<AppNotification, 'id' | 'read'>) => {
-          useNotificationStore.getState().add(data);
+          // Les messages ont déjà leur badge « Messages » : la cloche garde le reste
+          if (data.type !== 'message') useNotificationStore.getState().add(data);
+          // Demandes/invitations : la section « À traiter » de la cloche se recharge
+          if (data.type !== 'message') void useActivityStore.getState().refresh();
           // Notification système quand l'onglet n'est pas visible (façon WhatsApp Web)
           if (
             typeof Notification !== 'undefined' &&
