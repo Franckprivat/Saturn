@@ -10,6 +10,7 @@ import { api, setUnauthorizedHandler } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import type { Profile } from '@/lib/types';
 import { useRealtime } from '@/hooks/use-realtime';
+import { useConvPrefsStore } from '@/store/conv-prefs';
 import { useSessionStore } from '@/store/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -33,6 +34,9 @@ const navTheme = {
 /** Effets liés à la session : temps réel et profil complet. */
 function SessionEffects({ userId }: { userId: string }) {
   useRealtime(userId);
+  useEffect(() => {
+    void useConvPrefsStore.getState().load(userId);
+  }, [userId]);
   useEffect(() => {
     api<Profile>('/users/me')
       .then((p) => useSessionStore.getState().setProfile(p))
@@ -85,6 +89,9 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="chat/[id]" options={{ title: '' }} />
           <Stack.Screen name="community/[id]" options={{ title: '' }} />
+          <Stack.Screen name="contact/[id]" options={{ title: 'Infos du contact' }} />
+          <Stack.Screen name="contact/edit" options={{ title: 'Modifier', presentation: 'modal' }} />
+          <Stack.Screen name="contact/messages" options={{ title: '' }} />
           <Stack.Screen name="new-group" options={{ title: 'Nouveau groupe', presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
