@@ -1,19 +1,19 @@
-import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar } from '@/components/avatar';
-import { Button, Loading, TextField } from '@/components/ui';
+import { SettingsCard, SettingsRow } from '@/components/settings';
+import { Loading } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
-import { api, uploadFile } from '@/lib/api';
-import { authClient } from '@/lib/auth-client';
+import { api } from '@/lib/api';
 import { SERVER_URL } from '@/lib/config';
-import type { Profile } from '@/lib/types';
-import { disconnectSocket } from '@/lib/socket';
-import { useChatStore } from '@/store/chat';
-import { usePresenceStore } from '@/store/presence';
+import { useDeviceSessions } from '@/lib/devices';
+import type { ChatUser, Profile } from '@/lib/types';
 import { useSessionStore } from '@/store/session';
 
+/** Onglet « Profil » : carte de visite, raccourcis et accès aux paramètres. */
 export default function ProfileScreen() {
   const profile = useSessionStore((s) => s.profile);
   const setProfile = useSessionStore((s) => s.setProfile);
@@ -23,141 +23,175 @@ export default function ProfileScreen() {
   }, [profile, setProfile]);
 
   if (!profile) return <Loading />;
-  // Formulaire initialisé une fois par compte avec les valeurs du profil
-  return <ProfileForm key={profile.id} profile={profile} />;
+  return <ProfileHome profile={profile} />;
 }
 
-function ProfileForm({ profile }: { profile: Profile }) {
-  const setProfile = useSessionStore((s) => s.setProfile);
-  const [nickname, setNickname] = useState(profile.nickname ?? '');
-  const [bio, setBio] = useState(profile.bio ?? '');
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
+function plural(n: number, one: string, many: string) {
+  return `${n} ${n > 1 ? many : one}`;
+}
 
-  const dirty = nickname.trim() !== (profile.nickname ?? '') || bio.trim() !== (profile.bio ?? '');
+function ProfileHome({ profile }: { profile: Profile }) {
+  const insets = useSafeAreaInsets();
+  const { sessions } = useDeviceSessions();
+  const [friends, setFriends] = useState<number | null>(null);
 
-  const save = async () => {
-    if (!nickname.trim()) {
-      Alert.alert('Pseudo requis', 'Ton pseudo ne peut pas être vide.');
-      return;
-    }
-    setSaving(true);
-    try {
-      const updated = await api<Profile>('/users/me', {
-        method: 'PATCH',
-        body: { nickname: nickname.trim(), bio: bio.trim() },
-      });
-      setProfile({ ...profile, ...updated });
-    } catch (e) {
-      Alert.alert('Enregistrement impossible', (e as Error).message);
-    } finally {
-      setSaving(false);
-    }
-  };
+  useFocusEffect(
+    useCallback(() => {
+      api<ChatUser[]>('/friends')
+        .then((f) => setFriends(f.length))
+        .catch(() => {});
+    }, []),
+  );
 
-  const changePhoto = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (res.canceled || !res.assets[0]) return;
-    const asset = res.assets[0];
-    setUploading(true);
-    try {
-      const type = asset.mimeType || 'image/jpeg';
-      const uploaded = await uploadFile({ uri: asset.uri, name: asset.fileName || 'avatar.jpg', type });
-      const updated = await api<Profile>('/users/me', { method: 'PATCH', body: { image: uploaded.url } });
-      setProfile({ ...profile, ...updated });
-    } catch (e) {
-      Alert.alert('Photo non modifiée', (e as Error).message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const signOut = () =>
-    Alert.alert('Se déconnecter ?', undefined, [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Se déconnecter',
-        style: 'destructive',
-        onPress: async () => {
-          setSigningOut(true);
-          disconnectSocket();
-          try {
-            await authClient.signOut();
-          } finally {
-            useChatStore.getState().reset();
-            usePresenceStore.getState().reset();
-            setProfile(null);
-          }
-        },
-      },
-    ]);
+  // Le lien n'est utile que vers un vrai serveur, pas vers l'adresse locale de développement
+  const siteLink = SERVER_URL.startsWith('https://') ? `\n${SERVER_URL}` : '';
+  const shareProfile = () =>
+    Share.share({ message: `Ajoute-moi sur Saturn : mon pseudo est « ${profile.nickname} ».${siteLink}` });
+  const invite = () =>
+    Share.share({ message: `Je suis sur Saturn, une messagerie pour discuter entre proches. Rejoins-moi !${siteLink}` });
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.hero}>
-          <Pressable onPress={changePhoto} disabled={uploading} accessibilityLabel="Changer la photo de profil">
-            <Avatar user={profile} size={96} />
-            <View style={styles.cameraBadge}>
-              <Ionicons name={uploading ? 'hourglass-outline' : 'camera'} size={16} color="#fff" />
-            </View>
+    <ScrollView contentContainerStyle={[styles.container, { paddingTop: insets.top + 8 }]}>
+      <View style={styles.topBar}>
+        <Pressable
+          onPress={() => router.push('/settings')}
+          style={({ pressed }) => [styles.pill, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+        >
+          <Text style={styles.pillText}>Paramètres</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.hero}>
+        <View>
+          <Pressable
+            onPress={() => router.push('/settings/edit-profile')}
+            style={styles.bubble}
+            accessibilityLabel="Modifier ton statut"
+          >
+            <Text style={[styles.bubbleText, !profile.bio && { color: Colors.faint }]} numberOfLines={2}>
+              {profile.bio || 'Quoi de neuf ?'}
+            </Text>
+            <View style={styles.bubbleTail} />
           </Pressable>
-          <Text style={styles.name}>{profile.nickname}</Text>
-          <Text style={styles.email}>{profile.email}</Text>
+          <Avatar user={profile} size={104} />
         </View>
-
-        <View style={styles.card}>
-          <TextField label="Pseudo" value={nickname} onChangeText={setNickname} maxLength={50} />
-          <TextField
-            label="Bio"
-            value={bio}
-            onChangeText={setBio}
-            maxLength={300}
-            multiline
-            placeholder="Quelques mots sur toi"
-            style={{ minHeight: 80, paddingTop: 12, textAlignVertical: 'top' }}
-          />
-          <Button title="Enregistrer" onPress={save} loading={saving} disabled={!dirty} />
+        <View style={styles.identity}>
+          <Text style={styles.name} numberOfLines={2}>
+            {profile.nickname}
+          </Text>
+          <Text style={styles.email} numberOfLines={1}>
+            {profile.email}
+          </Text>
         </View>
+      </View>
 
-        <Button title="Se déconnecter" icon="log-out-outline" variant="danger" onPress={signOut} loading={signingOut} />
-        <Text style={styles.server}>Serveur : {SERVER_URL}</Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <View style={styles.actions}>
+        <Pressable
+          onPress={() => router.push('/settings/edit-profile')}
+          style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+        >
+          <Ionicons name="pencil" size={18} color={Colors.text} />
+          <Text style={styles.actionText}>Modifier</Text>
+        </Pressable>
+        <Pressable
+          onPress={shareProfile}
+          style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+        >
+          <Ionicons name="share-outline" size={18} color={Colors.text} />
+          <Text style={styles.actionText}>Partager</Text>
+        </Pressable>
+      </View>
+
+      <SettingsCard>
+        <SettingsRow
+          href="/settings/devices"
+          icon="laptop-outline"
+          label="Appareils connectés"
+          value={sessions ? plural(sessions.length, 'appareil', 'appareils') : undefined}
+          last
+        />
+      </SettingsCard>
+
+      <SettingsCard>
+        <SettingsRow
+          href="/friends"
+          icon="people-outline"
+          label="Amis"
+          value={friends != null ? String(friends) : undefined}
+        />
+        <SettingsRow href="/new-group" icon="chatbubbles-outline" label="Nouveau groupe" last />
+      </SettingsCard>
+
+      <SettingsCard>
+        <SettingsRow onPress={invite} icon="heart-outline" label="Inviter un proche" last />
+      </SettingsCard>
+
+      <Text style={styles.footnote}>
+        <Text style={{ fontWeight: '700' }}>Paramètres</Text> (notifications, confidentialité, questions fréquentes,
+        déconnexion) se trouve en haut de cet écran.
+      </Text>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 16 },
-  hero: { alignItems: 'center', gap: 4, paddingVertical: 12 },
-  cameraBadge: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: Colors.bg,
-  },
-  name: { fontSize: 22, fontWeight: '800', color: Colors.text, marginTop: 8 },
-  email: { fontSize: 14, color: Colors.muted },
-  card: {
+  container: { paddingHorizontal: 16, paddingBottom: 32, gap: 18 },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
+  pill: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    padding: 16,
-    gap: 14,
+    borderRadius: Radius.full,
+    paddingHorizontal: 18,
+    paddingVertical: 9,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  server: { textAlign: 'center', fontSize: 11, color: Colors.faint },
+  pillText: { fontSize: 16, fontWeight: '600', color: Colors.text },
+  hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 16, paddingTop: 48 },
+  bubble: {
+    position: 'absolute',
+    bottom: 96,
+    left: 56,
+    zIndex: 1,
+    width: 170,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+  },
+  bubbleText: { fontSize: 14, color: Colors.text },
+  bubbleTail: {
+    position: 'absolute',
+    bottom: -6,
+    left: 18,
+    width: 12,
+    height: 12,
+    backgroundColor: Colors.surface,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+    transform: [{ rotate: '45deg' }],
+  },
+  identity: { flex: 1, paddingBottom: 14, gap: 4 },
+  name: { fontSize: 26, fontWeight: '800', color: Colors.text },
+  email: { fontSize: 15, color: Colors.muted },
+  actions: { flexDirection: 'row', gap: 12 },
+  action: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.full,
+    paddingVertical: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+  },
+  actionText: { fontSize: 16, fontWeight: '700', color: Colors.text },
+  footnote: { fontSize: 13, color: Colors.faint, textAlign: 'center', paddingHorizontal: 12, lineHeight: 19 },
 });
