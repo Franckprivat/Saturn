@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar } from '@/components/avatar';
+import { GroupTitle, PillAction, Sheet, communityStyles } from '@/components/community-ui';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
@@ -37,6 +38,8 @@ export default function CommunitiesScreen() {
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [description, setDescription] = useState('');
+  const [query, setQuery] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -59,6 +62,7 @@ export default function CommunitiesScreen() {
 
   const openSheet = (kind: 'join' | 'create') => {
     setValue('');
+    setDescription('');
     setError('');
     setSheet(kind);
   };
@@ -84,7 +88,9 @@ export default function CommunitiesScreen() {
           router.push({ pathname: '/community/[id]', params: { id: res.id } });
         }
       } else {
-        const created = await api<{ id: string }>('/communities', { body: { name: value.trim() } });
+        const created = await api<{ id: string }>('/communities', {
+          body: { name: value.trim(), description: description.trim() || undefined },
+        });
         setSheet(null);
         await load();
         router.push({ pathname: '/community/[id]', params: { id: created.id } });
@@ -108,12 +114,16 @@ export default function CommunitiesScreen() {
 
   if (!communities) return <Loading />;
 
+  const q = query.trim().toLowerCase();
+  const visible = q
+    ? communities.filter((c) => c.name.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q))
+    : communities;
+
   return (
     <View style={{ flex: 1 }}>
-      <FlatList
-        data={communities}
-        keyExtractor={(c) => c.id}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -125,119 +135,162 @@ export default function CommunitiesScreen() {
             tintColor={Colors.primary}
           />
         }
-        ListHeaderComponent={
-          <View style={{ padding: 12, gap: 12 }}>
-            <View style={styles.actions}>
-              <Button title="Rejoindre" icon="enter-outline" variant="secondary" style={{ flex: 1 }} onPress={() => openSheet('join')} />
-              <Button title="Créer" icon="add" style={{ flex: 1 }} onPress={() => openSheet('create')} />
-            </View>
-            {invites.map((inv) => (
-              <View key={inv.id} style={styles.invite}>
-                <Avatar name={inv.community.name} image={inv.community.image} size={44} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {inv.community.name}
-                  </Text>
-                  <Text style={styles.sub} numberOfLines={1}>
-                    Invitation de {displayName(inv.inviter)}
-                  </Text>
+      >
+        <View style={styles.actions}>
+          <PillAction icon="enter-outline" label="Rejoindre" onPress={() => openSheet('join')} />
+          <PillAction icon="add" label="Créer" primary onPress={() => openSheet('create')} />
+        </View>
+
+        {invites.length > 0 && (
+          <View style={styles.section}>
+            <GroupTitle>Invitations · {invites.length}</GroupTitle>
+            <View style={communityStyles.card}>
+              {invites.map((inv, i) => (
+                <View key={inv.id} style={communityStyles.row}>
+                  <Avatar name={inv.community.name} image={inv.community.image} size={44} />
+                  <View style={[communityStyles.rowBody, i < invites.length - 1 && communityStyles.rowBorder]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.name} numberOfLines={1}>
+                        {inv.community.name}
+                      </Text>
+                      <Text style={styles.sub} numberOfLines={1}>
+                        {displayName(inv.inviter)} t&apos;invite
+                      </Text>
+                    </View>
+                    <Pressable
+                      hitSlop={6}
+                      onPress={() => respond(inv, false)}
+                      style={styles.roundBtn}
+                      accessibilityLabel="Refuser l'invitation"
+                    >
+                      <Ionicons name="close" size={18} color={Colors.muted} />
+                    </Pressable>
+                    <Button title="Rejoindre" small onPress={() => respond(inv, true)} />
+                  </View>
                 </View>
-                <Button title="Rejoindre" small onPress={() => respond(inv, true)} />
-                <Pressable hitSlop={8} onPress={() => respond(inv, false)}>
-                  <Ionicons name="close" size={20} color={Colors.muted} />
-                </Pressable>
-              </View>
-            ))}
-          </View>
-        }
-        renderItem={({ item }) => (
-          <Pressable
-            onPress={() => router.push({ pathname: '/community/[id]', params: { id: item.id } })}
-            style={({ pressed }) => [styles.card, pressed && { backgroundColor: Colors.hover }]}
-          >
-            <Avatar name={item.name} image={item.image} size={52} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.name} numberOfLines={1}>
-                {item.name}
-              </Text>
-              {!!item.description && (
-                <Text style={styles.sub} numberOfLines={1}>
-                  {item.description}
-                </Text>
-              )}
-              <Text style={styles.meta}>
-                {item.memberCount} membre{item.memberCount > 1 ? 's' : ''} · {ROLE_LABELS[item.myRole] ?? item.myRole}
-              </Text>
+              ))}
             </View>
-            <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
-          </Pressable>
+          </View>
         )}
-        ListEmptyComponent={
+
+        {communities.length === 0 ? (
           <EmptyState
             icon="planet-outline"
             title="Aucune communauté"
             text="Rejoins une communauté avec un lien d'invitation, ou crée la tienne."
           />
-        }
-      />
+        ) : (
+          <View style={styles.section}>
+            {communities.length > 5 && (
+              <View style={styles.search}>
+                <Ionicons name="search" size={18} color={Colors.faint} />
+                <TextInput
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder="Rechercher une communauté"
+                  placeholderTextColor={Colors.faint}
+                  style={styles.searchInput}
+                  autoCorrect={false}
+                />
+              </View>
+            )}
+            <GroupTitle>Mes communautés · {communities.length}</GroupTitle>
+            <View style={communityStyles.card}>
+              {visible.map((item, i) => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => router.push({ pathname: '/community/[id]', params: { id: item.id } })}
+                  style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]}
+                >
+                  <Avatar name={item.name} image={item.image} size={52} />
+                  <View style={[communityStyles.rowBody, { paddingVertical: 14 }, i < visible.length - 1 && communityStyles.rowBorder]}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={styles.name} numberOfLines={1}>
+                        {item.name}
+                      </Text>
+                      {!!item.description && (
+                        <Text style={styles.sub} numberOfLines={1}>
+                          {item.description}
+                        </Text>
+                      )}
+                      <Text style={styles.meta}>
+                        {item.memberCount} membre{item.memberCount > 1 ? 's' : ''}
+                        {item.myRole !== 'MEMBER' && (
+                          <Text style={{ color: Colors.primary, fontWeight: '700' }}> · {ROLE_LABELS[item.myRole]}</Text>
+                        )}
+                      </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
+                  </View>
+                </Pressable>
+              ))}
+              {visible.length === 0 && <Text style={styles.noMatch}>Aucune communauté ne correspond.</Text>}
+            </View>
+          </View>
+        )}
+      </ScrollView>
 
-      <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
-        <Pressable style={styles.backdrop} onPress={() => setSheet(null)}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
-            <Text style={styles.sheetTitle}>{sheet === 'join' ? 'Rejoindre une communauté' : 'Créer une communauté'}</Text>
-            <TextField
-              label={sheet === 'join' ? "Lien ou code d'invitation" : 'Nom de la communauté'}
-              value={value}
-              onChangeText={setValue}
-              placeholder={sheet === 'join' ? 'https://…/communities/join/…' : 'Ma communauté'}
-              autoCapitalize={sheet === 'join' ? 'none' : 'sentences'}
-              autoCorrect={sheet !== 'join'}
-              autoFocus
-              maxLength={sheet === 'join' ? 300 : 100}
-              onSubmitEditing={submit}
-            />
-            <ErrorText>{error}</ErrorText>
-            <Button title={sheet === 'join' ? 'Rejoindre' : 'Créer'} loading={submitting} onPress={submit} />
-          </Pressable>
-        </Pressable>
-      </Modal>
+      <Sheet
+        visible={!!sheet}
+        onClose={() => setSheet(null)}
+        title={sheet === 'join' ? 'Rejoindre une communauté' : 'Créer une communauté'}
+        subtitle={
+          sheet === 'join'
+            ? "Colle le lien ou le code qu'on t'a envoyé."
+            : 'Tu pourras ajouter des salons et inviter tes amis ensuite.'
+        }
+      >
+        <TextField
+          label={sheet === 'join' ? "Lien ou code d'invitation" : 'Nom'}
+          value={value}
+          onChangeText={setValue}
+          placeholder={sheet === 'join' ? 'https://…/communities/join/…' : 'Ma communauté'}
+          autoCapitalize={sheet === 'join' ? 'none' : 'sentences'}
+          autoCorrect={sheet !== 'join'}
+          autoFocus
+          maxLength={sheet === 'join' ? 300 : 100}
+          onSubmitEditing={sheet === 'join' ? submit : undefined}
+        />
+        {sheet === 'create' && (
+          <TextField
+            label="Description (facultative)"
+            value={description}
+            onChangeText={setDescription}
+            placeholder="De quoi on parle ici ?"
+            maxLength={300}
+          />
+        )}
+        <ErrorText>{error}</ErrorText>
+        <Button title={sheet === 'join' ? 'Rejoindre' : 'Créer'} loading={submitting} onPress={submit} />
+      </Sheet>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: 10 },
-  invite: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 12,
-    borderRadius: Radius.lg,
-    backgroundColor: Colors.primarySoft,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginHorizontal: 12,
-    marginBottom: 8,
-    padding: 12,
-    borderRadius: Radius.lg,
-    backgroundColor: Colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border2,
-  },
+  container: { padding: 16, paddingBottom: 32, gap: 18, flexGrow: 1 },
+  actions: { flexDirection: 'row', gap: 12 },
+  section: { gap: 8 },
   name: { fontSize: 16, fontWeight: '700', color: Colors.text },
-  sub: { fontSize: 13, color: Colors.muted },
+  sub: { fontSize: 14, color: Colors.muted },
   meta: { fontSize: 12, color: Colors.faint },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: Colors.surface,
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
-    padding: 20,
-    paddingBottom: 40,
-    gap: 14,
+  roundBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.hover,
   },
-  sheetTitle: { fontSize: 18, fontWeight: '800', color: Colors.text },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.hover,
+    borderRadius: Radius.full,
+    paddingHorizontal: 14,
+    marginBottom: 6,
+  },
+  searchInput: { flex: 1, paddingVertical: 10, fontSize: 16, color: Colors.text },
+  noMatch: { padding: 16, color: Colors.faint, textAlign: 'center' },
 });
