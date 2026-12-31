@@ -108,4 +108,8 @@ export interface Profile extends ChatUser {
   /** Fond de discussion par défaut (`preset:<id>` ou `url:<adresse>`), réglé sur le site. */
   chatWallpaper?: string | null;
   socialLinks?: Record<string, string> | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  /** Date d'inscription (« Membre depuis ») */
+  createdAt?: string;
 }

@@ -11,9 +11,12 @@ export default function SettingsScreen() {
       <Stack.Screen options={{ title: 'Paramètres' }} />
       <SettingsCard>
         <SettingsRow href="/settings/edit-profile" icon="person-circle-outline" label="Modifier le profil" />
+        <SettingsRow href="/settings/links" icon="link-outline" label="Mes liens" />
+        <SettingsRow href="/settings/account" icon="person-outline" label="Compte" />
         <SettingsRow href="/settings/devices" icon="laptop-outline" label="Appareils connectés" last />
       </SettingsCard>
       <SettingsCard>
+        <SettingsRow href="/settings/appearance" icon="color-palette-outline" label="Apparence" />
         <SettingsRow href="/settings/notifications" icon="notifications-outline" label="Notifications" />
         <SettingsRow href="/settings/privacy" icon="shield-checkmark-outline" label="Confidentialité" last />
       </SettingsCard>
