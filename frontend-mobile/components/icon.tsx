@@ -1,10 +1,10 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import {
   ArrowDown, ArrowRight, ArrowUp, Bell, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, CircleAlert,
-  CircleCheck, CircleHelp, CircleUserRound, CircleX, CloudOff, Copy, Ellipsis, ExternalLink,
+  CircleCheck, CircleHelp, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink,
   FileText, Globe, Heart, Image, Images, Laptop, Link, LogIn, LogOut, Mail, MailOpen, MessageCircle,
   MessageSquareText, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
-  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, SquarePen, Tag, Trash2, User, UserMinus, UserPlus, Users,
+  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Tag, Trash2, User, UserMinus, UserPlus, Users,
   Video, Volume1, X,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -36,6 +36,7 @@ const ICONS = {
   'chevron-forward': ChevronRight,
   'chevron-up': ChevronUp,
   'close': X,
+  'close-circle': CircleX,
   'close-circle-outline': CircleX,
   'cloud-offline-outline': CloudOff,
   'color-palette-outline': Palette,
@@ -48,6 +49,7 @@ const ICONS = {
   'enter-outline': LogIn,
   'exit-outline': LogOut,
   'globe-outline': Globe,
+  'happy-outline': Smile,
   'heart-outline': Heart,
   'help-circle-outline': CircleHelp,
   'image-outline': Image,
@@ -80,6 +82,7 @@ const ICONS = {
   'share-outline': Share,
   'shield-checkmark-outline': ShieldCheck,
   'shield-half-outline': Shield,
+  'time-outline': Clock,
   'trash-outline': Trash2,
   'videocam-outline': Video,
   'volume-medium-outline': Volume1,
