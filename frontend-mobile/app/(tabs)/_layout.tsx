@@ -89,6 +89,10 @@ export default function TabLayout() {
         options={{ title: 'Communautés', tabBarIcon: icon('planet', 'planet-outline') }}
       />
       <Tabs.Screen
+        name="calls"
+        options={{ title: 'Appels', tabBarIcon: icon('call', 'call-outline') }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{ title: 'Profil', headerShown: false, tabBarIcon: ProfileTabIcon }}
       />

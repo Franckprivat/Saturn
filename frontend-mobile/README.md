@@ -12,6 +12,7 @@ API REST et temps réel Socket.IO.
 | **Chat** | Messages en temps réel, réponses, réactions, modification / suppression, photos, accusés ✓ / ✓✓, chargement de l'historique |
 | **Amis** | Liste (en ligne / vu à…), demandes reçues et envoyées, recherche et ajout, retirer / bloquer |
 | **Communautés** | Liste, invitations reçues, rejoindre par lien ou code, créer ; salons textuels d'une communauté et membres |
+| **Appels** | Journal d'appels du compte (le même que sur le site) : tous, manqués, ouvrir la discussion, supprimer |
 | **Profil** | Photo, pseudo, bio, déconnexion |
 
 Pas encore sur mobile : salons vocaux (LiveKit), appels, notifications push.
@@ -53,7 +54,7 @@ est une origine de confiance ; hors production, Expo Go (`exp://`) l'est aussi.
 
 ```
 app/                 écrans (expo-router)
-  (tabs)/            Discussions, Amis, Communautés, Profil
+  (tabs)/            Discussions, Amis, Communautés, Appels, Profil
   chat/[id].tsx      conversation (DM, groupe ou salon)
   community/[id].tsx salons et membres d'une communauté
   login.tsx, signup.tsx, new-group.tsx
