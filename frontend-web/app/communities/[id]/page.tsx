@@ -26,6 +26,7 @@ import { MobileBackButton } from '@/components/MobileBackButton';
 import { cx } from '@/components/chat/utils';
 import { useHideMobileNav } from '@/store/mobileNavStore';
 import { IconSwap } from '@/components/IconSwap';
+import { SidePanelFrame } from '@/components/SidePanelFrame';
 import {
   Check, ChevronDown, FolderPlus, Hash, HeadphoneOff, Headphones, LogOut, MessageCircle, Plus,
   Settings, ShieldCheck, Trash2, UserMinus, UserPlus, Users, Ban, X,
@@ -56,9 +57,9 @@ export default function CommunityPage() {
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const loading = loadedId !== communityId;
   const [currentChannel, setCurrentChannel] = useState<Channel | null>(null);
-  // Liste des membres ouverte d'office sur ordinateur, fermée sur téléphone
+  // Liste des membres ouverte d'office sur grand écran, fermée sur téléphone et tablette
   const [showMembers, setShowMembers] = useState(
-    () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches,
+    () => typeof window === 'undefined' || window.matchMedia('(min-width: 1280px)').matches,
   );
   // Téléphone : liste des salons, ou salon ouvert en plein écran
   // (lié à la communauté : changer de communauté ramène à la liste des salons)
@@ -415,6 +416,7 @@ export default function CommunityPage() {
 
       {/* ── Membres ── */}
       {showMembers && (
+        <SidePanelFrame onClose={() => setShowMembers(false)}>
         <div className="fixed inset-0 z-30 md:static md:z-auto flex flex-col flex-shrink-0 overflow-y-auto w-full md:w-[220px]" style={{ background: 'var(--sat-panel)', borderLeft: '1px solid var(--sat-border)' }}>
           <div className="h-14 md:h-12 px-4 flex items-center justify-between gap-2 flex-shrink-0" style={{ borderBottom: '1px solid var(--sat-border)' }}>
             <MobileBackButton onClick={() => setShowMembers(false)} label="Fermer la liste des membres" />
@@ -486,6 +488,7 @@ export default function CommunityPage() {
             ))}
           </div>
         </div>
+        </SidePanelFrame>
       )}
 
       {/* Modale ajout salon */}
