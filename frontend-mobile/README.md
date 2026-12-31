@@ -13,7 +13,7 @@ API REST et temps réel Socket.IO.
 | **Amis** | Liste (en ligne / vu à…), demandes reçues et envoyées, recherche et ajout, retirer / bloquer |
 | **Communautés** | Liste, invitations reçues, rejoindre par lien ou code, créer ; salons textuels d'une communauté et membres |
 | **Profil** | Photo, pseudo, bio, déconnexion |
-| **Appels** | Appels audio et vidéo dans les DM, compatibles avec le site (voir plus bas) |
+| **Appels** | Appels audio et vidéo dans les DM, compatibles avec le site (voir plus bas) ; journal d'appels du compte (le même que sur le site) : tous, manqués, ouvrir la discussion, supprimer |
 
 Pas encore sur mobile : salons vocaux (LiveKit), notifications push.
 
@@ -119,7 +119,7 @@ est une origine de confiance ; hors production, Expo Go (`exp://`) l'est aussi.
 
 ```
 app/                 écrans (expo-router)
-  (tabs)/            Discussions, Amis, Communautés, Profil
+  (tabs)/            Discussions, Amis, Communautés, Appels, Profil
   chat/[id].tsx      conversation (DM, groupe ou salon), boutons d'appel
   community/[id].tsx salons et membres d'une communauté
   login.tsx, signup.tsx, new-group.tsx
