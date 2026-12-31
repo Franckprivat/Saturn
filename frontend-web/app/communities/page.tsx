@@ -131,7 +131,6 @@ export default function CommunitiesHomePage() {
           <div className="flex justify-center py-20"><Spinner size={26} /></div>
         ) : communities.length === 0 ? (
           <div className="text-center py-20">
-            <div className="w-24 h-24 rounded-3xl mx-auto mb-5 flex items-center justify-center text-5xl" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border)' }}>🌍</div>
             <p className="text-lg font-bold" style={{ color: 'var(--sat-text)' }}>Aucune communauté pour l&apos;instant</p>
             <p className="text-sm mt-1 mb-6" style={{ color: 'var(--sat-muted)' }}>Crée ta propre communauté ou rejoins-en une avec un lien d&apos;invitation.</p>
             <button onClick={() => setShowCreate(true)}
@@ -144,7 +143,7 @@ export default function CommunitiesHomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
             {communities.map((c: CommunitySummary) => (
               <button key={c.id} onClick={() => router.push(`/communities/${c.id}`)}
-                className="flex flex-col items-center gap-3 p-5 rounded-2xl transition hover:scale-[1.03]"
+                className="flex flex-col items-center gap-3 p-5 rounded-2xl transition"
                 style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border)' }}>
                 <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold overflow-hidden text-white"
                   style={{ background: 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' }}>
@@ -157,7 +156,7 @@ export default function CommunitiesHomePage() {
               </button>
             ))}
             <button onClick={() => setShowCreate(true)}
-              className="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl transition hover:scale-[1.03]"
+              className="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl transition"
               style={{ background: 'transparent', border: '2px dashed var(--sat-border-2)', minHeight: 140 }}>
               <span className="text-3xl" style={{ color: 'var(--sat-accent)' }}>+</span>
               <span className="text-xs font-bold" style={{ color: 'var(--sat-muted)' }}>Ajouter</span>

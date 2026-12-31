@@ -1,6 +1,7 @@
 'use client';
 
 import { VoiceMessage } from '@/components/VoiceMessage';
+import { PaperclipIcon } from '@/components/Icons';
 import { mediaUrl } from '@/lib/media';
 import { ChatImage } from './ChatImage';
 
@@ -40,7 +41,6 @@ export function FilePreview({ url, name, type, mine, maxWidth = 240 }: FilePrevi
     );
   }
 
-  const icon = safeType.includes('pdf') ? '📄' : '📎';
   return (
     <a
       href={resolved}
@@ -50,7 +50,7 @@ export function FilePreview({ url, name, type, mine, maxWidth = 240 }: FilePrevi
       className="flex items-center gap-2 px-3 py-2 rounded-xl transition hover:opacity-80"
       style={{ maxWidth, background: 'var(--sat-hover)', border: '1px solid var(--sat-border-2)' }}
     >
-      <span className="text-lg">{icon}</span>
+      <PaperclipIcon size={16} style={{ color: 'var(--sat-muted)', flexShrink: 0 }} />
       <span className="text-xs truncate" style={{ color: 'var(--sat-text)' }}>{safeName}</span>
       <span className="text-xs ml-auto flex-shrink-0" style={{ color: 'var(--sat-muted)' }}>↓</span>
     </a>

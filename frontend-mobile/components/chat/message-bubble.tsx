@@ -89,7 +89,7 @@ export const MessageBubble = memo(function MessageBubble({
         >
           {showSender && !mine && firstOfGroup && <Text style={styles.sender}>{displayName(m.sender)}</Text>}
           {m.isWhisper && (
-            <Text style={[styles.meta, { color: subtle, marginBottom: 2 }]}>🤫 Chuchotement</Text>
+            <Text style={[styles.meta, { color: subtle, marginBottom: 2 }]}>Chuchotement</Text>
           )}
           {m.replyTo && !deleted && (
             <View style={[styles.reply, mine && { backgroundColor: 'rgba(255,255,255,0.18)', borderLeftColor: '#fff' }]}>
@@ -99,7 +99,7 @@ export const MessageBubble = memo(function MessageBubble({
               <Text style={[styles.replyText, { color: mine ? 'rgba(255,255,255,0.85)' : Colors.muted }]} numberOfLines={2}>
                 {m.replyTo.deletedAt
                   ? 'Message supprimé'
-                  : m.replyTo.content || (m.replyTo.fileType?.startsWith('image/') ? '📷 Photo' : '📎 Fichier')}
+                  : m.replyTo.content || (m.replyTo.fileType?.startsWith('image/') ? 'Photo' : 'Fichier')}
               </Text>
             </View>
           )}

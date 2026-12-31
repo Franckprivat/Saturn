@@ -110,7 +110,7 @@ export function VoiceMessage({ url, mine }: { url: string; mine?: boolean }) {
       }}>
       {/* Play / Pause */}
       <button onClick={toggle} aria-label={playing ? 'Pause' : 'Lire'}
-        className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition active:scale-95"
+        className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition"
         style={{ background: mine ? 'rgba(255,255,255,0.22)' : 'var(--sat-accent)', color: '#fff' }}>
         {playing ? (
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>

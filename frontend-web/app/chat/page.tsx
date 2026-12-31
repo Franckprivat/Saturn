@@ -387,7 +387,7 @@ function ChatPageContent() {
               style={wallpaperStyle(convPrefs.wallpaper !== undefined ? convPrefs.wallpaper : wallpaper)}>
               {error && (
                 <div className="mx-1 mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#EF4444' }}>
-                  ⚠ {error}
+                  {error}
                 </div>
               )}
               {loadingMsgs && (

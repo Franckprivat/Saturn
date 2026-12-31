@@ -19,10 +19,6 @@ type FriendRequest = {
 };
 type Tab = 'friends' | 'requests' | 'discover';
 
-function cx(...classes: (string | false | null | undefined)[]) {
-  return classes.filter(Boolean).join(' ');
-}
-
 function UserCard({ user, right, sub, subColor, online }: {
   user: FriendUser; right: React.ReactNode; sub?: string; subColor?: string; online?: boolean;
 }) {
@@ -211,7 +207,7 @@ export default function FriendsPage() {
 
         {error && (
           <div className="mx-3 md:mx-6 mt-3 flex gap-2 bg-red-50 border border-red-200 text-[#EF4444] px-4 py-2.5 rounded-xl text-xs">
-            ⚠ {error}
+            {error}
           </div>
         )}
 

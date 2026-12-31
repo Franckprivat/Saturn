@@ -431,10 +431,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const preview = message.content
       ? message.content.substring(0, 80)
       : message.fileType?.startsWith('audio/')
-        ? '🎤 Message vocal'
+        ? 'Message vocal'
         : message.fileType?.startsWith('image/')
-          ? '📷 Photo'
-          : '📎 Fichier';
+          ? 'Photo'
+          : 'Fichier';
     // Destinataires : participants (salons exclus : trop de membres), filtrés
     // sur l'audience du chuchotement. Une seule émission, sans fetchSockets :
     // `except` écarte les sockets qui ont déjà la conversation ouverte.

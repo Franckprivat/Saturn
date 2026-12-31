@@ -40,7 +40,7 @@ function ToastBubble({ toast: t, onRemove }: { toast: ToastItem; onRemove: (id: 
   return (
     <div
       className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-white text-sm font-medium shadow-lg pointer-events-auto"
-      style={{ background: bg, minWidth: 200, maxWidth: 340, animation: 'slideInRight 0.2s ease' }}
+      style={{ background: bg, minWidth: 200, maxWidth: 340 }}
     >
       <span className="flex-shrink-0 w-5 h-5 rounded-full bg-white bg-opacity-20 flex items-center justify-center text-xs font-black">{icon}</span>
       <span className="flex-1">{t.message}</span>

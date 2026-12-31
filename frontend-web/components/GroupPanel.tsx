@@ -42,10 +42,6 @@ interface GroupPanelProps {
 
 type Section = 'infos' | 'membres' | 'fichiers';
 
-function cx(...c: (string | false | null | undefined)[]) {
-  return c.filter(Boolean).join(' ');
-}
-
 function SectionTab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
@@ -619,7 +615,7 @@ export function GroupPanel({
                       className="text-[10px] font-semibold"
                       style={{ color: p.role === 'ADMIN' ? 'var(--sat-accent)' : 'var(--sat-faint)' }}
                     >
-                      {p.user.id === creatorId ? '👑 Créateur' : p.role === 'ADMIN' ? '⭐ Administrateur' : 'Membre'}
+                      {p.user.id === creatorId ? 'Créateur' : p.role === 'ADMIN' ? 'Administrateur' : 'Membre'}
                     </p>
                   </div>
 
@@ -636,7 +632,7 @@ export function GroupPanel({
                           onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(37,99,235,0.25)')}
                           onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(37,99,235,0.12)')}
                         >
-                          ⭐
+                          ↑
                         </button>
                       ) : (
                         <button

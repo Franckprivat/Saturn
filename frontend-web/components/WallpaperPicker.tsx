@@ -102,7 +102,7 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
               const active = value === `preset:${p.id}`;
               return (
                 <button key={p.id} onClick={() => persist(`preset:${p.id}`)} disabled={saving} title={p.label}
-                  className="h-14 rounded-xl transition hover:scale-[1.03]"
+                  className="h-14 rounded-xl transition"
                   style={{
                     background: p.css,
                     backgroundColor: 'var(--sat-main)',

@@ -74,14 +74,12 @@ export default function JoinGroupPage() {
           )}
           {state === 'success' && (
             <>
-              <div className="text-5xl mb-3">🎉</div>
               <h1 className="text-xl font-bold mb-2" style={{ color: 'var(--sat-text)' }}>Bienvenue !</h1>
               <p className="text-sm" style={{ color: 'var(--sat-muted)' }}>Tu as rejoint <strong>{groupName}</strong>. Redirection...</p>
             </>
           )}
           {state === 'error' && (
             <>
-              <div className="text-5xl mb-3">⚠️</div>
               <h1 className="text-xl font-bold mb-2" style={{ color: '#EF4444' }}>Invitation invalide</h1>
               <p className="text-sm mb-5" style={{ color: 'var(--sat-muted)' }}>{error}</p>
               <button onClick={() => router.push('/chat')} className="text-sm font-bold" style={{ color: 'var(--sat-accent)' }}>

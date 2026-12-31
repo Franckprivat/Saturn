@@ -362,7 +362,7 @@ export default function ChatScreen() {
             ListFooterComponent={loadingMore ? <ActivityIndicator style={{ margin: 12 }} color={Colors.primary} /> : undefined}
             ListEmptyComponent={
               <View style={[styles.center, { transform: [{ scaleY: -1 }] }]}>
-                <Text style={styles.emptyText}>Aucun message pour l&apos;instant. Dis bonjour 👋</Text>
+                <Text style={styles.emptyText}>Aucun message pour l&apos;instant. Dis bonjour !</Text>
               </View>
             }
             contentContainerStyle={{ paddingVertical: 8, flexGrow: 1 }}
@@ -383,7 +383,7 @@ export default function ChatScreen() {
                 {editing ? 'Modifier le message' : `Réponse à ${displayName(replyTo?.sender)}`}
               </Text>
               <Text style={styles.contextText} numberOfLines={1}>
-                {(editing ?? replyTo)?.content || '📷 Photo'}
+                {(editing ?? replyTo)?.content || 'Photo'}
               </Text>
             </View>
             <Pressable

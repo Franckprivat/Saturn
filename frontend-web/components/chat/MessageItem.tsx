@@ -186,7 +186,7 @@ return (
                   style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
                   {QUICK_REACTIONS.map((e) => (
                     <button key={e} onClick={() => toggleReaction(msg.id, e)}
-                      className="w-7 h-7 rounded hover:scale-110 transition text-base">{e}</button>
+                      className="w-7 h-7 rounded transition text-base">{e}</button>
                   ))}
                 </div>
               )}

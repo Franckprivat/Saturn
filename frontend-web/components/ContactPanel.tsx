@@ -193,7 +193,7 @@ export function ContactPanel({
               }}>Auto</button>
             {BUBBLE_COLORS.map((c) => (
               <button key={c.id} onClick={() => applyPrefs({ bubble: c.value })} title={c.label}
-                className="h-9 rounded-xl transition hover:scale-105"
+                className="h-9 rounded-xl transition"
                 style={{
                   background: bubbleGradient(c.value),
                   border: prefs.bubble === c.value ? '2px solid var(--sat-text)' : '1px solid var(--sat-border-2)',
@@ -217,7 +217,7 @@ export function ContactPanel({
               const active = prefs.wallpaper === `preset:${p.id}`;
               return (
                 <button key={p.id} onClick={() => applyPrefs({ wallpaper: `preset:${p.id}` })} title={p.label}
-                  className="h-12 rounded-xl transition hover:scale-[1.03]"
+                  className="h-12 rounded-xl transition"
                   style={{
                     background: p.css,
                     backgroundColor: 'var(--sat-main)',

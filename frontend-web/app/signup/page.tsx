@@ -104,7 +104,7 @@ export default function SignupPage() {
           <div className="relative flex-shrink-0">
             <button
               type="button" onClick={() => fileRef.current?.click()}
-              className={`w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-xl font-black text-white transition-transform hover:scale-105 ${image ? '' : `bg-gradient-to-br ${color}`}`}
+              className={`w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-xl font-black text-white ${image ? '' : `bg-gradient-to-br ${color}`}`}
             >
               {image ? <img src={image} alt="avatar" className="w-full h-full object-cover" /> : <span className="select-none">{initial}</span>}
             </button>
@@ -139,7 +139,7 @@ export default function SignupPage() {
                 {AVATAR_COLORS.map((c) => (
                   <button
                     key={c} type="button" onClick={() => setColor(c)}
-                    className={`w-5 h-5 rounded-lg bg-gradient-to-br ${c} ring-2 transition-all ${color === c ? 'ring-[#C96442] scale-110' : 'ring-transparent hover:scale-105'}`}
+                    className={`w-5 h-5 rounded-lg bg-gradient-to-br ${c} ring-2 transition-all ${color === c ? 'ring-[#C96442]' : 'ring-transparent'}`}
                   />
                 ))}
               </div>

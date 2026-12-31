@@ -345,7 +345,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         {/* Logo Saturn */}
         <Link href="/chat" title="Saturn" className="group flex items-center justify-center mb-1">
-          <SaturnLogo size={64} tone="auto" glow className="transition-transform duration-200 group-hover:scale-105" />
+          <SaturnLogo size={64} tone="auto" glow />
         </Link>
 
         {/* Séparateur */}

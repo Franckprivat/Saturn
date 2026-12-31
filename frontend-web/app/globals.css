@@ -91,32 +91,6 @@ h1 { font-weight: 600; }
 
 ::selection { background: var(--sat-accent-glow); }
 
-@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-@keyframes pulse-dot { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
-
-.animate-fade-in { animation: fadeIn 0.15s ease-out; }
-
-/* ─── Auth screen animations ─────────────────────────────────────────────── */
-@keyframes auth-float   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-@keyframes auth-float-2 { 0%,100% { transform: translateY(0); } 50% { transform: translateY(12px); } }
-@keyframes auth-blob    { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(20px,-30px) scale(1.08); } }
-@keyframes auth-rise    { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
-@keyframes auth-pop     { from { opacity:0; transform: scale(0.9) translateY(8px); } to { opacity:1; transform: scale(1) translateY(0); } }
-
-/* Loader plein écran */
-@keyframes loader-breathe { 0%,100% { transform: scale(0.88); opacity: 0.4; } 50% { transform: scale(1.08); opacity: 0.85; } }
-@keyframes loader-bob     { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-
-.auth-float   { animation: auth-float   6s ease-in-out infinite; }
-.auth-float-2 { animation: auth-float-2 7s ease-in-out infinite; }
-.auth-blob    { animation: auth-blob   14s ease-in-out infinite; }
-.auth-rise    { animation: auth-rise 0.6s cubic-bezier(0.22,1,0.36,1) both; }
-.auth-pop     { animation: auth-pop  0.5s cubic-bezier(0.22,1,0.36,1) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-float, .auth-float-2, .auth-blob, .auth-rise, .auth-pop { animation: none; }
-}
-
 .glass {
   background: var(--sat-glass);
   backdrop-filter: blur(14px) saturate(120%);

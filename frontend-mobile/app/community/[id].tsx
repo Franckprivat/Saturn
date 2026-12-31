@@ -160,7 +160,7 @@ export default function CommunityScreen() {
                 <Text style={styles.memberName} numberOfLines={1}>
                   {displayName(m.user)}
                 </Text>
-                {m.role !== 'MEMBER' && <Text style={styles.role}>{m.role === 'OWNER' ? '👑' : m.role === 'ADMIN' ? 'Admin' : 'Modo'}</Text>}
+                {m.role !== 'MEMBER' && <Text style={styles.role}>{m.role === 'OWNER' ? 'Propriétaire' : m.role === 'ADMIN' ? 'Admin' : 'Modo'}</Text>}
               </View>
             ))}
           </View>

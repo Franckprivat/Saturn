@@ -2,33 +2,32 @@
 
 import { ReactNode } from 'react';
 import { SaturnLogo } from './SaturnLogo';
+import { SmileyIcon } from './Icons';
 
-/* ── Carte photo flottante (placeholder dégradé + silhouette) ── */
+/* ── Carte photo décorative (placeholder dégradé + silhouette) ── */
 function PhotoCard({
-  gradient, rotate, float, delay, style,
+  gradient, rotate, style,
 }: {
-  gradient: string; rotate: number; float: 'a' | 'b'; delay: number; style: React.CSSProperties;
+  gradient: string; rotate: number; style: React.CSSProperties;
 }) {
   return (
     <div className="absolute" style={style}>
-      <div className={float === 'a' ? 'auth-float' : 'auth-float-2'} style={{ animationDelay: `${delay}s` }}>
-        <div
-          className="overflow-hidden rounded-2xl"
-          style={{
-            width: '100%', height: '100%',
-            transform: `rotate(${rotate}deg)`,
-            background: gradient,
-            border: '3px solid #fff',
-            boxShadow: '0 16px 40px rgba(201,100,66,0.20)',
-          }}
-        >
-          <svg viewBox="0 0 80 96" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <rect width="80" height="60" fill="rgba(255,255,255,0.16)" />
-            <rect y="60" width="80" height="36" fill="rgba(0,0,0,0.10)" />
-            <circle cx="40" cy="36" r="13" fill="rgba(255,255,255,0.35)" />
-            <path d="M16 78 Q40 58 64 78 L64 96 L16 96 Z" fill="rgba(255,255,255,0.28)" />
-          </svg>
-        </div>
+      <div
+        className="overflow-hidden rounded-2xl"
+        style={{
+          width: '100%', height: '100%',
+          transform: `rotate(${rotate}deg)`,
+          background: gradient,
+          border: '3px solid #fff',
+          boxShadow: '0 16px 40px rgba(201,100,66,0.20)',
+        }}
+      >
+        <svg viewBox="0 0 80 96" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="80" height="60" fill="rgba(255,255,255,0.16)" />
+          <rect y="60" width="80" height="36" fill="rgba(0,0,0,0.10)" />
+          <circle cx="40" cy="36" r="13" fill="rgba(255,255,255,0.35)" />
+          <path d="M16 78 Q40 58 64 78 L64 96 L16 96 Z" fill="rgba(255,255,255,0.28)" />
+        </svg>
       </div>
     </div>
   );
@@ -37,30 +36,30 @@ function PhotoCard({
 /* ── Mockup téléphone (style messagerie, écran clair) ── */
 function PhoneMockup() {
   const messages = [
-    { text: 'Le brunch était incroyable ! 🥐', own: false },
-    { text: 'Carrément 🔥', own: true },
+    { text: 'Le brunch était incroyable !', own: false },
+    { text: 'Carrément !', own: true },
     { text: "On remet ça bientôt c'est sûr", own: false },
     { text: 'Oui carrément, on planifie ça !', own: true },
   ];
 
   return (
     <div className="relative" style={{ width: 360, height: 480 }}>
-      {/* Cartes photos flottantes */}
-      <PhotoCard gradient="linear-gradient(145deg,#A0593C,#C96442)" rotate={-9} float="a" delay={0}   style={{ width: 84, height: 100, left: 0,  top: 56  }} />
-      <PhotoCard gradient="linear-gradient(145deg,#B5734A,#D9A574)" rotate={7}  float="b" delay={0.8} style={{ width: 72, height: 86,  left: 8,  top: 190 }} />
-      <PhotoCard gradient="linear-gradient(145deg,#C96442,#DA8A6A)" rotate={-6} float="a" delay={1.6} style={{ width: 76, height: 90,  left: 2,  top: 312 }} />
-      <PhotoCard gradient="linear-gradient(145deg,#8C7B68,#B8AA97)" rotate={9}  float="b" delay={0.4} style={{ width: 80, height: 94,  right: 0, top: 78  }} />
-      <PhotoCard gradient="linear-gradient(145deg,#DA8A6A,#E8B89A)" rotate={-8} float="a" delay={1.2} style={{ width: 70, height: 84,  right: 6, top: 232 }} />
+      {/* Cartes photos décoratives */}
+      <PhotoCard gradient="linear-gradient(145deg,#A0593C,#C96442)" rotate={-9}  style={{ width: 84, height: 100, left: 0,  top: 56  }} />
+      <PhotoCard gradient="linear-gradient(145deg,#B5734A,#D9A574)" rotate={7}   style={{ width: 72, height: 86,  left: 8,  top: 190 }} />
+      <PhotoCard gradient="linear-gradient(145deg,#C96442,#DA8A6A)" rotate={-6}  style={{ width: 76, height: 90,  left: 2,  top: 312 }} />
+      <PhotoCard gradient="linear-gradient(145deg,#8C7B68,#B8AA97)" rotate={9}   style={{ width: 80, height: 94,  right: 0, top: 78  }} />
+      <PhotoCard gradient="linear-gradient(145deg,#DA8A6A,#E8B89A)" rotate={-8}  style={{ width: 70, height: 84,  right: 6, top: 232 }} />
 
       {/* Halo */}
       <div
-        className="absolute rounded-full blur-3xl pointer-events-none auth-blob"
+        className="absolute rounded-full blur-3xl pointer-events-none"
         style={{ width: 260, height: 260, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', background: 'rgba(218,138,106,0.35)' }}
       />
 
       {/* Téléphone */}
       <div
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col overflow-hidden auth-pop"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col overflow-hidden"
         style={{
           width: 224, height: 464, borderRadius: 40,
           background: '#FFFFFF',
@@ -110,14 +109,11 @@ function PhoneMockup() {
           ))}
         </div>
 
-        {/* Réactions */}
-        <div className="flex gap-2 px-3 py-1 flex-shrink-0">{['😍', '❤️', '😂', '👍', '🥐'].map((e) => (<span key={e} style={{ fontSize: 13 }}>{e}</span>))}</div>
-
         {/* Barre d'envoi */}
         <div className="px-3 pb-5 pt-1 flex-shrink-0 flex items-center gap-2">
           <div className="flex-1 flex items-center justify-between px-3 rounded-full bg-[#F1F5F9]" style={{ height: 30 }}>
             <span className="text-[#94A3B8]" style={{ fontSize: 10 }}>Aa</span>
-            <span style={{ fontSize: 11 }}>😊</span>
+            <SmileyIcon size={12} style={{ color: '#94A3B8' }} />
           </div>
           <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 30, height: 30, background: 'linear-gradient(135deg,#C96442,#DA8A6A)' }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M2 21l21-9L2 3v7l15 2-15 2z" /></svg>
@@ -141,11 +137,11 @@ function Showcase({ tagline }: { tagline: [string, string] }) {
         backgroundSize: '44px 44px', opacity: 0.035,
       }} />
       {/* Blobs */}
-      <div className="absolute -top-24 -left-16 w-80 h-80 rounded-full blur-3xl pointer-events-none auth-blob" style={{ background: 'rgba(201,100,66,0.16)' }} />
-      <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none auth-float-2" style={{ background: 'rgba(218,138,106,0.18)' }} />
+      <div className="absolute -top-24 -left-16 w-80 h-80 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(201,100,66,0.16)' }} />
+      <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(218,138,106,0.18)' }} />
 
       {/* Logo */}
-      <div className="flex items-center gap-3 relative z-10 auth-rise">
+      <div className="flex items-center gap-3 relative z-10">
         <SaturnLogo size={72} tone="dark" glow />
         <span className="font-display font-semibold text-xl tracking-tight text-[#2B2A27]">Saturn</span>
       </div>
@@ -156,7 +152,7 @@ function Showcase({ tagline }: { tagline: [string, string] }) {
       </div>
 
       {/* Tagline */}
-      <div className="relative z-10 auth-rise" style={{ animationDelay: '0.1s' }}>
+      <div className="relative z-10">
         <p className="font-display text-[#2B2A27] text-[30px] font-medium leading-tight">{tagline[0]}</p>
         <p className="font-display text-[30px] font-medium italic leading-tight text-[#C96442]">{tagline[1]}</p>
         <p className="mt-4 text-sm text-[#6B655C]">Messages · Communautés · Appels chiffrés</p>
@@ -172,16 +168,16 @@ function MobileHero({ tagline }: { tagline: [string, string] }) {
       className="md:hidden relative overflow-hidden px-6 pt-10 pb-8"
       style={{ background: 'linear-gradient(160deg,#F0EEE6 0%,#F5F4EE 100%)' }}
     >
-      <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full blur-3xl pointer-events-none auth-blob" style={{ background: 'rgba(201,100,66,0.18)' }} />
+      <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(201,100,66,0.18)' }} />
       <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="flex items-center gap-3 mb-4 auth-rise">
+        <div className="flex items-center gap-3 mb-4">
           <SaturnLogo size={64} tone="dark" glow />
           <span className="font-display font-semibold text-2xl tracking-tight text-[#2B2A27]">Saturn</span>
         </div>
         {/* Mini bulles teaser */}
-        <div className="flex items-end gap-2 mb-4 auth-pop" style={{ animationDelay: '0.1s' }}>
-          <div className="px-3 py-1.5 rounded-2xl rounded-bl-md bg-[#EDEBE2] text-[#2B2A27]" style={{ fontSize: 11 }}>Le brunch était top 🥐</div>
-          <div className="px-3 py-1.5 rounded-2xl rounded-br-md text-white" style={{ fontSize: 11, background: 'linear-gradient(135deg,#C96442,#DA8A6A)' }}>Carrément 🔥</div>
+        <div className="flex items-end gap-2 mb-4">
+          <div className="px-3 py-1.5 rounded-2xl rounded-bl-md bg-[#EDEBE2] text-[#2B2A27]" style={{ fontSize: 11 }}>Le brunch était top</div>
+          <div className="px-3 py-1.5 rounded-2xl rounded-br-md text-white" style={{ fontSize: 11, background: 'linear-gradient(135deg,#C96442,#DA8A6A)' }}>Carrément !</div>
         </div>
         <h2 className="font-display text-xl font-medium text-[#2B2A27] leading-tight">
           {tagline[0]}{' '}
@@ -201,7 +197,7 @@ export function AuthLayout({ tagline, children }: { tagline: [string, string]; c
 
       {/* Panneau formulaire */}
       <div className="flex-1 lg:w-[45%] flex items-start md:items-center justify-center px-5 sm:px-8 py-8 md:py-12 lg:bg-[#FBFAF7]">
-        <div className="w-full max-w-sm auth-rise" style={{ animationDelay: '0.05s' }}>
+        <div className="w-full max-w-sm">
           {children}
         </div>
       </div>
