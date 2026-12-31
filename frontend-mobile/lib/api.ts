@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { File } from 'expo-file-system';
 import { API_URL } from './config';
 import { sessionCookie } from './auth-client';
 
@@ -54,7 +55,10 @@ export async function api<T = unknown>(path: string, options: Options = {}): Pro
       // web (expo start --web, pratique en développement) c'est le navigateur.
       credentials: Platform.OS === 'web' ? 'include' : 'omit',
     });
-  } catch {
+  } catch (e) {
+    // Garde la vraie cause dans les logs : ce message masquait aussi les
+    // erreurs de préparation de la requête (fichier illisible, FormData…)
+    console.warn(`[api] ${path}`, e);
     throw new ApiError('Serveur injoignable. Vérifie ta connexion.', 0);
   }
 
@@ -82,7 +86,7 @@ export interface UploadResult {
   size: number;
 }
 
-/** Envoie un fichier local (URI renvoyée par l'image picker) sur POST /upload. */
+/** Envoie un fichier local (URI renvoyée par l'image picker, l'enregistreur…) sur POST /upload. */
 export async function uploadFile(file: { uri: string; name: string; type: string }) {
   const form = new FormData();
   if (Platform.OS === 'web') {
@@ -91,8 +95,15 @@ export async function uploadFile(file: { uri: string; name: string; type: string
     const blob = await (await fetch(file.uri)).blob();
     form.append('file', blob, file.name);
   } else {
-    // React Native accepte { uri, name, type } comme fichier multipart
-    form.append('file', file as unknown as Blob);
+    // Depuis Expo SDK 58, le fetch global est celui d'Expo (expo/fetch) : il
+    // refuse l'objet React Native { uri, name, type } (« Unsupported FormDataPart
+    // implementation »), ce qui donnait « Serveur injoignable » sur iPhone.
+    // Il accepte en revanche toute partie qui expose bytes(), name et type :
+    // on lit le fichier local avec expo-file-system en gardant notre nom et
+    // notre type MIME (celui que devine File depuis l'extension peut différer).
+    const local = new File(file.uri);
+    const part = { name: file.name, type: file.type, bytes: () => local.bytes() };
+    form.append('file', part as unknown as Blob);
   }
   return api<UploadResult>('/upload', { method: 'POST', form });
 }

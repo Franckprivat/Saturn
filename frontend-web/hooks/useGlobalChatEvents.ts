@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { prefetchIceConfig } from '@/lib/iceServers';
 import { useChatStore, type ChatMessage, type Conversation, type MessageReaction } from '@/store/chatStore';
 import { useBadgeStore } from '@/store/badgeStore';
+import { useActivityStore } from '@/store/activityStore';
 import { usePresenceStore } from '@/store/presenceStore';
 
 /**
@@ -106,7 +107,10 @@ export function useGlobalChatEvents(socket: Socket | null) {
 
     // Badges temps réel : demandes d'amis
     const onFriendRequest = () => useBadgeStore.getState().incrementFriendRequests();
-    const onFriendUpdate = () => useBadgeStore.getState().refreshFriendRequests();
+    const onFriendUpdate = () => {
+      useBadgeStore.getState().refreshFriendRequests();
+      void useActivityStore.getState().refresh();
+    };
 
     socket.on('new_message', onNewMessage);
     socket.on('message_edited', onEdited);
