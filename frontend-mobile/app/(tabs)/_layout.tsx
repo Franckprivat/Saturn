@@ -1,10 +1,12 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type ColorValue } from 'react-native';
+import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { HapticTab } from '@/components/haptic-tab';
 import { Colors, Fonts } from '@/constants/theme';
+import { usePendingCount } from '@/store/activity';
 import { totalUnread, useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
 import { useSessionStore } from '@/store/session';
@@ -25,6 +27,27 @@ function ProfileTabIcon({ focused }: { focused: boolean }) {
     <View style={[styles.avatarRing, focused && { borderColor: Colors.primary }]}>
       <Avatar user={profile} size={24} />
     </View>
+  );
+}
+
+/** Cloche de l'onglet Discussions : ouvre l'activité, avec le nombre de choses à traiter. */
+function ActivityBell() {
+  const pending = usePendingCount();
+  return (
+    <Pressable
+      onPress={() => router.push('/activity')}
+      hitSlop={8}
+      style={({ pressed }) => [styles.bell, pressed && { opacity: 0.6 }]}
+      accessibilityRole="button"
+      accessibilityLabel={pending ? `Activité, ${pending} à traiter` : 'Activité'}
+    >
+      <Icon name="notifications-outline" size={24} color={Colors.text} />
+      {pending > 0 && (
+        <View style={styles.bellBadge}>
+          <Text style={styles.bellBadgeText}>{pending > 9 ? '9+' : pending}</Text>
+        </View>
+      )}
+    </Pressable>
   );
 }
 
@@ -75,6 +98,7 @@ export default function TabLayout() {
           tabBarItemStyle: [tabItem, { flex: 1.2 }],
           tabBarIcon: icon('chatbubbles', 'chatbubbles-outline'),
           tabBarBadge: unread ? (unread > 99 ? '99+' : unread) : undefined,
+          headerRight: () => <ActivityBell />,
         }}
       />
       <Tabs.Screen
@@ -115,5 +139,21 @@ export default function TabLayout() {
 const tabItem = { borderRadius: 26, overflow: 'hidden' as const };
 
 const styles = StyleSheet.create({
+  bell: { marginRight: 16, padding: 4 },
+  bellBadge: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    minWidth: 17,
+    height: 17,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: Colors.primary,
+    borderWidth: 2,
+    borderColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bellBadgeText: { color: '#fff', fontSize: 9, fontFamily: Fonts.bold },
   avatarRing: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', padding: 1 },
 });

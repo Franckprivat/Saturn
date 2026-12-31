@@ -115,6 +115,7 @@ export default function RootLayout() {
           <Stack.Screen name="group/edit" options={{ title: 'Modifier le groupe', presentation: 'modal' }} />
           <Stack.Screen name="group/add-members" options={{ title: 'Ajouter des membres', presentation: 'modal' }} />
           <Stack.Screen name="new-group" options={{ title: 'Nouveau groupe', presentation: 'modal' }} />
+          <Stack.Screen name="activity" options={{ title: 'Activité' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
