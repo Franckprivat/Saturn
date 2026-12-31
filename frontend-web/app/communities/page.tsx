@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { Spinner } from '@/components/Spinner';
+import { CardsSkeleton } from '@/components/Skeletons';
 import { CreateCommunityModal } from '@/components/communities/CreateCommunityModal';
 import { useCommunityStore, type CommunitySummary } from '@/store/communityStore';
 import { toast } from '@/components/Toast';
@@ -128,7 +128,7 @@ export default function CommunitiesHomePage() {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-20"><Spinner size={26} /></div>
+          <CardsSkeleton />
         ) : communities.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-lg font-bold" style={{ color: 'var(--sat-text)' }}>Aucune communauté pour l&apos;instant</p>

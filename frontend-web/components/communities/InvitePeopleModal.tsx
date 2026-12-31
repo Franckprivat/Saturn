@@ -134,9 +134,9 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
   const SECTION = 'text-[10px] font-bold uppercase tracking-widest mb-2';
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4"
+    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(5px)' }} onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+      <div className="modal-box p-0 max-h-none w-full max-w-md rounded-2xl overflow-hidden shadow-2xl flex flex-col"
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)', maxHeight: '88vh' }}
         onClick={(e) => e.stopPropagation()}>
 

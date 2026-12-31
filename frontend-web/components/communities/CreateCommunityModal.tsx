@@ -57,10 +57,10 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
   };
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4"
+    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4"
       style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)' }}
       onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl overflow-hidden"
+      <div className="modal-box p-0 max-h-none w-full max-w-md rounded-2xl overflow-hidden"
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)', boxShadow: '0 20px 60px rgba(15,23,42,0.3)' }}
         onClick={(e) => e.stopPropagation()}>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { BellIcon, ChatIcon, HomeIcon, PhoneIcon, UsersIcon } from '@/components/Icons';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -191,10 +192,7 @@ function NotificationDropdown({ onClose, mobile = false }: { onClose: () => void
         {notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 gap-3">
             <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--sat-hover)' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} style={{ color: 'var(--sat-faint)' }}>
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
+              <BellIcon size={22} strokeWidth={1.5} style={{ color: 'var(--sat-faint)' }} />
             </div>
             <p className="text-xs" style={{ color: 'var(--sat-faint)' }}>Aucune notification</p>
           </div>
@@ -214,8 +212,8 @@ function NotificationDropdown({ onClose, mobile = false }: { onClose: () => void
                       <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                         style={{ background: isInvite ? 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' : 'var(--sat-hover)' }}>
                         {isInvite
-                          ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
-                          : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ color: 'var(--sat-muted)' }}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>}
+                          ? <HomeIcon size={18} style={{ color: '#fff' }} />
+                          : <ChatIcon size={18} style={{ color: 'var(--sat-muted)' }} />}
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
@@ -353,32 +351,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Navigation */}
         <NavIcon href="/communities" label="Communautés" active={pathname.startsWith('/communities')}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <polyline points="9 22 9 12 15 12 15 22" />
-          </svg>
+          <HomeIcon size={22} />
         </NavIcon>
 
         <div className="w-8 h-px my-0.5" style={{ background: 'var(--sat-border-2)' }} />
 
         <NavIcon href="/chat" label="Messages" active={pathname.startsWith('/chat')} badge={totalUnread}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
+          <ChatIcon size={22} />
         </NavIcon>
 
         <NavIcon href="/friends" label="Amis" active={pathname.startsWith('/friends')} badge={friendRequestsBadge}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-          </svg>
+          <UsersIcon size={22} />
         </NavIcon>
 
         <NavIcon href="/calls" label="Appels" active={pathname.startsWith('/calls')} badge={missedCallsBadge}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.84a16 16 0 0 0 6.25 6.25l1.95-1.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
+          <PhoneIcon size={22} />
         </NavIcon>
 
         {/* Spacer */}
@@ -398,10 +385,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onMouseEnter={(e) => { if (!notifOpen) { (e.currentTarget).style.borderRadius = '30%'; (e.currentTarget).style.color = '#fff'; (e.currentTarget).style.background = 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent3))'; } }}
             onMouseLeave={(e) => { if (!notifOpen) { (e.currentTarget).style.borderRadius = '50%'; (e.currentTarget).style.color = 'var(--sat-muted)'; (e.currentTarget).style.background = 'var(--sat-hover)'; } }}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
+            <BellIcon size={22} />
             {unreadCount > 0 && (
               <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black flex items-center justify-center text-white"
                 style={{ background: '#EF4444', border: '2px solid var(--sat-sidebar)' }}>
@@ -457,27 +441,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}
         >
           <MobileTab href="/communities" label="Communautés" active={pathname.startsWith('/communities')}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
+            <HomeIcon size={22} />
           </MobileTab>
           <MobileTab href="/chat" label="Messages" active={pathname.startsWith('/chat')} badge={totalUnread}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+            <ChatIcon size={22} />
           </MobileTab>
           <MobileTab href="/friends" label="Amis" active={pathname.startsWith('/friends')} badge={friendRequestsBadge}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
+            <UsersIcon size={22} />
           </MobileTab>
           <MobileTab href="/calls" label="Appels" active={pathname.startsWith('/calls')} badge={missedCallsBadge}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.84a16 16 0 0 0 6.25 6.25l1.95-1.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg>
+            <PhoneIcon size={22} />
           </MobileTab>
           <div ref={notifRefMobile} className="flex-1 flex">
             <button
@@ -487,10 +460,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               style={{ color: notifOpen ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
             >
               <span className="relative">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                </svg>
+                <BellIcon size={22} />
                 <TabBadge count={unreadCount} />
               </span>
               Alertes

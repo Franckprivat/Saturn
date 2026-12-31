@@ -5,7 +5,8 @@ import { useChatStore, type ChatUser, type Conversation } from '@/store/chatStor
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { Spinner } from '@/components/Spinner';
+import { ListSkeleton } from '@/components/Skeletons';
+import { CheckIcon, NewChatIcon } from '@/components/Icons';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { cx } from './utils';
@@ -59,17 +60,17 @@ export function ConversationList({
     {/* Header liste */}
     <div className="px-4 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid var(--sat-border)' }}>
       <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--sat-muted)' }}>
-        Messages directs
+        Messages
       </span>
       <button
         onClick={() => setSidebarGroupOpen((v) => !v)}
         title="Nouveau groupe"
-        className="w-8 h-8 md:w-5 md:h-5 -mr-1.5 md:mr-0 flex items-center justify-center rounded transition text-lg font-bold leading-none"
+        className="w-8 h-8 md:w-6 md:h-6 -mr-1.5 md:-mr-1 flex items-center justify-center rounded transition"
         style={{ color: sidebarGroupOpen ? 'var(--sat-text)' : 'var(--sat-muted)' }}
         onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
         onMouseLeave={(e) => { if (!sidebarGroupOpen) e.currentTarget.style.color = 'var(--sat-muted)'; }}
       >
-        +
+        <NewChatIcon size={16} />
       </button>
     </div>
 
@@ -88,7 +89,7 @@ export function ConversationList({
               style={{ background: selectedFriends.includes(f.id) ? 'rgba(160,22,217,0.2)' : 'transparent', color: selectedFriends.includes(f.id) ? 'var(--sat-text)' : 'var(--sat-muted)' }}>
               <div className="w-3.5 h-3.5 rounded-sm border flex items-center justify-center flex-shrink-0 transition"
                 style={{ borderColor: selectedFriends.includes(f.id) ? 'var(--sat-accent)' : 'var(--sat-faint)', background: selectedFriends.includes(f.id) ? 'var(--sat-accent)' : 'transparent' }}>
-                {selectedFriends.includes(f.id) && <span className="text-[7px] font-black text-white">✓</span>}
+                {selectedFriends.includes(f.id) && <CheckIcon size={9} strokeWidth={3.5} style={{ color: '#fff' }} />}
               </div>
               <Avatar user={f} size="xs" />
               <span className="truncate">{f.nickname || f.email}</span>
@@ -106,9 +107,7 @@ export function ConversationList({
     {/* Liste des convs */}
     <div className="flex-1 overflow-y-auto py-2 px-2">
       {loadingConvs && (
-        <div className="flex justify-center py-10">
-          <Spinner size={20} />
-        </div>
+        <ListSkeleton rows={6} />
       )}
       {!loadingConvs && conversations.length === 0 && (
         <div className="px-3 py-8 text-center">

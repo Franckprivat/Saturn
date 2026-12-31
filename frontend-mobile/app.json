@@ -47,6 +47,16 @@
         {
           "photosPermission": "Saturn a besoin d'accéder à tes photos pour les envoyer dans une discussion ou changer ta photo de profil."
         }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Saturn a besoin d'accéder à tes photos pour les envoyer dans une discussion ou changer ta photo de profil.",
+          "savePhotosPermission": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
       ]
     ],
     "experiments": {

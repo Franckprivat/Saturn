@@ -6,8 +6,16 @@ import type { ChatMessage, Conversation } from '@/store/chatStore';
 import { api } from '@/lib/api';
 import { EmojiPicker } from '@/components/EmojiPicker';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
-import { MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
+import { AttachMenu } from '@/components/chat/AttachMenu';
+import { EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
+import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
+
+// Types acceptés par le serveur (backend/src/upload/file-types.ts), hors images
+const ACCEPTED_FILE_TYPES = [
+  'video/mp4', 'video/webm', 'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4',
+  'application/pdf', 'text/plain',
+];
 
 interface Props {
   socket: Socket | null;
@@ -32,7 +40,6 @@ export function ChatComposer({
   const [whisperMode, setWhisperMode] = useState(false);
   const [whisperTargets, setWhisperTargets] = useState<string[]>([]);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
 
@@ -108,13 +115,16 @@ export function ChatComposer({
   };
 
   // ── Pièce jointe ──
-  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !socket) return;
+  const handleFile = async (file: File) => {
+    if (!socket) return;
     // Image → prévisualisation avec compression + légende (façon WhatsApp)
     if (file.type.startsWith('image/')) { setPendingImage(file); return; }
-    if (file.size > 10 * 1024 * 1024) { setError('Fichier trop lourd (max 10 Mo)'); return; }
+    if (!ACCEPTED_FILE_TYPES.includes(file.type.split(';')[0])) {
+      setError('Ce type de fichier n\'est pas pris en charge (photos, vidéos MP4/WebM, PDF, texte ou audio)');
+      return;
+    }
+    // Même plafond que le serveur (backend/src/upload/upload.controller.ts)
+    if (file.size > 50 * 1024 * 1024) { setError('Fichier trop lourd (max 50 Mo)'); return; }
     try {
       const fd = new FormData();
       fd.append('file', file);
@@ -141,12 +151,7 @@ export function ChatComposer({
       {/* Typing indicator */}
       {Object.keys(typingUsers).length > 0 && (
         <div className="flex items-center gap-1.5 px-1 mb-1">
-          <span className="flex gap-0.5">
-            {[0,1,2].map((k) => (
-              <span key={k} className="w-1 h-1 rounded-full animate-bounce"
-                style={{ background: 'var(--sat-muted)', animationDelay: `${k*0.15}s` }} />
-            ))}
-          </span>
+          <DotsLoader size={16} />
           <span className="text-xs italic" style={{ color: 'var(--sat-muted)' }}>
             <strong>{Object.values(typingUsers).join(', ')}</strong> {Object.keys(typingUsers).length > 1 ? 'écrivent' : 'écrit'}...
           </span>
@@ -231,17 +236,8 @@ export function ChatComposer({
       <div className="relative flex items-center rounded-lg"
         style={{ background: 'var(--sat-surface)', border: whisperMode ? '1px solid rgba(160,22,217,0.4)' : '1px solid var(--sat-border-2)' }}>
 
-        {/* Bouton pièce jointe */}
-        <button onClick={() => fileInputRef.current?.click()} title="Joindre un fichier"
-          className="flex-shrink-0 w-10 h-11 flex items-center justify-center transition"
-          style={{ color: 'var(--sat-muted)' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" /><path d="M12 8v8M8 12h8" />
-          </svg>
-        </button>
-        <input ref={fileInputRef} type="file" className="hidden" onChange={handleFile} />
+        {/* Pièce jointe : menu « Photos et vidéos » / « Document » */}
+        <AttachMenu onFile={handleFile} disabled={!socket} />
 
         {/* Emoji — à gauche */}
         <div className="relative flex-shrink-0">
@@ -291,9 +287,7 @@ export function ChatComposer({
               style={{ color: whisperMode ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
               onMouseEnter={(e) => (e.currentTarget.style.color = whisperMode ? 'var(--sat-accent2)' : 'var(--sat-text)')}
               onMouseLeave={(e) => (e.currentTarget.style.color = whisperMode ? 'var(--sat-accent)' : 'var(--sat-muted)')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" />
-              </svg>
+              <EyeOffIcon size={16} />
             </button>
           )}
 
@@ -315,7 +309,7 @@ export function ChatComposer({
               style={{ background: 'var(--sat-accent)', color: '#fff' }}
               onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-accent2)')}
               onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--sat-accent)')}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
+              <SendIcon size={15} style={{ color: '#fff' }} />
             </button>
           )}
         </div>
