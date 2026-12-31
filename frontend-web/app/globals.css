@@ -108,6 +108,11 @@
   --logo-invert: 1;
 }
 
+/* Thèmes sombres : le fond de discussion choisi passe à sa version sombre
+   (posée par lib/wallpapers.ts dans --sat-wp-dark), au lieu de rester un
+   fond pastel clair au milieu d'une interface sombre. */
+html[data-sat-dark] [style*="--sat-wp-dark"] { background: var(--sat-wp-dark) !important; }
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {

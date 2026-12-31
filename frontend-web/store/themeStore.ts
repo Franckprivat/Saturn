@@ -41,11 +41,11 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
   },
   dark: {
     label: 'Dark', isDark: true,
-    bg: '#0B0F19', sidebar: '#0F1623', panel: '#131C2B', surface: '#131C2B',
+    bg: '#0B0F19', sidebar: '#0F1623', panel: '#151F30', surface: '#172235',
     hover: '#1C2638', active: '#243044',
     glass: 'rgba(19,28,43,0.85)', glassBorder: 'rgba(255,255,255,0.08)',
-    border: 'rgba(255,255,255,0.07)', border2: 'rgba(255,255,255,0.12)',
-    text: '#E8EDF5', muted: '#94A3B8', faint: '#64748B',
+    border: 'rgba(255,255,255,0.08)', border2: 'rgba(255,255,255,0.14)',
+    text: '#E8EDF5', muted: '#94A3B8', faint: '#7D8BA1',
   },
   midnight: {
     label: 'Midnight', isDark: true,
@@ -53,7 +53,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#1F1A45', active: '#2A2356',
     glass: 'rgba(22,19,52,0.85)', glassBorder: 'rgba(124,58,237,0.18)',
     border: 'rgba(150,130,255,0.10)', border2: 'rgba(150,130,255,0.18)',
-    text: '#EAE6FF', muted: '#A99FD6', faint: '#6E649E',
+    text: '#EAE6FF', muted: '#A99FD6', faint: '#8C82BE',
   },
   solarized: {
     label: 'Solarized', isDark: true,
@@ -61,7 +61,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#0A4351', active: '#0E5160',
     glass: 'rgba(7,54,66,0.85)', glassBorder: 'rgba(147,161,161,0.18)',
     border: 'rgba(147,161,161,0.12)', border2: 'rgba(147,161,161,0.20)',
-    text: '#FDF6E3', muted: '#93A1A1', faint: '#657B83',
+    text: '#FDF6E3', muted: '#93A1A1', faint: '#839496',
   },
   forest: {
     label: 'Forest', isDark: true,
@@ -69,7 +69,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#1B2E1B', active: '#233B23',
     glass: 'rgba(20,33,20,0.85)', glassBorder: 'rgba(80,160,80,0.18)',
     border: 'rgba(80,160,80,0.12)', border2: 'rgba(80,160,80,0.20)',
-    text: '#E8F5E8', muted: '#8FB98F', faint: '#5E835E',
+    text: '#E8F5E8', muted: '#8FB98F', faint: '#7FA47F',
   },
 };
 
@@ -153,6 +153,8 @@ export const useThemeStore = create<ThemeState>()(
 
         // Schéma natif (scrollbars, inputs, color-scheme)
         document.documentElement.style.colorScheme = t.isDark ? 'dark' : 'light';
+        // Repère pour les styles propres aux thèmes sombres (fonds de discussion…)
+        document.documentElement.toggleAttribute('data-sat-dark', t.isDark);
       },
     }),
     {
