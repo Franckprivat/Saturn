@@ -291,7 +291,7 @@ export default function FriendsPage() {
                             Accepter
                           </button>
                           <button onClick={() => handleRespond(r.id, false)}
-                            className="px-3 py-1.5 rounded-xl bg-[#F1F5F9] hover:bg-red-50 hover:text-[#EF4444] text-[#64748B] text-xs font-semibold transition">
+                            className="px-3 py-1.5 rounded-xl bg-[var(--sat-hover)] hover:bg-red-500/10 hover:text-[#EF4444] text-[var(--sat-muted)] text-xs font-semibold transition">
                             Refuser
                           </button>
                         </div>
