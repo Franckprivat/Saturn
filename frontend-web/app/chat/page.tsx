@@ -13,7 +13,7 @@ import { MessagesSkeleton } from '@/components/Skeletons';
 import { wallpaperStyle } from '@/lib/wallpapers';
 import { ContactPanel } from '@/components/ContactPanel';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
-import { getConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
+import { convAccentStyle, getConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
 import { getHiddenMessageIds, hideMessageForMe } from '@/lib/hiddenMessages';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
@@ -348,7 +348,7 @@ function ChatPageContent() {
       />
 
       {/* ── COL 2 : Zone principale du chat ── */}
-      <section className={cx('flex-1 flex-col overflow-hidden min-w-0', mobileShowChat ? 'flex' : 'hidden md:flex')} style={{ background: 'var(--sat-main)' }}>
+      <section className={cx('flex-1 flex-col overflow-hidden min-w-0', mobileShowChat ? 'flex' : 'hidden md:flex')} style={{ background: 'var(--sat-main)', ...convAccentStyle(convPrefs.bubble) }}>
         {!currentConversationId ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center space-y-4">
