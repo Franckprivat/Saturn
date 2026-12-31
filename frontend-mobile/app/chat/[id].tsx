@@ -22,7 +22,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
@@ -475,7 +475,7 @@ export default function ChatScreen() {
 
         {(replyTo || editing) && (
           <View style={styles.contextBar}>
-            <Ionicons
+            <Icon
               name={editing ? 'create-outline' : 'arrow-undo-outline'}
               size={18}
               color={Colors.primary}
@@ -496,7 +496,7 @@ export default function ChatScreen() {
                 setReplyTo(null);
               }}
             >
-              <Ionicons name="close" size={20} color={Colors.muted} />
+              <Icon name="close" size={20} color={Colors.muted} />
             </Pressable>
           </View>
         )}
@@ -509,7 +509,7 @@ export default function ChatScreen() {
               style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
               accessibilityLabel="Annuler le message vocal"
             >
-              <Ionicons name="trash-outline" size={22} color={Colors.error} />
+              <Icon name="trash-outline" size={22} color={Colors.error} />
             </Pressable>
             <View style={[styles.input, styles.recordingPill]}>
               <RecordingDot />
@@ -523,7 +523,7 @@ export default function ChatScreen() {
               style={styles.send}
               accessibilityLabel="Envoyer le message vocal"
             >
-              <Ionicons name="send" size={20} color="#fff" />
+              <Icon name="send" size={20} color="#fff" />
             </Pressable>
           </View>
         ) : (
@@ -535,7 +535,7 @@ export default function ChatScreen() {
                 disabled={sending}
                 accessibilityLabel="Joindre un fichier"
               >
-                <Ionicons name="add" size={28} color={Colors.text} />
+                <Icon name="add" size={28} color={Colors.text} />
               </Pressable>
             )}
             <View style={{ flex: 1 }}>
@@ -557,7 +557,7 @@ export default function ChatScreen() {
                   hitSlop={6}
                   accessibilityLabel="Prendre une photo"
                 >
-                  <Ionicons name="camera-outline" size={24} color={Colors.muted} />
+                  <Icon name="camera-outline" size={24} color={Colors.muted} />
                 </Pressable>
               )}
             </View>
@@ -567,7 +567,7 @@ export default function ChatScreen() {
                 style={({ pressed }) => [styles.send, pressed && { opacity: 0.85 }]}
                 accessibilityLabel="Enregistrer un message vocal"
               >
-                <Ionicons name="mic" size={22} color="#fff" />
+                <Icon name="mic" size={22} color="#fff" />
               </Pressable>
             ) : (
               <Pressable
@@ -579,7 +579,7 @@ export default function ChatScreen() {
                 {sending ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
-                  <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
+                  <Icon name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
                 )}
               </Pressable>
             )}
@@ -599,7 +599,7 @@ export default function ChatScreen() {
           accessibilityLabel="Retour"
           hitSlop={6}
         >
-          <Ionicons name="chevron-back" size={24} color={Colors.primary} />
+          <Icon name="chevron-back" size={24} color={Colors.primary} />
         </Pressable>
         <View style={[styles.pill, styles.titlePill]}>
           {other ? (
@@ -628,7 +628,7 @@ export default function ChatScreen() {
                 accessibilityLabel="Appel vidéo"
                 hitSlop={4}
               >
-                <Ionicons name="videocam-outline" size={23} color={Colors.text} />
+                <Icon name="videocam-outline" size={23} color={Colors.text} />
               </Pressable>
               <Pressable
                 onPress={() => startCall('audio')}
@@ -636,7 +636,7 @@ export default function ChatScreen() {
                 accessibilityLabel="Appel audio"
                 hitSlop={4}
               >
-                <Ionicons name="call-outline" size={21} color={Colors.text} />
+                <Icon name="call-outline" size={21} color={Colors.text} />
               </Pressable>
             </View>
           </>
@@ -665,7 +665,7 @@ export default function ChatScreen() {
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewer(null)}>
           {viewer && <Image source={{ uri: viewer }} style={{ width: '100%', height: '80%' }} contentFit="contain" />}
-          <Ionicons name="close" size={30} color="#fff" style={[styles.viewerClose, { top: insets.top + 12 }]} />
+          <Icon name="close" size={30} color="#fff" style={[styles.viewerClose, { top: insets.top + 12 }]} />
         </Pressable>
       </Modal>
     </View>

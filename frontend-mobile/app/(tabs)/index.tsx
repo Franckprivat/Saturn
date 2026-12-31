@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Badge, Button, EmptyState, Loading } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
@@ -33,7 +33,7 @@ function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) 
       <View style={styles.rowBody}>
         <View style={styles.rowTop}>
           <Text style={styles.rowTitle} numberOfLines={1}>
-            {conv.type === 'GROUP' && <Ionicons name="people" size={14} color={Colors.muted} />}{' '}
+            {conv.type === 'GROUP' && <Icon name="people" size={14} color={Colors.muted} />}{' '}
             {title}
           </Text>
           <Text style={[styles.rowDate, unread > 0 && { color: Colors.primary, fontWeight: '700' }]}>
@@ -88,7 +88,7 @@ export default function ConversationsScreen() {
           ListHeaderComponent={
             <View style={styles.header}>
               <View style={styles.search}>
-                <Ionicons name="search" size={18} color={Colors.faint} />
+                <Icon name="search" size={18} color={Colors.faint} />
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
@@ -99,8 +99,8 @@ export default function ConversationsScreen() {
                 />
               </View>
               <Pressable onPress={() => router.push('/new-group')} style={styles.newGroup} accessibilityLabel="Nouveau groupe">
-                <Ionicons name="people-outline" size={20} color={Colors.primary} />
-                <Ionicons name="add" size={14} color={Colors.primary} style={{ marginLeft: -4 }} />
+                <Icon name="people-outline" size={20} color={Colors.primary} />
+                <Icon name="add" size={14} color={Colors.primary} style={{ marginLeft: -4 }} />
               </Pressable>
             </View>
           }

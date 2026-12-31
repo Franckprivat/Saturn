@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Colors } from '@/constants/theme';
 
 // Motif de barres déterministe (même calcul que le site : frontend-web/components/VoiceMessage.tsx)
@@ -162,7 +162,7 @@ export function VoiceMessage({
         accessibilityLabel={unsupported ? 'Ouvrir le vocal' : status.playing ? 'Pause' : 'Écouter le vocal'}
         hitSlop={6}
       >
-        <Ionicons
+        <Icon
           name={unsupported ? 'open-outline' : status.playing ? 'pause' : 'play'}
           size={20}
           color={Colors.white}
@@ -193,7 +193,7 @@ export function VoiceMessage({
         </Pressable>
         <View style={styles.under}>
           <View style={styles.timeRow}>
-            <Ionicons name="mic" size={11} color={sub} />
+            <Icon name="mic" size={11} color={sub} />
             <Text style={[styles.time, { color: sub }]}>{timeLabel}</Text>
           </View>
           {!unsupported && (

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useNavigation } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { EmptyState, Segmented } from '@/components/ui';
 import { Colors } from '@/constants/theme';
@@ -55,7 +55,7 @@ function CallRow({ call, onDelete }: { call: CallEntry; onDelete: (c: CallEntry)
             {name}
           </Text>
           <View style={styles.meta}>
-            <Ionicons
+            <Icon
               name={outgoing ? 'arrow-up-outline' : 'arrow-down-outline'}
               size={14}
               color={missed ? Colors.error : outgoing ? Colors.primary : Colors.success}
@@ -70,7 +70,7 @@ function CallRow({ call, onDelete }: { call: CallEntry; onDelete: (c: CallEntry)
           </View>
         </View>
         <View style={styles.typeIcon}>
-          <Ionicons
+          <Icon
             name={call.type === 'video' ? 'videocam-outline' : 'call-outline'}
             size={21}
             color={missed && !outgoing ? Colors.error : Colors.primary}

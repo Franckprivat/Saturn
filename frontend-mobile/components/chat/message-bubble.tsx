@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { VoiceMessage } from '@/components/chat/voice-message';
+import { ReadReceipt } from '@/components/chat/read-receipt';
 import { Colors, Radius } from '@/constants/theme';
 import { displayName, formatTime } from '@/lib/format';
 import { mediaUrl } from '@/lib/media';
@@ -23,17 +24,11 @@ interface Props {
   tint?: string;
 }
 
-/** ✓ envoyé · ✓✓ gris distribué · ✓✓ couleur lu */
+/** Une seule coche : envoyé · distribué (cerclée) · lu (pastille pleine) */
 function Ticks({ message, myId }: { message: ChatMessage; myId?: string }) {
   const read = message.readBy?.some((r) => r.userId !== myId);
   const delivered = read || message.deliveredTo?.some((r) => r.userId !== myId);
-  return (
-    <Ionicons
-      name={delivered ? 'checkmark-done' : 'checkmark'}
-      size={15}
-      color={read ? '#BFE3FF' : 'rgba(255,255,255,0.75)'}
-    />
-  );
+  return <ReadReceipt status={read ? 'read' : delivered ? 'delivered' : 'sent'} />;
 }
 
 function groupReactions(message: ChatMessage, myId?: string) {
@@ -116,7 +111,7 @@ export const MessageBubble = memo(function MessageBubble({
           {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} tint={tint} />}
           {file && (
             <Pressable onPress={() => Linking.openURL(file)} style={styles.file}>
-              <Ionicons name="document-attach" size={22} color={fg} />
+              <Icon name="document-attach" size={22} color={fg} />
               <Text style={[styles.text, { color: fg, flexShrink: 1 }]} numberOfLines={1}>
                 {m.fileName || 'Fichier'}
               </Text>

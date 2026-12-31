@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { Colors, Radius } from '@/constants/theme';
 import type { ChatMessage } from '@/lib/types';
 
@@ -20,7 +20,7 @@ interface Props {
 /** Menu d'un message (appui long) : réactions rapides puis actions. */
 export function MessageActions({ message, myId, mine, onClose, onReact, onAction }: Props) {
   const insets = useSafeAreaInsets();
-  const items: { action: Action; label: string; icon: keyof typeof Ionicons.glyphMap; danger?: boolean }[] = [
+  const items: { action: Action; label: string; icon: IconName; danger?: boolean }[] = [
     { action: 'reply', label: 'Répondre', icon: 'arrow-undo-outline' },
   ];
   if (message?.content) items.push({ action: 'copy', label: 'Copier le texte', icon: 'copy-outline' });
@@ -47,7 +47,7 @@ export function MessageActions({ message, myId, mine, onClose, onReact, onAction
               onPress={() => onAction(it.action)}
               style={({ pressed }) => [styles.item, pressed && { backgroundColor: Colors.hover }]}
             >
-              <Ionicons name={it.icon} size={21} color={it.danger ? Colors.error : Colors.text} />
+              <Icon name={it.icon} size={21} color={it.danger ? Colors.error : Colors.text} />
               <Text style={[styles.itemText, it.danger && { color: Colors.error }]}>{it.label}</Text>
             </Pressable>
           ))}

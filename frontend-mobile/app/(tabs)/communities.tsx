@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Alert, FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
@@ -144,7 +144,7 @@ export default function CommunitiesScreen() {
                 </View>
                 <Button title="Rejoindre" small onPress={() => respond(inv, true)} />
                 <Pressable hitSlop={8} onPress={() => respond(inv, false)}>
-                  <Ionicons name="close" size={20} color={Colors.muted} />
+                  <Icon name="close" size={20} color={Colors.muted} />
                 </Pressable>
               </View>
             ))}
@@ -169,7 +169,7 @@ export default function CommunitiesScreen() {
                 {item.memberCount} membre{item.memberCount > 1 ? 's' : ''} · {ROLE_LABELS[item.myRole] ?? item.myRole}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
+            <Icon name="chevron-forward" size={18} color={Colors.faint} />
           </Pressable>
         )}
         ListEmptyComponent={
