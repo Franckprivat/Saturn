@@ -639,20 +639,7 @@ export class InvitationsService {
         },
       },
     });
-    // Compat : ancien token « legacy » stocké sur la communauté
-    const community =
-      link?.community ??
-      (await this.prisma.community.findUnique({
-        where: { inviteToken: token },
-        select: {
-          id: true,
-          name: true,
-          image: true,
-          description: true,
-          joinPolicy: true,
-          _count: { select: { members: true } },
-        },
-      }));
+    const community = link?.community;
     if (!community) return { state: 'not_found' as const };
 
     const [member, banned, pendingRequest] = await Promise.all([
@@ -691,13 +678,7 @@ export class InvitationsService {
         },
       },
     });
-    let community = link?.community ?? null;
-    if (!community) {
-      community = await this.prisma.community.findUnique({
-        where: { inviteToken: token },
-        select: { id: true, name: true, image: true, joinPolicy: true },
-      });
-    }
+    const community = link?.community ?? null;
     if (!community)
       throw new NotFoundException('Invitation invalide ou expirée');
 
