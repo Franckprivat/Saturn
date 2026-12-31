@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { EmptyState, Loading } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
@@ -28,11 +28,11 @@ function ChannelRow({ channel }: { channel: Channel }) {
       }}
       style={({ pressed }) => [styles.channel, pressed && { backgroundColor: Colors.hover }]}
     >
-      <Ionicons name={voice ? 'volume-medium-outline' : 'chatbox-ellipses-outline'} size={20} color={voice ? Colors.faint : Colors.muted} />
+      <Icon name={voice ? 'volume-medium-outline' : 'chatbox-ellipses-outline'} size={20} color={voice ? Colors.faint : Colors.muted} />
       <Text style={[styles.channelName, voice && { color: Colors.faint }]} numberOfLines={1}>
         {channel.name}
       </Text>
-      {voice ? <Text style={styles.soon}>bientôt</Text> : <Ionicons name="chevron-forward" size={16} color={Colors.faint} />}
+      {voice ? <Text style={styles.soon}>bientôt</Text> : <Icon name="chevron-forward" size={16} color={Colors.faint} />}
     </Pressable>
   );
 }
@@ -103,12 +103,12 @@ export default function CommunityScreen() {
                   onPress={() => Share.share({ message: `Rejoins « ${community.name} » sur Saturn avec ce code : ${community.inviteToken}` })}
                   accessibilityLabel="Inviter"
                 >
-                  <Ionicons name="person-add-outline" size={22} color={Colors.primary} />
+                  <Icon name="person-add-outline" size={22} color={Colors.primary} />
                 </Pressable>
               )}
               {community.myRole !== 'OWNER' && (
                 <Pressable hitSlop={10} onPress={leave} accessibilityLabel="Quitter">
-                  <Ionicons name="exit-outline" size={22} color={Colors.error} />
+                  <Icon name="exit-outline" size={22} color={Colors.error} />
                 </Pressable>
               )}
             </View>

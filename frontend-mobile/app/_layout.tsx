@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+import { CallManager } from '@/components/call/call-manager';
 import { LaunchScreen } from '@/components/launch-screen';
 import { Colors } from '@/constants/theme';
 import { api, setUnauthorizedHandler } from '@/lib/api';
@@ -42,7 +43,7 @@ function SessionEffects({ userId }: { userId: string }) {
       .then((p) => useSessionStore.getState().setProfile(p))
       .catch(() => {});
   }, [userId]);
-  return null;
+  return <CallManager userId={userId} />;
 }
 
 export default function RootLayout() {

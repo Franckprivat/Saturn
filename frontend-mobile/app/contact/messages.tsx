@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 
 import { EmptyState } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
@@ -59,7 +59,7 @@ export default function ConversationMessagesScreen() {
       <Stack.Screen options={{ title: pinned ? 'Messages épinglés' : 'Rechercher', headerTintColor: theme.accent }} />
       {!pinned && (
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={Colors.faint} />
+          <Icon name="search" size={18} color={Colors.faint} />
           <TextInput
             value={query}
             onChangeText={setQuery}

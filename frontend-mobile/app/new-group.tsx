@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors } from '@/constants/theme';
@@ -75,7 +75,7 @@ export default function NewGroupScreen() {
               <Text style={styles.name} numberOfLines={1}>
                 {displayName(item)}
               </Text>
-              <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? Colors.primary : Colors.faint} />
+              <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? Colors.primary : Colors.faint} />
             </Pressable>
           );
         }}

@@ -3,7 +3,7 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Colors } from '@/constants/theme';
 import { Button, EmptyState, ErrorText, TextField } from '@/components/ui';
 import { api, uploadFile } from '@/lib/api';
@@ -109,7 +109,7 @@ export default function SignupScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Ionicons name="planet-outline" size={36} color={Colors.primary} />
+          <Icon name="planet-outline" size={36} color={Colors.primary} />
           <Text style={styles.title}>Rejoins Saturn</Text>
           <Text style={styles.subtitle}>Discute avec tes amis et tes communautés.</Text>
         </View>
@@ -121,7 +121,7 @@ export default function SignupScreen() {
               <Text style={styles.photoInitial}>{(nickname.trim().charAt(0) || '?').toUpperCase()}</Text>
             )}
             <View style={styles.photoBadge}>
-              <Ionicons name="camera" size={13} color="#fff" />
+              <Icon name="camera" size={13} color="#fff" />
             </View>
           </Pressable>
           <View style={{ flex: 1, gap: 4 }}>

@@ -22,7 +22,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
@@ -43,9 +43,11 @@ import {
   otherParticipant,
 } from '@/lib/format';
 import { emitWithAck, getSocket } from '@/lib/socket';
+import { callsAvailable, callsUnavailableReason } from '@/lib/webrtc';
 import type { ChatMessage, ChatUser, Conversation, MessagesPage } from '@/lib/types';
 import { openedChannels } from '@/hooks/use-realtime';
 import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
+import { useCallStore, type CallType } from '@/store/call';
 import { useChatStore } from '@/store/chat';
 import { useAlias, useConvPrefs } from '@/store/conv-prefs';
 import { useSessionStore } from '@/store/session';
@@ -146,6 +148,22 @@ export default function ChatScreen() {
         : isChannel
           ? 'Salon de communauté'
           : '';
+
+  // Appels (DM uniquement, comme sur le site)
+  const startCall = (callType: CallType) => {
+    if (!conv || !other) return;
+    if (!callsAvailable()) {
+      Alert.alert('Appels indisponibles', callsUnavailableReason());
+      return;
+    }
+    const started = useCallStore.getState().startCall({
+      conversationId: conv.id,
+      callType,
+      peerName: title,
+      peerImage: other.image ?? null,
+    });
+    if (!started) Alert.alert('Appel en cours', 'Termine ton appel actuel avant d’en lancer un autre.');
+  };
 
   const markRead = useCallback(() => {
     getSocket()?.emit('mark_read', { conversationId: id });
@@ -475,7 +493,7 @@ export default function ChatScreen() {
 
         {(replyTo || editing) && (
           <View style={styles.contextBar}>
-            <Ionicons
+            <Icon
               name={editing ? 'create-outline' : 'arrow-undo-outline'}
               size={18}
               color={theme.accent}
@@ -496,7 +514,7 @@ export default function ChatScreen() {
                 setReplyTo(null);
               }}
             >
-              <Ionicons name="close" size={20} color={Colors.muted} />
+              <Icon name="close" size={20} color={Colors.muted} />
             </Pressable>
           </View>
         )}
@@ -509,7 +527,7 @@ export default function ChatScreen() {
               style={({ pressed }) => [styles.roundButton, pressed && styles.roundPressed]}
               accessibilityLabel="Annuler le message vocal"
             >
-              <Ionicons name="trash-outline" size={22} color={Colors.error} />
+              <Icon name="trash-outline" size={22} color={Colors.error} />
             </Pressable>
             <View style={[styles.input, styles.recordingPill]}>
               <RecordingDot />
@@ -523,7 +541,7 @@ export default function ChatScreen() {
               style={[styles.send, { backgroundColor: theme.accent }]}
               accessibilityLabel="Envoyer le message vocal"
             >
-              <Ionicons name="send" size={20} color="#fff" />
+              <Icon name="send" size={20} color="#fff" />
             </Pressable>
           </View>
         ) : (
@@ -535,7 +553,7 @@ export default function ChatScreen() {
                 disabled={sending}
                 accessibilityLabel="Joindre un fichier"
               >
-                <Ionicons name="add" size={28} color={Colors.text} />
+                <Icon name="add" size={28} color={Colors.text} />
               </Pressable>
             )}
             <View style={{ flex: 1 }}>
@@ -557,7 +575,7 @@ export default function ChatScreen() {
                   hitSlop={6}
                   accessibilityLabel="Prendre une photo"
                 >
-                  <Ionicons name="camera-outline" size={24} color={Colors.muted} />
+                  <Icon name="camera-outline" size={24} color={Colors.muted} />
                 </Pressable>
               )}
             </View>
@@ -567,7 +585,7 @@ export default function ChatScreen() {
                 style={({ pressed }) => [styles.send, { backgroundColor: theme.accent }, pressed && { opacity: 0.85 }]}
                 accessibilityLabel="Enregistrer un message vocal"
               >
-                <Ionicons name="mic" size={22} color="#fff" />
+                <Icon name="mic" size={22} color="#fff" />
               </Pressable>
             ) : (
               <Pressable
@@ -579,7 +597,7 @@ export default function ChatScreen() {
                 {sending ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
-                  <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
+                  <Icon name={editing ? 'checkmark' : 'send'} size={20} color="#fff" />
                 )}
               </Pressable>
             )}
@@ -599,7 +617,7 @@ export default function ChatScreen() {
           accessibilityLabel="Retour"
           hitSlop={6}
         >
-          <Ionicons name="chevron-back" size={24} color={theme.accent} />
+          <Icon name="chevron-back" size={24} color={theme.accent} />
         </Pressable>
         <Pressable
           onPress={openContact}
@@ -624,6 +642,29 @@ export default function ChatScreen() {
             )}
           </View>
         </Pressable>
+        {other && (
+          <>
+            <View style={{ flex: 1 }} />
+            <View style={[styles.pill, styles.callPill]}>
+              <Pressable
+                onPress={() => startCall('video')}
+                style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
+                accessibilityLabel="Appel vidéo"
+                hitSlop={4}
+              >
+                <Icon name="videocam-outline" size={23} color={Colors.text} />
+              </Pressable>
+              <Pressable
+                onPress={() => startCall('audio')}
+                style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
+                accessibilityLabel="Appel audio"
+                hitSlop={4}
+              >
+                <Icon name="call-outline" size={21} color={Colors.text} />
+              </Pressable>
+            </View>
+          </>
+        )}
       </View>
 
       <AttachSheet
@@ -648,7 +689,7 @@ export default function ChatScreen() {
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewer(null)}>
           {viewer && <Image source={{ uri: viewer }} style={{ width: '100%', height: '80%' }} contentFit="contain" />}
-          <Ionicons name="close" size={30} color="#fff" style={[styles.viewerClose, { top: insets.top + 12 }]} />
+          <Icon name="close" size={30} color="#fff" style={[styles.viewerClose, { top: insets.top + 12 }]} />
         </Pressable>
       </Modal>
     </View>
@@ -700,6 +741,8 @@ const styles = StyleSheet.create({
   },
   pillPressed: { backgroundColor: Colors.hover },
   backPill: { width: 48, alignItems: 'center', justifyContent: 'center' },
+  callPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
+  callBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   titlePill: {
     flexDirection: 'row',
     alignItems: 'center',

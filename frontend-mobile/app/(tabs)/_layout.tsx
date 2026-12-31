@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View, type ColorValue } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { HapticTab } from '@/components/haptic-tab';
@@ -9,11 +9,11 @@ import { totalUnread, useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
 import { useSessionStore } from '@/store/session';
 
-type IconName = keyof typeof Ionicons.glyphMap;
+
 
 function icon(active: IconName, inactive: IconName) {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
-    return <Ionicons name={focused ? active : inactive} size={24} color={color as string} />;
+    return <Icon name={focused ? active : inactive} size={24} color={color as string} strokeWidth={focused ? 2.4 : 1.8} />;
   }
   return TabIcon;
 }
@@ -57,7 +57,7 @@ export default function TabLayout() {
           elevation: 6,
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
-        tabBarItemStyle: { borderRadius: 26, overflow: 'hidden' },
+        tabBarItemStyle: tabItem,
         tabBarActiveBackgroundColor: Colors.primarySoft,
         tabBarButton: HapticTab,
         tabBarBadgeStyle: { backgroundColor: Colors.primary, fontSize: 11 },
@@ -72,6 +72,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Discussions',
+          tabBarItemStyle: [tabItem, { flex: 1.2 }],
           tabBarIcon: icon('chatbubbles', 'chatbubbles-outline'),
           tabBarBadge: unread ? (unread > 99 ? '99+' : unread) : undefined,
         }}
@@ -80,21 +81,38 @@ export default function TabLayout() {
         name="friends"
         options={{
           title: 'Amis',
+          tabBarItemStyle: [tabItem, { flex: 0.9 }],
           tabBarIcon: icon('people', 'people-outline'),
           tabBarBadge: requests || undefined,
         }}
       />
       <Tabs.Screen
         name="communities"
-        options={{ title: 'Communautés', tabBarIcon: icon('planet', 'planet-outline') }}
+        options={{
+          title: 'Communautés',
+          tabBarIcon: icon('planet', 'planet-outline'),
+          // Largeurs d'onglet selon la longueur du libellé, pour qu'aucun ne soit coupé
+          tabBarItemStyle: [tabItem, { flex: 1.3 }],
+        }}
+      />
+      <Tabs.Screen
+        name="calls"
+        options={{ title: 'Appels', tabBarIcon: icon('call', 'call-outline') }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: 'Profil', headerShown: false, tabBarIcon: ProfileTabIcon }}
+        options={{
+          title: 'Profil',
+          headerShown: false,
+          tabBarIcon: ProfileTabIcon,
+          tabBarItemStyle: [tabItem, { flex: 0.9 }],
+        }}
       />
     </Tabs>
   );
 }
+
+const tabItem = { borderRadius: 26, overflow: 'hidden' as const };
 
 const styles = StyleSheet.create({
   avatarRing: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', padding: 1 },

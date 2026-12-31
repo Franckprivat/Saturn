@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 
 import { Colors, Radius } from '@/constants/theme';
 import { uploadFile } from '@/lib/api';
@@ -133,7 +133,7 @@ function EditContactForm({ id }: { id: string }) {
               <Text style={[styles.bubbleText, { color: '#fff' }]}>Oui et toi ?</Text>
             </View>
             <View style={[styles.bubble, styles.bubbleMine, styles.voice, { backgroundColor: theme.accent, backgroundImage: theme.bubbleImage }]}>
-              <Ionicons name="play" size={14} color="#fff" />
+              <Icon name="play" size={14} color="#fff" />
               <View style={styles.voiceWave}>
                 {[0.4, 0.7, 1, 0.6, 0.85, 0.5, 0.75, 0.45, 0.9, 0.55].map((h, i) => (
                   <View key={i} style={[styles.voiceBar, { height: `${h * 100}%` }]} />
@@ -144,7 +144,7 @@ function EditContactForm({ id }: { id: string }) {
             <View style={styles.previewComposer}>
               <View style={styles.previewInput} />
               <View style={[styles.previewMic, { backgroundColor: theme.accent }]}>
-                <Ionicons name="mic" size={16} color="#fff" />
+                <Icon name="mic" size={16} color="#fff" />
               </View>
             </View>
           </View>
@@ -197,7 +197,7 @@ function EditContactForm({ id }: { id: string }) {
                 {uploading ? (
                   <ActivityIndicator color={theme.accent} />
                 ) : (
-                  <Ionicons name={customImage ? 'create-outline' : 'add'} size={20} color={customImage ? '#fff' : Colors.muted} />
+                  <Icon name={customImage ? 'create-outline' : 'add'} size={20} color={customImage ? '#fff' : Colors.muted} />
                 )}
               </Tile>
             </View>
@@ -251,7 +251,7 @@ function Swatch({ label, value, active, onPress }: { label: string; value: strin
         active && { borderWidth: 3, borderColor: Colors.surface, outlineWidth: 2, outlineColor: Colors.text, outlineStyle: 'solid' },
       ]}
     >
-      {active && <Ionicons name="checkmark" size={18} color="#fff" />}
+      {active && <Icon name="checkmark" size={18} color="#fff" />}
     </Pressable>
   );
 }
@@ -289,7 +289,7 @@ function Tile({
       {children}
       {active && (
         <View style={[styles.tileCheck, { backgroundColor: accent }]}>
-          <Ionicons name="checkmark" size={10} color="#fff" />
+          <Icon name="checkmark" size={10} color="#fff" />
         </View>
       )}
     </Pressable>

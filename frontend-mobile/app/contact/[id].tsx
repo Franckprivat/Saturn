@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/ui';
@@ -15,8 +15,6 @@ import { loadConversations } from '@/hooks/use-realtime';
 import { useChatStore } from '@/store/chat';
 import { useAlias, useConvPrefs } from '@/store/conv-prefs';
 import { usePresenceStore } from '@/store/presence';
-
-type IconName = keyof typeof Ionicons.glyphMap;
 
 interface PublicProfile {
   bio?: string | null;
@@ -260,7 +258,7 @@ export default function ContactScreen() {
             <GroupRow
               leading={
                 <View style={[styles.groupIcon, { backgroundColor: Colors.hover }]}>
-                  <Ionicons name="add" size={26} color={Colors.text} />
+                  <Icon name="add" size={26} color={Colors.text} />
                 </View>
               }
               title={`Créer un groupe avec ${firstName}`}
@@ -306,7 +304,7 @@ function ActionButton({ icon, label, color, onPress }: { icon: IconName; label: 
       accessibilityLabel={label}
       style={({ pressed }) => [styles.action, pressed && { backgroundColor: Colors.hover }]}
     >
-      <Ionicons name={icon} size={24} color={color} />
+      <Icon name={icon} size={24} color={color} />
       <Text style={styles.actionLabel}>{label}</Text>
     </Pressable>
   );
@@ -334,12 +332,12 @@ function Row({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.hover }]}
     >
-      <Ionicons name={icon} size={22} color={Colors.text} />
+      <Icon name={icon} size={22} color={Colors.text} />
       <View style={[styles.rowBody, !last && styles.rowBorder]}>
         <Text style={styles.rowLabel}>{label}</Text>
         {swatch && <View style={[styles.swatch, { backgroundImage: swatch }]} />}
         {value ? <Text style={styles.rowValue} numberOfLines={1}>{value}</Text> : null}
-        <Ionicons name="chevron-forward" size={18} color={Colors.faint} />
+        <Icon name="chevron-forward" size={18} color={Colors.faint} />
       </View>
     </Pressable>
   );
@@ -378,7 +376,7 @@ function GroupRow({
             </Text>
           )}
         </View>
-        {chevron && <Ionicons name="chevron-forward" size={18} color={Colors.faint} />}
+        {chevron && <Icon name="chevron-forward" size={18} color={Colors.faint} />}
       </View>
     </Pressable>
   );
