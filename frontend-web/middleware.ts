@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 // Pages accessibles sans être connecté
 const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
 
+// Pages légales (conditions, confidentialité, cookies)
+const PUBLIC_PREFIXES = ['/legal/'];
+
 // Liens d'invitation : on garde la destination après connexion
 const INVITE_PREFIXES = ['/join/', '/communities/join/'];
 
@@ -12,7 +15,7 @@ const SESSION_COOKIES = ['better-auth.session_token', '__Secure-better-auth.sess
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (PUBLIC_ROUTES.includes(pathname)) {
+  if (PUBLIC_ROUTES.includes(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return NextResponse.next();
   }
 
