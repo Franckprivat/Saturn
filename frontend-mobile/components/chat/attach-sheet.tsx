@@ -17,7 +17,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { Icon, type IconName } from '@/components/icon';
 import { Colors, Fonts, Radius } from '@/constants/theme';
 
-export type AttachChoice = 'gallery' | 'camera' | 'document';
+export type AttachChoice = 'gallery' | 'camera' | 'document' | 'whisper';
 export type RecentPhoto = MediaLibrary.Asset;
 
 const OPTIONS: { key: AttachChoice; label: string; icon: IconName; color: string }[] = [
@@ -25,6 +25,8 @@ const OPTIONS: { key: AttachChoice; label: string; icon: IconName; color: string
   { key: 'camera', label: 'Caméra', icon: 'camera', color: Colors.text },
   { key: 'document', label: 'Document', icon: 'document-text', color: Colors.secondary },
 ];
+/** Groupes seulement : message visible par quelques membres choisis. */
+const WHISPER_OPTION = { key: 'whisper' as const, label: 'Chuchoter', icon: 'eye-off-outline' as IconName, color: '#7C3AED' };
 
 const COLUMNS = 4;
 const RECENT_COUNT = 24;
@@ -34,6 +36,8 @@ interface Props {
   onClose: () => void;
   onChoose: (choice: AttachChoice) => void;
   onPickRecent: (photo: RecentPhoto) => void;
+  /** Ajoute « Chuchoter » (discussions de groupe). */
+  whisper?: boolean;
 }
 
 type Access = 'unknown' | 'granted' | 'denied' | 'unavailable';
@@ -43,7 +47,8 @@ type Access = 'unknown' | 'granted' | 'denied' | 'unavailable';
  * une grille d'actions puis les photos récentes du téléphone. On le ferme en
  * touchant le fond ou en le faisant glisser vers le bas.
  */
-export function AttachSheet({ visible, onClose, onChoose, onPickRecent }: Props) {
+export function AttachSheet({ visible, onClose, onChoose, onPickRecent, whisper }: Props) {
+  const options = whisper ? [...OPTIONS, WHISPER_OPTION] : OPTIONS;
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const progress = useSharedValue(0);
@@ -131,7 +136,7 @@ export function AttachSheet({ visible, onClose, onChoose, onPickRecent }: Props)
                 <View style={styles.handle} />
               </View>
               <View style={styles.grid}>
-                {OPTIONS.map((opt, i) => (
+                {options.map((opt, i) => (
                   <AttachOption key={opt.key} index={i} progress={progress} label={opt.label} icon={opt.icon} color={opt.color} onPress={() => onChoose(opt.key)} />
                 ))}
               </View>
