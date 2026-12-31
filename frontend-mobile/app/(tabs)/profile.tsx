@@ -45,8 +45,8 @@ function ProfileHome({ profile }: { profile: Profile }) {
 
   // Le lien n'est utile que vers un vrai serveur, pas vers l'adresse locale de développement
   const siteLink = SERVER_URL.startsWith('https://') ? `\n${SERVER_URL}` : '';
-  const shareProfile = () =>
-    Share.share({ message: `Ajoute-moi sur Saturn : mon pseudo est « ${profile.nickname} ».${siteLink}` });
+  // QR code, lien, image, envoi dans une discussion, scanner
+  const shareProfile = () => router.push('/share-profile');
   const invite = () =>
     Share.share({ message: `Je suis sur Saturn, une messagerie pour discuter entre proches. Rejoins-moi !${siteLink}` });
 
