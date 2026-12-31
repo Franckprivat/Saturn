@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 import { Spinner } from '@/components/Spinner';
-import { WALLPAPER_PRESETS, wallpaperStyle } from '@/lib/wallpapers';
+import { WALLPAPER_PRESETS, normalizeWallpaper, wallpaperStyle } from '@/lib/wallpapers';
 import { BUBBLE_COLORS, bubbleGradient, getConvPrefs, setConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
 import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
 import { toast } from '@/components/Toast';
@@ -102,6 +102,7 @@ export function ContactPanel({
   const [loading, setLoading] = useState(true);
   const [aliasInput, setAliasInput] = useState(alias);
   const [prefs, setPrefs] = useState<ConvPrefs>(() => getConvPrefs(currentUserId, conversationId));
+  const currentWallpaper = normalizeWallpaper(prefs.wallpaper);
   const [uploadError, setUploadError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'block' | 'unfriend' | null>(null);
@@ -169,7 +170,7 @@ export function ContactPanel({
     ? 'Par défaut'
     : customActive
       ? 'Image perso'
-      : WALLPAPER_PRESETS.find((p) => `preset:${p.id}` === prefs.wallpaper)?.label ?? 'Par défaut';
+      : WALLPAPER_PRESETS.find((p) => `preset:${p.id}` === currentWallpaper)?.label ?? 'Par défaut';
 
   return (
     <aside className="fixed inset-0 z-40 md:static md:z-auto flex flex-col flex-shrink-0 w-full md:w-80 overflow-y-auto"
@@ -280,7 +281,7 @@ export function ContactPanel({
                 <span className="text-[9px] font-bold" style={{ color: 'var(--sat-muted)' }}>Défaut</span>
               </WallpaperTile>
               {WALLPAPER_PRESETS.map((p) => (
-                <WallpaperTile key={p.id} label={p.label} active={prefs.wallpaper === `preset:${p.id}`}
+                <WallpaperTile key={p.id} label={p.label} active={currentWallpaper === `preset:${p.id}`}
                   style={{ background: p.css, backgroundColor: 'var(--sat-main)' }}
                   onClick={() => applyPrefs({ wallpaper: `preset:${p.id}` })} />
               ))}
