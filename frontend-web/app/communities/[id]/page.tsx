@@ -13,7 +13,7 @@ import {
   type CommunityMemberEntry,
 } from '@/store/communityStore';
 import { Avatar } from '@/components/Avatar';
-import { Spinner, PageLoader } from '@/components/Spinner';
+import { PageLoader } from '@/components/Spinner';
 import { toast } from '@/components/Toast';
 import { ChannelChat } from '@/components/communities/ChannelChat';
 import { CreateCommunityModal } from '@/components/communities/CreateCommunityModal';
@@ -25,6 +25,7 @@ import { apiErrorMessage } from '@/lib/errors';
 import { MobileBackButton } from '@/components/MobileBackButton';
 import { cx } from '@/components/chat/utils';
 import { useHideMobileNav } from '@/store/mobileNavStore';
+import { IconSwap } from '@/components/IconSwap';
 
 type MemberUser = CommunityMemberEntry['user'];
 
@@ -139,14 +140,6 @@ export default function CommunityPage() {
   };
 
   const openInvite = () => { setSettingsOpen(false); setShowInvite(true); };
-
-  const renameCommunity = async () => {
-    const name = window.prompt('Nouveau nom de la communauté', detail?.name);
-    if (!name?.trim()) return;
-    await api.patch(`/communities/${communityId}`, { name: name.trim() }).then(loadDetail)
-      .catch((err) => toast(apiErrorMessage(err, 'Renommage impossible'), 'error'));
-    setSettingsOpen(false);
-  };
 
   const leaveCommunity = async () => {
     try {
@@ -318,7 +311,7 @@ export default function CommunityPage() {
             <button onClick={voice.toggleMute} title={voice.selfMuted ? 'Activer le micro' : 'Couper le micro'}
               className="w-8 h-8 rounded-lg flex items-center justify-center transition"
               style={{ background: voice.selfMuted ? 'rgba(239,68,68,0.12)' : 'var(--sat-hover)', color: voice.selfMuted ? '#EF4444' : 'var(--sat-text)' }}>
-              {voice.selfMuted ? <MicOffIcon size={16} /> : <MicIcon size={16} />}
+              <IconSwap active={voice.selfMuted} on={<MicOffIcon size={16} />} off={<MicIcon size={16} />} />
             </button>
             <button onClick={voice.toggleDeafen} title={voice.deafened ? 'Réactiver le son' : 'Se rendre sourd'}
               className="w-8 h-8 rounded-lg flex items-center justify-center transition"
@@ -389,7 +382,7 @@ export default function CommunityPage() {
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
                         <Avatar user={mem.user} size="xs" className="w-8 h-8" />
                         <span className="flex-1 text-sm font-medium truncate" style={{ color: ROLE_COLORS[mem.role] }}>{dn(mem.user)}</span>
-                        {mem.role === 'OWNER' && <span title="Propriétaire">👑</span>}
+                        {mem.role === 'OWNER' && <span className="text-[10px] font-semibold" style={{ color: 'var(--sat-faint)' }}>Propriétaire</span>}
                       </button>
                       {memberMenu === mem.user.id && canActOn && (
                         <div className="absolute right-2 top-10 z-30 rounded-xl py-1.5 shadow-xl w-44" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
@@ -559,7 +552,7 @@ function VoiceStage({ channel, voice, userById, currentUserId, onBack }: {
               <button aria-label={voice.selfMuted ? 'Réactiver le micro' : 'Couper le micro'} onClick={voice.toggleMute}
                 className="w-14 h-14 rounded-full flex items-center justify-center transition"
                 style={{ background: voice.selfMuted ? '#EF4444' : 'var(--sat-surface)', color: voice.selfMuted ? '#fff' : 'var(--sat-text)' }}>
-                {voice.selfMuted ? <MicOffIcon size={22} /> : <MicIcon size={22} />}
+                <IconSwap active={voice.selfMuted} on={<MicOffIcon size={22} />} off={<MicIcon size={22} />} />
               </button>
               <button aria-label="Quitter le salon vocal" onClick={voice.leave} className="w-14 h-14 rounded-full flex items-center justify-center text-white" style={{ background: '#EF4444' }}><PhoneOffIcon size={24} /></button>
             </div>
@@ -607,9 +600,9 @@ function CommunitySettingsModal({ detail, myRole, communityId, onClose, onUpdate
   };
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4"
+    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)' }} onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl"
+      <div className="modal-box p-0 max-h-none w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl"
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
         onClick={(e) => e.stopPropagation()}>
 
@@ -636,7 +629,7 @@ function CommunitySettingsModal({ detail, myRole, communityId, onClose, onUpdate
             <button key={t} onClick={() => setActiveTab(t)}
               className="px-5 py-3 text-sm font-semibold transition"
               style={{ color: activeTab === t ? 'var(--sat-accent)' : 'var(--sat-muted)', borderBottom: activeTab === t ? '2px solid var(--sat-accent)' : '2px solid transparent' }}>
-              {t === 'overview' ? 'Vue d\'ensemble' : '⚠ Danger'}
+              {t === 'overview' ? 'Vue d\'ensemble' : 'Danger'}
             </button>
           ))}
           <div className="flex-1" />
@@ -697,7 +690,6 @@ function CommunitySettingsModal({ detail, myRole, communityId, onClose, onUpdate
                 <button onClick={onLeave}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition text-left hover:opacity-90"
                   style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)' }}>
-                  <span className="text-xl">🚪</span>
                   <div>
                     <p className="text-sm font-bold" style={{ color: '#EF4444' }}>Quitter la communauté</p>
                     <p className="text-xs mt-0.5" style={{ color: 'var(--sat-faint)' }}>Tu pourras la rejoindre à nouveau via une invitation.</p>
@@ -708,7 +700,6 @@ function CommunitySettingsModal({ detail, myRole, communityId, onClose, onUpdate
                 <button onClick={onDelete}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition text-left hover:opacity-90"
                   style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)' }}>
-                  <span className="text-xl">🗑</span>
                   <div>
                     <p className="text-sm font-bold" style={{ color: '#EF4444' }}>Supprimer la communauté</p>
                     <p className="text-xs mt-0.5" style={{ color: 'var(--sat-faint)' }}>Action irréversible. Tous les salons et messages seront perdus.</p>
@@ -730,8 +721,8 @@ function AddChannelModal({ categoryId, onClose, onCreate }: {
   const [name, setName] = useState('');
   const [type, setType] = useState<'TEXT' | 'VOICE'>('TEXT');
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)' }} onClick={onClose}>
-      <div className="w-full max-w-sm rounded-2xl p-5" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} onClick={(e) => e.stopPropagation()}>
+    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)' }} onClick={onClose}>
+      <div className="modal-box w-full max-w-sm rounded-2xl p-5" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} onClick={(e) => e.stopPropagation()}>
         <h2 className="text-base font-bold mb-4" style={{ color: 'var(--sat-text)' }}>Créer un salon</h2>
         <div className="flex gap-2 mb-4">
           {(['TEXT', 'VOICE'] as const).map((t) => (

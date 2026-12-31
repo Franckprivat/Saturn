@@ -38,7 +38,7 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
     setLoading(true);
     try {
       const res = await api.post('/communities', { name: name.trim(), description: description.trim() || undefined, image: image || undefined });
-      toast('Communauté créée 🚀', 'success');
+      toast('Communauté créée', 'success');
       onCreated(res.data.id);
     } catch { toast('Erreur lors de la création', 'error'); }
     finally { setLoading(false); }
@@ -50,17 +50,17 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
     setLoading(true);
     try {
       const res = await api.post(`/communities/join/${t}`);
-      toast(`Tu as rejoint ${res.data.name} 🎉`, 'success');
+      toast(`Tu as rejoint ${res.data.name}`, 'success');
       onCreated(res.data.id);
     } catch { toast('Invitation invalide ou expirée', 'error'); }
     finally { setLoading(false); }
   };
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4"
+    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4"
       style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)' }}
       onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl overflow-hidden"
+      <div className="modal-box p-0 max-h-none w-full max-w-md rounded-2xl overflow-hidden"
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)', boxShadow: '0 20px 60px rgba(15,23,42,0.3)' }}
         onClick={(e) => e.stopPropagation()}>
 
@@ -114,7 +114,6 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
           </div>
         ) : (
           <div className="p-5 space-y-4">
-            <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl" style={{ background: 'var(--sat-hover)' }}>🔗</div>
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--sat-muted)' }}>Lien ou code d&apos;invitation</label>
               <input autoFocus type="text" value={token} onChange={(e) => setToken(e.target.value)}

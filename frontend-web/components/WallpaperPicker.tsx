@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { WALLPAPER_PRESETS, normalizeWallpaper } from '@/lib/wallpapers';
 
@@ -12,25 +12,14 @@ interface WallpaperPickerProps {
 }
 
 /**
- * Bouton + panneau de choix du fond d'écran de discussion (façon WhatsApp).
+ * Choix du fond d'écran des discussions, dans Profil > Paramètres > Apparence.
  * Le choix est persisté dans le profil (PATCH /users/me) : chaque utilisateur
  * retrouve son fond sur tous ses appareils.
  */
 export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
-  const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const panelRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    if (open) document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open]);
-
+  const [uploadError, setUploadError] = useState('');
   const persist = async (next: string | null) => {
     setSaving(true);
     setUploadError('');
@@ -66,26 +55,7 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
   const isCustom = !!value?.startsWith('url:');
 
   return (
-    <div ref={panelRef} className="relative">
-      <button onClick={() => setOpen((v) => !v)} title="Fond d'écran de la discussion"
-        className="w-8 h-8 rounded flex items-center justify-center transition"
-        style={{ color: open ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
-        onMouseEnter={(e) => { if (!open) e.currentTarget.style.color = 'var(--sat-text)'; }}
-        onMouseLeave={(e) => { if (!open) e.currentTarget.style.color = 'var(--sat-muted)'; }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <circle cx="8.5" cy="8.5" r="1.5" />
-          <path d="M21 15l-5-5L5 21" />
-        </svg>
-      </button>
-
-      {open && (
-        <div className="absolute right-0 top-10 z-40 w-72 rounded-2xl p-4 shadow-2xl"
-          style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: 'var(--sat-muted)' }}>
-            Fond d&apos;écran
-          </p>
-
+    <div>
           <div className="grid grid-cols-3 gap-2">
             {/* Par défaut (thème) */}
             <button onClick={() => persist(null)} disabled={saving}
@@ -102,7 +72,7 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
               const active = normalizeWallpaper(value) === `preset:${p.id}`;
               return (
                 <button key={p.id} onClick={() => persist(`preset:${p.id}`)} disabled={saving} title={p.label}
-                  className="h-14 rounded-xl transition hover:scale-[1.03]"
+                  className="h-14 rounded-xl transition"
                   style={{
                     background: p.css,
                     backgroundColor: 'var(--sat-main)',
@@ -126,8 +96,6 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
             {uploadError && <p className="text-[11px]" style={{ color: '#EF4444' }}>{uploadError}</p>}
           </div>
-        </div>
-      )}
     </div>
   );
 }

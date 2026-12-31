@@ -20,10 +20,10 @@ export function messagePreview(msg: ChatMessage | undefined, myId: string | unde
   if (msg.deletedAt) return 'Message supprimé';
   const prefix = msg.type === 'SYSTEM' ? `${displayName(msg.sender)} ` : msg.sender?.id === myId ? 'Vous : ' : '';
   if (msg.content) return prefix + msg.content;
-  if (msg.fileType?.startsWith('image/')) return `${prefix}📷 Photo`;
-  if (msg.fileType?.startsWith('audio/')) return `${prefix}🎤 Message vocal`;
-  if (msg.fileType?.startsWith('video/')) return `${prefix}🎬 Vidéo`;
-  if (msg.fileUrl) return `${prefix}📎 ${msg.fileName || 'Fichier'}`;
+  if (msg.fileType?.startsWith('image/')) return `${prefix}Photo`;
+  if (msg.fileType?.startsWith('audio/')) return `${prefix}Message vocal`;
+  if (msg.fileType?.startsWith('video/')) return `${prefix}Vidéo`;
+  if (msg.fileUrl) return `${prefix}${msg.fileName || 'Fichier'}`;
   return prefix;
 }
 

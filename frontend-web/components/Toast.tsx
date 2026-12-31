@@ -18,7 +18,7 @@ export function toast(message: string, type: ToastType = 'info') {
 
 export function ToastContainer({ toasts, onRemove }: { toasts: ToastItem[]; onRemove: (id: string) => void }) {
   return (
-    <div role="status" aria-live="polite" className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
+    <div role="status" aria-live="polite" className="toast toast-end z-[9999] pointer-events-none">
       {toasts.map((t) => (
         <ToastBubble key={t.id} toast={t} onRemove={onRemove} />
       ))}
@@ -40,9 +40,9 @@ function ToastBubble({ toast: t, onRemove }: { toast: ToastItem; onRemove: (id: 
   return (
     <div
       className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-white text-sm font-medium shadow-lg pointer-events-auto"
-      style={{ background: bg, minWidth: 200, maxWidth: 340, animation: 'slideInRight 0.2s ease' }}
+      style={{ background: bg, minWidth: 200, maxWidth: 340 }}
     >
-      <span className="flex-shrink-0 w-5 h-5 rounded-full bg-white bg-opacity-20 flex items-center justify-center text-xs font-black">{icon}</span>
+      <span className="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs font-black">{icon}</span>
       <span className="flex-1">{t.message}</span>
       <button aria-label="Fermer la notification" onClick={() => onRemove(t.id)} className="flex-shrink-0 opacity-70 hover:opacity-100 transition text-xs">✕</button>
     </div>

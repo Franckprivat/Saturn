@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { useChatStore, type ChatMessage, type MessageReaction } from '@/store/chatStore';
 import { Avatar } from '@/components/Avatar';
 import { EmojiPicker } from '@/components/EmojiPicker';
-import { Spinner } from '@/components/Spinner';
+import { MessagesSkeleton } from '@/components/Skeletons';
 import { FilePreview } from '@/components/media/FilePreview';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
@@ -15,6 +15,7 @@ import { toast } from '@/components/Toast';
 import { SmileyIcon, ReplyIcon, EditIcon, TrashIcon, PaperclipIcon, SendIcon } from '@/components/Icons';
 import { apiErrorMessage } from '@/lib/errors';
 import { MobileBackButton } from '@/components/MobileBackButton';
+import { QUICK_REACTIONS } from '@/components/chat/utils';
 
 function dn(u: { nickname?: string | null; email?: string | null } | null | undefined) {
   if (!u) return 'Inconnu';
@@ -102,8 +103,6 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
   const lastMessageId = messages[messages.length - 1]?.id;
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [lastMessageId, conversationId]);
 
-  const QUICK = ['❤️', '😂', '👍', '😮', '😢', '🙏'];
-
   const send = (content?: string) => {
     const t = content ?? text;
     if (!socket || !t.trim()) return;
@@ -159,7 +158,7 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-2 md:px-4 py-4 space-y-0.5">
-        {loading && <div className="flex justify-center py-10"><Spinner size={22} /></div>}
+        {loading && <MessagesSkeleton />}
         {!loading && paginationByConversationId[conversationId]?.hasMore && (
           <div className="flex justify-center pb-2">
             <button onClick={loadOlder} disabled={loadingMore}
@@ -270,7 +269,7 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
                     <button onClick={() => setReactionPicker(reactionPicker === msg.id ? null : msg.id)} className="w-7 h-7 rounded hover:bg-[var(--sat-hover)] flex items-center justify-center" style={{ color: 'var(--sat-muted)' }} title="Réagir"><SmileyIcon size={15} /></button>
                     {reactionPicker === msg.id && (
                       <div className="absolute bottom-8 right-0 flex gap-0.5 p-1.5 rounded-xl shadow-xl z-30" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-                        {QUICK.map((e) => <button key={e} onClick={() => { socket?.emit('add_reaction', { messageId: msg.id, emoji: e }); setReactionPicker(null); }} className="w-8 h-8 rounded hover:bg-[var(--sat-hover)] text-lg">{e}</button>)}
+                        {QUICK_REACTIONS.map((e) => <button key={e} onClick={() => { socket?.emit('add_reaction', { messageId: msg.id, emoji: e }); setReactionPicker(null); }} className="w-8 h-8 rounded hover:bg-[var(--sat-hover)] text-lg">{e}</button>)}
                       </div>
                     )}
                   </div>

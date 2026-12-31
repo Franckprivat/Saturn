@@ -5,7 +5,7 @@ import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { Avatar } from '@/components/Avatar';
-import { Spinner } from '@/components/Spinner';
+import { ListSkeleton } from '@/components/Skeletons';
 import { useBadgeStore } from '@/store/badgeStore';
 import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
 import { apiErrorMessage } from '@/lib/errors';
@@ -18,10 +18,6 @@ type FriendRequest = {
   addressee: FriendUser;
 };
 type Tab = 'friends' | 'requests' | 'discover';
-
-function cx(...classes: (string | false | null | undefined)[]) {
-  return classes.filter(Boolean).join(' ');
-}
 
 function UserCard({ user, right, sub, subColor, online }: {
   user: FriendUser; right: React.ReactNode; sub?: string; subColor?: string; online?: boolean;
@@ -211,7 +207,7 @@ export default function FriendsPage() {
 
         {error && (
           <div className="mx-3 md:mx-6 mt-3 flex gap-2 bg-red-50 border border-red-200 text-[#EF4444] px-4 py-2.5 rounded-xl text-xs">
-            ⚠ {error}
+            {error}
           </div>
         )}
 
@@ -220,7 +216,7 @@ export default function FriendsPage() {
           {/* ── Amis ── */}
           {tab === 'friends' && (
             <>
-              {loadingFriends && <div className="flex justify-center py-10"><Spinner size={20} /></div>}
+              {loadingFriends && <ListSkeleton rows={4} avatar="rounded-2xl" card />}
               {!loadingFriends && friends.length === 0 && (
                 <div className="text-center py-16 space-y-2">
                   <svg className="mx-auto opacity-30" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--sat-muted)' }}>
@@ -272,7 +268,7 @@ export default function FriendsPage() {
           {/* ── Demandes ── */}
           {tab === 'requests' && (
             <>
-              {loadingRequests && <div className="flex justify-center py-10"><Spinner size={20} /></div>}
+              {loadingRequests && <ListSkeleton rows={2} avatar="rounded-2xl" card />}
               {!loadingRequests && pendingRequests.length === 0 && (
                 <div className="text-center py-16 space-y-2">
                   <svg className="mx-auto opacity-30" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--sat-muted)' }}>
@@ -330,7 +326,7 @@ export default function FriendsPage() {
                 </button>
               </div>
 
-              {loadingSearch && <div className="flex justify-center py-10"><Spinner size={20} /></div>}
+              {loadingSearch && <ListSkeleton rows={3} avatar="rounded-2xl" card />}
               {!loadingSearch && searchResults.length === 0 && search.trim() && (
                 <div className="text-center py-10 space-y-2">
                   <svg className="mx-auto opacity-30" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--sat-muted)' }}>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { ChatMessage, Conversation, MessageReaction } from '@/store/chatStore';
 import { Avatar } from '@/components/Avatar';
 import { FilePreview } from '@/components/media/FilePreview';
-import { SmileyIcon } from '@/components/Icons';
+import { EditIcon, EyeOffIcon, ReadReceipt, ReplyIcon, SmileyIcon, TrashIcon } from '@/components/Icons';
 import { bubbleGradient, type ConvPrefs } from '@/lib/convPrefs';
 import { CommunityInviteCard } from './CommunityInviteCard';
 import { cx, QUICK_REACTIONS } from './utils';
@@ -55,7 +55,7 @@ const samePrev = prevMsg?.type !== 'SYSTEM' && prevMsg?.sender.id === msg.sender
 const sameNext = nextMsg?.type !== 'SYSTEM' && nextMsg?.sender.id === msg.sender.id && new Date(nextMsg.createdAt).getTime() - new Date(msg.createdAt).getTime() < 300000;
 
 // Statuts réels façon WhatsApp :
-// ✓ envoyé → ✓✓ gris distribué (arrivé chez tous) → ✓✓ accent lu (par tous)
+// une seule coche : envoyé → cerclée grise distribué (arrivé chez tous) → pastille accent lu (par tous)
 const others = currentConv?.participants.filter((p) => p.user.id !== currentUserId) ?? [];
 const readers = new Set((msg.readBy ?? []).map((r) => r.userId));
 const receivers = new Set((msg.deliveredTo ?? []).map((d) => d.userId));
@@ -88,9 +88,7 @@ return (
       {msg.isWhisper && !isDeleted && (
         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded mb-1 flex items-center gap-1"
           style={{ background: 'rgba(160,22,217,0.15)', color: 'var(--sat-accent)' }}>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" />
-          </svg>
+          <EyeOffIcon size={9} strokeWidth={2.5} />
           chuchoté
         </span>
       )}
@@ -186,7 +184,7 @@ return (
                   style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
                   {QUICK_REACTIONS.map((e) => (
                     <button key={e} onClick={() => toggleReaction(msg.id, e)}
-                      className="w-7 h-7 rounded hover:scale-110 transition text-base">{e}</button>
+                      className="w-7 h-7 rounded transition text-base">{e}</button>
                   ))}
                 </div>
               )}
@@ -194,25 +192,19 @@ return (
             <button onClick={() => onReply(msg)}
               className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
               style={{ color: 'var(--sat-muted)' }} title="Répondre">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="9 17 4 12 9 7" /><path d="M20 18v-2a4 4 0 0 0-4-4H4" />
-              </svg>
+              <ReplyIcon size={13} strokeWidth={2.25} />
             </button>
             {isMe && !msg.fileUrl && msg.type !== 'INVITE' && (
               <button onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }}
                 className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
                 style={{ color: 'var(--sat-muted)' }} title="Modifier">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                </svg>
+                <EditIcon size={12} strokeWidth={2.25} />
               </button>
             )}
             <button onClick={() => setDeleteTarget(msg)}
               className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
               style={{ color: isMe ? '#EF4444' : 'var(--sat-muted)' }} title="Supprimer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" />
-              </svg>
+              <TrashIcon size={12} strokeWidth={2.25} />
             </button>
           </div>
         )}
@@ -243,11 +235,7 @@ return (
         <span className="text-[10px] px-1 mt-0.5 flex items-center gap-1" style={{ color: 'var(--sat-faint)' }}>
           {new Date(msg.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
           {isMe && !isDeleted && (
-            readByAll
-              ? <span style={{ color: 'var(--sat-accent)' }} title="Lu">✓✓</span>
-              : deliveredToAll
-                ? <span style={{ color: 'var(--sat-faint)' }} title="Distribué">✓✓</span>
-                : <span style={{ color: 'var(--sat-faint)' }} title="Envoyé">✓</span>
+            <ReadReceipt status={readByAll ? 'read' : deliveredToAll ? 'delivered' : 'sent'} />
           )}
         </span>
       )}

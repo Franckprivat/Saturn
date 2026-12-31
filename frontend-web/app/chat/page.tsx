@@ -8,7 +8,8 @@ import { useChatSocket } from '@/hooks/useChatSocket';
 import { api } from '@/lib/api';
 import { useSearchParams } from 'next/navigation';
 import { GroupPanel } from '@/components/GroupPanel';
-import { Spinner, PageLoader } from '@/components/Spinner';
+import { PageLoader } from '@/components/Spinner';
+import { MessagesSkeleton } from '@/components/Skeletons';
 import { wallpaperStyle } from '@/lib/wallpapers';
 import { ContactPanel } from '@/components/ContactPanel';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
@@ -375,8 +376,6 @@ function ChatPageContent() {
                   getTitle={getTitle}
                   isOnline={isOnline}
                   lastSeenById={lastSeenById}
-                  wallpaper={wallpaper}
-                  setWallpaper={setWallpaper}
                   openGroupPanel={openGroupPanel}
                   onToggleContact={() => setShowContactPanel((v) => !v)}
                 />
@@ -387,13 +386,11 @@ function ChatPageContent() {
               style={wallpaperStyle(convPrefs.wallpaper !== undefined ? convPrefs.wallpaper : wallpaper)}>
               {error && (
                 <div className="mx-1 mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#EF4444' }}>
-                  ⚠ {error}
+                  {error}
                 </div>
               )}
               {loadingMsgs && (
-                <div className="flex justify-center py-10">
-                  <Spinner size={22} />
-                </div>
+                <MessagesSkeleton />
               )}
               {!loadingMsgs && currentMessages.length === 0 && (
                 <div className="px-4 py-16 text-center">

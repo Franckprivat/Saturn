@@ -6,7 +6,8 @@ import type { ChatMessage, Conversation } from '@/store/chatStore';
 import { api } from '@/lib/api';
 import { EmojiPicker } from '@/components/EmojiPicker';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
-import { MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
+import { AttachIcon, EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
+import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 
 interface Props {
@@ -141,12 +142,7 @@ export function ChatComposer({
       {/* Typing indicator */}
       {Object.keys(typingUsers).length > 0 && (
         <div className="flex items-center gap-1.5 px-1 mb-1">
-          <span className="flex gap-0.5">
-            {[0,1,2].map((k) => (
-              <span key={k} className="w-1 h-1 rounded-full animate-bounce"
-                style={{ background: 'var(--sat-muted)', animationDelay: `${k*0.15}s` }} />
-            ))}
-          </span>
+          <DotsLoader size={16} />
           <span className="text-xs italic" style={{ color: 'var(--sat-muted)' }}>
             <strong>{Object.values(typingUsers).join(', ')}</strong> {Object.keys(typingUsers).length > 1 ? 'écrivent' : 'écrit'}...
           </span>
@@ -237,9 +233,7 @@ export function ChatComposer({
           style={{ color: 'var(--sat-muted)' }}
           onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
           onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" /><path d="M12 8v8M8 12h8" />
-          </svg>
+          <AttachIcon size={20} />
         </button>
         <input ref={fileInputRef} type="file" className="hidden" onChange={handleFile} />
 
@@ -291,9 +285,7 @@ export function ChatComposer({
               style={{ color: whisperMode ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
               onMouseEnter={(e) => (e.currentTarget.style.color = whisperMode ? 'var(--sat-accent2)' : 'var(--sat-text)')}
               onMouseLeave={(e) => (e.currentTarget.style.color = whisperMode ? 'var(--sat-accent)' : 'var(--sat-muted)')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" />
-              </svg>
+              <EyeOffIcon size={16} />
             </button>
           )}
 
@@ -315,7 +307,7 @@ export function ChatComposer({
               style={{ background: 'var(--sat-accent)', color: '#fff' }}
               onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-accent2)')}
               onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--sat-accent)')}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
+              <SendIcon size={15} style={{ color: '#fff' }} />
             </button>
           )}
         </div>

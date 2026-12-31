@@ -12,6 +12,7 @@ import type { ChatUser } from '@/store/chatStore';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { PushToggle } from '@/components/PushToggle';
+import { WallpaperPicker } from '@/components/WallpaperPicker';
 import { disablePush } from '@/lib/push';
 
 type Tab = 'profil' | 'liens' | 'parametres';
@@ -105,6 +106,7 @@ export default function ProfilePage() {
   const [diceSeeds, setDiceSeeds] = useState<string[]>(() => makeSeeds());
 
   // Social links
+  const [chatWallpaper, setChatWallpaper] = useState<string | null>(null);
   const [socialLinks, setSocialLinks] = useState<Record<string, string>>({});
 
   // Paramètres — création de groupe
@@ -130,6 +132,7 @@ export default function ProfilePage() {
         setAvatarColor(u.avatarColor || AVATAR_COLORS[0]);
         setImage(u.image || null);
         setSocialLinks((u.socialLinks as Record<string, string>) || {});
+        setChatWallpaper(u.chatWallpaper ?? null);
       }).catch(() => {
         setUser(data.user);
       });
@@ -304,7 +307,7 @@ export default function ProfilePage() {
                       onClick={() => setAvatarColor(c)}
                       className={classNames(
                         `w-8 h-8 rounded-xl bg-gradient-to-br ${c} transition ring-2`,
-                        avatarColor === c ? 'ring-[var(--sat-accent)] scale-110' : 'ring-transparent hover:scale-105',
+                        avatarColor === c ? 'ring-[var(--sat-accent)]' : 'ring-transparent',
                       )}
                     />
                   ))}
@@ -371,7 +374,7 @@ export default function ProfilePage() {
                       title={i === 0 ? 'Basé sur ton pseudo' : 'Variante aléatoire'}
                       className={classNames(
                         'relative aspect-square rounded-2xl p-1.5 flex items-center justify-center transition ring-2',
-                        active ? 'ring-[var(--sat-accent)] bg-[var(--sat-hover)] scale-105' : 'ring-transparent bg-[var(--sat-hover)] hover:bg-[var(--sat-active)] hover:scale-105',
+                        active ? 'ring-[var(--sat-accent)] bg-[var(--sat-hover)]' : 'ring-transparent bg-[var(--sat-hover)] hover:bg-[var(--sat-active)]',
                       )}
                     >
                       <img src={url} alt={`Avatar ${i + 1}`} className="w-full h-full object-contain" loading="lazy" />
@@ -558,7 +561,7 @@ export default function ProfilePage() {
                         key={key}
                         onClick={() => setTheme(key)}
                         style={{ background: t.bg, border: `2px solid ${theme === key ? 'var(--sat-accent)' : t.border}` }}
-                        className="rounded-xl py-2 px-3 text-left transition hover:scale-[1.02]"
+                        className="rounded-xl py-2 px-3 text-left transition"
                       >
                         <div className="w-6 h-1.5 rounded-full mb-1.5" style={{ background: t.surface, border: `1px solid ${t.border}` }} />
                         <p className="text-[11px] font-semibold" style={{ color: t.text }}>{t.label}</p>
@@ -577,11 +580,15 @@ export default function ProfilePage() {
                         style={{ background: `linear-gradient(135deg, ${a.primary}, ${a.secondary})` }}
                         className={classNames(
                           'w-8 h-8 rounded-xl transition ring-2 ring-offset-2 ring-offset-[var(--sat-surface)]',
-                          accent === key ? 'ring-[var(--sat-accent)] scale-110' : 'ring-transparent hover:scale-105',
+                          accent === key ? 'ring-[var(--sat-accent)]' : 'ring-transparent',
                         )}
                       />
                     ))}
                   </div>
+                </div>
+                <div>
+                  <p className="text-xs text-[var(--sat-muted)] mb-2">Fond d&apos;écran des discussions</p>
+                  <WallpaperPicker value={chatWallpaper} onChange={setChatWallpaper} />
                 </div>
               </div>
             </div>

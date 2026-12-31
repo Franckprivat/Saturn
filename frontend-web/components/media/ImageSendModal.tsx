@@ -82,12 +82,12 @@ export function ImageSendModal({ file, onSend, onClose }: ImageSendModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Envoyer une image"
-      className="fixed inset-0 z-[9998] flex items-center justify-center p-4"
+      className="modal modal-open fixed inset-0 z-[9998] flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(6px)' }}
       onClick={busy ? undefined : onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+        className="modal-box p-0 max-h-none w-full max-w-md rounded-2xl overflow-hidden shadow-2xl flex flex-col"
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -157,7 +157,7 @@ export function ImageSendModal({ file, onSend, onClose }: ImageSendModalProps) {
             onClick={upload}
             disabled={status !== 'ready' && status !== 'error'}
             title="Envoyer"
-            className="w-11 h-11 rounded-full flex items-center justify-center text-white transition hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 flex-shrink-0"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-white transition disabled:opacity-50 disabled: flex-shrink-0"
             style={{ background: 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' }}
           >
             <SendIcon size={17} />
