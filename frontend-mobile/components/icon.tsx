@@ -1,6 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import {
-  Bell, Camera, Check, ChevronLeft, ChevronRight, Circle, CircleAlert, CircleCheck,
+  ArrowDown, ArrowUp, Bell, Camera, Check, ChevronLeft, ChevronRight, Circle, CircleAlert, CloudOff, CircleCheck,
   CircleHelp, CircleUserRound, CircleX, Copy, Ellipsis, ExternalLink, FileText, Globe,
   Heart, Images, Laptop, LogIn, LogOut, Mail, MailOpen, MessageCircle, MessageSquareText,
   Mic, Orbit, Pause, Pencil, Phone, Play, Plus, Reply, Search, SendHorizontal, Share, ShieldCheck,
@@ -16,7 +16,10 @@ import {
 const ICONS = {
   'add': Plus,
   'alert-circle-outline': CircleAlert,
+  'arrow-down-outline': ArrowDown,
+  'arrow-up-outline': ArrowUp,
   'arrow-undo-outline': Reply,
+  'call': Phone,
   'call-outline': Phone,
   'camera': Camera,
   'camera-outline': Camera,
@@ -29,6 +32,7 @@ const ICONS = {
   'chevron-forward': ChevronRight,
   'close': X,
   'close-circle-outline': CircleX,
+  'cloud-offline-outline': CloudOff,
   'copy-outline': Copy,
   'create-outline': SquarePen,
   'document-attach': FileText,
