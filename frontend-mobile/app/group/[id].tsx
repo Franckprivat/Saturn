@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/info';
 import { EmptyState } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { SERVER_URL } from '@/lib/config';
@@ -313,17 +313,17 @@ export default function GroupScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   page: { padding: 16, gap: 18, paddingBottom: 48 },
-  headerAction: { fontSize: 16, fontWeight: '600' },
+  headerAction: { fontSize: 16, fontFamily: Fonts.semibold },
   identity: { alignItems: 'center', gap: 4, paddingTop: 4 },
-  name: { fontSize: 26, fontWeight: '700', color: Colors.text, textAlign: 'center', marginTop: 10 },
-  status: { fontSize: 14, color: Colors.muted },
+  name: { fontSize: 26, fontFamily: Fonts.headingBold, color: Colors.text, textAlign: 'center', marginTop: 10 },
+  status: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   actions: { flexDirection: 'row', gap: 10 },
-  description: { padding: 16, fontSize: 15, lineHeight: 22, color: Colors.text },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.text, paddingHorizontal: 4 },
+  description: { padding: 16, fontSize: 15, fontFamily: Fonts.regular, lineHeight: 22, color: Colors.text },
+  sectionTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.text, paddingHorizontal: 4 },
   roundIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   badge: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,

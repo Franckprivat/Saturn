@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
 
 import { EmptyState } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { makeConvTheme } from '@/lib/conv-theme';
 import { displayName, formatDayLabel, formatTime, messagePreview } from '@/lib/format';
@@ -128,7 +128,7 @@ function Highlight({ text, query, color }: { text: string; query: string; color:
     <>
       {parts.map((p, i) =>
         p.hit ? (
-          <Text key={i} style={{ backgroundColor: color, fontWeight: '700' }}>
+          <Text key={i} style={{ backgroundColor: color, fontFamily: Fonts.bold }}>
             {p.text}
           </Text>
         ) : (
@@ -153,8 +153,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  searchInput: { flex: 1, fontSize: 16, color: Colors.text },
-  hint: { textAlign: 'center', color: Colors.faint, marginTop: 24, fontSize: 14 },
+  searchInput: { flex: 1, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
+  hint: { textAlign: 'center', color: Colors.faint, marginTop: 24, fontSize: 14, fontFamily: Fonts.regular },
   item: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   itemHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sender: { flex: 1, fontSize: 14, fontWeight: '700' },
-  date: { fontSize: 12, color: Colors.faint },
-  content: { fontSize: 15, lineHeight: 21, color: Colors.text },
+  sender: { flex: 1, fontSize: 14, fontFamily: Fonts.bold },
+  date: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
+  content: { fontSize: 15, fontFamily: Fonts.regular, lineHeight: 21, color: Colors.text },
 });

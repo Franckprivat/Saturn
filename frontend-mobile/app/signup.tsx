@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/icon';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { Button, EmptyState, ErrorText, TextField } from '@/components/ui';
 import { api, uploadFile } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
@@ -175,8 +175,8 @@ export default function SignupScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 14 },
   header: { alignItems: 'center', gap: 6, marginBottom: 10 },
-  title: { fontSize: 24, fontWeight: '800', color: Colors.text },
-  subtitle: { fontSize: 15, color: Colors.muted, textAlign: 'center' },
+  title: { fontSize: 24, fontFamily: Fonts.headingBold, color: Colors.text },
+  subtitle: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center' },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   photo: {
     width: 64,
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   photoImage: { width: 64, height: 64, borderRadius: 32 },
-  photoInitial: { color: '#fff', fontSize: 26, fontWeight: '800' },
+  photoInitial: { color: '#fff', fontSize: 26, fontFamily: Fonts.headingBold },
   photoBadge: {
     position: 'absolute',
     right: -2,
@@ -201,6 +201,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  photoLabel: { fontSize: 13, fontWeight: '600', color: Colors.muted },
-  photoAction: { fontSize: 15, fontWeight: '700', color: Colors.primary },
+  photoLabel: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
+  photoAction: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
 });

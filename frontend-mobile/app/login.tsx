@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, typ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
@@ -126,11 +126,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   logo: { width: 84, height: 84 },
-  title: { fontSize: 32, fontWeight: '800', color: Colors.text, letterSpacing: -0.5 },
-  subtitle: { fontSize: 16, color: Colors.muted },
+  title: { fontSize: 32, fontFamily: Fonts.headingBold, color: Colors.text, letterSpacing: -0.5 },
+  subtitle: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.muted },
   form: { gap: 14 },
-  hint: { textAlign: 'center', fontSize: 12, color: Colors.faint },
-  footer: { textAlign: 'center', color: Colors.muted, fontSize: 15 },
-  link: { color: Colors.primary, fontWeight: '700' },
-  server: { textAlign: 'center', color: Colors.faint, fontSize: 11 },
+  hint: { textAlign: 'center', fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
+  footer: { textAlign: 'center', color: Colors.muted, fontSize: 15, fontFamily: Fonts.regular },
+  link: { color: Colors.primary, fontFamily: Fonts.bold },
+  server: { textAlign: 'center', color: Colors.faint, fontSize: 11, fontFamily: Fonts.regular },
 });

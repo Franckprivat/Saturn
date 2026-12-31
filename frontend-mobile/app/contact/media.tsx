@@ -18,7 +18,7 @@ import { Icon } from '@/components/icon';
 
 import { VoiceMessage } from '@/components/chat/voice-message';
 import { EmptyState, Segmented } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { ConvThemeProvider, makeConvTheme } from '@/lib/conv-theme';
 import { displayName, formatDayLabel } from '@/lib/format';
@@ -162,8 +162,8 @@ const styles = StyleSheet.create({
   },
   doc: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   docIcon: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  docName: { flex: 1, fontSize: 15, fontWeight: '600', color: Colors.text },
-  meta: { fontSize: 12, color: Colors.faint },
+  docName: { flex: 1, fontSize: 15, fontFamily: Fonts.semibold, color: Colors.text },
+  meta: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' },
   viewerClose: { position: 'absolute', right: 18 },
 });

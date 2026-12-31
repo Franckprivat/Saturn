@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Stack } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Button, Loading } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 import { deviceName, useDeviceSessions, type DeviceSession } from '@/lib/devices';
 
@@ -77,8 +77,8 @@ export default function DevicesScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 16 },
-  intro: { fontSize: 14, color: Colors.muted, lineHeight: 20 },
-  error: { color: Colors.error, fontSize: 14 },
+  intro: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, lineHeight: 20 },
+  error: { color: Colors.error, fontSize: 14, fontFamily: Fonts.regular },
   card: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,
@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
-  label: { fontSize: 16, color: Colors.text },
-  sub: { fontSize: 13, color: Colors.faint, marginTop: 2 },
+  label: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
+  sub: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint, marginTop: 2 },
 });

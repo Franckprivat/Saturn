@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Loading } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { SERVER_URL } from '@/lib/config';
 import { useDeviceSessions } from '@/lib/devices';
@@ -130,7 +130,7 @@ function ProfileHome({ profile }: { profile: Profile }) {
       </SettingsCard>
 
       <Text style={styles.footnote}>
-        <Text style={{ fontWeight: '700' }}>Paramètres</Text> (notifications, confidentialité, questions fréquentes,
+        <Text style={{ fontFamily: Fonts.bold }}>Paramètres</Text> (notifications, confidentialité, questions fréquentes,
         déconnexion) se trouve en haut de cet écran.
       </Text>
     </ScrollView>
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  pillText: { fontSize: 16, fontWeight: '600', color: Colors.text },
+  pillText: { fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text },
   hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 16, paddingTop: 48 },
   bubble: {
     position: 'absolute',
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  bubbleText: { fontSize: 14, color: Colors.text },
+  bubbleText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.text },
   bubbleTail: {
     position: 'absolute',
     bottom: -6,
@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
   identity: { flex: 1, paddingBottom: 14, gap: 4 },
-  name: { fontSize: 26, fontWeight: '800', color: Colors.text },
-  email: { fontSize: 15, color: Colors.muted },
+  name: { fontSize: 26, fontFamily: Fonts.headingBold, color: Colors.text },
+  email: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted },
   actions: { flexDirection: 'row', gap: 12 },
   action: {
     flex: 1,
@@ -192,6 +192,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  actionText: { fontSize: 16, fontWeight: '700', color: Colors.text },
-  footnote: { fontSize: 13, color: Colors.faint, textAlign: 'center', paddingHorizontal: 12, lineHeight: 19 },
+  actionText: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
+  footnote: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center', paddingHorizontal: 12, lineHeight: 19 },
 });

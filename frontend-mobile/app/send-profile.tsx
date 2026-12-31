@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Search, Send, Users } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { conversationTitle, otherParticipant } from '@/lib/format';
 import type { Conversation } from '@/lib/types';
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  searchInput: { flex: 1, paddingVertical: 11, fontSize: 15, color: Colors.text },
+  searchInput: { flex: 1, paddingVertical: 11, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   groupIcon: {
     width: 44,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: Colors.text },
+  rowTitle: { flex: 1, fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text },
   check: {
     width: 24,
     height: 24,
@@ -150,5 +150,5 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     paddingVertical: 14,
   },
-  sendText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  sendText: { color: '#fff', fontSize: 15, fontFamily: Fonts.bold },
 });

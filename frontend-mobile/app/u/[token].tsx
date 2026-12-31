@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Check, Clock, MessageCircle, UserPlus, X } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api, ApiError } from '@/lib/api';
 import type { SharedProfile } from '@/lib/profile-share';
 import type { Conversation } from '@/lib/types';
@@ -136,8 +136,8 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   center: { alignItems: 'center', gap: 8 },
-  title: { fontSize: 24, fontWeight: '800', color: Colors.text, marginTop: 8, textAlign: 'center' },
-  bio: { fontSize: 14, color: Colors.muted, textAlign: 'center', lineHeight: 20 },
+  title: { fontSize: 24, fontFamily: Fonts.headingBold, color: Colors.text, marginTop: 8, textAlign: 'center' },
+  bio: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center', lineHeight: 20 },
   errorIcon: {
     width: 64,
     height: 64,
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     paddingVertical: 14,
   },
-  primaryText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryText: { color: '#fff', fontSize: 15, fontFamily: Fonts.bold },
   secondary: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -166,6 +166,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     paddingVertical: 14,
   },
-  secondaryText: { color: Colors.text, fontSize: 15, fontWeight: '700' },
-  notice: { textAlign: 'center', color: Colors.muted, fontSize: 13 },
+  secondaryText: { color: Colors.text, fontSize: 15, fontFamily: Fonts.bold },
+  notice: { textAlign: 'center', color: Colors.muted, fontSize: 13, fontFamily: Fonts.regular },
 });

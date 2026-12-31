@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/icon';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 
 /** Briques des fiches contact et groupe (cartes arrondies, lignes, raccourcis). */
 
@@ -151,13 +151,13 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  actionLabel: { fontSize: 13, fontWeight: '600', color: Colors.text },
+  actionLabel: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 15, paddingRight: 14 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border2 },
-  rowLabel: { flex: 1, fontSize: 16, color: Colors.text },
-  rowSub: { fontSize: 13, color: Colors.muted, marginTop: 2 },
-  rowValue: { fontSize: 15, color: Colors.faint, maxWidth: 140 },
+  rowLabel: { flex: 1, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
+  rowSub: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted, marginTop: 2 },
+  rowValue: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.faint, maxWidth: 140 },
   swatch: { width: 16, height: 16, borderRadius: 8 },
   textRow: { paddingLeft: 16 },
   textRowBody: { paddingVertical: 15, paddingRight: 16 },

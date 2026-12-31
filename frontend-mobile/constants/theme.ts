@@ -26,6 +26,22 @@ export const Colors = {
   bubbleOther: '#FFFFFF',
 };
 
+/**
+ * Polices, comme sur le site (frontend-web/app/layout.tsx) : Source Sans 3
+ * pour le texte, Montserrat pour les titres. Chaque graisse est une police à
+ * part (sur Android, fontWeight ne choisit pas la graisse d'une police
+ * chargée) : on utilise fontFamily à la place de fontWeight.
+ */
+export const Fonts = {
+  regular: 'SourceSans3_400Regular',
+  medium: 'SourceSans3_500Medium',
+  semibold: 'SourceSans3_600SemiBold',
+  bold: 'SourceSans3_700Bold',
+  italic: 'SourceSans3_400Regular_Italic',
+  heading: 'Montserrat_600SemiBold',
+  headingBold: 'Montserrat_700Bold',
+} as const;
+
 export const Radius = { sm: 8, md: 12, lg: 16, xl: 24, full: 999 };
 
 export const Spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };

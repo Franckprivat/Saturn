@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/info';
 import { EmptyState } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { colorLabel, makeConvTheme, wallpaperLabel } from '@/lib/conv-theme';
@@ -308,17 +308,17 @@ export default function ContactScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   page: { padding: 16, gap: 18, paddingBottom: 48 },
-  headerAction: { fontSize: 16, fontWeight: '600' },
+  headerAction: { fontSize: 16, fontFamily: Fonts.semibold },
   identity: { alignItems: 'center', gap: 4, paddingTop: 4 },
-  name: { fontSize: 26, fontWeight: '700', color: Colors.text, textAlign: 'center', marginTop: 10 },
-  handle: { fontSize: 14, color: Colors.faint },
-  status: { fontSize: 14, color: Colors.muted },
+  name: { fontSize: 26, fontFamily: Fonts.headingBold, color: Colors.text, textAlign: 'center', marginTop: 10 },
+  handle: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.faint },
+  status: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   actions: { flexDirection: 'row', gap: 10 },
   bio: { padding: 16, gap: 10 },
-  bioText: { fontSize: 15, lineHeight: 22, color: Colors.text },
+  bioText: { fontSize: 15, fontFamily: Fonts.regular, lineHeight: 22, color: Colors.text },
   socials: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   social: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 5 },
-  socialText: { fontSize: 13, fontWeight: '600' },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.text, paddingHorizontal: 4 },
+  socialText: { fontSize: 13, fontFamily: Fonts.semibold },
+  sectionTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.text, paddingHorizontal: 4 },
   groupIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });

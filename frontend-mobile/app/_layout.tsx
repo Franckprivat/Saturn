@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { CallManager } from '@/components/call/call-manager';
 import { LaunchScreen } from '@/components/launch-screen';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { api, setUnauthorizedHandler } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import type { Profile } from '@/lib/types';
@@ -15,6 +16,17 @@ import { useConvPrefsStore } from '@/store/conv-prefs';
 import { useSessionStore } from '@/store/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** Fichiers des polices : seulement les graisses utilisées, pas toute la famille. */
+const FONT_FILES = {
+  Montserrat_600SemiBold: require('@expo-google-fonts/montserrat/600SemiBold/Montserrat_600SemiBold.ttf'),
+  Montserrat_700Bold: require('@expo-google-fonts/montserrat/700Bold/Montserrat_700Bold.ttf'),
+  SourceSans3_400Regular: require('@expo-google-fonts/source-sans-3/400Regular/SourceSans3_400Regular.ttf'),
+  SourceSans3_400Regular_Italic: require('@expo-google-fonts/source-sans-3/400Regular_Italic/SourceSans3_400Regular_Italic.ttf'),
+  SourceSans3_500Medium: require('@expo-google-fonts/source-sans-3/500Medium/SourceSans3_500Medium.ttf'),
+  SourceSans3_600SemiBold: require('@expo-google-fonts/source-sans-3/600SemiBold/SourceSans3_600SemiBold.ttf'),
+  SourceSans3_700Bold: require('@expo-google-fonts/source-sans-3/700Bold/SourceSans3_700Bold.ttf'),
+};
 
 /** Durée minimale de l'écran de lancement, pour qu'il ne clignote pas. */
 const LAUNCH_MIN_MS = 1000;
@@ -49,6 +61,8 @@ function SessionEffects({ userId }: { userId: string }) {
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user?.id;
+  // Polices du site ; en cas d'échec, l'appli s'ouvre quand même (police du système)
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
 
   // L'écran de lancement reste au moins LAUNCH_MIN_MS, et tant que la session charge
   const [minElapsed, setMinElapsed] = useState(false);
@@ -68,7 +82,7 @@ export default function RootLayout() {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  if (isPending || !minElapsed) {
+  if (isPending || !minElapsed || (!fontsLoaded && !fontError)) {
     // L'écran natif s'efface une fois sa copie affichée : aucun changement visible
     return <LaunchScreen onReady={() => SplashScreen.hideAsync().catch(() => {})} />;
   }
@@ -79,7 +93,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerTintColor: Colors.primary,
-          headerTitleStyle: { color: Colors.text, fontWeight: '700' },
+          headerTitleStyle: { color: Colors.text, fontFamily: Fonts.heading },
           headerStyle: { backgroundColor: Colors.surface },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',

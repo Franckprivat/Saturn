@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { UserPlus, UserRound } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import type { ProfileCardMeta } from '@/lib/profile-share';
@@ -72,14 +72,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  kicker: { fontSize: 10, fontWeight: '700', letterSpacing: 1, color: Colors.faint },
-  name: { fontSize: 16, fontWeight: '700', color: Colors.text },
-  bio: { fontSize: 12, color: Colors.muted },
+  kicker: { fontSize: 10, fontFamily: Fonts.bold, letterSpacing: 1, color: Colors.faint },
+  name: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
+  bio: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.muted },
   actions: { flexDirection: 'row', gap: 8 },
   btn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: Radius.md, paddingVertical: 9 },
   btnSoft: { backgroundColor: Colors.hover },
-  btnSoftText: { fontSize: 13, fontWeight: '700', color: Colors.text },
+  btnSoftText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.text },
   btnMain: { backgroundColor: Colors.primary },
-  btnMainText: { fontSize: 13, fontWeight: '700', color: '#fff' },
-  time: { fontSize: 11, color: Colors.faint, alignSelf: 'flex-end', marginTop: -4 },
+  btnMainText: { fontSize: 13, fontFamily: Fonts.bold, color: '#fff' },
+  time: { fontSize: 11, fontFamily: Fonts.regular, color: Colors.faint, alignSelf: 'flex-end', marginTop: -4 },
 });

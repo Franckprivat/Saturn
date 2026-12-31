@@ -31,7 +31,7 @@ import { MessageBubble } from '@/components/chat/message-bubble';
 import { formatDuration } from '@/components/chat/voice-message';
 import { EmojiSheet } from '@/components/emoji/emoji-picker';
 import { EmptyState } from '@/components/ui';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
 import { ConvThemeProvider, Wallpaper, makeConvTheme } from '@/lib/conv-theme';
 import { authClient } from '@/lib/auth-client';
@@ -733,7 +733,7 @@ function RecordingDot() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  emptyText: { color: Colors.muted, fontSize: 15, textAlign: 'center' },
+  emptyText: { color: Colors.muted, fontSize: 15, fontFamily: Fonts.regular, textAlign: 'center' },
   floatingHeader: {
     position: 'absolute',
     top: 0,
@@ -770,12 +770,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     maxWidth: 280,
   },
-  headerName: { fontSize: 16, fontWeight: '700', color: Colors.text },
-  headerSub: { fontSize: 12, color: Colors.muted },
+  headerName: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
+  headerSub: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.muted },
   day: { alignItems: 'center', marginVertical: 10 },
   dayText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
     color: Colors.muted,
     backgroundColor: Colors.surface,
     paddingHorizontal: 10,
@@ -793,8 +793,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  contextTitle: { fontSize: 13, fontWeight: '700', color: Colors.primary },
-  contextText: { fontSize: 13, color: Colors.muted },
+  contextTitle: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  contextText: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -825,7 +825,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 12,
-    fontSize: 16,
+    fontSize: 16, fontFamily: Fonts.regular,
     color: Colors.text,
   },
   inputWithEmoji: { paddingLeft: 46 },
@@ -848,8 +848,8 @@ const styles = StyleSheet.create({
     height: 46,
   },
   recordingDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.error },
-  recordingTime: { fontSize: 16, fontWeight: '600', color: Colors.text, fontVariant: ['tabular-nums'] },
-  recordingHint: { flex: 1, fontSize: 14, color: Colors.muted },
+  recordingTime: { fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text, fontVariant: ['tabular-nums'] },
+  recordingHint: { flex: 1, fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   send: {
     width: 46,
     height: 46,

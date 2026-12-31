@@ -17,7 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
 
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Fonts, Radius } from '@/constants/theme';
 import { uploadFile } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import {
@@ -300,7 +300,7 @@ function Tile({
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 24, paddingBottom: 24 },
-  headerAction: { fontSize: 16 },
+  headerAction: { fontSize: 16, fontFamily: Fonts.regular },
   preview: {
     height: 210,
     borderRadius: Radius.xl,
@@ -315,11 +315,11 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '72%', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16 },
   bubbleOther: { alignSelf: 'flex-start', backgroundColor: Colors.bubbleOther, borderBottomLeftRadius: 4 },
   bubbleMine: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
-  bubbleText: { fontSize: 14, color: Colors.text },
+  bubbleText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.text },
   voice: { flexDirection: 'row', alignItems: 'center', gap: 8, width: 170 },
   voiceWave: { flex: 1, height: 16, flexDirection: 'row', alignItems: 'center', gap: 2 },
   voiceBar: { flex: 1, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.8)' },
-  voiceTime: { fontSize: 11, color: 'rgba(255,255,255,0.85)' },
+  voiceTime: { fontSize: 11, fontFamily: Fonts.regular, color: 'rgba(255,255,255,0.85)' },
   previewComposer: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   previewInput: {
     flex: 1,
@@ -331,9 +331,9 @@ const styles = StyleSheet.create({
   },
   previewMic: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 },
-  groupTitle: { fontSize: 13, fontWeight: '700', color: Colors.muted, textTransform: 'uppercase', letterSpacing: 0.8 },
-  groupValue: { fontSize: 13, fontWeight: '600', color: Colors.text },
-  hint: { fontSize: 13, color: Colors.faint, paddingHorizontal: 2 },
+  groupTitle: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.muted, textTransform: 'uppercase', letterSpacing: 0.8 },
+  groupValue: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.text },
+  hint: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint, paddingHorizontal: 2 },
   input: {
     minHeight: 48,
     backgroundColor: Colors.surface,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border2,
     borderRadius: Radius.md,
     paddingHorizontal: 14,
-    fontSize: 16,
+    fontSize: 16, fontFamily: Fonts.regular,
     color: Colors.text,
   },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  tileText: { fontSize: 10, fontWeight: '700', color: Colors.muted },
+  tileText: { fontSize: 10, fontFamily: Fonts.bold, color: Colors.muted },
   tileCheck: {
     position: 'absolute',
     top: 4,
@@ -377,5 +377,5 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.border2,
   },
   saveButton: { height: 52, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
-  saveText: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  saveText: { color: '#fff', fontSize: 17, fontFamily: Fonts.bold },
 });
