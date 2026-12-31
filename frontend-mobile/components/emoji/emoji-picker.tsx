@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import * as Haptics from 'expo-haptics';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';
 import { Colors, Radius } from '@/constants/theme';
@@ -75,7 +75,7 @@ export function EmojiPicker({ onSelect, height = 300 }: PickerProps) {
   return (
     <View>
       <View style={styles.search}>
-        <Ionicons name="search" size={17} color={Colors.faint} />
+        <Icon name="search" size={17} color={Colors.faint} />
         <TextInput
           value={search}
           onChangeText={setSearch}
@@ -87,14 +87,14 @@ export function EmojiPicker({ onSelect, height = 300 }: PickerProps) {
         />
         {!!search && (
           <Pressable onPress={() => setSearch('')} hitSlop={8} accessibilityLabel="Effacer la recherche">
-            <Ionicons name="close-circle" size={18} color={Colors.faint} />
+            <Icon name="close-circle" size={18} color={Colors.faint} />
           </Pressable>
         )}
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
         <Tab active={!results && tab === 'recent'} label="Récents" onPress={() => { setSearch(''); setTab('recent'); }}>
-          <Ionicons name="time-outline" size={21} color={Colors.muted} />
+          <Icon name="time-outline" size={21} color={Colors.muted} />
         </Tab>
         {EMOJI_GROUPS.map((g) => (
           <Tab key={g.key} active={!results && tab === g.key} label={g.label} onPress={() => { setSearch(''); setTab(g.key); }}>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { Colors, Radius } from '@/constants/theme';
 import type { ChatMessage } from '@/lib/types';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';
@@ -27,7 +27,7 @@ export function MessageActions({ message, myId, mine, onClose, onReact, onAction
   // « + » : le sélecteur complet remplace les actions dans la même feuille
   const [fullFor, setFullFor] = useState<string | null>(null);
   const full = !!message && fullFor === message.id;
-  const items: { action: Action; label: string; icon: keyof typeof Ionicons.glyphMap; danger?: boolean }[] = [
+  const items: { action: Action; label: string; icon: IconName; danger?: boolean }[] = [
     { action: 'reply', label: 'Répondre', icon: 'arrow-undo-outline' },
   ];
   if (message?.content) items.push({ action: 'copy', label: 'Copier le texte', icon: 'copy-outline' });
@@ -61,7 +61,7 @@ export function MessageActions({ message, myId, mine, onClose, onReact, onAction
                   style={({ pressed }) => [styles.emoji, styles.more, pressed && { opacity: 0.7 }]}
                   accessibilityLabel="Autres réactions"
                 >
-                  <Ionicons name="add" size={24} color={Colors.muted} />
+                  <Icon name="add" size={24} color={Colors.muted} />
                 </Pressable>
               </View>
               {items.map((it) => (
@@ -70,7 +70,7 @@ export function MessageActions({ message, myId, mine, onClose, onReact, onAction
                   onPress={() => onAction(it.action)}
                   style={({ pressed }) => [styles.item, pressed && { backgroundColor: Colors.hover }]}
                 >
-                  <Ionicons name={it.icon} size={21} color={it.danger ? Colors.error : Colors.text} />
+                  <Icon name={it.icon} size={21} color={it.danger ? Colors.error : Colors.text} />
                   <Text style={[styles.itemText, it.danger && { color: Colors.error }]}>{it.label}</Text>
                 </Pressable>
               ))}

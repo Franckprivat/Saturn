@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { Badge, Button, EmptyState, Loading } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
@@ -10,6 +10,7 @@ import { conversationTitle, formatListDate, messagePreview, otherParticipant } f
 import type { Conversation } from '@/lib/types';
 import { loadConversations } from '@/hooks/use-realtime';
 import { useChatStore } from '@/store/chat';
+import { useConvPrefsStore } from '@/store/conv-prefs';
 import { usePresenceStore } from '@/store/presence';
 
 function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) {
@@ -18,7 +19,8 @@ function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) 
   const other = conv.type === 'DM' ? otherParticipant(conv, myId) : undefined;
   const online = usePresenceStore((s) => (other ? !!s.online[other.id] : false));
   const last = conv.messages?.[0];
-  const title = conversationTitle(conv, myId);
+  const alias = useConvPrefsStore((s) => (other ? s.aliases[other.id] : undefined));
+  const title = alias || conversationTitle(conv, myId);
 
   return (
     <Pressable
@@ -33,7 +35,7 @@ function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) 
       <View style={styles.rowBody}>
         <View style={styles.rowTop}>
           <Text style={styles.rowTitle} numberOfLines={1}>
-            {conv.type === 'GROUP' && <Ionicons name="people" size={14} color={Colors.muted} />}{' '}
+            {conv.type === 'GROUP' && <Icon name="people" size={14} color={Colors.muted} />}{' '}
             {title}
           </Text>
           <Text style={[styles.rowDate, unread > 0 && { color: Colors.primary, fontWeight: '700' }]}>
@@ -59,14 +61,19 @@ export default function ConversationsScreen() {
   const myId = session?.user?.id;
   const conversations = useChatStore((s) => s.conversations);
   const loaded = useChatStore((s) => s.loaded);
+  const aliases = useConvPrefsStore((s) => s.aliases);
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return conversations;
-    return conversations.filter((c) => conversationTitle(c, myId).toLowerCase().includes(q));
-  }, [conversations, query, myId]);
+    return conversations.filter((c) => {
+      const other = c.type === 'DM' ? otherParticipant(c, myId) : undefined;
+      const alias = other ? aliases[other.id] : undefined;
+      return [alias, conversationTitle(c, myId)].some((t) => t?.toLowerCase().includes(q));
+    });
+  }, [conversations, query, myId, aliases]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -88,7 +95,7 @@ export default function ConversationsScreen() {
           ListHeaderComponent={
             <View style={styles.header}>
               <View style={styles.search}>
-                <Ionicons name="search" size={18} color={Colors.faint} />
+                <Icon name="search" size={18} color={Colors.faint} />
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
@@ -99,8 +106,8 @@ export default function ConversationsScreen() {
                 />
               </View>
               <Pressable onPress={() => router.push('/new-group')} style={styles.newGroup} accessibilityLabel="Nouveau groupe">
-                <Ionicons name="people-outline" size={20} color={Colors.primary} />
-                <Ionicons name="add" size={14} color={Colors.primary} style={{ marginLeft: -4 }} />
+                <Icon name="people-outline" size={20} color={Colors.primary} />
+                <Icon name="add" size={14} color={Colors.primary} style={{ marginLeft: -4 }} />
               </Pressable>
             </View>
           }

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon, type IconName } from '@/components/icon';
 import { Colors, Radius } from '@/constants/theme';
 
-type IconName = keyof typeof Ionicons.glyphMap;
+
 
 type RowProps = {
   icon: IconName;
@@ -24,11 +24,11 @@ export function SettingsRow({ href, onPress, icon, label, value, last, danger }:
       onPress={href ? () => router.push(href) : onPress}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.hover }]}
     >
-      <Ionicons name={icon} size={22} color={danger ? Colors.error : Colors.text} />
+      <Icon name={icon} size={22} color={danger ? Colors.error : Colors.text} />
       <View style={[styles.rowBody, !last && styles.rowBorder]}>
         <Text style={[styles.rowLabel, danger && { color: Colors.error }]}>{label}</Text>
         {value ? <Text style={styles.rowValue}>{value}</Text> : null}
-        {!danger && <Ionicons name="chevron-forward" size={18} color={Colors.faint} />}
+        {!danger && <Icon name="chevron-forward" size={18} color={Colors.faint} />}
       </View>
     </Pressable>
   );
