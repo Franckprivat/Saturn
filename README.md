@@ -91,7 +91,7 @@ cd frontend-web && npm run build
 cd frontend-mobile && npm run typecheck
 ```
 
-La CI GitHub Actions exécute à chaque pull request le lint, les tests unitaires, les tests d'intégration sur PostgreSQL et la compilation des deux applications.
+La CI GitHub Actions exécute à chaque pull request le lint, les tests unitaires, les tests d'intégration sur PostgreSQL la compilation du site et la vérification de l'application mobile.
 
 ## Auteur
 
