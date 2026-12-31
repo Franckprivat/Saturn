@@ -3,8 +3,6 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type PressableProps,
   type StyleProp,
@@ -12,6 +10,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import { Text, TextInput } from '@/components/text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Colors, Radius } from '@/constants/theme';
 
@@ -54,9 +53,9 @@ export function Button({ title, variant = 'primary', loading, icon, style, small
 
 const buttonVariants = {
   primary: { bg: Colors.primary, fg: Colors.white, border: Colors.primary },
-  secondary: { bg: Colors.surface, fg: Colors.primary, border: 'rgba(201,100,66,0.3)' },
+  secondary: { bg: Colors.surface, fg: Colors.primary, border: Colors.primaryBorder },
   ghost: { bg: 'transparent', fg: Colors.muted, border: 'transparent' },
-  danger: { bg: Colors.surface, fg: Colors.error, border: 'rgba(239,68,68,0.3)' },
+  danger: { bg: Colors.surface, fg: Colors.error, border: Colors.errorBorder },
 };
 
 type FieldProps = TextInputProps & { label?: string; error?: string | null };

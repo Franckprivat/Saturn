@@ -44,14 +44,14 @@ export function DemoLoginButton({ className = '' }: { className?: string }) {
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="w-full py-3.5 rounded-xl font-bold text-[15px] text-[#C96442] bg-white border border-[#C96442]/30 transition-all hover:border-[#C96442] hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+        className="w-full py-3.5 rounded-xl font-bold text-[15px] text-primary bg-white border border-primary/30 transition-all hover:border-primary hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
       >
         {loading ? 'Connexion…' : 'Essayer le compte démo'}
       </button>
-      <p className="mt-2 text-xs text-center text-[#9C968B]">
+      <p className="mt-2 text-xs text-center text-base-content/50">
         Sans inscription · {demo.email} / {demo.password}
       </p>
-      {error && <p className="mt-2 text-sm text-center text-[#EF4444]">{error}</p>}
+      {error && <p className="mt-2 text-sm text-center text-error">{error}</p>}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type ThemeName = 'amber' | 'dark' | 'light' | 'solarized' | 'midnight' | 'forest';
-export type AccentColor = 'amber' | 'clay' | 'purple' | 'blue' | 'green' | 'red' | 'orange' | 'pink';
+export type ThemeName = 'saturn' | 'amber' | 'dark' | 'light' | 'solarized' | 'midnight' | 'forest';
+export type AccentColor = 'saturn' | 'amber' | 'clay' | 'purple' | 'blue' | 'green' | 'red' | 'orange' | 'pink';
 
 export interface ThemePalette {
   label: string;
@@ -22,7 +22,24 @@ export interface ThemePalette {
   faint: string;       // --sat-faint
 }
 
+/**
+ * « saturn » est le thème de base : ses couleurs viennent du thème daisyUI
+ * défini dans app/globals.css. Les valeurs ci-dessous ne servent qu'à
+ * l'aperçu du profil ; apply() retire les variables en ligne pour laisser
+ * la feuille de style s'appliquer.
+ */
+export const DEFAULT_THEME: ThemeName = 'saturn';
+export const DEFAULT_ACCENT: AccentColor = 'saturn';
+
 export const THEMES: Record<ThemeName, ThemePalette> = {
+  saturn: {
+    label: 'Saturn', isDark: false,
+    bg: '#F4F5FA', sidebar: '#EEF0F7', panel: '#FFFFFF', surface: '#FFFFFF',
+    hover: '#EDEEF6', active: '#E6E8F2',
+    glass: 'rgba(255,255,255,0.88)', glassBorder: 'rgba(79,91,213,0.12)',
+    border: 'rgba(28,30,46,0.10)', border2: 'rgba(28,30,46,0.16)',
+    text: '#1C1E2E', muted: '#656671', faint: '#92939B',
+  },
   amber: {
     label: 'Amber', isDark: false,
     bg: '#F5F4EE', sidebar: '#EFEDE4', panel: '#FBFAF7', surface: '#FBFAF7',
@@ -82,6 +99,7 @@ export interface AccentPalette {
 }
 
 export const ACCENTS: Record<AccentColor, AccentPalette> = {
+  saturn: { label: 'Saturne', primary: '#4F5BD5', secondary: '#6C5FDB', hex: '#4F5BD5', glow: 'rgba(79,91,213,0.22)' },
   amber:  { label: 'Ambre',  primary: '#C17629', secondary: '#D48E45', hex: '#C17629', glow: 'rgba(193,118,41,0.22)' },
   clay:   { label: 'Argile', primary: '#C96442', secondary: '#DA8A6A', hex: '#C96442', glow: 'rgba(201,100,66,0.22)' },
   blue:   { label: 'Bleu',   primary: '#2563EB', secondary: '#60A5FA', hex: '#2563EB', glow: 'rgba(37,99,235,0.22)' },
@@ -103,62 +121,53 @@ interface ThemeState {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set, get) => ({
-      theme: 'amber',
-      accent: 'amber',
+      theme: DEFAULT_THEME,
+      accent: DEFAULT_ACCENT,
       setTheme: (theme) => { set({ theme }); get().apply(); },
       setAccent: (accent) => { set({ accent }); get().apply(); },
       apply: () => {
         if (typeof document === 'undefined') return;
         const { theme, accent } = get();
-        const t = THEMES[theme] ?? THEMES.light;
-        const a = ACCENTS[accent] ?? ACCENTS.blue;
+        const t = THEMES[theme] ?? THEMES[DEFAULT_THEME];
+        const a = ACCENTS[accent] ?? ACCENTS[DEFAULT_ACCENT];
         const r = document.documentElement.style;
-        const v = (k: string, val: string) => r.setProperty(k, val);
 
-        // Surfaces & texte (variables réellement utilisées par l'app)
-        v('--sat-void', t.bg);
-        v('--sat-main', t.bg);
-        v('--sat-sidebar', t.sidebar);
-        v('--sat-panel', t.panel);
-        v('--sat-surface', t.surface);
-        v('--sat-hover', t.hover);
-        v('--sat-active', t.active);
-        v('--sat-glass', t.glass);
-        v('--sat-glass-border', t.glassBorder);
-        v('--sat-border', t.border);
-        v('--sat-border-2', t.border2);
-        v('--sat-text', t.text);
-        v('--sat-muted', t.muted);
-        v('--sat-faint', t.faint);
+        // Surfaces & texte (variables réellement utilisées par l'app),
+        // avec les alias legacy (--bg, --text, …)
+        const surfaces: [string, string][] = [
+          ['--sat-void', t.bg], ['--sat-main', t.bg], ['--sat-sidebar', t.sidebar],
+          ['--sat-panel', t.panel], ['--sat-surface', t.surface], ['--sat-hover', t.hover],
+          ['--sat-active', t.active], ['--sat-glass', t.glass], ['--sat-glass-border', t.glassBorder],
+          ['--sat-border', t.border], ['--sat-border-2', t.border2], ['--sat-text', t.text],
+          ['--sat-muted', t.muted], ['--sat-faint', t.faint],
+          ['--bg', t.bg], ['--surface', t.surface], ['--border', t.border],
+          ['--text', t.text], ['--muted', t.muted],
+          // Logo adaptatif : /logo.png est BLANC, invert(1) le rend noir sur les thèmes clairs
+          ['--logo-invert', t.isDark ? '0' : '1'],
+        ];
+        const accents: [string, string][] = [
+          ['--sat-accent', a.primary], ['--sat-accent2', a.secondary], ['--sat-accent3', a.secondary],
+          ['--sat-accent-glow', a.glow], ['--accent', a.primary], ['--accent2', a.secondary],
+          ['--accent-hex', a.hex],
+        ];
 
-        // Accent
-        v('--sat-accent', a.primary);
-        v('--sat-accent2', a.secondary);
-        v('--sat-accent3', a.secondary);
-        v('--sat-accent-glow', a.glow);
-
-        // Alias legacy (--bg, --text, …)
-        v('--bg', t.bg);
-        v('--surface', t.surface);
-        v('--border', t.border);
-        v('--text', t.text);
-        v('--muted', t.muted);
-        v('--accent', a.primary);
-        v('--accent2', a.secondary);
-        v('--accent-hex', a.hex);
-
-        // Logo adaptatif (noir sur clair, blanc sur sombre).
-        // Le fichier /logo.png est BLANC : invert(1) le rend noir pour les thèmes clairs.
-        v('--logo-invert', t.isDark ? '0' : '1');
+        // Thème et accent de base : on laisse la feuille de style (daisyUI) décider
+        for (const [k, val] of surfaces) {
+          if (theme === DEFAULT_THEME) r.removeProperty(k); else r.setProperty(k, val);
+        }
+        for (const [k, val] of accents) {
+          if (accent === DEFAULT_ACCENT) r.removeProperty(k); else r.setProperty(k, val);
+        }
 
         // Schéma natif (scrollbars, inputs, color-scheme)
-        document.documentElement.style.colorScheme = t.isDark ? 'dark' : 'light';
+        r.colorScheme = t.isDark ? 'dark' : 'light';
       },
     }),
     {
       name: 'saturn-theme',
-      version: 1,
-      migrate: () => ({ theme: 'amber' as ThemeName, accent: 'amber' as AccentColor }),
+      // v2 : passage au thème de base « saturn » pour tout le monde
+      version: 2,
+      migrate: () => ({ theme: DEFAULT_THEME, accent: DEFAULT_ACCENT }),
     },
   ),
 );

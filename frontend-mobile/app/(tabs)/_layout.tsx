@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { HapticTab } from '@/components/haptic-tab';
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { totalUnread, useChatStore } from '@/store/chat';
 import { usePresenceStore } from '@/store/presence';
 
@@ -29,7 +29,7 @@ export default function TabLayout() {
         tabBarBadgeStyle: { backgroundColor: Colors.primary, fontSize: 11 },
         headerStyle: { backgroundColor: Colors.surface },
         headerShadowVisible: false,
-        headerTitleStyle: { color: Colors.text, fontWeight: '800', fontSize: 22 },
+        headerTitleStyle: { color: Colors.text, fontFamily: Fonts.extrabold, fontSize: 22 },
         headerTitleAlign: 'left',
         sceneStyle: { backgroundColor: Colors.bg },
       }}

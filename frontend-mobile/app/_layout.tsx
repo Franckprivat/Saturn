@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
-import { Colors } from '@/constants/theme';
+import { Colors, FontFiles, Fonts } from '@/constants/theme';
 import { api, setUnauthorizedHandler } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import type { Profile } from '@/lib/types';
@@ -24,6 +25,13 @@ const navTheme = {
     border: Colors.border,
     notification: Colors.primary,
   },
+  // Roboto aussi dans les en-têtes et la barre d'onglets
+  fonts: {
+    regular: { fontFamily: Fonts.regular, fontWeight: 'normal' as const },
+    medium: { fontFamily: Fonts.medium, fontWeight: 'normal' as const },
+    bold: { fontFamily: Fonts.bold, fontWeight: 'normal' as const },
+    heavy: { fontFamily: Fonts.extrabold, fontWeight: 'normal' as const },
+  },
 };
 
 /** Effets liés à la session : temps réel et profil complet. */
@@ -40,10 +48,13 @@ function SessionEffects({ userId }: { userId: string }) {
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user?.id;
+  // Roboto : l'écran de démarrage reste affiché jusqu'au chargement (ou à l'échec, on garde alors la police système)
+  const [fontsLoaded, fontError] = useFonts(FontFiles);
+  const fontsReady = fontsLoaded || !!fontError;
 
   useEffect(() => {
-    if (!isPending) SplashScreen.hideAsync().catch(() => {});
-  }, [isPending]);
+    if (!isPending && fontsReady) SplashScreen.hideAsync().catch(() => {});
+  }, [isPending, fontsReady]);
 
   // 401 du backend : on relit la session ; si elle a expiré, retour au login
   useEffect(() => {
@@ -56,7 +67,7 @@ export default function RootLayout() {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  if (isPending) return null;
+  if (isPending || !fontsReady) return null;
   const signedIn = !!userId;
 
   return (
@@ -64,7 +75,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerTintColor: Colors.primary,
-          headerTitleStyle: { color: Colors.text, fontWeight: '700' },
+          headerTitleStyle: { color: Colors.text, fontFamily: Fonts.bold },
           headerStyle: { backgroundColor: Colors.surface },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',

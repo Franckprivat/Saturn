@@ -39,8 +39,8 @@ export default function LoginPage() {
   return (
     <AuthLayout tagline={['Tes conversations,', 'en un seul endroit.']}>
       <div className="mb-7">
-        <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#2B2A27] mb-1">Bon retour !</h1>
-        <p className="text-sm text-[#6B655C]">Connecte-toi pour reprendre la discussion</p>
+        <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-base-content mb-1">Bon retour !</h1>
+        <p className="text-sm text-base-content/70">Connecte-toi pour reprendre la discussion</p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -51,7 +51,7 @@ export default function LoginPage() {
         <AuthInput
           label="Mot de passe" type="password" value={password} onChange={setPassword}
           placeholder="••••••••" minLength={6} autoComplete="current-password"
-          action={<a href="/forgot-password" className="text-xs font-medium text-[#C96442] hover:text-[#DA8A6A] transition-colors">Oublié ?</a>}
+          action={<a href="/forgot-password" className="text-xs font-medium text-primary hover:text-secondary transition-colors">Oublié ?</a>}
         />
 
         <AuthError message={error} />
@@ -60,9 +60,9 @@ export default function LoginPage() {
 
       <DemoLoginButton className="mt-4" />
 
-      <p className="text-center text-sm mt-7 text-[#6B655C]">
+      <p className="text-center text-sm mt-7 text-base-content/70">
         Pas encore de compte ?{' '}
-        <a href="/signup" className="font-semibold text-[#C96442] hover:text-[#DA8A6A] transition-colors">Créer un compte</a>
+        <a href="/signup" className="font-semibold text-primary hover:text-secondary transition-colors">Créer un compte</a>
       </p>
     </AuthLayout>
   );
