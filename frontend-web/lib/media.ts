@@ -98,6 +98,42 @@ export async function compressImage(file: File): Promise<CompressedImage> {
   }
 }
 
+/** Formats d'image acceptés par POST /upload (voir backend/src/upload/file-types.ts). */
+const UPLOADABLE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+/**
+ * Prépare une photo de profil avant l'upload : la compresse, et convertit en
+ * JPEG les formats que le serveur refuse (HEIC des iPhone, AVIF, BMP…) quand
+ * le navigateur sait les lire. Lève une erreur au message lisible sinon.
+ */
+export async function prepareAvatarImage(file: File): Promise<File> {
+  if (UPLOADABLE_IMAGE_TYPES.includes(file.type)) {
+    return (await compressImage(file)).file;
+  }
+  const unsupported = new Error('Format non pris en charge. Choisis une image JPG, PNG, WebP ou GIF.');
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw unsupported;
+  }
+  const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw unsupported;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY),
+  );
+  if (!blob) throw unsupported;
+  return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+}
+
 /** Formate un poids de fichier lisible (« 2,4 Mo »). */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} o`;
