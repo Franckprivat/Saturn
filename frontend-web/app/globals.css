@@ -239,30 +239,3 @@ h1 { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .sat-attach-toggle, .sat-attach-menu, .sat-attach-item { transition-duration: 0ms !important; transition-delay: 0ms !important; }
 }
-
-/* ── Header de la page d'accueil : couleurs du thème, survol doux ── */
-.landing-nav-link {
-  align-items: center;
-  padding: 0.4rem 0.8rem;
-  border-radius: 0.6rem;
-  color: var(--sat-muted);
-  transition: color 180ms ease, background-color 180ms ease;
-}
-.landing-nav-link:hover {
-  color: var(--sat-text);
-  background: var(--sat-hover);
-}
-.landing-header-action {
-  color: #fff;
-  background: var(--sat-accent);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-.landing-header-action:hover {
-  background: var(--sat-accent2);
-  box-shadow: 0 4px 14px var(--sat-accent-glow);
-  transform: translateY(-1px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .landing-header-action:hover { transform: none; }
-}
