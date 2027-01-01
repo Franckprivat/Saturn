@@ -158,6 +158,7 @@ function ThemedNavigator({ signedIn, version }: { signedIn: boolean; version: nu
           <Stack.Screen name="scan" />
           <Stack.Screen name="share-profile" />
           <Stack.Screen name="send-profile" />
+          <Stack.Screen name="forward" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />

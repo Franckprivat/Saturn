@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Image } from 'expo-image';
@@ -20,8 +20,8 @@ import {
   type ThemeChoice,
 } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
-import { WALLPAPER_PRESETS, findPreset, wallpaperLabel } from '@/lib/conv-theme';
-import { mediaUrl } from '@/lib/media';
+import { WALLPAPER_PRESETS, customWallpaperUri, findPreset, wallpaperLabel } from '@/lib/conv-theme';
+import { WallpaperAdjuster } from '@/components/wallpaper-adjuster';
 import type { Profile } from '@/lib/types';
 import { useSessionStore } from '@/store/session';
 
@@ -60,13 +60,33 @@ export default function AppearanceScreen() {
   const profile = useSessionStore((s) => s.profile);
   const setProfile = useSessionStore((s) => s.setProfile);
   const [busy, setBusy] = useState<string | null>(null);
+  // Cadrage / transparence de l'image perso : aperçu immédiat, enregistré quand on arrête de régler
+  const [pending, setPending] = useState<{ base: string | null; value: string } | null>(null);
+  const [gesturing, setGesturing] = useState(false);
+  const saved = profile?.chatWallpaper ?? null;
+  // Un réglage en attente ne vaut que pour le fond sur lequel il a été fait
+  const draft = pending && pending.base === saved ? pending.value : null;
+  const setDraft = (value: string) => setPending({ base: saved, value });
+  useEffect(() => {
+    if (draft === null || draft === saved || gesturing) return;
+    const t = setTimeout(() => {
+      api<Profile>('/users/me', { method: 'PATCH', body: { chatWallpaper: draft } })
+        .then(() => {
+          const p = useSessionStore.getState().profile;
+          if (p) setProfile({ ...p, chatWallpaper: draft });
+        })
+        .catch((e) => Alert.alert('Fond non enregistré', (e as Error).message));
+    }, 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, gesturing]);
   // Redessine l'écran quand le thème change
   useSyncExternalStore(subscribeTheme, getThemeVersion, getThemeVersion);
   const { theme, accent } = themePrefs;
 
   if (!profile) return <Loading />;
   const value = profile.chatWallpaper ?? null;
-  const customImage = value?.startsWith('url:') ? mediaUrl(value.slice(4)) : undefined;
+  const customImage = customWallpaperUri(value);
 
   const apply = async (next: string | null, key: string) => {
     if (busy) return;
@@ -100,7 +120,7 @@ export default function AppearanceScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} scrollEnabled={!gesturing}>
       <Stack.Screen options={{ title: 'Apparence' }} />
 
       <Text style={styles.sectionTitle}>Thème</Text>
@@ -185,6 +205,9 @@ export default function AppearanceScreen() {
             )}
           </Tile>
         </View>
+        {customImage && value && (
+          <WallpaperAdjuster value={draft ?? value} onChange={setDraft} onGesture={setGesturing} />
+        )}
       </View>
     </ScrollView>
   );

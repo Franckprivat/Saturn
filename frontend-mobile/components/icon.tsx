@@ -2,9 +2,9 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import {
   ArrowDown, ArrowRight, ArrowUp, Bell, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, CircleAlert,
   CircleCheck, CircleHelp, CirclePlay, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink, Eye, EyeOff,
-  FileText, Globe, Heart, Image, Images, Laptop, Link, LogIn, LogOut, Mail, MailOpen, MessageCircle,
+  FileText, Forward, Globe, Heart, Image, Images, Laptop, Link, LogIn, LogOut, Mail, MailOpen, MessageCircle,
   MessageSquareText, MessagesSquare, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
-  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Tag, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
+  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Star, Tag, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
   Video, Volume1, X,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -20,6 +20,7 @@ const ICONS = {
   'arrow-down-outline': ArrowDown,
   'arrow-forward': ArrowRight,
   'arrow-undo-outline': Reply,
+  'arrow-redo-outline': Forward,
   'arrow-up-outline': ArrowUp,
   'call': Phone,
   'call-outline': Phone,
@@ -84,6 +85,8 @@ const ICONS = {
   'share-outline': Share,
   'shield-checkmark-outline': ShieldCheck,
   'shield-half-outline': Shield,
+  'star': Star,
+  'star-outline': Star,
   'time-outline': Clock,
   'trash-outline': Trash2,
   'videocam-outline': Video,
@@ -103,8 +106,8 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-/** Icônes pleines : lecture / pause, plus lisibles remplies dans un petit bouton. */
-const FILLED: ReadonlySet<IconName> = new Set<IconName>(['play', 'pause']);
+/** Icônes pleines : lecture / pause et étoile d'un message important, plus lisibles remplies dans un petit bouton. */
+const FILLED: ReadonlySet<IconName> = new Set<IconName>(['play', 'pause', 'star']);
 
 interface Props {
   name: IconName;

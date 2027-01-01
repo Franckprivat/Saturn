@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { Socket } from 'socket.io-client';
 import { api } from '@/lib/api';
+import { authClient } from '@/lib/auth-client';
 import { prefetchIceConfig } from '@/lib/iceServers';
 import { useChatStore, type ChatMessage, type Conversation, type MessageReaction } from '@/store/chatStore';
 import { useBadgeStore } from '@/store/badgeStore';
@@ -22,6 +23,12 @@ import { usePresenceStore } from '@/store/presenceStore';
 export function useGlobalChatEvents(socket: Socket | null) {
   const joinedRef = useRef<Set<string>>(new Set());
   const refreshingRef = useRef(false);
+  // Nos propres messages (transférés vers une autre discussion, envoyés depuis
+  // un autre appareil) ne comptent pas comme non lus
+  const myIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    authClient.getSession().then(({ data }) => { myIdRef.current = data?.user?.id ?? null; }).catch(() => {});
+  }, []);
 
   // Config TURN prête avant le premier appel (entrant ou sortant)
   useEffect(() => { if (socket) prefetchIceConfig(); }, [socket]);
@@ -80,7 +87,8 @@ export function useGlobalChatEvents(socket: Socket | null) {
         window.location.pathname.startsWith('/chat') &&
         msg.conversationId === currentConversationId;
       const inList = store().conversations.some((c) => c.id === msg.conversationId);
-      if (inList && !isViewing) store().incrementUnread(msg.conversationId);
+      const mine = !!myIdRef.current && msg.sender?.id === myIdRef.current;
+      if (inList && !isViewing && !mine) store().incrementUnread(msg.conversationId);
     };
 
     const onEdited = (msg: ChatMessage) =>
