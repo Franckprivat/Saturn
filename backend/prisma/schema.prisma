@@ -26,6 +26,8 @@ model User {
   lastSeenAt    DateTime?
   /// Jeton du lien de partage du profil (/u/<jeton>), régénérable par l'utilisateur
   shareToken    String?   @unique
+  /// Code secret des discussions verrouillées (scrypt « sel:empreinte »)
+  chatLockHash  String?
 
   sessions Session[]
   accounts Account[]
@@ -52,6 +54,7 @@ model User {
   pollVotes                PollVote[]
   conversationSettings     ConversationSetting[]
   scheduledMessages        ScheduledMessage[]
+  chatLists                ChatList[]
 
   @@map("user")
 }
@@ -121,6 +124,7 @@ model Conversation {
   disappearingSeconds Int?
   settings            ConversationSetting[]
   scheduledMessages   ScheduledMessage[]
+  chatListItems       ChatListItem[]
 
   @@index([lastMessageAt])
 }
@@ -195,8 +199,38 @@ model ConversationSetting {
   /// Notifications coupées jusqu'à cette date (année 9999 = toujours)
   mutedUntil     DateTime?
   archivedAt     DateTime?
+  /// Discussion favorite (filtre « Favoris » de la liste)
+  favoriteAt     DateTime?
+  /// Discussion verrouillée : rangée à part, ouverte avec le code secret
+  lockedAt       DateTime?
+  /// Discussion effacée pour soi : les messages antérieurs ne sont plus affichés
+  clearedAt      DateTime?
 
   @@id([userId, conversationId])
+}
+
+/// Liste personnelle de discussions (« Travail », « Famille »…), comme les
+/// listes de WhatsApp : un filtre de plus en haut de la liste des discussions.
+model ChatList {
+  id        String         @id @default(uuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime       @default(now())
+  items     ChatListItem[]
+
+  @@index([userId])
+}
+
+model ChatListItem {
+  listId         String
+  list           ChatList     @relation(fields: [listId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  addedAt        DateTime     @default(now())
+
+  @@id([listId, conversationId])
+  @@index([conversationId])
 }
 
 /// Message programmé : envoyé automatiquement à `sendAt` (comme Telegram).

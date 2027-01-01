@@ -9,8 +9,16 @@ import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import type { Conversation } from '@/store/chatStore';
 
-/** Envoyer sa carte de contact dans une ou plusieurs discussions Saturn. */
-export function SendProfileModal({ meId, onClose }: { meId: string; onClose: () => void }) {
+/**
+ * Envoyer une carte de contact dans une ou plusieurs discussions Saturn : la
+ * sienne, ou celle d'un ami (`contact`, depuis sa fiche « Partager le contact »).
+ */
+export function SendProfileModal({ meId, onClose, contact }: {
+  meId: string;
+  onClose: () => void;
+  contact?: { id: string; name: string };
+}) {
+  const contactId = contact?.id;
   const [conversations, setConversations] = useState<Conversation[] | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [query, setQuery] = useState('');
@@ -18,12 +26,15 @@ export function SendProfileModal({ meId, onClose }: { meId: string; onClose: () 
 
   useEffect(() => {
     api.get<Conversation[]>('/conversations')
-      .then((res) => setConversations(res.data.filter((c) => c.type === 'DM' || c.type === 'GROUP')))
+      .then((res) => setConversations(res.data.filter((c) =>
+        (c.type === 'DM' || c.type === 'GROUP')
+        // Inutile d'envoyer sa propre carte à la personne elle-même
+        && !(contactId && c.type === 'DM' && c.participants.some((p) => p.user.id === contactId)))))
       .catch((err) => {
         setConversations([]);
         toast(apiErrorMessage(err, 'Chargement des discussions impossible'), 'error');
       });
-  }, []);
+  }, [contactId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -47,8 +58,9 @@ export function SendProfileModal({ meId, onClose }: { meId: string; onClose: () 
   const send = async () => {
     setSending(true);
     try {
-      const { data } = await api.post<{ sent: number }>('/profile-share/send', { conversationIds: picked });
-      toast(data.sent > 1 ? `Profil envoyé dans ${data.sent} discussions` : 'Profil envoyé', 'success');
+      const { data } = await api.post<{ sent: number }>('/profile-share/send', { conversationIds: picked, userId: contact?.id });
+      const what = contact ? `Contact ${contact.name} partagé` : 'Profil envoyé';
+      toast(data.sent > 1 ? `${what} dans ${data.sent} discussions` : what, 'success');
       onClose();
     } catch (err) {
       toast(apiErrorMessage(err, 'Envoi impossible'), 'error');
@@ -59,18 +71,22 @@ export function SendProfileModal({ meId, onClose }: { meId: string; onClose: () 
 
   // Portail : un parent animé (transform) piègerait `fixed` dans le panneau
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/60" onClick={onClose} role="dialog" aria-modal="true" aria-label="Envoyer mon profil">
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/60" onClick={onClose} role="dialog" aria-modal="true" aria-label={contact ? 'Partager le contact' : 'Envoyer mon profil'}>
       <div
         className="w-full sm:max-w-md max-h-[85dvh] flex flex-col bg-[var(--sat-surface)] text-[var(--sat-text)] rounded-t-3xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-5">
-          <h3 className="text-lg font-extrabold">Envoyer mon profil</h3>
+          <h3 className="text-lg font-extrabold">{contact ? 'Partager le contact' : 'Envoyer mon profil'}</h3>
           <button onClick={onClose} aria-label="Fermer" className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[var(--sat-hover)] transition">
             <X size={20} />
           </button>
         </div>
-        <p className="px-5 text-sm text-[var(--sat-muted)] mt-1">Ta carte de contact apparaîtra dans les discussions choisies.</p>
+        <p className="px-5 text-sm text-[var(--sat-muted)] mt-1">
+          {contact
+            ? `La carte de ${contact.name} apparaîtra dans les discussions choisies : on pourra l’ajouter en ami d’un clic.`
+            : 'Ta carte de contact apparaîtra dans les discussions choisies.'}
+        </p>
 
         <div className="px-5 mt-3">
           <div className="flex items-center gap-2 px-3 rounded-2xl bg-[var(--sat-hover)] border border-[var(--sat-border-2)] focus-within:border-[var(--sat-accent)]">

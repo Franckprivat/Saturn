@@ -4,16 +4,44 @@ import { api } from '@/lib/api';
 import { isMuted, type Conversation, type ConversationSettings } from '@/lib/types';
 import { useChatStore } from '@/store/chat';
 
-export type SettingsPatch = { pinned?: boolean; mute?: 'off' | '8h' | '1w' | 'always'; archived?: boolean };
+export type SettingsPatch = {
+  pinned?: boolean;
+  mute?: 'off' | '8h' | '1w' | 'always';
+  archived?: boolean;
+  favorite?: boolean;
+  locked?: boolean;
+  lockCode?: string;
+};
 
-/** Épingler, mettre en sourdine, archiver : réglages visibles par soi seul. */
+/** Épingler, mettre en sourdine, archiver, favoris, verrouiller : réglages visibles par soi seul. */
 export async function updateConversationSettings(conversationId: string, patch: SettingsPatch) {
   try {
     const s = await api<ConversationSettings>(`/conversations/${conversationId}/settings`, { method: 'PATCH', body: patch });
     useChatStore.getState().patchConversation(conversationId, { mySettings: s });
+    return true;
   } catch (e) {
     Alert.alert('Réglage impossible', (e as Error).message);
+    return false;
   }
+}
+
+/** Efface la discussion pour soi : les anciens messages ne s'affichent plus. */
+export async function clearConversation(conversationId: string) {
+  try {
+    const s = await api<ConversationSettings>(`/conversations/${conversationId}/clear`, { method: 'POST' });
+    const store = useChatStore.getState();
+    store.patchConversation(conversationId, { mySettings: s, messages: [] });
+    store.setMessages(conversationId, [], { hasMore: false, nextCursor: null });
+    return true;
+  } catch (e) {
+    Alert.alert('Effacement impossible', (e as Error).message);
+    return false;
+  }
+}
+
+/** Texte de la discussion (« Exporter la discussion »), à l'heure du téléphone. */
+export function exportConversation(conversationId: string) {
+  return api<string>(`/conversations/${conversationId}/export?tz=${new Date().getTimezoneOffset()}`);
 }
 
 /** Options d'une discussion (appui long dans la liste, comme WhatsApp). */
@@ -26,6 +54,7 @@ export function conversationChoices(conv: Conversation): Choice[] {
     isMuted(s)
       ? { key: 'unmute', label: 'Réactiver les notifications', icon: 'notifications-outline' as Choice['icon'] }
       : { key: 'mute', label: 'Mettre en sourdine…', icon: 'notifications-off-outline' as Choice['icon'] },
+    { key: 'favorite', label: s?.favoriteAt ? 'Retirer des favoris' : 'Ajouter aux favoris', icon: (s?.favoriteAt ? 'heart-dislike-outline' : 'heart-outline') as Choice['icon'] },
     { key: 'archive', label: s?.archivedAt ? 'Désarchiver' : 'Archiver', icon: (s?.archivedAt ? 'unarchive-outline' : 'archive-outline') as Choice['icon'] },
   ];
 }

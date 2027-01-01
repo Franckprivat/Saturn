@@ -7,7 +7,12 @@ import {
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { FriendsService } from '../friends/friends.service';
-import { notExpired, visibleTo } from '../messages/messages.service';
+import {
+  afterClear,
+  notExpired,
+  visibleTo,
+} from '../messages/messages.service';
+import { verifyLockCode } from './chat-lock';
 
 const USER_SELECT = {
   id: true,
@@ -21,6 +26,29 @@ const USER_SELECT = {
 const MAX_PINNED = 5;
 /** Sourdine « toujours » : une date assez lointaine pour ne jamais arriver. */
 export const MUTED_FOREVER = new Date('9999-12-31T00:00:00.000Z');
+
+/** Réglages personnels renvoyés aux clients. */
+const SETTINGS_SELECT = {
+  pinnedAt: true,
+  mutedUntil: true,
+  archivedAt: true,
+  favoriteAt: true,
+  lockedAt: true,
+  clearedAt: true,
+} as const;
+
+/** Nombre maximum de messages dans un export de discussion. */
+const EXPORT_LIMIT = 20_000;
+
+/**
+ * Date lisible à l'heure du lecteur : `tzOffset` est la valeur de
+ * `Date.getTimezoneOffset()` de son appareil (en minutes, -60 pour Paris l'hiver).
+ */
+export function exportDate(d: Date, tzOffset = 0) {
+  const local = new Date(d.getTime() - tzOffset * 60_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(local.getUTCDate())}/${pad(local.getUTCMonth() + 1)}/${local.getUTCFullYear()} ${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}`;
+}
 
 const PARTICIPANTS_INCLUDE = {
   include: {
@@ -75,14 +103,30 @@ export class ConversationsService {
         // Réglages personnels : seulement ceux de l'utilisateur
         settings: {
           where: { userId },
-          select: { pinnedAt: true, mutedUntil: true, archivedAt: true },
+          select: SETTINGS_SELECT,
         },
       },
     });
-    return convs.map(({ settings, ...conv }) => ({
-      ...conv,
-      mySettings: settings[0] ?? null,
-    }));
+    return convs.map(({ settings, ...conv }) => {
+      const mine = settings[0] ?? null;
+      const cleared = mine?.clearedAt;
+      return {
+        ...conv,
+        // Discussion effacée : l'aperçu ne montre plus les anciens messages
+        messages: cleared
+          ? conv.messages.filter((m) => m.createdAt > cleared)
+          : conv.messages,
+        mySettings: mine,
+      };
+    });
+  }
+
+  /** Réglages personnels de `userId` pour une discussion (null si aucun). */
+  getMySettings(conversationId: string, userId: string) {
+    return this.prisma.conversationSetting.findUnique({
+      where: { userId_conversationId: { userId, conversationId } },
+      select: SETTINGS_SELECT,
+    });
   }
 
   /** Épingler, mettre en sourdine ou archiver une discussion (pour soi seul). */
@@ -93,6 +137,9 @@ export class ConversationsService {
       pinned?: boolean;
       mute?: 'off' | '8h' | '1w' | 'always';
       archived?: boolean;
+      favorite?: boolean;
+      locked?: boolean;
+      lockCode?: string;
     },
   ) {
     const member = await this.prisma.conversationParticipant.count({
@@ -103,6 +150,8 @@ export class ConversationsService {
       pinnedAt?: Date | null;
       mutedUntil?: Date | null;
       archivedAt?: Date | null;
+      favoriteAt?: Date | null;
+      lockedAt?: Date | null;
     } = {};
     if (dto.pinned !== undefined) {
       if (dto.pinned) {
@@ -130,12 +179,149 @@ export class ConversationsService {
       // Une discussion archivée n'a pas sa place en haut de la liste
       if (dto.archived) data.pinnedAt = null;
     }
+    if (dto.favorite !== undefined)
+      data.favoriteAt = dto.favorite ? new Date() : null;
+    if (dto.locked !== undefined) {
+      const lock = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { chatLockHash: true },
+      });
+      if (!lock?.chatLockHash)
+        throw new BadRequestException(
+          'Choisis d’abord un code secret pour verrouiller tes discussions',
+        );
+      // Déverrouiller pour de bon demande le code : un téléphone prêté ne suffit pas
+      if (!dto.locked && !verifyLockCode(dto.lockCode, lock.chatLockHash))
+        throw new ForbiddenException('Code secret incorrect');
+      data.lockedAt = dto.locked ? new Date() : null;
+    }
     return this.prisma.conversationSetting.upsert({
       where: { userId_conversationId: { userId, conversationId } },
       create: { userId, conversationId, ...data },
       update: data,
-      select: { pinnedAt: true, mutedUntil: true, archivedAt: true },
+      select: SETTINGS_SELECT,
     });
+  }
+
+  /** Efface la discussion pour soi : les messages déjà reçus ne s'affichent plus. */
+  async clearForMe(conversationId: string, userId: string) {
+    if (!(await this.isUserInConversation(userId, conversationId)))
+      throw new ForbiddenException('Not a participant');
+    const clearedAt = new Date();
+    return this.prisma.conversationSetting.upsert({
+      where: { userId_conversationId: { userId, conversationId } },
+      create: { userId, conversationId, clearedAt },
+      update: { clearedAt },
+      select: SETTINGS_SELECT,
+    });
+  }
+
+  /** Groupes où se trouvent à la fois `userId` et `otherUserId`. */
+  async getCommonGroups(userId: string, otherUserId: string) {
+    if (userId === otherUserId) return [];
+    return this.prisma.conversation.findMany({
+      where: {
+        type: 'GROUP',
+        AND: [
+          { participants: { some: { userId } } },
+          { participants: { some: { userId: otherUserId } } },
+        ],
+      },
+      orderBy: [{ lastMessageAt: 'desc' }],
+      take: 50,
+      select: {
+        id: true,
+        name: true,
+        image: true,
+        participants: {
+          select: { role: true, user: { select: USER_SELECT } },
+        },
+      },
+    });
+  }
+
+  /**
+   * Export texte d'une discussion, au format des messageries mobiles :
+   * « [jj/mm/aaaa hh:mm] Nom : message ». Les messages effacés pour soi, les
+   * chuchotements destinés à d'autres et les messages expirés n'y sont pas.
+   */
+  async exportConversation(
+    conversationId: string,
+    userId: string,
+    tzOffset = 0,
+  ) {
+    const conv = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: {
+        type: true,
+        name: true,
+        participants: { select: { user: { select: USER_SELECT } } },
+      },
+    });
+    if (!conv || !conv.participants.some((p) => p.user.id === userId))
+      throw new ForbiddenException('Not a participant');
+    const mine = await this.getMySettings(conversationId, userId);
+    const messages = await this.prisma.message.findMany({
+      where: {
+        conversationId,
+        ...visibleTo(userId),
+        AND: [notExpired(), afterClear(mine?.clearedAt)],
+      },
+      orderBy: { createdAt: 'asc' },
+      take: EXPORT_LIMIT,
+      select: {
+        createdAt: true,
+        content: true,
+        type: true,
+        fileName: true,
+        fileUrl: true,
+        deletedAt: true,
+        metadata: true,
+        sender: { select: { id: true, nickname: true } },
+      },
+    });
+    const other = conv.participants.find((p) => p.user.id !== userId)?.user;
+    const title =
+      conv.type === 'DM'
+        ? `Discussion Saturn avec ${other?.nickname || 'un contact'}`
+        : `Discussion Saturn « ${conv.name || 'Groupe'} »`;
+    const lines = [
+      title,
+      `Exportée le ${exportDate(new Date(), tzOffset)} · ${messages.length} message${messages.length > 1 ? 's' : ''}`,
+      '',
+    ];
+    for (const m of messages) {
+      const who = m.sender.nickname || 'Utilisateur';
+      const at = `[${exportDate(m.createdAt, tzOffset)}]`;
+      if (m.type === 'SYSTEM') {
+        lines.push(`${at} ${who} ${m.content}`);
+        continue;
+      }
+      let body: string;
+      if (m.deletedAt) body = 'Ce message a été supprimé';
+      else if (m.type === 'POLL') {
+        const poll = (m.metadata as { poll?: { question?: string } } | null)
+          ?.poll;
+        body = `Sondage : ${poll?.question ?? m.content}`;
+      } else {
+        body = m.content;
+        if (m.fileUrl)
+          body = `${body ? body + ' ' : ''}<pièce jointe : ${m.fileName || 'fichier'}>`;
+      }
+      lines.push(`${at} ${who} : ${body}`);
+    }
+    const slug = (
+      conv.type === 'DM' ? other?.nickname || 'contact' : conv.name || 'groupe'
+    )
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^\w-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+    return {
+      fileName: `saturn-${slug || 'discussion'}.txt`,
+      text: lines.join('\n') + '\n',
+    };
   }
 
   /** Active (durée en secondes) ou coupe (0) les messages éphémères. */
@@ -167,6 +353,7 @@ export class ConversationsService {
   }
 
   async getConversationById(conversationId: string, userId: string) {
+    const mine = await this.getMySettings(conversationId, userId);
     const conv = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
       include: {
@@ -175,7 +362,11 @@ export class ConversationsService {
         messages: {
           orderBy: { createdAt: 'desc' },
           include: { sender: { select: USER_SELECT } },
-          where: { fileUrl: { not: null }, ...visibleTo(userId) },
+          where: {
+            fileUrl: { not: null },
+            ...visibleTo(userId),
+            ...afterClear(mine?.clearedAt),
+          },
           take: 100,
         },
       },
@@ -185,7 +376,7 @@ export class ConversationsService {
     if (!isMember) throw new ForbiddenException('Not a participant');
     // Renvoyés du plus ancien au plus récent, comme avant
     conv.messages.reverse();
-    return conv;
+    return { ...conv, mySettings: mine };
   }
 
   /** Ne garde que les utilisateurs réellement amis avec `userId` (anti-spam). */

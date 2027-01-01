@@ -3,6 +3,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsNotEmpty,
+  IsOptional,
   IsString,
 } from 'class-validator';
 
@@ -14,4 +15,10 @@ export class SendProfileDto {
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
   conversationIds: string[];
+
+  /** Partager la carte d'un ami plutôt que la sienne (« Partager le contact »). */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  userId?: string;
 }

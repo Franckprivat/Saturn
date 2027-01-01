@@ -34,7 +34,9 @@ import { PollComposer } from '@/components/chat/poll-composer';
 import { ScheduleSheet, ScheduledBar, formatSendAt, useScheduled } from '@/components/chat/scheduled';
 import { formatDuration } from '@/components/chat/voice-message';
 import { EmojiSheet } from '@/components/emoji/emoji-picker';
-import { EmptyState } from '@/components/ui';
+import { Button, EmptyState } from '@/components/ui';
+import { LockCodeSheet } from '@/components/chat/contact-sheets';
+import { useChatExtrasStore } from '@/store/chat-extras';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
 import { ConvThemeProvider, Wallpaper, makeConvTheme } from '@/lib/conv-theme';
@@ -101,7 +103,31 @@ const DOCUMENT_TYPES = ['application/pdf', 'text/plain', 'audio/*'];
 // Même plafond que le serveur (backend/src/upload/upload.controller.ts)
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
-export default function ChatScreen() {
+/**
+ * Discussion verrouillée : on demande le code secret avant d'afficher quoi que
+ * ce soit (même le nom du contact reste masqué dans l'en-tête).
+ */
+export default function ChatRoute() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const locked = useChatStore((s) => !!s.conversations.find((c) => c.id === id)?.mySettings?.lockedAt);
+  const unlocked = useChatExtrasStore((s) => s.unlocked);
+  const [asking, setAsking] = useState(true);
+  if (!locked || unlocked) return <ChatScreen />;
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Discussion verrouillée' }} />
+      <EmptyState
+        icon="lock-closed-outline"
+        title="Discussion verrouillée"
+        text="Entre ton code secret pour lire et écrire dans cette discussion."
+        action={<Button title="Déverrouiller" small onPress={() => setAsking(true)} style={{ marginTop: 8 }} />}
+      />
+      <LockCodeSheet visible={asking} mode="verify" onClose={() => setAsking(false)} onDone={() => setAsking(false)} />
+    </>
+  );
+}
+
+function ChatScreen() {
   const params = useLocalSearchParams<{ id: string; title?: string; channel?: string }>();
   const id = params.id;
   const isChannel = params.channel === '1';

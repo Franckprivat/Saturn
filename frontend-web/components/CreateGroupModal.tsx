@@ -17,14 +17,16 @@ interface CreateGroupModalProps {
   friends: Friend[];
   onClose: () => void;
   onCreated: (conversationId: string) => void;
+  /** Amis déjà cochés (« Créer un groupe avec… » depuis une fiche contact). */
+  initialSelected?: string[];
 }
 
-export function CreateGroupModal({ friends, onClose, onCreated }: CreateGroupModalProps) {
+export function CreateGroupModal({ friends, onClose, onCreated, initialSelected }: CreateGroupModalProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState('');
   const [image, setImage] = useState<string>('');
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(initialSelected ?? []);
   const [creating, setCreating] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 

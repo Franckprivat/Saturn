@@ -90,6 +90,30 @@ export class UpdateConversationSettingsDto {
   @IsOptional()
   @IsBoolean()
   archived?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  favorite?: boolean;
+
+  /** Verrouiller (le code secret doit exister) ou déverrouiller (avec `lockCode`). */
+  @IsOptional()
+  @IsBoolean()
+  locked?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(8)
+  lockCode?: string;
+}
+
+/** GET /conversations/:id/export?tz=-60 : décalage horaire de l'appareil. */
+export class ExportConversationQuery {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(-840)
+  @Max(840)
+  tz?: number;
 }
 
 /** PATCH /conversations/:id/disappearing : 0 = désactivé. */

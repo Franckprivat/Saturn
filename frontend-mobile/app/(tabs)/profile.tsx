@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
@@ -7,7 +7,9 @@ import { Avatar } from '@/components/avatar';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Loading } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
-import { api } from '@/lib/api';
+import { api, uploadFile } from '@/lib/api';
+import { ChoiceSheet } from '@/components/choice-sheet';
+import { useCirclePhotoPicker } from '@/components/circle-crop';
 import { SERVER_URL } from '@/lib/config';
 import { useDeviceSessions } from '@/lib/devices';
 import { memberSince } from '@/lib/profile-options';
@@ -33,6 +35,31 @@ function plural(n: number, one: string, many: string) {
 
 function ProfileHome({ profile }: { profile: Profile }) {
   const insets = useSafeAreaInsets();
+  const setProfile = useSessionStore((s) => s.setProfile);
+  const photoPicker = useCirclePhotoPicker();
+  const [photoMenu, setPhotoMenu] = useState(false);
+  const [savingPhoto, setSavingPhoto] = useState(false);
+
+  /** Prendre, choisir ou supprimer la photo : appliqué tout de suite, comme sur les messageries mobiles. */
+  const changePhoto = async (key: string) => {
+    try {
+      let image: string | null = null;
+      if (key !== 'remove') {
+        const photo = await photoPicker.pick(key === 'camera' ? 'camera' : 'library');
+        if (!photo) return;
+        setSavingPhoto(true);
+        image = (await uploadFile(photo)).url;
+      } else {
+        setSavingPhoto(true);
+      }
+      const updated = await api<Profile>('/users/me', { method: 'PATCH', body: { image } });
+      setProfile({ ...profile, ...updated, image });
+    } catch (e) {
+      Alert.alert('Photo non modifiée', (e as Error).message);
+    } finally {
+      setSavingPhoto(false);
+    }
+  };
   const { sessions } = useDeviceSessions();
   const [friends, setFriends] = useState<number | null>(null);
 
@@ -78,7 +105,18 @@ function ProfileHome({ profile }: { profile: Profile }) {
             </Text>
             <View style={styles.bubbleTail} />
           </Pressable>
-          <Avatar user={profile} size={104} />
+          <Pressable
+            onPress={() => setPhotoMenu(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Modifier la photo de profil"
+            style={({ pressed }) => [pressed && { opacity: 0.8 }, savingPhoto && { opacity: 0.5 }]}
+            disabled={savingPhoto}
+          >
+            <Avatar user={profile} size={104} />
+            <View style={styles.cameraBadge}>
+              <Icon name="camera-outline" size={16} color="#fff" />
+            </View>
+          </Pressable>
         </View>
         <View style={styles.identity}>
           <Text style={styles.name} numberOfLines={2}>
@@ -150,6 +188,18 @@ function ProfileHome({ profile }: { profile: Profile }) {
         <Text style={{ fontFamily: Fonts.bold }}>Paramètres</Text> (compte, notifications, confidentialité, questions
         fréquentes, déconnexion) se trouve en haut de cet écran.
       </Text>
+      <ChoiceSheet
+        visible={photoMenu}
+        title="Modifier la photo de profil"
+        choices={[
+          { key: 'camera', label: 'Prendre une photo', icon: 'camera-outline' },
+          { key: 'library', label: 'Choisir une photo', icon: 'image-outline' },
+          ...(profile.image ? [{ key: 'remove', label: 'Supprimer la photo', icon: 'trash-outline' as const, danger: true }] : []),
+        ]}
+        onChoose={(k) => setTimeout(() => void changePhoto(k), 300)}
+        onClose={() => setPhotoMenu(false)}
+      />
+      {photoPicker.element}
     </ScrollView>
   );
 }
@@ -167,6 +217,19 @@ const styles = themedStyles(() => ({
   },
   pillText: { fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text },
   hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 20, paddingTop: 64 },
+  cameraBadge: {
+    position: 'absolute',
+    right: 2,
+    bottom: 2,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Colors.primary,
+    borderWidth: 3,
+    borderColor: Colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   bubble: {
     position: 'absolute',
     // Au-dessus de la photo, avec un vrai écart : la pointe ne la touche pas
