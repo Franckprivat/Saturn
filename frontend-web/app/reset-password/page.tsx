@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
+import { EyeIcon, EyeOffIcon } from '@/components/Icons';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -75,14 +76,14 @@ function ResetPasswordForm() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Min. 8 caractères"
             required
-            className="auth-field w-full bg-white border border-[rgba(60,52,40,0.14)] rounded-xl px-4 py-3 pr-10 text-sm text-[#2B2A27] focus:outline-none focus:border-[#C17629] focus:ring-2 focus:ring-[#C17629]/20 transition placeholder:text-[#9C968B]"
+            className="auth-field w-full bg-white border border-[rgba(60,52,40,0.14)] rounded-xl px-4 py-3 pr-12 text-sm text-[#2B2A27] focus:outline-none focus:border-[#C17629] focus:ring-2 focus:ring-[#C17629]/20 transition placeholder:text-[#9C968B]"
           />
           <button aria-label={showPass ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
             type="button"
             onClick={() => setShowPass((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9C968B] hover:text-[#2B2A27] transition text-xs"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-[#9C968B] hover:text-[#2B2A27] transition"
           >
-            {showPass ? 'Masquer' : 'Afficher'}
+            {showPass ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         </div>
         {/* Barre de force */}

@@ -1,8 +1,8 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { SaturnLogo } from './SaturnLogo';
-import { SmileyIcon } from './Icons';
+import { EyeIcon, EyeOffIcon, SmileyIcon } from './Icons';
 
 /* ── Carte photo décorative (placeholder dégradé + silhouette) ── */
 function PhotoCard({
@@ -213,17 +213,34 @@ export function AuthInput({
   placeholder?: string; hint?: string; minLength?: number; autoComplete?: string;
   action?: ReactNode;
 }) {
+  // Champ mot de passe : un œil à droite permet d'afficher ce qu'on tape
+  const isPassword = type === 'password';
+  const [visible, setVisible] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-[#6B655C]">{label}</label>
         {action}
       </div>
-      <input
-        type={type} value={value} onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder} required minLength={minLength} autoComplete={autoComplete}
-        className="auth-field w-full px-4 py-3 rounded-xl bg-white border border-[rgba(60,52,40,0.14)] text-[#2B2A27] text-sm placeholder:text-[#9C968B] outline-none transition-all focus:border-[#C17629] focus:ring-4 focus:ring-[#C17629]/10"
-      />
+      <div className="relative">
+        <input
+          type={isPassword && visible ? 'text' : type} value={value} onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder} required minLength={minLength} autoComplete={autoComplete}
+          className={`auth-field w-full px-4 py-3 ${isPassword ? 'pr-12' : ''} rounded-xl bg-white border border-[rgba(60,52,40,0.14)] text-[#2B2A27] text-sm placeholder:text-[#9C968B] outline-none transition-all focus:border-[#C17629] focus:ring-4 focus:ring-[#C17629]/10`}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            aria-pressed={visible}
+            title={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-[#9C968B] hover:text-[#2B2A27] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C17629]/30"
+          >
+            {visible ? <EyeOffIcon /> : <EyeIcon />}
+          </button>
+        )}
+      </div>
       {hint && <p className="text-xs text-[#9C968B]">{hint}</p>}
     </div>
   );

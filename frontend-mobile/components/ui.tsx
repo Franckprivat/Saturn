@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -61,16 +61,32 @@ const buttonVariants = () => ({
 
 type FieldProps = TextInputProps & { label?: string; error?: string | null };
 
-export const TextField = forwardRef<TextInputInstance, FieldProps>(function TextField({ label, error, style, ...rest }, ref) {
+export const TextField = forwardRef<TextInputInstance, FieldProps>(function TextField({ label, error, style, secureTextEntry, ...rest }, ref) {
+  // Champ mot de passe : un œil à droite permet d'afficher ce qu'on tape
+  const [visible, setVisible] = useState(false);
   return (
     <View style={{ gap: 6 }}>
       {label && <Text style={styles.label}>{label}</Text>}
-      <TextInput
-        ref={ref}
-        placeholderTextColor={Colors.faint}
-        style={[styles.input, error ? { borderColor: Colors.error } : null, style]}
-        {...rest}
-      />
+      <View style={{ justifyContent: 'center' }}>
+        <TextInput
+          ref={ref}
+          placeholderTextColor={Colors.faint}
+          secureTextEntry={secureTextEntry && !visible}
+          style={[styles.input, secureTextEntry ? { paddingRight: 48 } : null, error ? { borderColor: Colors.error } : null, style]}
+          {...rest}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            onPress={() => setVisible((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            hitSlop={8}
+            style={({ pressed }) => [styles.eye, pressed && { opacity: 0.6 }]}
+          >
+            <Icon name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={Colors.muted} />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
@@ -174,6 +190,7 @@ const styles = themedStyles(() => ({
     fontSize: 16, fontFamily: Fonts.regular,
     color: Colors.text,
   },
+  eye: { position: 'absolute', right: 6, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   error: { color: Colors.error, fontSize: 13, fontFamily: Fonts.regular },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 10 },
   emptyIcon: {

@@ -1,7 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import {
   ArrowDown, ArrowRight, ArrowUp, Bell, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, CircleAlert,
-  CircleCheck, CircleHelp, CirclePlay, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink, EyeOff,
+  CircleCheck, CircleHelp, CirclePlay, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink, Eye, EyeOff,
   FileText, Globe, Heart, Image, Images, Laptop, Link, LogIn, LogOut, Mail, MailOpen, MessageCircle,
   MessageSquareText, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
   SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Tag, Trash2, User, UserMinus, UserPlus, Users,
@@ -48,6 +48,7 @@ const ICONS = {
   'ellipsis-horizontal': Ellipsis,
   'enter-outline': LogIn,
   'exit-outline': LogOut,
+  'eye-outline': Eye,
   'eye-off-outline': EyeOff,
   'globe-outline': Globe,
   'happy-outline': Smile,
