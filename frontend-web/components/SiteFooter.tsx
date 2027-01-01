@@ -18,6 +18,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     links: [
       { label: 'Version web', href: '/login' },
       { label: 'Application mobile', href: `${GITHUB_URL}/tree/main/frontend-mobile`, external: true },
+      { label: 'Centre d’aide', href: '/aide' },
       { label: 'Code source', href: GITHUB_URL, external: true },
     ],
   },

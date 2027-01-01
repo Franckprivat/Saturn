@@ -11,6 +11,7 @@ const NAV: { label: string; href: string; external?: boolean }[] = [
   { label: 'Fonctionnalités', href: '#fonctionnalites' },
   { label: 'Nouveautés', href: '#nouveautes' },
   { label: 'Le projet', href: '#projet' },
+  { label: 'Aide', href: '/aide' },
   { label: 'GitHub', href: GITHUB_URL, external: true },
 ];
 
