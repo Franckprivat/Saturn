@@ -5,9 +5,9 @@ import { authClient } from '@/lib/auth-client';
 import { DemoLoginButton } from '@/components/DemoLoginButton';
 
 const primary =
-  'inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-white font-bold text-[15px] bg-[#C17629] hover:bg-[#A5621F] transition-colors';
+  'inline-flex items-center justify-center px-7 py-3.5 rounded-full text-white font-bold text-[16px] bg-[#C17629] hover:bg-[#A5621F] transition-colors';
 const secondary =
-  'inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-bold text-[15px] text-[#2B2A27] bg-white border border-[rgba(60,52,40,0.18)] hover:border-[#2B2A27] transition-colors';
+  'inline-flex items-center justify-center px-7 py-3.5 rounded-full font-bold text-[16px] text-[#2B2A27] bg-transparent border-2 border-[#2B2A27] hover:bg-[#2B2A27] hover:text-white transition-colors';
 
 /**
  * Boutons d'entrée de la page d'accueil.
@@ -40,20 +40,5 @@ export function LandingActions({ showDemo = true }: { showDemo?: boolean }) {
       </div>
       {showDemo && <DemoLoginButton />}
     </div>
-  );
-}
-
-/** Lien de l'en-tête : « Se connecter », ou « Mes discussions » si on l'est déjà. */
-export function HeaderAction() {
-  const { data: session } = authClient.useSession();
-  const href = session?.user ? '/chat' : '/login';
-  return (
-    <Link
-      href={href}
-      prefetch={false}
-      className="landing-header-action ml-2 inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap"
-    >
-      {session?.user ? 'Mes discussions' : 'Se connecter'}
-    </Link>
   );
 }

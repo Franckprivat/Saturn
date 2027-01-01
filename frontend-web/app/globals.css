@@ -257,20 +257,6 @@ h1 { font-weight: 600; }
   color: var(--sat-text);
   background: var(--sat-hover);
 }
-.landing-header-action {
-  color: #fff;
-  background: var(--sat-accent);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-.landing-header-action:hover {
-  background: var(--sat-accent2);
-  box-shadow: 0 4px 14px var(--sat-accent-glow);
-  transform: translateY(-1px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .landing-header-action:hover { transform: none; }
-}
 
 /* Émojis Fluent : survol du sélecteur, réaction qui « saute » quand elle
    arrive ou change, émoji seul en grand qui rebondit à l'affichage. */
@@ -326,3 +312,59 @@ input:-webkit-autofill:focus {
 }
 input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !important; }
 .auth-field { --autofill-bg: #FFFFFF; --autofill-text: #2B2A27; }
+
+/* ── Page d'accueil : boutons en pilule, carrousel ── */
+/* Dans @layer components : les utilitaires Tailwind (hidden, sm:inline-flex, mt-8…) gardent la main */
+@layer components {
+  .landing-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .landing-pill-lg { padding: 0.95rem 2rem; font-size: 17px; }
+  .landing-pill-primary { color: #fff; background: #C17629; }
+  .landing-pill-primary:hover { background: #A5621F; box-shadow: 0 6px 18px rgba(193, 118, 41, 0.28); }
+  .landing-pill-outline { color: var(--sat-text, #2B2A27); border: 2px solid currentColor; padding: calc(0.6rem - 2px) calc(1.25rem - 2px); }
+  .landing-pill-outline:hover { background: var(--sat-text, #2B2A27); color: var(--sat-void, #F5F4EE); }
+  .landing-pill-dark { color: #fff; background: #2B2A27; }
+  .landing-pill-dark:hover { background: #000; }
+  .landing-pill-light { color: #2B2A27; background: #fff; }
+  .landing-pill-light:hover { background: #F5D7B0; }
+  /* Dans le corps de la page (toujours clair), boutons plus grands et couleurs fixes */
+  main .landing-pill { padding: 0.85rem 1.6rem; font-size: 16px; }
+  main .landing-pill-outline { padding: calc(0.85rem - 2px) calc(1.6rem - 2px); color: #2B2A27; }
+  main .landing-pill-outline:hover { background: #2B2A27; color: #fff; }
+
+  .landing-round-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #2B2A27;
+    border: 2px solid #2B2A27;
+    transition: background-color 180ms ease, color 180ms ease, opacity 180ms ease;
+  }
+  .landing-round-btn:hover:not(:disabled) { background: #2B2A27; color: #fff; }
+  .landing-round-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .landing-no-scrollbar { scrollbar-width: none; }
+  .landing-no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes landing-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+.landing-typing-dot { animation: landing-typing 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-typing-dot { animation: none; }
+  .landing-no-scrollbar { scroll-behavior: auto; }
+}

@@ -1,15 +1,24 @@
 import Link from 'next/link';
+import { SaturnLogo } from '@/components/SaturnLogo';
 
 export const GITHUB_URL = 'https://github.com/Franckprivat/Saturn';
 
-// Colonnes du pied de page (modèle daisyUI « Footer with links and social icons »)
-const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
+// Colonnes du pied de page
+const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
     title: 'Saturn',
     links: [
       { label: 'Fonctionnalités', href: '/#fonctionnalites' },
-      { label: 'Aperçu', href: '/#apercu' },
+      { label: 'Nouveautés', href: '/#nouveautes' },
       { label: 'Le projet', href: '/#projet' },
+    ],
+  },
+  {
+    title: 'Utiliser Saturn',
+    links: [
+      { label: 'Version web', href: '/login' },
+      { label: 'Application mobile', href: `${GITHUB_URL}/tree/main/frontend-mobile`, external: true },
+      { label: 'Code source', href: GITHUB_URL, external: true },
     ],
   },
   {
@@ -17,6 +26,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: 'Se connecter', href: '/login' },
       { label: 'Créer un compte', href: '/signup' },
+      { label: 'Mot de passe oublié', href: '/forgot-password' },
     ],
   },
   {
@@ -39,38 +49,62 @@ function GitHubIcon() {
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#FBFAF7] border-t border-[rgba(60,52,40,0.08)] text-[#6B655C]">
-      <div className="footer grid-cols-2 sm:grid-cols-none sm:footer-horizontal max-w-6xl mx-auto px-5 sm:px-8 py-10">
-        {COLUMNS.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
-            <h6 className="footer-title text-[#2B2A27] opacity-100">{col.title}</h6>
-            {col.links.map((l) => (
-              <Link key={l.href} href={l.href} className="link link-hover hover:text-[#2B2A27]">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-        ))}
-        <nav aria-label="Réseaux">
-          <h6 className="footer-title text-[#2B2A27] opacity-100">Réseaux</h6>
-          <div className="grid grid-flow-col gap-4">
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Saturn sur GitHub"
-              title="Saturn sur GitHub"
-              className="hover:text-[#2B2A27] transition-colors"
-            >
-              <GitHubIcon />
-            </a>
-          </div>
-        </nav>
+    <footer className="bg-[#1F1D1A] text-white/70">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 pb-10">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-10 border-b border-white/10">
+          <Link href="/" className="flex items-center gap-2 text-white" aria-label="Saturn, accueil">
+            <SaturnLogo size={40} tone="light" />
+            <span className="font-display font-semibold text-xl tracking-tight">Saturn</span>
+          </Link>
+          <Link
+            href="/signup"
+            className="inline-flex items-center justify-center gap-2 self-start sm:self-auto px-7 py-3.5 rounded-full text-white font-bold bg-[#C17629] hover:bg-[#D48E45] transition-colors"
+          >
+            Créer un compte
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 pt-10">
+          {COLUMNS.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="font-display text-[15px] font-semibold text-white">{col.title}</h2>
+              <ul className="mt-4 space-y-3 text-[15px]">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    {l.external ? (
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                        {l.label}
+                      </a>
+                    ) : (
+                      <Link href={l.href} className="hover:text-white transition-colors">
+                        {l.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
       </div>
-      <div className="border-t border-[rgba(60,52,40,0.08)]">
-        <aside className="footer footer-center max-w-6xl mx-auto px-5 sm:px-8 py-5 text-sm">
+
+      <div className="border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center gap-4 text-sm">
           <p>© {new Date().getFullYear()} Saturn, un projet personnel de Franck.</p>
-        </aside>
+          <Link href="/legal/conditions" className="hover:text-white transition-colors">
+            Conditions et confidentialité
+          </Link>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Saturn sur GitHub"
+            title="Saturn sur GitHub"
+            className="sm:ml-auto hover:text-white transition-colors"
+          >
+            <GitHubIcon />
+          </a>
+        </div>
       </div>
     </footer>
   );
