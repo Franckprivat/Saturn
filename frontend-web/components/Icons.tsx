@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type ComponentType } from 'react';
 import {
   Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, House, Image as ImageLucide, MessageCircle, Mic, MicOff,
-  Paperclip, Pencil, Phone, PhoneOff, Pin, Plus, Reply, Search, SendHorizontal, Smile,
+  Ellipsis, Forward, Star, Paperclip, Pencil, Phone, PhoneOff, Pin, Plus, Reply, Search, SendHorizontal, Smile,
   SquarePen, Trash2, Users, Video, VideoOff, Volume2, X,
   type LucideProps,
 } from 'lucide-react';
@@ -59,6 +59,9 @@ export const EditIcon = make(Pencil, 18);
 export const TrashIcon = make(Trash2, 18);
 export const CopyIcon = make(Copy, 18);
 export const PinIcon = make(Pin, 18);
+export const ForwardIcon = make(Forward, 18);
+export const StarIcon = make(Star, 18);
+export const MoreIcon = make(Ellipsis, 18);
 
 // ── Divers ──
 export const SearchIcon = make(Search, 18);
