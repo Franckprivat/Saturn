@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { Avatar } from '@/components/Avatar';
@@ -120,7 +120,7 @@ export default function FriendsPage() {
   };
 
   useEffect(() => {
-    authClient.getSession().then(({ data }) => { if (data?.user) setCurrentUser(data.user); }).catch(() => {});
+    getSession().then(({ data }) => { if (data?.user) setCurrentUser(data.user); }).catch(() => {});
     fetchFriends();
     fetchRequests();
     fetchSuggestions();

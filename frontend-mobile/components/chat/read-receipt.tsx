@@ -35,7 +35,7 @@ export function ReadReceipt({ status, size = 15 }: { status: ReceiptStatus; size
     if (status === initial.current || reduceMotion) return;
     initial.current = status;
     pop.value = 0.4;
-    pop.value = withSpring(1, { damping: 9, stiffness: 260, reduceMotion: ReduceMotion.System });
+    pop.value = withSpring(1, { damping: 16, stiffness: 240, reduceMotion: ReduceMotion.System });
     if (status === 'read') {
       draw.value = 0;
       draw.value = withDelay(160, withTiming(1, { duration: 260, easing: Easing.out(Easing.quad) }));

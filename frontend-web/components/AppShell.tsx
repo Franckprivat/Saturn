@@ -4,7 +4,7 @@ import { BellIcon, ChatIcon, HomeIcon, PhoneIcon, UsersIcon } from '@/components
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { useChatStore } from '@/store/chatStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -20,6 +20,7 @@ import { useBadgeStore } from '@/store/badgeStore';
 import { mediaUrl } from '@/lib/media';
 import { ToastHost } from '@/components/Toast';
 import { useMobileNavStore } from '@/store/mobileNavStore';
+import { cx } from '@/components/chat/utils';
 
 // Pages affichées sans la barre de navigation de l'app (pages du site + authentification)
 const AUTH_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/fonctionnalites', '/nouveautes', '/blog'];
@@ -105,7 +106,8 @@ function TabBadge({ count }: { count?: number }) {
 }
 
 // Onglet de la barre du bas (téléphone) : largeur selon le libellé (flex-basis auto),
-// pour que « Communautés » tienne entier jusqu'à 320 px
+// pour que « Communautés » tienne entier jusqu'à 320 px. L'onglet actif a une
+// pastille derrière l'icône, loin des bords de la barre.
 function MobileTab({ href, label, active, badge, children }: {
   href: string; label: string; active: boolean; badge?: number; children: React.ReactNode;
 }) {
@@ -113,10 +115,10 @@ function MobileTab({ href, label, active, badge, children }: {
     <Link
       href={href}
       aria-label={label}
-      className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
+      className="sat-mobile-tab"
       style={{ color: active ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
     >
-      <span className="relative">
+      <span className={cx('sat-tab-icon', active && 'is-active')}>
         {children}
         <TabBadge count={badge} />
       </span>
@@ -171,9 +173,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('mousedown', handler);
   }, [notifOpen]);
 
+  const isAuthPage = AUTH_ROUTES.includes(pathname) || pathname.startsWith('/legal/') || pathname === '/aide' || pathname.startsWith('/aide/') || pathname.startsWith('/blog/');
+
+  // Session, profil et badges : chargés une fois en entrant dans l'app, et non
+  // plus à chaque changement de page (6 requêtes par clic auparavant). Les
+  // badges se remettent à jour quand on revient sur l'onglet ; le temps réel
+  // (socket) s'occupe du reste.
+  const sessionLoaded = useRef(false);
   useEffect(() => {
-    authClient.getSession().then(({ data }) => {
-      if (!data?.user) return;
+    if (isAuthPage) { sessionLoaded.current = false; return; }
+    if (sessionLoaded.current) return;
+    sessionLoaded.current = true;
+    getSession().then(({ data }) => {
+      if (!data?.user) { sessionLoaded.current = false; return; }
       setUser(data.user);
       // Notifications push : abonnement de ce navigateur si déjà autorisé
       void syncPush();
@@ -182,10 +194,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       useBadgeStore.getState().refreshFriendRequests(data.user.id);
       useBadgeStore.getState().refreshMissedCalls();
       void useActivityStore.getState().refresh(data.user.id);
-    }).catch(() => {});
-  }, [pathname]);
+    }).catch(() => { sessionLoaded.current = false; });
+  }, [isAuthPage]);
 
-  const isAuthPage = AUTH_ROUTES.includes(pathname) || pathname.startsWith('/legal/') || pathname === '/aide' || pathname.startsWith('/aide/') || pathname.startsWith('/blog/');
+  // Profil modifié (photo, pseudo, couleur) : l'avatar de la barre suit
+  useEffect(() => {
+    const reload = () => { api.get('/users/me').then((res) => setProfile(res.data)).catch(() => {}); };
+    window.addEventListener('saturn:profile-updated', reload);
+    return () => window.removeEventListener('saturn:profile-updated', reload);
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      useBadgeStore.getState().refreshFriendRequests(user.id);
+      useBadgeStore.getState().refreshMissedCalls();
+      void useActivityStore.getState().refresh(user.id);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [user]);
+
   if (isAuthPage) return <>{children}<ToastHost /></>;
 
   const initial = (profile?.nickname || user?.name || user?.email || '?').charAt(0).toUpperCase();
@@ -291,7 +321,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ── Barre de navigation du bas (téléphone) ── */}
       {!mobileNavHidden && (
         <nav
-          className="md:hidden flex items-stretch justify-around flex-shrink-0"
+          className="md:hidden flex items-stretch justify-around flex-shrink-0 px-1"
           style={{
             background: 'var(--sat-sidebar)',
             borderTop: '1px solid var(--sat-border)',
@@ -314,10 +344,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setNotifOpen((v) => !v)}
               aria-label="Activité"
-              className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
+              className="sat-mobile-tab"
               style={{ color: notifOpen ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
             >
-              <span className="relative">
+              <span className={cx('sat-tab-icon', notifOpen && 'is-active')}>
                 <BellIcon size={22} />
                 <TabBadge count={unreadCount} />
               </span>
@@ -328,9 +358,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/profile"
             aria-label="Profil"
-            className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
+            className="sat-mobile-tab"
             style={{ color: pathname.startsWith('/profile') ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
           >
+            <span className={cx('sat-tab-icon', pathname.startsWith('/profile') && 'is-active')}>
             <span
               className="w-[22px] h-[22px] rounded-full overflow-hidden flex items-center justify-center text-[10px] font-black"
               style={{ boxShadow: pathname.startsWith('/profile') ? '0 0 0 2px var(--sat-accent)' : '0 0 0 1.5px var(--sat-border-2)' }}
@@ -340,6 +371,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               ) : (
                 <span className={`w-full h-full flex items-center justify-center text-white bg-gradient-to-br ${avatarGradient}`}>{initial}</span>
               )}
+            </span>
             </span>
             Profil
           </Link>

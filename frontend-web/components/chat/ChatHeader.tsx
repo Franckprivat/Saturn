@@ -87,7 +87,7 @@ export function ChatHeader({
           </div>
 
           {/* Actions header */}
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-2">
             {(() => {
               const title = getTitle(currentConv);
               const launch = (callType: 'audio' | 'video') => {
@@ -102,7 +102,7 @@ export function ChatHeader({
                 <>
                   {canJoin && (
                     <button onClick={() => launch(ongoing.callType)} title="Rejoindre l'appel en cours"
-                      className="h-7 px-3 mr-1 rounded-full flex items-center gap-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+                      className="h-8 px-3.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white transition hover:brightness-110"
                       style={{ background: '#22A06B' }}>
                       {ongoing.callType === 'video' ? <VideoIcon size={14} /> : <PhoneIcon size={14} />}
                       Rejoindre
@@ -111,19 +111,13 @@ export function ChatHeader({
                   )}
                   <button onClick={() => launch('audio')} title={isGroup ? 'Appel vocal de groupe' : 'Appel audio'}
                     aria-label={isGroup ? 'Appel vocal de groupe' : 'Appel audio'}
-                    className="w-8 h-8 rounded flex items-center justify-center transition"
-                    style={{ color: 'var(--sat-muted)' }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-                    <PhoneIcon size={16} />
+                    className="sat-icon-btn">
+                    <PhoneIcon size={18} />
                   </button>
                   <button onClick={() => launch('video')} title={isGroup ? 'Appel vidéo de groupe' : 'Appel vidéo'}
                     aria-label={isGroup ? 'Appel vidéo de groupe' : 'Appel vidéo'}
-                    className="w-8 h-8 rounded flex items-center justify-center transition"
-                    style={{ color: 'var(--sat-muted)' }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-                    <VideoIcon size={16} />
+                    className="sat-icon-btn">
+                    <VideoIcon size={18} />
                   </button>
                 </>
               );

@@ -47,7 +47,7 @@ export const EmojiText = memo(function EmojiText({
   if (only) {
     const size = only === 1 ? 56 : only === 2 ? 46 : 40;
     return (
-      <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.jumbo}>
+      <Animated.View entering={ZoomIn.duration(220)} style={styles.jumbo}>
         {parts.filter((p) => p.type === 'emoji').map((p, i) => (
           <FluentEmoji key={i} emoji={p.text} size={size} />
         ))}

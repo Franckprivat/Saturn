@@ -249,7 +249,12 @@ export default function FriendsScreen() {
             subtitle={onlineMap[item.id] ? 'en ligne' : formatLastSeen(lastSeen[item.id] ?? item.lastSeenAt)}
             onPress={() => openDm(item)}
             right={
-              <Pressable hitSlop={10} onPress={() => confirmRemove(item)}>
+              <Pressable
+                hitSlop={6}
+                onPress={() => confirmRemove(item)}
+                style={({ pressed }) => [styles.more, pressed && { backgroundColor: Colors.hover }]}
+                accessibilityLabel="Plus d'options"
+              >
                 <Icon name="ellipsis-horizontal" size={20} color={Colors.muted} />
               </Pressable>
             }
@@ -404,7 +409,7 @@ export default function FriendsScreen() {
 }
 
 const styles = themedStyles(() => ({
-  header: { padding: 12, gap: 12 },
+  header: { paddingHorizontal: 16, paddingVertical: 12, gap: 14 },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -425,9 +430,9 @@ const styles = themedStyles(() => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   name: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
   sub: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
@@ -448,14 +453,15 @@ const styles = themedStyles(() => ({
     color: Colors.faint,
     marginTop: 2,
   },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   decline: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.sidebar,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   pending: { fontSize: 13, color: Colors.faint, fontFamily: Fonts.semibold },
 }));

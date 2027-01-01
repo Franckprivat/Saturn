@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { ChatMessage, Conversation, MessageReaction } from '@/store/chatStore';
 import { ProfileCard } from '@/components/chat/ProfileCard';
 import { Avatar } from '@/components/Avatar';
@@ -56,8 +56,9 @@ function MenuItem({ icon, label, onClick, danger }: { icon: React.ReactNode; lab
   );
 }
 
-// Un message de la conversation : bulle, actions au survol, réactions, accusés
-export function MessageItem({
+// Un message de la conversation : bulle, actions au survol, réactions, accusés.
+// Mémoïsé : seul le message qui change se redessine (pas toute la liste).
+export const MessageItem = memo(function MessageItem({
   msg, prevMsg, nextMsg, currentUserId, currentConv, aliasMap, convPrefs,
   isEditing, editContent, setEditContent, setEditingId, submitEdit,
   reactionPicker, setReactionPicker, toggleReaction, onReply, setDeleteTarget,
@@ -228,38 +229,35 @@ return (
         {/* Actions au survol : réagir / répondre / menu (transférer, copier, étoile, modifier, supprimer) */}
         {!isDeleted && !isEditing && (
           <div className={cx(
-              'transition-opacity items-center gap-0.5 flex-shrink-0 rounded-lg px-0.5 md:group-hover/msg:opacity-100',
+              'transition-opacity duration-150 items-center gap-1 flex-shrink-0 rounded-xl p-1 md:group-hover/msg:opacity-100',
               showActions || menuOpen ? 'flex' : 'hidden md:flex md:opacity-0',
             )}
             onClick={(e) => e.stopPropagation()}
             style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
             <div className="relative">
               <button onClick={() => setReactionPicker(reactionPicker === msg.id ? null : msg.id)}
-                className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center text-[13px]"
-                style={{ color: 'var(--sat-muted)' }} title="Réagir"><SmileyIcon size={13} /></button>
+                className="sat-icon-btn sat-icon-btn-sm" title="Réagir"><SmileyIcon size={15} /></button>
               {reactionPicker === msg.id && (
                 <QuickReactionBar onPick={(e) => toggleReaction(msg.id, e)}
-                  className={cx('absolute bottom-9 md:bottom-7 flex gap-0.5 p-1 rounded-xl shadow-xl z-30 sat-emoji-picker',
+                  className={cx('absolute bottom-11 md:bottom-9 flex gap-1 p-1.5 rounded-xl shadow-xl z-30 sat-emoji-picker',
                     // Téléphone : s'ouvre vers le centre de l'écran pour ne pas déborder
                     isMe ? 'left-0 md:left-auto md:right-0' : 'right-0 md:right-auto md:left-0')}
                   style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} />
               )}
             </div>
             <button onClick={() => onReply(msg)}
-              className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
-              style={{ color: 'var(--sat-muted)' }} title="Répondre">
-              <ReplyIcon size={13} strokeWidth={2.25} />
+              className="sat-icon-btn sat-icon-btn-sm" title="Répondre">
+              <ReplyIcon size={15} strokeWidth={2.25} />
             </button>
             <div className="relative" ref={menuRef}>
               <button onClick={(e) => { setMenuBelow(e.currentTarget.getBoundingClientRect().top < 300); setMenuOpen((v) => !v); }} aria-haspopup="menu" aria-expanded={menuOpen}
-                className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
-                style={{ color: 'var(--sat-muted)' }} title="Plus d'actions">
-                <MoreIcon size={14} strokeWidth={2.25} />
+                className="sat-icon-btn sat-icon-btn-sm" title="Plus d'actions">
+                <MoreIcon size={16} strokeWidth={2.25} />
               </button>
               {menuOpen && (
                 <div role="menu"
                   className={cx('absolute z-30 w-52 p-1 rounded-xl shadow-xl',
-                    menuBelow ? 'top-9 md:top-7' : 'bottom-9 md:bottom-7',
+                    menuBelow ? 'top-11 md:top-9' : 'bottom-11 md:bottom-9',
                     isMe ? 'left-0 md:left-auto md:right-0' : 'right-0 md:right-auto md:left-0')}
                   style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
                   onClick={() => { setMenuOpen(false); setShowActions(false); }}>
@@ -294,7 +292,7 @@ return (
 
       {/* Réactions */}
       {Object.keys(reactionGroups).length > 0 && !isDeleted && (
-        <div className={cx('flex flex-wrap gap-1 mt-1', isMe ? 'justify-end' : 'justify-start')}>
+        <div className={cx('flex flex-wrap gap-1.5 mt-1.5', isMe ? 'justify-end' : 'justify-start')}>
           {Object.entries(reactionGroups).map(([emoji, users]) => {
             const mine = users.some((u) => u.userId === currentUserId);
             return (
@@ -322,4 +320,4 @@ return (
   </div>
 );
 
-}
+});

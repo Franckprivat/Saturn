@@ -54,7 +54,7 @@ function Swatch({ label, active, background, onClick }: {
 }) {
   return (
     <button type="button" onClick={onClick} title={label} aria-label={label} aria-pressed={active}
-      className="w-full max-w-8 aspect-square mx-auto rounded-full flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline-none"
+      className="w-full max-w-8 aspect-square mx-auto rounded-full flex items-center justify-center transition-transform duration-150 hover:scale-105 focus-visible:outline-none"
       style={{
         background,
         boxShadow: active

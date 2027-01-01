@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { usePresenceStore } from '@/store/presenceStore';
 import { useNotificationStore, type AppNotification } from '@/store/notificationStore';
 import { useActivityStore } from '@/store/activityStore';
@@ -22,7 +22,7 @@ export function useChatSocket() {
     const connect = async () => {
       // Si l'API est momentanément indisponible (redémarrage du backend),
       // on réessaie au lieu de rester définitivement sans temps réel.
-      const { data } = await authClient.getSession().catch(() => ({ data: null }));
+      const { data } = await getSession().catch(() => ({ data: null }));
       if (!mounted) return;
       if (!data?.session) {
         retryTimer = setTimeout(connect, 4000);
