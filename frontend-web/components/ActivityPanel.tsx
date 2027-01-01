@@ -151,9 +151,11 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
       <div className="px-4 py-3 flex items-center justify-between flex-shrink-0" style={{ borderBottom: '1px solid var(--sat-border)' }}>
         <div>
           <p className="font-bold text-sm" style={{ color: 'var(--sat-text)' }}>Activité</p>
-          <p className="text-[11px]" style={{ color: 'var(--sat-faint)' }}>
-            {pending > 0 ? `${pending} demande${pending > 1 ? 's' : ''} en attente de ta réponse` : 'Ce qui se passe autour de toi'}
-          </p>
+          {pending > 0 && (
+            <p className="text-[11px]" style={{ color: 'var(--sat-faint)' }}>
+              {`${pending} demande${pending > 1 ? 's' : ''} en attente de ta réponse`}
+            </p>
+          )}
         </div>
       </div>
 
