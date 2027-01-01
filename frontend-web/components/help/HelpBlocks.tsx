@@ -4,18 +4,16 @@ import { HelpIcon } from '@/components/help/HelpShell';
 import { ISSUES_URL } from '@/components/LegalPage';
 import { articlesOf, type HelpArticle, type HelpTopic } from '@/lib/help';
 
-/** Carte d'une rubrique : grande icône sur fond chaud, titre et description. */
+/** Carte d'une rubrique : icône dans un carré blanc, titre et description, sur fond sable uni. */
 export function TopicCard({ topic }: { topic: HelpTopic }) {
   return (
     <Link
       href={`/aide/rubrique/${topic.id}`}
-      className="card group bg-white border border-[rgba(60,52,40,0.08)] rounded-3xl overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(120,80,30,0.45)] hover:border-[#C17629]/30 focus-visible:outline-2 focus-visible:outline-[#C17629]"
+      className="card group bg-[#F4F1EA] rounded-3xl overflow-hidden border border-transparent transition duration-200 hover:bg-[#EFEADF] hover:border-[#C17629]/25 focus-visible:outline-2 focus-visible:outline-[#C17629]"
     >
-      <figure className="h-28 sm:h-36 bg-gradient-to-br from-[#FBF1E2] via-[#F8E6CC] to-[#F2D3A8] relative">
-        <span className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/35" aria-hidden="true" />
-        <span className="absolute left-5 bottom-4 w-10 h-10 rounded-full bg-white/30" aria-hidden="true" />
-        <span className="relative w-14 h-14 sm:w-[72px] sm:h-[72px] rounded-full bg-white text-[#C17629] flex items-center justify-center shadow-[0_10px_24px_-10px_rgba(193,118,41,0.55)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 [&>svg]:w-6 [&>svg]:h-6 sm:[&>svg]:w-8 sm:[&>svg]:h-8">
-          <HelpIcon name={topic.icon} size={32} />
+      <figure className="pt-6 sm:pt-8 pb-1 justify-start px-4 sm:px-5">
+        <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white text-[#C17629] flex items-center justify-center shadow-[0_6px_16px_-8px_rgba(120,80,30,0.35)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 [&>svg]:w-6 [&>svg]:h-6 sm:[&>svg]:w-7 sm:[&>svg]:h-7">
+          <HelpIcon name={topic.icon} size={28} />
         </span>
       </figure>
       <div className="card-body gap-1.5 p-4 sm:p-5">
