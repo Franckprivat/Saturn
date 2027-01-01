@@ -5,7 +5,7 @@ import { formatLastSeen } from '@/store/presenceStore';
 import { useCallStore } from '@/store/callStore';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { PhoneIcon, VideoIcon } from '@/components/Icons';
+import { PhoneIcon, StarIcon, VideoIcon } from '@/components/Icons';
 import { useEffect } from 'react';
 import { useChatSocket } from '@/hooks/useChatSocket';
 import { authClient } from '@/lib/auth-client';
@@ -18,12 +18,13 @@ interface Props {
   lastSeenById: Record<string, string | null | undefined>;
   openGroupPanel: () => void;
   onToggleContact: () => void;
+  onShowStarred?: () => void;
 }
 
 // En-tête de la conversation ouverte : avatar, statut, appels
 export function ChatHeader({
   currentConv, getOtherUser, getTitle, isOnline, lastSeenById,
-  openGroupPanel, onToggleContact,
+  openGroupPanel, onToggleContact, onShowStarred,
 }: Props) {
   const startCall = useCallStore((s) => s.startCall);
   const startGroupCall = useCallStore((s) => s.startGroupCall);
@@ -80,6 +81,15 @@ export function ChatHeader({
 
           {/* Actions header */}
           <div className="flex items-center gap-0.5">
+            {onShowStarred && (
+              <button onClick={onShowStarred} title="Messages importants" aria-label="Messages importants"
+                className="w-8 h-8 rounded flex items-center justify-center transition"
+                style={{ color: 'var(--sat-muted)' }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
+                <StarIcon size={16} />
+              </button>
+            )}
             {(() => {
               const title = getTitle(currentConv);
               const launch = (callType: 'audio' | 'video') => {

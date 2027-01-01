@@ -42,6 +42,7 @@ import {
   formatDayLabel,
   formatLastSeen,
   isSameDay,
+  messagePreview,
   otherParticipant,
 } from '@/lib/format';
 import { emitWithAck, getSocket } from '@/lib/socket';
@@ -460,6 +461,35 @@ export default function ChatScreen() {
     }
   };
 
+  // Messages importants (étoile) de cette discussion, propres à l'utilisateur
+  const [starredIds, setStarredIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let cancelled = false;
+    api<{ message: { id: string } }[]>(`/starred?conversationId=${encodeURIComponent(id)}`)
+      .then((list) => !cancelled && setStarredIds(new Set(list.map((s) => s.message.id))))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const setStar = async (messageId: string, star: boolean) => {
+    const apply = (on: boolean) =>
+      setStarredIds((prev) => {
+        const next = new Set(prev);
+        if (on) next.add(messageId);
+        else next.delete(messageId);
+        return next;
+      });
+    apply(star); // affichage immédiat, annulé si le serveur refuse
+    try {
+      await api(`/starred/${messageId}`, { method: star ? 'POST' : 'DELETE' });
+    } catch (e) {
+      apply(!star);
+      Alert.alert('Action impossible', (e as Error).message);
+    }
+  };
+
   const toggleReaction = useCallback((m: ChatMessage, emoji: string) => {
     emitWithAck('add_reaction', { messageId: m.id, emoji }).catch(() => {});
   }, []);
@@ -472,8 +502,12 @@ export default function ChatScreen() {
       setEditing(null);
       setReplyTo(m);
       inputRef.current?.focus();
+    } else if (action === 'forward') {
+      router.push({ pathname: '/forward', params: { messageId: m.id, preview: messagePreview(m, undefined) } });
     } else if (action === 'copy') {
       await Clipboard.setStringAsync(m.content);
+    } else if (action === 'star') {
+      void setStar(m.id, !starredIds.has(m.id));
     } else if (action === 'edit') {
       setReplyTo(null);
       setEditing(m);
@@ -540,6 +574,7 @@ export default function ChatScreen() {
                   onLongPress={onLongPress}
                   onToggleReaction={toggleReaction}
                   onOpenImage={setViewer}
+                  starred={starredIds.has(item.message.id)}
                   tint={theme.accent}
                 />
               )
@@ -821,6 +856,7 @@ export default function ChatScreen() {
         myId={myId}
         mine={selected?.sender?.id === myId}
         canDeleteForAll={canDeleteForAll(selected)}
+        starred={!!selected && starredIds.has(selected.id)}
         onClose={() => setSelected(null)}
         onReact={(emoji) => {
           if (selected) toggleReaction(selected, emoji);

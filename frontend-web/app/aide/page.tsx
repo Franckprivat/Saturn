@@ -2,41 +2,47 @@ import type { Metadata } from 'next';
 import { HelpShell, HelpIcon } from '@/components/help/HelpShell';
 import { HelpSearch } from '@/components/help/HelpSearch';
 import { ArticleList, ContactCard, TopicCard } from '@/components/help/HelpBlocks';
-import { FluentEmoji } from '@/components/emoji/FluentEmoji';
+import { LifeBuoy, MessageCircleQuestion, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { HELP_TOPICS, POPULAR_ARTICLES, POPULAR_TOPICS, articlesOf, findArticle, topicOf } from '@/lib/help';
 
 export const metadata: Metadata = {
-  title: 'Centre d’aide · Saturn',
+  title: 'Saturn Help Center',
   description: 'Réponses aux questions fréquentes sur Saturn : discussions, amis, communautés, appels et compte.',
 };
+
+/** Avatar rond d'une bulle : une simple icône */
+function BubbleAvatar({ children, tone }: { children: React.ReactNode; tone: 'light' | 'amber' }) {
+  return (
+    <div className="chat-image avatar">
+      <div
+        className={`w-9 rounded-full flex! items-center justify-center shadow-sm ${
+          tone === 'amber' ? 'bg-[#C17629] text-white' : 'bg-white text-[#8A5A26]'
+        }`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 /** Petite conversation qui illustre l'en-tête de l'aide */
 function HeroBubbles() {
   return (
     <div className="hidden md:flex flex-col gap-1 w-72 shrink-0 select-none" aria-hidden="true">
       <div className="chat chat-start help-pop" style={{ animationDelay: '80ms' }}>
-        <div className="chat-image avatar">
-          <div className="w-9 rounded-full bg-white flex! items-center justify-center shadow-sm">
-            <FluentEmoji emoji="🧑‍🚀" size={26} />
-          </div>
-        </div>
+        <BubbleAvatar tone="light"><UserRound size={18} strokeWidth={2.2} /></BubbleAvatar>
         <div className="chat-bubble bg-white text-[#2B2A27] text-[14px] shadow-sm">Comment je rejoins une communauté ?</div>
       </div>
       <div className="chat chat-end help-pop" style={{ animationDelay: '420ms' }}>
+        <BubbleAvatar tone="amber"><MessageCircleQuestion size={18} strokeWidth={2.2} /></BubbleAvatar>
         <div className="chat-bubble chat-bubble-primary text-[14px] shadow-sm">
-          Communautés, puis Rejoindre : colle ton lien d’invitation <FluentEmoji emoji="🪐" size={18} />
+          Communautés, puis Rejoindre : colle ton lien d’invitation.
         </div>
       </div>
       <div className="chat chat-start help-pop" style={{ animationDelay: '760ms' }}>
-        <div className="chat-image avatar">
-          <div className="w-9 rounded-full bg-white flex! items-center justify-center shadow-sm">
-            <FluentEmoji emoji="🧑‍🚀" size={26} />
-          </div>
-        </div>
-        <div className="chat-bubble bg-white text-[#2B2A27] text-[14px] shadow-sm">
-          Merci, c’est fait ! <FluentEmoji emoji="🙌" size={18} />
-        </div>
+        <BubbleAvatar tone="light"><UserRound size={18} strokeWidth={2.2} /></BubbleAvatar>
+        <div className="chat-bubble bg-white text-[#2B2A27] text-[14px] shadow-sm">Merci, c’est fait !</div>
       </div>
     </div>
   );
@@ -55,7 +61,7 @@ export default function HelpHomePage() {
           <div className="relative flex items-center gap-10">
             <div className="flex-1 min-w-0">
               <span className="badge border-0 bg-white/70 text-[#8A5A26] font-semibold gap-1.5 px-3 py-3">
-                <FluentEmoji emoji="👋" size={16} /> Centre d’aide
+                <LifeBuoy size={15} strokeWidth={2.3} /> Help Center
               </span>
               <h1 className="font-display text-3xl sm:text-[2.6rem] leading-tight font-semibold mt-4">
                 Comment pouvons-nous t’aider ?

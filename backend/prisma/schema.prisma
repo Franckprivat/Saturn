@@ -32,6 +32,7 @@ model User {
 
   messages                 Message[]
   reactions                MessageReaction[]
+  starredMessages          StarredMessage[]
   readReceipts             ReadReceipt[]
   deliveryReceipts         DeliveryReceipt[]
   conversations            ConversationParticipant[]
@@ -46,6 +47,8 @@ model User {
   communityJoinRequests    CommunityJoinRequest[]    @relation("CommunityJoinRequests")
   communityBans            CommunityBan[]            @relation("CommunityBans")
   pushSubscriptions        PushSubscription[]
+  dismissedSuggestions     FriendSuggestionDismissal[] @relation("SuggestionDismisser")
+  dismissedBy              FriendSuggestionDismissal[] @relation("SuggestionDismissed")
 
   @@map("user")
 }
@@ -151,6 +154,7 @@ model Message {
   readBy         ReadReceipt[]
   deliveredTo    DeliveryReceipt[]
   pinnedIn       PinnedMessage[]
+  starredBy      StarredMessage[]
 
   @@index([conversationId, createdAt])
 }
@@ -165,6 +169,19 @@ model MessageReaction {
   createdAt DateTime @default(now())
 
   @@unique([messageId, userId])
+}
+
+/// Message marqué « important » (étoile) : propre à chaque utilisateur.
+model StarredMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, messageId])
+  @@index([userId, createdAt])
 }
 
 enum MessageType {
@@ -222,6 +239,18 @@ model PinnedMessage {
   pinnedAt       DateTime     @default(now())
 
   @@unique([conversationId, messageId])
+}
+
+/// Suggestion d'ami masquée : la personne n'est plus proposée à cet utilisateur
+model FriendSuggestionDismissal {
+  id          String   @id @default(uuid())
+  user        User     @relation("SuggestionDismisser", fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  dismissed   User     @relation("SuggestionDismissed", fields: [dismissedId], references: [id], onDelete: Cascade)
+  dismissedId String
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, dismissedId])
 }
 
 enum FriendshipStatus {

@@ -247,4 +247,35 @@ describe('Règles d’accès (intégration)', () => {
     await as(carol).post(`/communities/join/${token}`, {}).expect(403);
     await as(carol).get(`/communities/${communityId}`).expect(403);
   });
+  it('garde les messages importants (étoile) propres à chacun', async () => {
+    const dm = await as(alice)
+      .post('/conversations/dm', { userId: bob.id })
+      .expect(201);
+    const dmId = (dm.body as { id: string }).id;
+    const messageId = randomUUID();
+    await pool.query(
+      `INSERT INTO "Message" (id, content, "senderId", "conversationId")
+       VALUES ($1, 'à retenir', $2, $3)`,
+      [messageId, bob.id, dmId],
+    );
+
+    await as(alice).post(`/starred/${messageId}`).expect(201);
+    // Deux fois : pas de doublon
+    await as(alice).post(`/starred/${messageId}`).expect(201);
+    const mine = await as(alice)
+      .get(`/starred?conversationId=${dmId}`)
+      .expect(200);
+    expect(
+      (mine.body as { message: { id: string } }[]).map((s) => s.message.id),
+    ).toEqual([messageId]);
+    // L'étoile d'Alice n'apparaît pas chez Bob
+    const his = await as(bob).get('/starred').expect(200);
+    expect(his.body).toEqual([]);
+    // Carol n'a pas accès à la discussion
+    await as(carol).post(`/starred/${messageId}`).expect(403);
+
+    await as(alice).delete(`/starred/${messageId}`).expect(200);
+    const after = await as(alice).get('/starred').expect(200);
+    expect(after.body).toEqual([]);
+  });
 });

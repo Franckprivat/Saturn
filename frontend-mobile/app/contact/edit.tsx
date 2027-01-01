@@ -16,6 +16,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
+import { WallpaperAdjuster } from '@/components/wallpaper-adjuster';
 
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { uploadFile } from '@/lib/api';
@@ -25,13 +26,13 @@ import {
   defaultBubble,
   WALLPAPER_PRESETS,
   Wallpaper,
+  customWallpaperUri,
   colorLabel,
   findPreset,
   makeConvTheme,
   wallpaperLabel,
 } from '@/lib/conv-theme';
 import { displayName, otherParticipant } from '@/lib/format';
-import { mediaUrl } from '@/lib/media';
 import { useChatStore } from '@/store/chat';
 import { useConvPrefsStore, useConvPrefs } from '@/store/conv-prefs';
 import { useSessionStore } from '@/store/session';
@@ -76,7 +77,8 @@ function EditContactForm({ id }: { id: string }) {
     alias.trim() !== savedAlias ||
     (bubble ?? '') !== (savedPrefs.bubble ?? '') ||
     (wallpaper ?? '') !== (savedPrefs.wallpaper ?? '');
-  const customImage = wallpaper?.startsWith('url:') ? mediaUrl(wallpaper.slice(4)) : undefined;
+  const customImage = customWallpaperUri(wallpaper);
+  const [gesturing, setGesturing] = useState(false);
 
   const pickImage = async () => {
     try {
@@ -122,7 +124,7 @@ function EditContactForm({ id }: { id: string }) {
         }}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled" scrollEnabled={!gesturing}>
           {/* Aperçu en direct */}
           <View style={styles.preview}>
             <Wallpaper value={wallpaper ?? profileWallpaper} />
@@ -203,6 +205,9 @@ function EditContactForm({ id }: { id: string }) {
                 )}
               </Tile>
             </View>
+            {customImage && wallpaper && (
+              <WallpaperAdjuster value={wallpaper} onChange={setWallpaper} accent={theme.accent} onGesture={setGesturing} />
+            )}
           </Group>
         </ScrollView>
 

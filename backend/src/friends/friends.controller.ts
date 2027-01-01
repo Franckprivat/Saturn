@@ -9,6 +9,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { FriendsService } from './friends.service';
+import { FriendSuggestionsService } from './friend-suggestions.service';
 import { ChatGateway } from '../chat/chat.gateway';
 import { getSessionUser } from '../auth/get-session-user';
 import type { Request } from 'express';
@@ -24,6 +25,7 @@ function briefName(
 export class FriendsController {
   constructor(
     private readonly friendsService: FriendsService,
+    private readonly suggestionsService: FriendSuggestionsService,
     private readonly chatGateway: ChatGateway,
   ) {}
 
@@ -31,6 +33,22 @@ export class FriendsController {
   async searchUsers(@Req() req: Request, @Query('q') q: string) {
     const user = await getSessionUser(req);
     return this.friendsService.searchUsers(q ?? '', user.id);
+  }
+
+  /** Personnes que l'utilisateur connaît peut-être (amis en commun, groupes, communautés). */
+  @Get('suggestions')
+  async getSuggestions(@Req() req: Request) {
+    const user = await getSessionUser(req);
+    return this.suggestionsService.getSuggestions(user.id);
+  }
+
+  @Post('suggestions/:userId/dismiss')
+  async dismissSuggestion(
+    @Req() req: Request,
+    @Param('userId') userId: string,
+  ) {
+    const user = await getSessionUser(req);
+    return this.suggestionsService.dismiss(user.id, userId);
   }
 
   @Post('requests')
