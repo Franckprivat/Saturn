@@ -13,7 +13,7 @@ import {
 import { router, Stack } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Avatar } from '@/components/avatar';
+import { Avatar, AVATAR_BACKDROP } from '@/components/avatar';
 import { Icon } from '@/components/icon';
 import { Button, Loading, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
@@ -183,7 +183,7 @@ function EditForm({ profile }: { profile: Profile }) {
                   onPress={() => setImage(url)}
                   accessibilityRole="button"
                   accessibilityLabel={i === 0 ? 'Avatar basé sur ton pseudo' : `Variante ${i + 1}`}
-                  style={[styles.dice, active && { borderColor: Colors.primary }]}
+                  style={[styles.dice, { backgroundImage: AVATAR_BACKDROP.gradient }, active && { borderColor: Colors.primary }]}
                 >
                   <Image source={{ uri: url }} style={styles.diceImage} contentFit="contain" transition={120} />
                 </Pressable>
@@ -249,7 +249,7 @@ const styles = themedStyles(() => ({
     width: '23%',
     aspectRatio: 1,
     borderRadius: 999,
-    backgroundColor: Colors.hover,
+    backgroundColor: AVATAR_BACKDROP.color,
     borderWidth: 2,
     borderColor: 'transparent',
     padding: 6,
