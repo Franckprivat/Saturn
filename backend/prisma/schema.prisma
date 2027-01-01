@@ -52,6 +52,8 @@ model User {
   pollVotes                PollVote[]
   conversationSettings     ConversationSetting[]
   scheduledMessages        ScheduledMessage[]
+  reportsFiled             Report[]                    @relation("ReportsFiled")
+  reportsReceived          Report[]                    @relation("ReportsReceived")
 
   @@map("user")
 }
@@ -337,6 +339,8 @@ model Community {
   joinPolicy    JoinPolicy             @default(OPEN)
   /// Rôle minimal par action ({ invite: "MEMBER", ban: "ADMIN", … }) — défauts en service.
   permissions   Json?
+  /// Règles de la communauté, une par ligne (affichées dans la vue d'ensemble)
+  rules         String?
   createdAt     DateTime               @default(now())
   members       CommunityMember[]
   categories    ChannelCategory[]
@@ -348,6 +352,7 @@ model Community {
   joinLogs      CommunityJoinLog[]
   bans          CommunityBan[]
   auditLogs     CommunityAuditLog[]
+  reports       Report[]
 }
 
 enum JoinPolicy {
@@ -395,6 +400,8 @@ model CommunityInviteLink {
   creator     User               @relation("CreatedInviteLinks", fields: [creatorId], references: [id], onDelete: Cascade)
   creatorId   String
   token       String             @unique
+  /// Code court à taper pour rejoindre sans lien (ex. 4K9P-QX2M)
+  code        String?            @unique
   label       String?
   maxUses     Int?
   uses        Int                @default(0)
@@ -473,6 +480,8 @@ model CommunityMember {
   userId      String
   role        CommunityRole @default(MEMBER)
   joinedAt    DateTime      @default(now())
+  /// Mis en sourdine par l'équipe : ne peut plus écrire dans les salons jusqu'à cette date
+  mutedUntil  DateTime?
 
   @@unique([communityId, userId])
 }
@@ -494,6 +503,10 @@ model Channel {
   categoryId     String?
   name           String
   type           ChannelType      @default(TEXT)
+  /// Salon d'annonces : seule l'équipe (modérateurs et +) peut y écrire
+  announcement   Boolean          @default(false)
+  /// Sujet affiché sous le nom du salon
+  topic          String?
   position       Int              @default(0)
   conversationId String?          @unique
   conversation   Conversation?    @relation(fields: [conversationId], references: [id], onDelete: SetNull)
@@ -545,4 +558,60 @@ model PushSubscription {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/**
+ * ─── Signalements ──────────────────────────────────────────────────────────
+ * Un signalement vise un utilisateur, un groupe, une communauté ou un message.
+ * Avec communityId, il arrive dans la file de modération de la communauté ;
+ * sinon dans la file de la plateforme (PLATFORM_ADMIN_EMAILS).
+ */
+model Report {
+  id             String       @id @default(uuid())
+  reporter       User         @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
+  reporterId     String
+  targetType     ReportTarget
+  targetUser     User?        @relation("ReportsReceived", fields: [targetUserId], references: [id], onDelete: Cascade)
+  targetUserId   String?
+  conversationId String?
+  messageId      String?
+  community      Community?   @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  communityId    String?
+  reason         ReportReason
+  details        String?
+  /// Copie du contenu signalé (message, nom du groupe…) au moment du signalement
+  snapshot       Json?
+  status         ReportStatus @default(OPEN)
+  resolvedById   String?
+  resolvedAt     DateTime?
+  resolution     String?
+  createdAt      DateTime     @default(now())
+
+  @@index([communityId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([reporterId])
+}
+
+enum ReportTarget {
+  USER
+  GROUP
+  COMMUNITY
+  MESSAGE
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  HATE
+  VIOLENCE
+  SEXUAL
+  SCAM
+  IMPERSONATION
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
 }

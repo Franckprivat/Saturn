@@ -452,14 +452,26 @@ export class ChatGateway
       : undefined;
 
     // Validation (longueur, pièce jointe, destinataires) faite dans le service
-    const message = await this.messagesService.createMessage(
-      client.user.id,
-      data.conversationId,
-      data.content ?? '',
-      file,
-      data.whisperTo,
-      data.replyToId,
-    );
+    let message: Awaited<ReturnType<MessagesService['createMessage']>>;
+    try {
+      message = await this.messagesService.createMessage(
+        client.user.id,
+        data.conversationId,
+        data.content ?? '',
+        file,
+        data.whisperTo,
+        data.replyToId,
+      );
+    } catch (e) {
+      // Refus lisible (sourdine, salon d'annonces, blocage) : l'appli l'affiche
+      if (e instanceof ForbiddenException) {
+        client.emit('send_error', {
+          conversationId: data.conversationId,
+          message: e.message,
+        });
+      }
+      throw e;
+    }
 
     await this.emitToMessageAudience(message, 'new_message', message);
 

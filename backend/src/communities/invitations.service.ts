@@ -26,7 +26,10 @@ export type PermissionAction =
   | 'approveRequests'
   | 'kick'
   | 'ban'
-  | 'promote';
+  | 'promote'
+  | 'manageChannels'
+  | 'mute'
+  | 'reviewReports';
 
 export const DEFAULT_PERMISSIONS: Record<PermissionAction, Role> = {
   invite: 'MEMBER',
@@ -36,7 +39,30 @@ export const DEFAULT_PERMISSIONS: Record<PermissionAction, Role> = {
   kick: 'MODERATOR',
   ban: 'ADMIN',
   promote: 'ADMIN',
+  manageChannels: 'MODERATOR',
+  mute: 'MODERATOR',
+  reviewReports: 'MODERATOR',
 };
+
+/** Alphabet des codes courts : sans 0/O ni 1/I/L, pour se dicter sans erreur. */
+const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+/** Code court à taper pour rejoindre (8 caractères, affiché XXXX-XXXX). */
+export function generateInviteCode(): string {
+  const bytes = randomBytes(8);
+  let code = '';
+  for (const b of bytes) code += CODE_ALPHABET[b % CODE_ALPHABET.length];
+  return code;
+}
+
+/** « sat 4k9p-qx2m » → « 4K9PQX2M » : la saisie tolère espaces, tirets et minuscules. */
+export function normalizeInviteCode(input: string): string {
+  return input
+    .toUpperCase()
+    .replace(/^SAT[-\s]*/, '')
+    .replace(/[^0-9A-Z]/g, '')
+    .slice(0, 16);
+}
 
 /** Durée de vie d'une invitation directe. */
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -98,6 +124,24 @@ export class InvitationsService {
     return m;
   }
 
+  /** Rôle minimal effectif pour chaque action (défauts + réglages de la communauté). */
+  effectivePermissions(raw: unknown): Record<PermissionAction, Role> {
+    return {
+      ...DEFAULT_PERMISSIONS,
+      ...((raw ?? {}) as Partial<Record<PermissionAction, Role>>),
+    };
+  }
+
+  /** Ce que `role` a le droit de faire, action par action (pour l'interface). */
+  can(role: Role, raw: unknown): Record<PermissionAction, boolean> {
+    const perms = this.effectivePermissions(raw);
+    const out = {} as Record<PermissionAction, boolean>;
+    for (const action of Object.keys(perms) as PermissionAction[]) {
+      out[action] = role === 'OWNER' || RANK[role] >= RANK[perms[action]];
+    }
+    return out;
+  }
+
   async updateSettings(
     communityId: string,
     userId: string,
@@ -155,7 +199,7 @@ export class InvitationsService {
 
   // ── Audit ──────────────────────────────────────────────────────────────────
 
-  private audit(
+  audit(
     communityId: string,
     actorId: string,
     action: string,
@@ -533,6 +577,7 @@ export class InvitationsService {
         communityId,
         creatorId: actorId,
         token: randomBytes(10).toString('hex'),
+        code: await this.freshCode(),
         label: options.label?.trim().slice(0, 60) || null,
         expiresAt,
         maxUses,
@@ -544,6 +589,32 @@ export class InvitationsService {
       metadata: { label: link.label, expiresAt, maxUses },
     });
     return link;
+  }
+
+  /** Code court libre (collision quasi impossible, mais vérifiée). */
+  async freshCode(): Promise<string> {
+    for (let i = 0; i < 5; i++) {
+      const code = generateInviteCode();
+      const taken = await this.prisma.communityInviteLink.count({
+        where: { code },
+      });
+      if (!taken) return code;
+    }
+    throw new BadRequestException('Génération du code impossible, réessaie');
+  }
+
+  /** Lien désigné par son jeton (URL) ou par son code court (saisi à la main). */
+  private findLinkByTokenOrCode<T extends Prisma.CommunityInviteLinkInclude>(
+    tokenOrCode: string,
+    include: T,
+  ) {
+    const code = normalizeInviteCode(tokenOrCode);
+    return this.prisma.communityInviteLink.findFirst({
+      where: {
+        OR: [{ token: tokenOrCode }, ...(code.length >= 6 ? [{ code }] : [])],
+      },
+      include,
+    });
   }
 
   private linkState(link: {
@@ -573,6 +644,16 @@ export class InvitationsService {
       orderBy: { createdAt: 'desc' },
       take: 50,
     });
+    // Liens créés avant les codes courts : on leur en donne un au passage
+    for (const l of links) {
+      if (!l.code) {
+        l.code = await this.freshCode();
+        await this.prisma.communityInviteLink.update({
+          where: { id: l.id },
+          data: { code: l.code },
+        });
+      }
+    }
     return links.map((l) => ({ ...l, state: this.linkState(l) }));
   }
 
@@ -594,7 +675,11 @@ export class InvitationsService {
         ? { disabledAt: new Date() }
         : action === 'enable'
           ? { disabledAt: null }
-          : { token: randomBytes(10).toString('hex'), disabledAt: null };
+          : {
+              token: randomBytes(10).toString('hex'),
+              code: await this.freshCode(),
+              disabledAt: null,
+            };
 
     const updated = await this.prisma.communityInviteLink.update({
       where: { id: linkId },
@@ -624,18 +709,15 @@ export class InvitationsService {
 
   /** Aperçu public (authentifié) d'un lien : la page de jonction s'en sert. */
   async getLinkPreview(token: string, userId: string) {
-    const link = await this.prisma.communityInviteLink.findUnique({
-      where: { token },
-      include: {
-        community: {
-          select: {
-            id: true,
-            name: true,
-            image: true,
-            description: true,
-            joinPolicy: true,
-            _count: { select: { members: true } },
-          },
+    const link = await this.findLinkByTokenOrCode(token, {
+      community: {
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          description: true,
+          joinPolicy: true,
+          _count: { select: { members: true } },
         },
       },
     });
@@ -670,12 +752,9 @@ export class InvitationsService {
 
   /** Rejoindre via un lien/token — ou déposer une demande si la communauté l'exige. */
   async joinViaToken(token: string, userId: string, message?: string) {
-    const link = await this.prisma.communityInviteLink.findUnique({
-      where: { token },
-      include: {
-        community: {
-          select: { id: true, name: true, image: true, joinPolicy: true },
-        },
+    const link = await this.findLinkByTokenOrCode(token, {
+      community: {
+        select: { id: true, name: true, image: true, joinPolicy: true },
       },
     });
     const community = link?.community ?? null;

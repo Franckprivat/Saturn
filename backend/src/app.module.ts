@@ -16,6 +16,7 @@ import { ProfileShareModule } from './profile-share/profile-share.module';
 import { ChatModule } from './chat/chat.module';
 import { UploadModule } from './upload/upload.module';
 import { CommunitiesModule } from './communities/communities.module';
+import { ReportsModule } from './reports/reports.module';
 import { CallsModule } from './calls/calls.module';
 import { DemoModule } from './demo/demo.module';
 import { VoiceModule } from './voice/voice.module';
@@ -62,6 +63,7 @@ import { SessionGuard } from './auth/session.guard';
     ChatModule,
     UploadModule,
     CommunitiesModule,
+    ReportsModule,
     CallsModule,
     DemoModule,
     VoiceModule,
