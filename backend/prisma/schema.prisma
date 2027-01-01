@@ -46,6 +46,8 @@ model User {
   communityJoinRequests    CommunityJoinRequest[]    @relation("CommunityJoinRequests")
   communityBans            CommunityBan[]            @relation("CommunityBans")
   pushSubscriptions        PushSubscription[]
+  dismissedSuggestions     FriendSuggestionDismissal[] @relation("SuggestionDismisser")
+  dismissedBy              FriendSuggestionDismissal[] @relation("SuggestionDismissed")
 
   @@map("user")
 }
@@ -222,6 +224,18 @@ model PinnedMessage {
   pinnedAt       DateTime     @default(now())
 
   @@unique([conversationId, messageId])
+}
+
+/// Suggestion d'ami masquée : la personne n'est plus proposée à cet utilisateur
+model FriendSuggestionDismissal {
+  id          String   @id @default(uuid())
+  user        User     @relation("SuggestionDismisser", fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  dismissed   User     @relation("SuggestionDismissed", fields: [dismissedId], references: [id], onDelete: Cascade)
+  dismissedId String
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, dismissedId])
 }
 
 enum FriendshipStatus {
