@@ -3,8 +3,8 @@ import {
   ArrowDown, ArrowRight, ArrowUp, Bell, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, CircleAlert,
   CircleCheck, CircleHelp, CirclePlay, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink, Eye, EyeOff,
   FileText, Globe, Heart, Image, Images, Laptop, Link, LogIn, LogOut, Mail, MailOpen, MessageCircle,
-  MessageSquareText, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
-  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Tag, Trash2, User, UserMinus, UserPlus, Users,
+  MessageSquareText, MessagesSquare, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
+  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Tag, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
   Video, Volume1, X,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -96,6 +96,9 @@ const ICONS = {
   'mic-outline': Mic,
   'person-add': UserPlus,
   'play-circle': CirclePlay,
+  // Connexion et inscription
+  'chatbubbles-square-outline': MessagesSquare,
+  'person-round-add-outline': UserRoundPlus,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
