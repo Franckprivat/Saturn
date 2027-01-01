@@ -7,7 +7,7 @@ import { AppModule } from './app.module';
 import helmet from 'helmet';
 import * as express from 'express';
 import { toNodeHandler } from 'better-auth/node';
-import { auth } from './auth/better-auth.instance';
+import { auth, CLIENT_IP_HEADER } from './auth/better-auth.instance';
 
 async function bootstrap() {
   const expressApp = express();
@@ -59,6 +59,23 @@ async function bootstrap() {
 
   // ── Better-auth avant NestJS et avant body parser ─────────────────────────
   //    /api/auth → en local (npm run dev) comme via Nginx, qui conserve le chemin
+  // Adresse du client pour better-auth (limite de requêtes, appareils connectés) :
+  // req.ip suit « trust proxy » (X-Forwarded-For seulement depuis un proxy de
+  // confiance), et marche aussi sans Nginx (appli mobile en direct sur le port
+  // 3001). L'en-tête est toujours réécrit : un client ne peut pas le choisir.
+  expressApp.use(
+    '/api/auth',
+    (
+      req: express.Request,
+      _res: express.Response,
+      next: express.NextFunction,
+    ) => {
+      const ip = req.ip?.replace(/^::ffff:/, '');
+      if (ip) req.headers[CLIENT_IP_HEADER] = ip;
+      else delete req.headers[CLIENT_IP_HEADER];
+      next();
+    },
+  );
   expressApp.use('/api/auth', toNodeHandler(auth));
 
   // ── Body parser pour les routes NestJS ────────────────────────────────────
