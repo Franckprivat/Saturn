@@ -200,21 +200,49 @@ export default function ChatScreen() {
           ? 'Salon de communauté'
           : '';
 
-  // Appels (DM uniquement, comme sur le site)
+  // Appels : à deux (contact) ou de groupe, comme sur le site
+  const isGroup = conv?.type === 'GROUP';
+  const canCall = !!other || isGroup;
+  const ongoing = useCallStore((s) => (conv ? s.ongoing[conv.id] : undefined));
+  const inThisGroupCall = useCallStore((s) => !!conv && s.groupCall?.conversationId === conv.id);
+  const canJoin = isGroup && !!ongoing && !inThisGroupCall && !ongoing.participantIds.includes(myId ?? '');
   const startCall = (callType: CallType) => {
-    if (!conv || !other) return;
+    if (!conv || !canCall) return;
     if (!callsAvailable()) {
       Alert.alert('Appels indisponibles', callsUnavailableReason());
       return;
     }
-    const started = useCallStore.getState().startCall({
-      conversationId: conv.id,
-      callType,
-      peerName: title,
-      peerImage: other.image ?? null,
-    });
+    const started = isGroup
+      ? useCallStore.getState().startGroupCall({
+          conversationId: conv.id,
+          callType,
+          groupName: title,
+          groupImage: conv.image ?? null,
+        })
+      : useCallStore.getState().startCall({
+          conversationId: conv.id,
+          callType,
+          peerName: title,
+          peerImage: other?.image ?? null,
+        });
     if (!started) Alert.alert('Appel en cours', 'Termine ton appel actuel avant d’en lancer un autre.');
   };
+
+  // Appel de groupe déjà en cours ? (bouton « Rejoindre »)
+  const convId = conv?.id;
+  useEffect(() => {
+    if (!isGroup || !convId) return;
+    getSocket()?.emit(
+      'group_call_status',
+      { conversationId: convId },
+      (st: { active: boolean; callType: CallType | null; participantIds: string[] } | null) => {
+        if (!st) return;
+        useCallStore
+          .getState()
+          .setOngoing(convId, st.active ? { callType: st.callType || 'audio', participantIds: st.participantIds } : null);
+      },
+    );
+  }, [isGroup, convId]);
 
   const markRead = useCallback(() => {
     getSocket()?.emit('mark_read', { conversationId: id });
@@ -886,6 +914,17 @@ export default function ChatScreen() {
           </View>
         </Pressable>
         <View style={{ flex: 1 }} />
+        {canJoin && ongoing && (
+          // Un appel de groupe est en cours : on propose de le rejoindre
+          <Pressable
+            onPress={() => startCall(ongoing.callType)}
+            style={({ pressed }) => [styles.joinPill, pressed && styles.pillPressed]}
+            accessibilityLabel="Rejoindre l’appel en cours"
+          >
+            <Icon name={ongoing.callType === 'video' ? 'videocam-outline' : 'call'} size={17} color={Colors.white} />
+            <Text style={styles.joinText}>Rejoindre</Text>
+          </Pressable>
+        )}
         <View style={[styles.pill, styles.callPill]}>
           <Pressable
             onPress={() => setSearchOpen(true)}
@@ -895,12 +934,12 @@ export default function ChatScreen() {
           >
             <Icon name="search-outline" size={21} color={Colors.text} />
           </Pressable>
-        {other && (
-          <>
+          {canCall && !canJoin && (
+            <>
               <Pressable
                 onPress={() => startCall('video')}
                 style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
-                accessibilityLabel="Appel vidéo"
+                accessibilityLabel={isGroup ? 'Appel vidéo de groupe' : 'Appel vidéo'}
                 hitSlop={4}
               >
                 <Icon name="videocam-outline" size={23} color={Colors.text} />
@@ -908,13 +947,13 @@ export default function ChatScreen() {
               <Pressable
                 onPress={() => startCall('audio')}
                 style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
-                accessibilityLabel="Appel audio"
+                accessibilityLabel={isGroup ? 'Appel vocal de groupe' : 'Appel audio'}
                 hitSlop={4}
               >
                 <Icon name="call-outline" size={21} color={Colors.text} />
               </Pressable>
-          </>
-        )}
+            </>
+          )}
         </View>
       </View>
 
@@ -1029,6 +1068,17 @@ const styles = themedStyles(() => ({
   pillPressed: { backgroundColor: Colors.hover },
   backPill: { width: 48, alignItems: 'center', justifyContent: 'center' },
   callPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
+  joinPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 48,
+    paddingHorizontal: 16,
+    borderRadius: 24,
+    backgroundColor: '#22A06B',
+    marginRight: 8,
+  },
+  joinText: { color: Colors.white, fontSize: 15, fontFamily: Fonts.semibold },
   callBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   titlePill: {
     flexDirection: 'row',

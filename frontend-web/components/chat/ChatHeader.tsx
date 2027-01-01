@@ -5,7 +5,10 @@ import { formatLastSeen } from '@/store/presenceStore';
 import { useCallStore } from '@/store/callStore';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { PhoneIcon, SearchIcon, StarIcon, UsersIcon, VideoIcon } from '@/components/Icons';
+import { PhoneIcon, SearchIcon, StarIcon, VideoIcon } from '@/components/Icons';
+import { useEffect } from 'react';
+import { useChatSocket } from '@/hooks/useChatSocket';
+import { authClient } from '@/lib/auth-client';
 
 interface Props {
   currentConv: Conversation;
@@ -25,6 +28,22 @@ export function ChatHeader({
   openGroupPanel, onToggleContact, onSearch, onShowStarred,
 }: Props) {
   const startCall = useCallStore((s) => s.startCall);
+  const startGroupCall = useCallStore((s) => s.startGroupCall);
+  const ongoing = useCallStore((s) => s.ongoing[currentConv.id]);
+  const inGroupCall = useCallStore((s) => s.groupCall?.conversationId === currentConv.id);
+  const myId = authClient.useSession().data?.user?.id;
+  const socket = useChatSocket();
+  const isGroup = currentConv.type === 'GROUP';
+
+  // Appel de groupe déjà en cours dans ce groupe ? (pour proposer de le rejoindre)
+  useEffect(() => {
+    if (!socket || !isGroup) return;
+    const id = currentConv.id;
+    socket.emit('group_call_status', { conversationId: id }, (st: { active: boolean; callType: 'audio' | 'video' | null; participantIds: string[] } | null) => {
+      if (!st) return;
+      useCallStore.getState().setOngoing(id, st.active ? { callType: st.callType || 'audio', participantIds: st.participantIds } : null);
+    });
+  }, [socket, isGroup, currentConv.id]);
           const otherUser = getOtherUser(currentConv);
       const online = otherUser ? isOnline(otherUser.id) : false;
       return (
@@ -79,23 +98,37 @@ export function ChatHeader({
                 <StarIcon size={16} />
               </button>
             )}
-            {currentConv.type === 'DM' && (() => {
-              const peerName = getTitle(currentConv);
-              const peerImage = otherUser?.image ?? undefined;
+            {(() => {
+              const title = getTitle(currentConv);
               const launch = (callType: 'audio' | 'video') => {
-                if (!currentConv) return;
-                startCall({ conversationId: currentConv.id, callType, peerName, peerImage });
+                if (isGroup) {
+                  startGroupCall({ conversationId: currentConv.id, callType, groupName: title, groupImage: currentConv.image ?? null });
+                } else {
+                  startCall({ conversationId: currentConv.id, callType, peerName: title, peerImage: otherUser?.image ?? undefined });
+                }
               };
+              const canJoin = isGroup && !!ongoing && !inGroupCall && !(myId && ongoing.participantIds.includes(myId));
               return (
                 <>
-                  <button onClick={() => launch('audio')} title="Appel audio"
+                  {canJoin && (
+                    <button onClick={() => launch(ongoing.callType)} title="Rejoindre l'appel en cours"
+                      className="h-7 px-3 mr-1 rounded-full flex items-center gap-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+                      style={{ background: '#22A06B' }}>
+                      {ongoing.callType === 'video' ? <VideoIcon size={14} /> : <PhoneIcon size={14} />}
+                      Rejoindre
+                      <span className="opacity-80">· {ongoing.participantIds.length}</span>
+                    </button>
+                  )}
+                  <button onClick={() => launch('audio')} title={isGroup ? 'Appel vocal de groupe' : 'Appel audio'}
+                    aria-label={isGroup ? 'Appel vocal de groupe' : 'Appel audio'}
                     className="w-8 h-8 rounded flex items-center justify-center transition"
                     style={{ color: 'var(--sat-muted)' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
                     <PhoneIcon size={16} />
                   </button>
-                  <button onClick={() => launch('video')} title="Appel vidéo"
+                  <button onClick={() => launch('video')} title={isGroup ? 'Appel vidéo de groupe' : 'Appel vidéo'}
+                    aria-label={isGroup ? 'Appel vidéo de groupe' : 'Appel vidéo'}
                     className="w-8 h-8 rounded flex items-center justify-center transition"
                     style={{ color: 'var(--sat-muted)' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
@@ -105,15 +138,6 @@ export function ChatHeader({
                 </>
               );
             })()}
-            {currentConv.type === 'GROUP' && (
-              <button onClick={openGroupPanel} title="Infos du groupe"
-                className="w-8 h-8 rounded flex items-center justify-center transition"
-                style={{ color: 'var(--sat-muted)' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
-                <UsersIcon size={18} />
-              </button>
-            )}
           </div>
         </>
       );

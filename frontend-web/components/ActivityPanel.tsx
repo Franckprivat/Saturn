@@ -9,7 +9,7 @@ import { BellIcon, CheckIcon, HomeIcon, PhoneIcon, UsersIcon, VideoIcon } from '
 import { useActivityStore } from '@/store/activityStore';
 import { useNotificationStore, type AppNotification } from '@/store/notificationStore';
 import { useBadgeStore } from '@/store/badgeStore';
-import { useCallStore } from '@/store/callStore';
+import { callConversation } from '@/store/callStore';
 
 /**
  * Types de notifications déjà représentés ailleurs : les messages ont leur
@@ -97,7 +97,6 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
   const router = useRouter();
   const { friendRequests, invites, joinRequests, missedCalls, loaded, drop, refresh } = useActivityStore();
   const { notifications, markAllRead, remove, clearAll } = useNotificationStore();
-  const startCall = useCallStore((s) => s.startCall);
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState<Record<string, string>>({});
   const recent = recentOf(notifications);
@@ -249,7 +248,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
                 time={relative(c.timestamp)}>
                 {c.conversationId && (
                   <Btn kind="soft" onClick={() => {
-                    startCall({ conversationId: c.conversationId!, callType: c.type, peerName: c.withNickname || c.withName, peerImage: c.withImage });
+                    void callConversation({ conversationId: c.conversationId!, callType: c.type, name: c.withNickname || c.withName, image: c.withImage });
                     drop('call', c.id);
                     onClose();
                   }}>

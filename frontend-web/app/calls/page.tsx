@@ -5,7 +5,7 @@ import { PhoneIcon, VideoIcon, TrashIcon } from '@/components/Icons';
 import { Avatar } from '@/components/Avatar';
 import { type CallEntry, loadCallLog } from '@/lib/callLog';
 import { api } from '@/lib/api';
-import { useCallStore } from '@/store/callStore';
+import { callConversation } from '@/store/callStore';
 import { useBadgeStore } from '@/store/badgeStore';
 
 export type { CallEntry };
@@ -32,7 +32,6 @@ function formatRelative(iso: string) {
 export default function CallsPage() {
   const [calls, setCalls] = useState<CallEntry[]>([]);
   const [filter, setFilter] = useState<'all' | 'missed'>('all');
-  const startCall = useCallStore((s) => s.startCall);
 
   useEffect(() => {
     loadCallLog().then(setCalls);
@@ -55,11 +54,11 @@ export default function CallsPage() {
   // Rappeler : relance un appel dans la même conversation (l'appel sonne partout via CallManager)
   const callBack = (call: CallEntry, callType: 'audio' | 'video') => {
     if (!call.conversationId) return;
-    startCall({
+    void callConversation({
       conversationId: call.conversationId,
       callType,
-      peerName: call.withNickname || call.withName,
-      peerImage: call.withImage,
+      name: call.withNickname || call.withName,
+      image: call.withImage,
     });
   };
 
