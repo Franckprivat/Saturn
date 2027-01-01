@@ -87,7 +87,6 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
                   className="h-14 rounded-xl transition"
                   style={{
                     background: p.css,
-                    backgroundColor: 'var(--sat-main)',
                     border: active ? '2px solid var(--sat-accent)' : '1px solid var(--sat-border-2)',
                   }} />
               );

@@ -270,7 +270,7 @@ export function ContactPanel({
         <div className="space-y-4">
           {/* Aperçu en direct */}
           <div className="relative h-28 rounded-2xl overflow-hidden px-3 py-3 flex flex-col justify-center gap-1.5"
-            style={{ backgroundColor: 'var(--sat-main)', ...wallpaperStyle(prefs.wallpaper), border: '1px solid var(--sat-border-2)' }}>
+            style={{ background: 'var(--sat-main)', ...wallpaperStyle(prefs.wallpaper), border: '1px solid var(--sat-border-2)' }}>
             <span className="self-start max-w-[70%] px-3 py-1.5 rounded-2xl rounded-bl-md text-xs shadow-sm"
               style={{ background: 'var(--sat-surface)', color: 'var(--sat-text)' }}>Salut, ça va ?</span>
             <span className="self-end max-w-[70%] px-3 py-1.5 rounded-2xl rounded-br-md text-xs text-white shadow-sm"
@@ -306,7 +306,7 @@ export function ContactPanel({
               </WallpaperTile>
               {WALLPAPER_PRESETS.map((p) => (
                 <WallpaperTile key={p.id} label={p.label} active={currentWallpaper === `preset:${p.id}`}
-                  style={{ background: p.css, backgroundColor: 'var(--sat-main)' }}
+                  style={{ background: p.css }}
                   onClick={() => applyPrefs({ wallpaper: `preset:${p.id}` })} />
               ))}
               <WallpaperTile label={customActive ? 'Changer l\'image' : 'Importer une image'} active={customActive}
