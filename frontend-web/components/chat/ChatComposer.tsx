@@ -10,6 +10,7 @@ import { AttachMenu } from '@/components/chat/AttachMenu';
 import { EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
 import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
+import { useDraftStore } from '@/store/draftStore';
 
 // Sélecteur d'émojis Fluent : son catalogue n'est chargé qu'à l'ouverture
 const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
@@ -38,7 +39,8 @@ export function ChatComposer({
   socket, currentConversationId, currentConv, currentUserId, replyTo, setReplyTo,
   typingUsers, convPlaceholder, setError, inputRef,
 }: Props) {
-  const [newMessage, setNewMessage] = useState('');
+  const setDraft = useDraftStore((s) => s.setDraft);
+  const [newMessage, setNewMessage] = useState(() => useDraftStore.getState().drafts[currentConversationId] ?? '');
   const [showEmoji, setShowEmoji] = useState(false);
   const [whisperMode, setWhisperMode] = useState(false);
   const [whisperTargets, setWhisperTargets] = useState<string[]>([]);
@@ -51,9 +53,14 @@ export function ChatComposer({
   const [whisperConvId, setWhisperConvId] = useState(currentConversationId);
   if (whisperConvId !== currentConversationId) {
     setWhisperConvId(currentConversationId);
+    // Brouillon : chaque discussion retrouve le message qu'on y avait commencé
+    setNewMessage(useDraftStore.getState().drafts[currentConversationId] ?? '');
     setWhisperMode(false);
     setWhisperTargets([]);
   }
+
+  // Le texte en cours (saisie, émojis, mentions) est gardé comme brouillon
+  useEffect(() => { setDraft(currentConversationId, newMessage); }, [setDraft, currentConversationId, newMessage]);
 
   const sendFileMessage = (file: { url: string; name: string; type: string }, content = '') => {
     socket?.emit('send_message', {

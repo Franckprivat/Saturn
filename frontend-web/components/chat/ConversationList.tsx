@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useChatStore, type ChatUser, type Conversation } from '@/store/chatStore';
+import { useDraftStore } from '@/store/draftStore';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
@@ -31,6 +32,7 @@ export function ConversationList({
   friends, getOtherUser, getTitle, isOnline, onSelect, className,
 }: Props) {
   const { setConversations, setCurrentConversationId } = useChatStore();
+  const drafts = useDraftStore((s) => s.drafts);
   const [sidebarGroupOpen, setSidebarGroupOpen] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
@@ -124,6 +126,7 @@ export function ConversationList({
         const filePreview = lastMsg?.fileUrl
           ? (lastMsg.fileType?.startsWith('audio/') ? 'Message vocal' : lastMsg.fileType?.startsWith('image/') ? 'Photo' : `${lastMsg.fileName || 'Fichier'}`)
           : null;
+        const draft = !isActive ? drafts[conv.id] : undefined;
         const preview = lastMsg
           ? (filePreview ?? (lastMsg.sender.id === currentUserId ? `Vous : ${lastMsg.content}` : lastMsg.content))
           : '';
@@ -163,7 +166,11 @@ export function ConversationList({
                   </span>
                 )}
               </div>
-              {preview && (
+              {draft ? (
+                <p className="text-[13px] md:text-[11px] truncate" style={{ color: 'var(--sat-faint)' }}>
+                  <span className="font-semibold" style={{ color: 'var(--sat-dnd)' }}>Brouillon :</span> {draft}
+                </p>
+              ) : preview && (
                 <p className="text-[13px] md:text-[11px] truncate" style={{ color: 'var(--sat-faint)' }}>{preview}</p>
               )}
             </div>
