@@ -17,7 +17,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { Icon, type IconName } from '@/components/icon';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
-export type AttachChoice = 'gallery' | 'camera' | 'document' | 'whisper';
+export type AttachChoice = 'gallery' | 'camera' | 'document' | 'poll' | 'whisper';
 export type RecentPhoto = MediaLibrary.Asset;
 
 // Fonction : les couleurs suivent le thème en cours
@@ -25,6 +25,7 @@ const baseOptions = (): { key: AttachChoice; label: string; icon: IconName; colo
   { key: 'gallery', label: 'Photos', icon: 'images', color: Colors.primary },
   { key: 'camera', label: 'Caméra', icon: 'camera', color: Colors.text },
   { key: 'document', label: 'Document', icon: 'document-text', color: Colors.secondary },
+  { key: 'poll', label: 'Sondage', icon: 'stats-chart', color: '#16A34A' },
 ];
 /** Groupes seulement : message visible par quelques membres choisis. */
 const WHISPER_OPTION = { key: 'whisper' as const, label: 'Chuchoter', icon: 'eye-off-outline' as IconName, color: '#7C3AED' };

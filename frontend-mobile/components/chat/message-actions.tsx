@@ -48,7 +48,7 @@ export function MessageActions({ message, myId, mine, canDeleteForAll, starred, 
     label: starred ? 'Retirer des importants' : 'Marquer comme important',
     icon: starred ? 'star' : 'star-outline',
   });
-  if (mine && message?.content) items.push({ action: 'edit', label: 'Modifier', icon: 'create-outline' });
+  if (mine && message?.content && message.type !== 'POLL') items.push({ action: 'edit', label: 'Modifier', icon: 'create-outline' });
   items.push({ action: 'delete', label: 'Supprimer', icon: 'trash-outline', danger: true });
 
   return (

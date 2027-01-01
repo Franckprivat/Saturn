@@ -1,4 +1,5 @@
 import { ProfileCard } from '@/components/chat/profile-card';
+import { PollCard } from '@/components/chat/poll-card';
 import { memo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -76,6 +77,11 @@ export const MessageBubble = memo(function MessageBubble({
   // Carte de contact (« Envoyer mon profil »)
   if (m.type === 'PROFILE' && !m.deletedAt && m.metadata) {
     return <ProfileCard message={m} mine={m.sender?.id === myId} onLongPress={() => onLongPress(m)} />;
+  }
+
+  // Sondage
+  if (m.type === 'POLL' && !m.deletedAt) {
+    return <PollCard message={m} myId={myId} onLongPress={() => onLongPress(m)} />;
   }
 
   const mine = m.sender?.id === myId;

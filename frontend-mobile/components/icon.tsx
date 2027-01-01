@@ -6,6 +6,7 @@ import {
   MessageSquareText, MessagesSquare, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
   SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Star, Tag, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
   Video, Volume1, X,
+  ChartColumn, Minus, BellOff, Archive, ArchiveRestore, Timer, PinOff,
   type LucideIcon,
 } from 'lucide-react-native';
 
@@ -102,6 +103,14 @@ const ICONS = {
   // Connexion et inscription
   'chatbubbles-square-outline': MessagesSquare,
   'person-round-add-outline': UserRoundPlus,
+  // Sondages, réglages d'une discussion, messages éphémères
+  'stats-chart': ChartColumn,
+  'remove': Minus,
+  'notifications-off-outline': BellOff,
+  'archive-outline': Archive,
+  'unarchive-outline': ArchiveRestore,
+  'timer-outline': Timer,
+  'pin-off-outline': PinOff,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

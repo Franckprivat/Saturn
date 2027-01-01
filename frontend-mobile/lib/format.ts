@@ -19,6 +19,7 @@ export function messagePreview(msg: ChatMessage | undefined, myId: string | unde
   if (!msg) return 'Aucun message';
   if (msg.deletedAt) return 'Message supprimé';
   const prefix = msg.type === 'SYSTEM' ? `${displayName(msg.sender)} ` : msg.sender?.id === myId ? 'Vous : ' : '';
+  if (msg.type === 'POLL') return `${prefix}📊 Sondage : ${msg.content}`;
   if (msg.content) return prefix + msg.content;
   if (msg.fileType?.startsWith('image/')) return `${prefix}Photo`;
   if (msg.fileType?.startsWith('audio/')) return `${prefix}Message vocal`;

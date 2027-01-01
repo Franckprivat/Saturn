@@ -38,7 +38,7 @@ export interface ChatMessage {
   fileType?: string | null;
   isWhisper?: boolean;
   whisperTo?: string[];
-  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE' | 'PROFILE';
+  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE' | 'PROFILE' | 'POLL';
   metadata?: Record<string, unknown> | null;
   deletedAt?: string | null;
   replyToId?: string | null;
@@ -46,6 +46,33 @@ export interface ChatMessage {
   reactions?: MessageReaction[];
   readBy?: { userId: string; readAt: string }[];
   deliveredTo?: { userId: string; deliveredAt: string }[];
+  /** Sondage : un vote par option choisie */
+  pollVotes?: { userId: string; optionId: string }[];
+  /** Message éphémère : disparaît à cette date */
+  expiresAt?: string | null;
+}
+
+export interface PollData {
+  question: string;
+  options: { id: string; text: string }[];
+  multiple: boolean;
+}
+
+/** Réglages personnels d'une discussion (visibles par soi seul). */
+export interface ConversationSettings {
+  pinnedAt: string | null;
+  mutedUntil: string | null;
+  archivedAt: string | null;
+}
+
+export function isMuted(s: ConversationSettings | null | undefined) {
+  return !!s?.mutedUntil && new Date(s.mutedUntil).getTime() > Date.now();
+}
+
+export interface ScheduledMessage {
+  id: string;
+  content: string;
+  sendAt: string;
 }
 
 export interface Conversation {
@@ -60,6 +87,9 @@ export interface Conversation {
   lastMessageAt?: string | null;
   participants: { user: ChatUser; role?: 'ADMIN' | 'MEMBER' | string }[];
   messages?: ChatMessage[];
+  mySettings?: ConversationSettings | null;
+  /** Messages éphémères : durée de vie des nouveaux messages (secondes) */
+  disappearingSeconds?: number | null;
 }
 
 export interface MessagesPage {
