@@ -60,6 +60,9 @@ export interface ConversationSettings {
   lockedAt?: string | null;
   /** Discussion effacée pour soi à cette date */
   clearedAt?: string | null;
+  /** Thème de la discussion, pour soi seul (null = thème par défaut) */
+  themeWallpaper?: string | null;
+  themeBubble?: string | null;
 }
 
 export function isMuted(s: ConversationSettings | null | undefined) {

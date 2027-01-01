@@ -136,6 +136,7 @@ function ThemedNavigator({ signedIn, version }: { signedIn: boolean; version: nu
           <Stack.Screen name="communities/join/[token]" options={{ title: 'Invitation' }} />
           <Stack.Screen name="contact/[id]" options={{ title: 'Infos du contact' }} />
           <Stack.Screen name="contact/edit" options={{ title: 'Modifier', presentation: 'modal' }} />
+          <Stack.Screen name="chat-theme" options={{ title: 'Thème de la discussion', presentation: 'modal' }} />
           <Stack.Screen name="contact/messages" options={{ title: '' }} />
           <Stack.Screen name="contact/media" options={{ title: '' }} />
           <Stack.Screen name="group/[id]" options={{ title: 'Infos du groupe' }} />

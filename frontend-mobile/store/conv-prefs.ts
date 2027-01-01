@@ -1,19 +1,27 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
+import { api } from '@/lib/api';
+import { effectiveTheme } from '@/lib/conv-theme';
+import type { ConversationSettings } from '@/lib/types';
+import { useChatStore } from '@/store/chat';
+import { useSessionStore } from '@/store/session';
 
 /**
- * Réglages LOCAUX d'une conversation (comme le panneau « Infos du contact »
- * du site) : surnom du contact, couleur et fond de la discussion.
- *
- * Ils restent sur ce téléphone et n'affectent jamais l'autre personne.
+ * Réglages d'une conversation qui n'affectent jamais l'autre personne :
+ * - le surnom du contact, gardé sur ce téléphone ;
+ * - le thème (fond + couleur), enregistré sur le compte et retrouvé sur tous
+ *   les appareils. L'ancien thème gardé sur le téléphone est envoyé une fois
+ *   au serveur, puis oublié localement.
  */
 
 export interface ConvPrefs {
-  /** Fond de cette conversation : `preset:<id>` ou `url:<adresse>`. Absent = fond du profil. */
+  /** Fond affiché : `preset:<id>`, `color:#hex` ou `url:<adresse>`. null = fond de Saturn. */
   wallpaper?: string | null;
-  /** Couleur de la conversation (« hex1|hex2 », dégradé). Absent = couleur de Saturn. */
+  /** Couleur des messages (« hex1|hex2 », dégradé). Absent = couleur de Saturn. */
   bubble?: string;
+  /** La discussion a son propre thème (sinon elle suit le thème par défaut). */
+  custom?: boolean;
 }
 
 // SecureStore n'accepte que lettres, chiffres, « . », « - » et « _ » dans les clés
@@ -95,16 +103,42 @@ export const useConvPrefsStore = create<ConvPrefsState>((set, get) => ({
   },
 }));
 
-const NO_PREFS: ConvPrefs = {};
-
-/** Réglages d'une conversation (charge depuis le téléphone au premier appel). */
+/** Thème affiché dans une conversation (le sien, sinon le thème par défaut). */
 export function useConvPrefs(convId: string | undefined): ConvPrefs {
-  const prefs = useConvPrefsStore((s) => (convId ? s.prefs[convId] : undefined));
+  const settings = useChatStore((s) => (convId ? s.conversations.find((c) => c.id === convId)?.mySettings : undefined));
+  const hasConv = useChatStore((s) => (convId ? s.conversations.some((c) => c.id === convId) : false));
+  const defWallpaper = useSessionStore((s) => s.profile?.chatWallpaper ?? null);
+  const defBubble = useSessionStore((s) => s.profile?.chatBubble ?? null);
+  const local = useConvPrefsStore((s) => (convId ? s.prefs[convId] : undefined));
   const me = useConvPrefsStore((s) => s.me);
+
   useEffect(() => {
-    if (convId && me && !prefs) void useConvPrefsStore.getState().ensurePrefs(convId);
-  }, [convId, me, prefs]);
-  return prefs ?? NO_PREFS;
+    if (convId && me && !local) void useConvPrefsStore.getState().ensurePrefs(convId);
+  }, [convId, me, local]);
+
+  // Reprise de l'ancien thème local : envoyé au serveur s'il n'en a pas, puis oublié
+  useEffect(() => {
+    if (!convId || !hasConv || !local || (!local.wallpaper && !local.bubble)) return;
+    const store = useConvPrefsStore.getState();
+    if (settings?.themeWallpaper || settings?.themeBubble) {
+      void store.savePrefs(convId, {});
+      return;
+    }
+    api<ConversationSettings>(`/conversations/${convId}/settings`, {
+      method: 'PATCH',
+      body: { themeWallpaper: local.wallpaper ?? null, themeBubble: local.bubble ?? null },
+    })
+      .then((mySettings) => {
+        useChatStore.getState().patchConversation(convId, { mySettings });
+        void store.savePrefs(convId, {});
+      })
+      .catch(() => {});
+  }, [convId, hasConv, local, settings]);
+
+  return useMemo(() => {
+    const t = effectiveTheme(settings, { wallpaper: defWallpaper, bubble: defBubble });
+    return { wallpaper: t.wallpaper, bubble: t.bubble ?? undefined, custom: t.custom };
+  }, [settings, defWallpaper, defBubble]);
 }
 
 /** Surnom local d'un contact, s'il y en a un. */

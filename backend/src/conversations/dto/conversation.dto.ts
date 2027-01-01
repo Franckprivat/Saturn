@@ -104,6 +104,18 @@ export class UpdateConversationSettingsDto {
   @IsString()
   @MaxLength(8)
   lockCode?: string;
+
+  /** Thème de la discussion : fond d'écran (null = thème par défaut). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(2100)
+  themeWallpaper?: string | null;
+
+  /** Thème de la discussion : couleur des messages `#rrggbb|#rrggbb` (null = par défaut). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  themeBubble?: string | null;
 }
 
 /** GET /conversations/:id/export?tz=-60 : décalage horaire de l'appareil. */

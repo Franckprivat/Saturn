@@ -69,6 +69,9 @@ export interface ConversationSettings {
   lockedAt?: string | null;
   /** Discussion effacée pour soi à cette date */
   clearedAt?: string | null;
+  /** Thème de la discussion, pour soi seul (null = thème par défaut) */
+  themeWallpaper?: string | null;
+  themeBubble?: string | null;
 }
 
 export function isMuted(s: ConversationSettings | null | undefined) {
@@ -163,8 +166,9 @@ export interface Profile extends ChatUser {
   email: string;
   name?: string;
   bio?: string | null;
-  /** Fond de discussion par défaut (`preset:<id>` ou `url:<adresse>`), réglé sur le site. */
+  /** Thème par défaut des discussions : fond (`preset:`, `color:` ou `url:`) et couleur des messages. */
   chatWallpaper?: string | null;
+  chatBubble?: string | null;
   socialLinks?: Record<string, string> | null;
   firstName?: string | null;
   lastName?: string | null;

@@ -6,6 +6,7 @@ import {
 import { nicknameProblem } from '../auth/credential-rules';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { validateBubble, validateWallpaper } from '../common/chat-theme';
 
 function validateImageUrl(url: string | null | undefined): string | null {
   if (url === null || url === undefined || url === '') return null;
@@ -68,6 +69,7 @@ export class UsersService {
         avatarColor: true,
         image: true,
         chatWallpaper: true,
+        chatBubble: true,
         createdAt: true,
       },
     });
@@ -100,6 +102,7 @@ export class UsersService {
       avatarColor?: string | null;
       image?: string | null;
       chatWallpaper?: string | null;
+      chatBubble?: string | null;
     } = {};
     if (typeof data.nickname === 'string' && data.nickname.trim()) {
       const nickname = data.nickname.trim();
@@ -142,30 +145,11 @@ export class UsersService {
     }
     if (data.image !== undefined) update.image = validateImageUrl(data.image);
     // Fond d'écran : soit un preset (`preset:<slug>`), soit une image uploadée (`url:<https://...>`)
-    if (data.chatWallpaper !== undefined) {
-      const w = data.chatWallpaper;
-      if (w === null || w === '') update.chatWallpaper = null;
-      else if (typeof w === 'string' && /^preset:[a-z0-9-]{1,50}$/i.test(w))
-        update.chatWallpaper = w;
-      else if (typeof w === 'string' && w.startsWith('url:')) {
-        // Image perso, avec éventuellement son cadrage et sa transparence :
-        // `url:<adresse>#fit=cover&x=50&y=50&o=80`
-        const raw = w.slice(4);
-        const hash = raw.indexOf('#');
-        const src = hash >= 0 ? raw.slice(0, hash) : raw;
-        const opts = hash >= 0 ? raw.slice(hash + 1) : '';
-        if (
-          opts &&
-          !/^[a-z]{1,5}=[a-z0-9.]{1,10}(&[a-z]{1,5}=[a-z0-9.]{1,10}){0,7}$/i.test(
-            opts,
-          )
-        )
-          throw new BadRequestException("Fond d'écran invalide");
-        const url = validateImageUrl(src);
-        if (!url) throw new BadRequestException("Fond d'écran invalide");
-        update.chatWallpaper = opts ? `url:${url}#${opts}` : `url:${url}`;
-      } else throw new BadRequestException("Fond d'écran invalide");
-    }
+    if (data.chatWallpaper !== undefined)
+      update.chatWallpaper = validateWallpaper(data.chatWallpaper);
+    // Couleur des messages par défaut (thème par défaut des discussions)
+    if (data.chatBubble !== undefined)
+      update.chatBubble = validateBubble(data.chatBubble);
 
     return this.prisma.user.update({
       where: { id },
@@ -182,6 +166,7 @@ export class UsersService {
         avatarColor: true,
         image: true,
         chatWallpaper: true,
+        chatBubble: true,
       },
     });
   }

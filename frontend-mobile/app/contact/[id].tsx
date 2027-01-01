@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
-import { colorLabel, makeConvTheme, wallpaperLabel } from '@/lib/conv-theme';
+import { makeConvTheme, themeLabel } from '@/lib/conv-theme';
 import { displayName, formatLastSeen, otherParticipant } from '@/lib/format';
 import type { ChatMessage, ChatUser, Conversation } from '@/lib/types';
 import { loadConversations } from '@/hooks/use-realtime';
@@ -286,16 +286,10 @@ export default function ContactScreen() {
         <Card>
           <Row
             icon="color-palette-outline"
-            label="Couleur de la discussion"
-            value={colorLabel(prefs.bubble)}
+            label="Thème de la discussion"
+            value={prefs.custom ? themeLabel(prefs.wallpaper, prefs.bubble) : 'Par défaut'}
             swatch={theme.bubbleImage}
-            onPress={() => router.push(editHref)}
-          />
-          <Row
-            icon="image-outline"
-            label="Fond de la discussion"
-            value={wallpaperLabel(prefs.wallpaper)}
-            onPress={() => router.push(editHref)}
+            onPress={() => router.push({ pathname: '/chat-theme', params: { id } })}
           />
           <Row
             icon="pricetag-outline"
