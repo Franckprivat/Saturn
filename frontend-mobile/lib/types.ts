@@ -10,6 +10,14 @@ export interface ChatUser {
   bio?: string | null;
 }
 
+/** Personne suggérée : amis en commun, groupes et communautés partagés. */
+export interface FriendSuggestion {
+  user: ChatUser;
+  mutualFriends: { count: number; preview: ChatUser[] };
+  sharedCommunities: { count: number; names: string[] };
+  sharedGroups: { count: number };
+}
+
 export interface MessageReaction {
   id: string;
   emoji: string;

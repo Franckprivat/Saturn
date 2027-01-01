@@ -14,6 +14,7 @@ import type { ChatMessage } from '@/lib/types';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { EmojiText, FluentEmoji } from '@/components/emoji/fluent-emoji';
 import { emojiOnlyCount } from '@/lib/emoji/fluent';
+import { STAR_COLOR } from '@/components/chat/message-actions';
 
 interface Props {
   message: ChatMessage;
@@ -25,6 +26,8 @@ interface Props {
   onLongPress: (m: ChatMessage) => void;
   onToggleReaction: (m: ChatMessage, emoji: string) => void;
   onOpenImage: (url: string) => void;
+  /** Marqué important (étoile) par l'utilisateur. */
+  starred?: boolean;
   /** Couleur de la conversation (fiche contact). Absent = couleur de l'écran. */
   tint?: string;
 }
@@ -55,6 +58,7 @@ export const MessageBubble = memo(function MessageBubble({
   onLongPress,
   onToggleReaction,
   onOpenImage,
+  starred,
   tint,
 }: Props) {
   const convTheme = useConvTheme();
@@ -108,6 +112,12 @@ export const MessageBubble = memo(function MessageBubble({
           {m.isWhisper && (
             <Text style={[styles.meta, { color: subtle, marginBottom: 2 }]}>Chuchotement</Text>
           )}
+          {!!m.metadata?.forwarded && !deleted && (
+            <View style={styles.forwarded}>
+              <Icon name="arrow-redo-outline" size={12} color={subtle} />
+              <Text style={[styles.meta, styles.forwardedText, { color: subtle }]}>Transféré</Text>
+            </View>
+          )}
           {m.replyTo && !deleted && (
             <View style={[styles.reply, { borderLeftColor: theme.accent, backgroundColor: theme.soft }, mine && { backgroundColor: 'rgba(255,255,255,0.18)', borderLeftColor: '#fff' }]}>
               <Text style={[styles.replyName, { color: theme.accent }, mine && { color: '#fff' }]} numberOfLines={1}>
@@ -140,6 +150,7 @@ export const MessageBubble = memo(function MessageBubble({
             <EmojiText text={m.content} style={[styles.text, { color: fg }, image && { paddingHorizontal: 6, paddingTop: 4 }]} />
           ) : null}
           <View style={[styles.footer, image && !m.content && styles.footerOnImage, bigEmoji && mine && styles.footerOnEmoji]}>
+            {starred && !deleted && <Icon name="star" size={11} color={STAR_COLOR} />}
             {m.editedAt && !deleted && <Text style={[styles.meta, { color: subtle }]}>modifié</Text>}
             <Text style={[styles.meta, { color: image && !m.content ? '#fff' : subtle }]}>{formatTime(m.createdAt)}</Text>
             {mine && !deleted && <Ticks message={m} myId={myId} />}
@@ -198,6 +209,8 @@ const styles = themedStyles(() => ({
   // Heure et coches lisibles sous un grand émoji (pas de bulle derrière)
   footerOnEmoji: { alignSelf: 'flex-end', backgroundColor: Colors.bubbleMine, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 },
   meta: { fontSize: 11, fontFamily: Fonts.regular },
+  forwarded: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 2 },
+  forwardedText: { fontStyle: 'italic' },
   reply: {
     borderLeftWidth: 3,
     borderLeftColor: Colors.primary,

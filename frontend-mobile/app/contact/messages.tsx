@@ -11,10 +11,12 @@ import { displayName, formatDayLabel, formatTime, messagePreview } from '@/lib/f
 import type { ChatMessage } from '@/lib/types';
 import { useConvPrefs, useConvPrefsStore } from '@/store/conv-prefs';
 
-/** Recherche dans une discussion, ou liste de ses messages épinglés. */
+/** Recherche dans une discussion, ou liste de ses messages épinglés ou importants (étoile). */
 export default function ConversationMessagesScreen() {
-  const { id, mode } = useLocalSearchParams<{ id: string; mode?: 'search' | 'pinned' }>();
-  const pinned = mode === 'pinned';
+  const { id, mode } = useLocalSearchParams<{ id: string; mode?: 'search' | 'pinned' | 'starred' }>();
+  const starred = mode === 'starred';
+  // Liste fixe (épinglés ou importants), sans champ de recherche
+  const pinned = mode === 'pinned' || starred;
   const theme = makeConvTheme(useConvPrefs(id).bubble);
   const aliases = useConvPrefsStore((s) => s.aliases);
 
@@ -26,10 +28,12 @@ export default function ConversationMessagesScreen() {
 
   useEffect(() => {
     if (!pinned) return;
-    api<{ message: ChatMessage }[]>(`/conversations/${id}/messages/pinned`)
+    api<{ message: ChatMessage }[]>(
+      starred ? `/starred?conversationId=${encodeURIComponent(id)}` : `/conversations/${id}/messages/pinned`,
+    )
       .then((list) => setPinnedList(list.map((p) => p.message)))
       .catch((e: Error) => setPinnedError(e.message || 'Erreur'));
-  }, [id, pinned]);
+  }, [id, pinned, starred]);
 
   // Recherche côté serveur, 300 ms après la dernière frappe
   const term = query.trim();
@@ -56,7 +60,7 @@ export default function ConversationMessagesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
-      <Stack.Screen options={{ title: pinned ? 'Messages épinglés' : 'Rechercher', headerTintColor: theme.accent }} />
+      <Stack.Screen options={{ title: starred ? 'Messages importants' : pinned ? 'Messages épinglés' : 'Rechercher', headerTintColor: theme.accent }} />
       {!pinned && (
         <View style={styles.searchBar}>
           <Icon name="search" size={18} color={Colors.faint} />
@@ -83,7 +87,13 @@ export default function ConversationMessagesScreen() {
           contentContainerStyle={{ padding: 16, gap: 10, flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
-            pinned ? (
+            starred ? (
+              <EmptyState
+                icon="star-outline"
+                title="Aucun message important"
+                text="Appuie longuement sur un message et choisis « Marquer comme important » pour le retrouver ici."
+              />
+            ) : pinned ? (
               <EmptyState icon="pin-outline" title="Aucun message épinglé" text="Les messages épinglés sur le site apparaissent ici." />
             ) : q.length >= 2 ? (
               <EmptyState icon="search-outline" title="Aucun résultat" text={`Aucun message ne contient « ${query.trim()} ».`} />

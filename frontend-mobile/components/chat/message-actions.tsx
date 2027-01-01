@@ -8,9 +8,12 @@ import { FluentEmoji } from '@/components/emoji/fluent-emoji';
 import { EmojiPicker } from '@/components/emoji/emoji-picker';
 import { addRecentEmoji } from '@/lib/emoji/recents';
 
+/** Couleur de l'étoile des messages importants. */
+export const STAR_COLOR = '#F5B301';
+
 export const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
-export type MessageAction = 'reply' | 'copy' | 'edit' | 'deleteForMe' | 'deleteForAll';
+export type MessageAction = 'reply' | 'forward' | 'copy' | 'star' | 'edit' | 'deleteForMe' | 'deleteForAll';
 
 interface Props {
   message: ChatMessage | null;
@@ -18,13 +21,15 @@ interface Props {
   mine: boolean;
   /** « Supprimer pour tout le monde » possible : son message de moins de 24 h, ou admin du groupe. */
   canDeleteForAll: boolean;
+  /** Message déjà marqué important (étoile) par l'utilisateur. */
+  starred?: boolean;
   onClose: () => void;
   onReact: (emoji: string) => void;
   onAction: (action: MessageAction) => void;
 }
 
 /** Menu d'un message (appui long) : réactions rapides puis actions. */
-export function MessageActions({ message, myId, mine, canDeleteForAll, onClose, onReact, onAction }: Props) {
+export function MessageActions({ message, myId, mine, canDeleteForAll, starred, onClose, onReact, onAction }: Props) {
   const insets = useSafeAreaInsets();
   // « + » : le sélecteur complet remplace les actions dans la même feuille
   const [fullFor, setFullFor] = useState<string | null>(null);
@@ -35,7 +40,14 @@ export function MessageActions({ message, myId, mine, canDeleteForAll, onClose, 
   const items: { action: MessageAction | 'delete'; label: string; icon: IconName; danger?: boolean }[] = [
     { action: 'reply', label: 'Répondre', icon: 'arrow-undo-outline' },
   ];
+  // Un chuchotement ne sort pas de son audience (règle du serveur)
+  if (message && !message.isWhisper) items.push({ action: 'forward', label: 'Transférer', icon: 'arrow-redo-outline' });
   if (message?.content) items.push({ action: 'copy', label: 'Copier le texte', icon: 'copy-outline' });
+  items.push({
+    action: 'star',
+    label: starred ? 'Retirer des importants' : 'Marquer comme important',
+    icon: starred ? 'star' : 'star-outline',
+  });
   if (mine && message?.content) items.push({ action: 'edit', label: 'Modifier', icon: 'create-outline' });
   items.push({ action: 'delete', label: 'Supprimer', icon: 'trash-outline', danger: true });
 
@@ -103,7 +115,7 @@ export function MessageActions({ message, myId, mine, canDeleteForAll, onClose, 
                   onPress={() => (it.action === 'delete' ? setDeleteFor(message?.id ?? null) : onAction(it.action))}
                   style={({ pressed }) => [styles.item, pressed && { backgroundColor: Colors.hover }]}
                 >
-                  <Icon name={it.icon} size={21} color={it.danger ? Colors.error : Colors.text} />
+                  <Icon name={it.icon} size={21} color={it.danger ? Colors.error : it.icon === 'star' ? STAR_COLOR : Colors.text} />
                   <Text style={[styles.itemText, it.danger && { color: Colors.error }]}>{it.label}</Text>
                 </Pressable>
               ))}

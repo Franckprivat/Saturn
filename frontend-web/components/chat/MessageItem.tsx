@@ -1,17 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChatMessage, Conversation, MessageReaction } from '@/store/chatStore';
 import { ProfileCard } from '@/components/chat/ProfileCard';
 import { Avatar } from '@/components/Avatar';
 import { FilePreview } from '@/components/media/FilePreview';
-import { EditIcon, EyeOffIcon, ReadReceipt, ReplyIcon, SmileyIcon, TrashIcon } from '@/components/Icons';
+import { CopyIcon, EditIcon, EyeOffIcon, ForwardIcon, MoreIcon, ReadReceipt, ReplyIcon, SmileyIcon, StarIcon, TrashIcon } from '@/components/Icons';
 import { bubbleGradient, type ConvPrefs } from '@/lib/convPrefs';
 import { CommunityInviteCard } from './CommunityInviteCard';
 import { cx } from './utils';
 import { EmojiText } from '@/components/emoji/FluentEmoji';
 import { emojiOnlyCount } from '@/lib/emoji/fluent';
 import { QuickReactionBar, ReactionChip } from '@/components/emoji/Reactions';
+import { toast } from '@/components/Toast';
 
 interface Props {
   msg: ChatMessage;
@@ -31,6 +32,24 @@ interface Props {
   toggleReaction: (messageId: string, emoji: string) => void;
   onReply: (msg: ChatMessage) => void;
   setDeleteTarget: (msg: ChatMessage) => void;
+  /** Message marqué important (étoile) par l'utilisateur. */
+  starred?: boolean;
+  onToggleStar?: (msg: ChatMessage) => void;
+  onForward?: (msg: ChatMessage) => void;
+}
+
+const STAR_COLOR = '#F5B301';
+
+/** Une entrée du menu « Plus d'actions ». */
+function MenuItem({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
+  return (
+    <button type="button" role="menuitem" onClick={onClick}
+      className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-left rounded-lg transition hover:bg-[var(--sat-hover)]"
+      style={{ color: danger ? '#EF4444' : 'var(--sat-text)' }}>
+      <span className="w-4 flex justify-center" style={{ color: danger ? '#EF4444' : 'var(--sat-muted)' }}>{icon}</span>
+      {label}
+    </button>
+  );
 }
 
 // Un message de la conversation : bulle, actions au survol, réactions, accusés
@@ -38,9 +57,23 @@ export function MessageItem({
   msg, prevMsg, nextMsg, currentUserId, currentConv, aliasMap, convPrefs,
   isEditing, editContent, setEditContent, setEditingId, submitEdit,
   reactionPicker, setReactionPicker, toggleReaction, onReply, setDeleteTarget,
+  starred, onToggleStar, onForward,
 }: Props) {
 // Téléphone (pas de survol) : un appui sur la bulle affiche les actions
 const [showActions, setShowActions] = useState(false);
+// Menu « Plus d'actions » (transférer, copier, étoile, modifier, supprimer)
+const [menuOpen, setMenuOpen] = useState(false);
+// Près du haut de la liste, le menu s'ouvre vers le bas (sinon l'en-tête le cache)
+const [menuBelow, setMenuBelow] = useState(false);
+const menuRef = useRef<HTMLDivElement>(null);
+useEffect(() => {
+  if (!menuOpen) return;
+  const close = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false); };
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+  document.addEventListener('mousedown', close);
+  window.addEventListener('keydown', onKey);
+  return () => { document.removeEventListener('mousedown', close); window.removeEventListener('keydown', onKey); };
+}, [menuOpen]);
 if (msg.type === 'SYSTEM') {
   return (
     <div className="flex items-center justify-center gap-2 my-2">
@@ -97,6 +130,14 @@ return (
           style={{ background: 'rgba(160,22,217,0.15)', color: 'var(--sat-accent)' }}>
           <EyeOffIcon size={9} strokeWidth={2.5} />
           chuchoté
+        </span>
+      )}
+
+      {/* Message transféré */}
+      {!!msg.metadata?.forwarded && !isDeleted && (
+        <span className="text-[11px] italic px-1 mb-0.5 flex items-center gap-1" style={{ color: 'var(--sat-muted)' }}>
+          <ForwardIcon size={11} strokeWidth={2.25} />
+          Transféré
         </span>
       )}
 
@@ -174,11 +215,11 @@ return (
           </div>
         )}
 
-        {/* Actions au survol : réagir / répondre / modifier / supprimer */}
+        {/* Actions au survol : réagir / répondre / menu (transférer, copier, étoile, modifier, supprimer) */}
         {!isDeleted && !isEditing && (
           <div className={cx(
               'transition-opacity items-center gap-0.5 flex-shrink-0 rounded-lg px-0.5 md:group-hover/msg:opacity-100',
-              showActions ? 'flex' : 'hidden md:flex md:opacity-0',
+              showActions || menuOpen ? 'flex' : 'hidden md:flex md:opacity-0',
             )}
             onClick={(e) => e.stopPropagation()}
             style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
@@ -199,18 +240,44 @@ return (
               style={{ color: 'var(--sat-muted)' }} title="Répondre">
               <ReplyIcon size={13} strokeWidth={2.25} />
             </button>
-            {isMe && !msg.fileUrl && msg.type !== 'INVITE' && msg.type !== 'PROFILE' && (
-              <button onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }}
+            <div className="relative" ref={menuRef}>
+              <button onClick={(e) => { setMenuBelow(e.currentTarget.getBoundingClientRect().top < 300); setMenuOpen((v) => !v); }} aria-haspopup="menu" aria-expanded={menuOpen}
                 className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
-                style={{ color: 'var(--sat-muted)' }} title="Modifier">
-                <EditIcon size={12} strokeWidth={2.25} />
+                style={{ color: 'var(--sat-muted)' }} title="Plus d'actions">
+                <MoreIcon size={14} strokeWidth={2.25} />
               </button>
-            )}
-            <button onClick={() => setDeleteTarget(msg)}
-              className="w-8 h-8 md:w-6 md:h-6 rounded flex items-center justify-center"
-              style={{ color: isMe ? '#EF4444' : 'var(--sat-muted)' }} title="Supprimer">
-              <TrashIcon size={12} strokeWidth={2.25} />
-            </button>
+              {menuOpen && (
+                <div role="menu"
+                  className={cx('absolute z-30 w-52 p-1 rounded-xl shadow-xl',
+                    menuBelow ? 'top-9 md:top-7' : 'bottom-9 md:bottom-7',
+                    isMe ? 'left-0 md:left-auto md:right-0' : 'right-0 md:right-auto md:left-0')}
+                  style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
+                  onClick={() => { setMenuOpen(false); setShowActions(false); }}>
+                  <MenuItem icon={<ReplyIcon size={14} />} label="Répondre" onClick={() => onReply(msg)} />
+                  {onForward && !msg.isWhisper && (
+                    <MenuItem icon={<ForwardIcon size={14} />} label="Transférer" onClick={() => onForward(msg)} />
+                  )}
+                  {!!msg.content && (
+                    <MenuItem icon={<CopyIcon size={14} />} label="Copier le texte" onClick={() => {
+                      navigator.clipboard?.writeText(msg.content)
+                        .then(() => toast('Texte copié', 'success'))
+                        .catch(() => toast('Copie impossible', 'error'));
+                    }} />
+                  )}
+                  {onToggleStar && (
+                    <MenuItem
+                      icon={<StarIcon size={14} style={starred ? { color: STAR_COLOR, fill: STAR_COLOR } : undefined} />}
+                      label={starred ? 'Retirer des importants' : 'Marquer comme important'}
+                      onClick={() => onToggleStar(msg)} />
+                  )}
+                  {isMe && !msg.fileUrl && msg.type !== 'INVITE' && msg.type !== 'PROFILE' && (
+                    <MenuItem icon={<EditIcon size={14} />} label="Modifier"
+                      onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }} />
+                  )}
+                  <MenuItem icon={<TrashIcon size={14} />} label="Supprimer" danger onClick={() => setDeleteTarget(msg)} />
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -230,8 +297,11 @@ return (
       )}
 
       {/* Heure + accusés de lecture (dernier d'un groupe) */}
-      {!sameNext && (
+      {(!sameNext || (starred && !isDeleted)) && (
         <span className="text-[10px] px-1 mt-0.5 flex items-center gap-1" style={{ color: 'var(--sat-faint)' }}>
+          {starred && !isDeleted && (
+            <StarIcon size={10} style={{ color: STAR_COLOR, fill: STAR_COLOR }} />
+          )}
           {new Date(msg.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
           {isMe && !isDeleted && (
             <ReadReceipt status={readByAll ? 'read' : deliveredToAll ? 'delivered' : 'sent'} />

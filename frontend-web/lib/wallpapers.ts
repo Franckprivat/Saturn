@@ -8,6 +8,9 @@ import { mediaUrl } from './media';
  *  - null / ''            → fond par défaut du thème
  *  - `preset:<id>`        → un des presets ci-dessous
  *  - `url:<https://...>`  → image personnalisée uploadée
+ *  - `url:<https://...>#fit=cover&x=50&y=30&o=70`
+ *                         → même image, avec son cadrage et sa transparence
+ *                           (voir `parseCustomWallpaper`)
  */
 
 const svg = (body: string, w: number, h = w) =>
@@ -129,15 +132,70 @@ export function wallpaperStyle(value: string | null | undefined): CSSProperties 
     return preset ? ({ background: preset.css, '--sat-wp-dark': preset.dark } as CSSProperties) : {};
   }
   if (value.startsWith('url:')) {
-    const url = mediaUrl(value.slice(4));
+    const { src, fit, x, y, opacity } = parseCustomWallpaper(value)!;
+    const url = mediaUrl(src);
     if (!url) return {};
-    // Voile sombre léger pour garder les bulles lisibles sur n'importe quelle photo,
-    // plus marqué en thème sombre pour que la photo ne tranche pas avec le reste.
-    const photo = `url("${url}") center / cover no-repeat`;
-    return {
-      background: `linear-gradient(rgba(0,0,0,0.28),rgba(0,0,0,0.28)), ${photo}`,
-      '--sat-wp-dark': `linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)), ${photo}`,
-    } as CSSProperties;
+    const photo = fit === 'contain'
+      ? `url("${url}") center / contain no-repeat`
+      : `url("${url}") ${x}% ${y}% / cover no-repeat`;
+    if (opacity === null) {
+      // Ancien réglage (aucun cadrage choisi) : voile sombre léger pour garder les
+      // bulles lisibles, plus marqué en thème sombre pour que la photo ne tranche pas.
+      return {
+        background: `linear-gradient(rgba(0,0,0,0.28),rgba(0,0,0,0.28)), ${photo}, var(--sat-main)`,
+        '--sat-wp-dark': `linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)), ${photo}, var(--sat-main)`,
+      } as CSSProperties;
+    }
+    // Transparence choisie : la photo se fond dans le fond du thème (clair ou sombre)
+    // d'autant plus qu'elle est réglée transparente, et les messages ressortent.
+    const veil = `color-mix(in srgb, var(--sat-main) ${100 - opacity}%, transparent)`;
+    const css = `linear-gradient(${veil},${veil}), ${photo}, var(--sat-main)`;
+    return { background: css, '--sat-wp-dark': css } as CSSProperties;
   }
   return {};
+}
+
+// ─── Image personnalisée : cadrage et transparence ─────────────────────────
+
+export interface CustomWallpaper {
+  /** Adresse de l'image (telle qu'uploadée). */
+  src: string;
+  /** `cover` : l'image remplit le fond (cadrée sur x/y) · `contain` : image entière, centrée. */
+  fit: 'cover' | 'contain';
+  /** Point de l'image placé au centre du cadre, en % (50/50 = centrée). */
+  x: number;
+  y: number;
+  /** Visibilité de l'image en % (100 = bien visible, 20 = très transparente). null = ancien voile. */
+  opacity: number | null;
+}
+
+export const WALLPAPER_OPACITY_MIN = 15;
+export const WALLPAPER_OPACITY_DEFAULT = 80;
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+/** Lit une valeur `url:<adresse>#fit=…&x=…&y=…&o=…` (null si ce n'est pas une image perso). */
+export function parseCustomWallpaper(value: string | null | undefined): CustomWallpaper | null {
+  if (!value?.startsWith('url:')) return null;
+  const raw = value.slice(4);
+  const hash = raw.indexOf('#');
+  const src = hash >= 0 ? raw.slice(0, hash) : raw;
+  const params = new URLSearchParams(hash >= 0 ? raw.slice(hash + 1) : '');
+  const num = (k: string, def: number, min: number, max: number) => {
+    const n = Number(params.get(k));
+    return params.has(k) && Number.isFinite(n) ? clamp(Math.round(n), min, max) : def;
+  };
+  return {
+    src,
+    fit: params.get('fit') === 'contain' ? 'contain' : 'cover',
+    x: num('x', 50, 0, 100),
+    y: num('y', 50, 0, 100),
+    opacity: params.has('o') ? num('o', WALLPAPER_OPACITY_DEFAULT, WALLPAPER_OPACITY_MIN, 100) : null,
+  };
+}
+
+/** Réécrit la valeur persistée d'une image perso avec son cadrage et sa transparence. */
+export function formatCustomWallpaper(w: CustomWallpaper): string {
+  const o = w.opacity ?? WALLPAPER_OPACITY_DEFAULT;
+  return `url:${w.src}#fit=${w.fit}&x=${Math.round(w.x)}&y=${Math.round(w.y)}&o=${Math.round(o)}`;
 }

@@ -234,6 +234,11 @@ export default function GroupScreen() {
             label="Messages épinglés"
             value={pinnedCount != null ? String(pinnedCount) : undefined}
             onPress={() => router.push({ pathname: '/contact/messages', params: { id, mode: 'pinned' } })}
+          />
+          <Row
+            icon="star-outline"
+            label="Messages importants"
+            onPress={() => router.push({ pathname: '/contact/messages', params: { id, mode: 'starred' } })}
             last
           />
         </Card>

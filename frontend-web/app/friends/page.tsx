@@ -18,9 +18,42 @@ type FriendRequest = {
   addressee: FriendUser;
 };
 type Tab = 'friends' | 'requests' | 'discover';
+type Suggestion = {
+  user: FriendUser;
+  mutualFriends: { count: number; preview: FriendUser[] };
+  sharedCommunities: { count: number; names: string[] };
+  sharedGroups: { count: number };
+};
 
-function UserCard({ user, right, sub, subColor, online }: {
-  user: FriendUser; right: React.ReactNode; sub?: string; subColor?: string; online?: boolean;
+/** Pourquoi cette personne est proposée : deux raisons au plus, la plus forte d'abord. */
+function suggestionReason(s: Suggestion) {
+  const parts: string[] = [];
+  const m = s.mutualFriends;
+  if (m.count === 1) parts.push(`Ami en commun : ${m.preview[0]?.nickname ?? '1 personne'}`);
+  else if (m.count > 1) parts.push(`${m.count} amis en commun`);
+  if (s.sharedGroups.count > 0) parts.push(`${s.sharedGroups.count} groupe${s.sharedGroups.count > 1 ? 's' : ''} en commun`);
+  const c = s.sharedCommunities;
+  if (c.count === 1) parts.push(`Membre de ${c.names[0]}`);
+  else if (c.count > 1) parts.push(`${c.count} communautés en commun`);
+  return parts.slice(0, 2).join(' · ');
+}
+
+/** Avatars superposés des amis en commun. */
+function MutualAvatars({ users }: { users: FriendUser[] }) {
+  if (!users.length) return null;
+  return (
+    <div className="flex -space-x-1.5 flex-shrink-0">
+      {users.map((u) => (
+        <span key={u.id} className="rounded-full" style={{ boxShadow: '0 0 0 2px var(--sat-surface)' }}>
+          <Avatar user={u} size="xs" ring="none" className="w-[18px] h-[18px] rounded-full text-[8px]" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function UserCard({ user, right, sub, subColor, online, subPrefix }: {
+  user: FriendUser; right: React.ReactNode; sub?: string; subColor?: string; online?: boolean; subPrefix?: React.ReactNode;
 }) {
   return (
     <div
@@ -43,7 +76,12 @@ function UserCard({ user, right, sub, subColor, online }: {
         <div className="min-w-0">
           <p className="text-sm font-semibold truncate" style={{ color: 'var(--sat-text)' }}>{user.nickname || '—'}</p>
           {sub
-            ? <p className="text-xs truncate" style={{ color: subColor ?? 'var(--sat-muted)' }}>{sub}</p>
+            ? (
+              <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
+                {subPrefix}
+                <p className="text-xs truncate" style={{ color: subColor ?? 'var(--sat-muted)' }}>{sub}</p>
+              </div>
+            )
             : user.bio && <p className="text-xs truncate max-w-[180px]" style={{ color: 'var(--sat-muted)' }}>{user.bio}</p>
           }
         </div>
@@ -65,6 +103,8 @@ export default function FriendsPage() {
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [sentRequests, setSentRequests] = useState<Set<string>>(new Set());
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [error, setError] = useState('');
 
   // Présence temps réel (pastille + « Vu à… »)
@@ -83,7 +123,21 @@ export default function FriendsPage() {
     authClient.getSession().then(({ data }) => { if (data?.user) setCurrentUser(data.user); }).catch(() => {});
     fetchFriends();
     fetchRequests();
+    fetchSuggestions();
   }, []);
+
+  const fetchSuggestions = async () => {
+    setLoadingSuggestions(true);
+    try { const res = await api.get('/friends/suggestions'); setSuggestions(res.data); }
+    catch { /* les suggestions sont un bonus : pas d'erreur affichée */ }
+    finally { setLoadingSuggestions(false); }
+  };
+
+  const handleDismissSuggestion = async (userId: string) => {
+    setSuggestions((prev) => prev.filter((s) => s.user.id !== userId));
+    try { await api.post(`/friends/suggestions/${userId}/dismiss`); }
+    catch (err) { setError(apiErrorMessage(err, 'Erreur')); }
+  };
 
   const fetchFriends = async () => {
     setLoadingFriends(true);
@@ -201,7 +255,7 @@ export default function FriendsPage() {
           <p className="text-[11px]" style={{ color: 'var(--sat-faint)' }}>
             {tab === 'friends' ? `${friends.length} ami${friends.length !== 1 ? 's' : ''}` :
              tab === 'requests' ? `${pendingCount} demande${pendingCount !== 1 ? 's' : ''} en attente` :
-             'Recherche par pseudo'}
+             'Recherche par pseudo, ou choisis parmi les suggestions'}
           </p>
         </div>
 
@@ -336,7 +390,59 @@ export default function FriendsPage() {
                 </div>
               )}
 
-              {searchResults.map((u) => (
+              {/* Suggestions : visibles tant qu'aucune recherche n'est lancée */}
+              {!search.trim() && (loadingSuggestions || suggestions.length > 0) && (
+                <div className="space-y-2 pt-2">
+                  <div>
+                    <h3 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--sat-faint)' }}>
+                      Tu les connais peut-être
+                    </h3>
+                    <p className="text-[11px] mt-0.5" style={{ color: 'var(--sat-faint)' }}>
+                      D&apos;après tes amis, tes groupes et tes communautés.
+                    </p>
+                  </div>
+                  {loadingSuggestions && <ListSkeleton rows={3} avatar="rounded-2xl" card />}
+                  {suggestions.map((s) => (
+                    <UserCard key={s.user.id} user={s.user}
+                      sub={suggestionReason(s)}
+                      subPrefix={<MutualAvatars users={s.mutualFriends.preview} />}
+                      right={
+                        <div className="flex items-center gap-2">
+                          {alreadyLinked(s.user.id) ? (
+                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#10B981] text-xs font-semibold">
+                              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M1 6l4 4 6-7" />
+                              </svg>
+                              Invitation envoyée
+                            </span>
+                          ) : (
+                            <>
+                              <button onClick={() => handleSendRequest(s.user.id)}
+                                className="px-3 py-1.5 rounded-xl bg-[#C17629] hover:bg-[#D48E45] text-white text-xs font-semibold transition">
+                                Ajouter
+                              </button>
+                              <button
+                                onClick={() => handleDismissSuggestion(s.user.id)}
+                                title="Ne plus suggérer"
+                                aria-label={`Ne plus suggérer ${s.user.nickname}`}
+                                className="w-8 h-8 rounded-xl flex items-center justify-center transition"
+                                style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}
+                                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
+                                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+
+              {search.trim() && searchResults.map((u) => (
                 <UserCard key={u.id} user={u}
                   right={
                     alreadyLinked(u.id) ? (
