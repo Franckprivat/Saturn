@@ -154,13 +154,17 @@ export class UsersService {
         const hash = raw.indexOf('#');
         const src = hash >= 0 ? raw.slice(0, hash) : raw;
         const opts = hash >= 0 ? raw.slice(hash + 1) : '';
-        if (opts && !/^[a-z]{1,5}=[a-z0-9.]{1,10}(&[a-z]{1,5}=[a-z0-9.]{1,10}){0,7}$/i.test(opts))
+        if (
+          opts &&
+          !/^[a-z]{1,5}=[a-z0-9.]{1,10}(&[a-z]{1,5}=[a-z0-9.]{1,10}){0,7}$/i.test(
+            opts,
+          )
+        )
           throw new BadRequestException("Fond d'écran invalide");
         const url = validateImageUrl(src);
         if (!url) throw new BadRequestException("Fond d'écran invalide");
         update.chatWallpaper = opts ? `url:${url}#${opts}` : `url:${url}`;
-      }
-      else throw new BadRequestException("Fond d'écran invalide");
+      } else throw new BadRequestException("Fond d'écran invalide");
     }
 
     return this.prisma.user.update({
