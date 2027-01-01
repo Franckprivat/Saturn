@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 // Pages accessibles sans être connecté
-const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
+const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/fonctionnalites', '/nouveautes', '/blog'];
 
-// Pages légales (conditions, confidentialité, cookies), centre d'aide et profils partagés (lien ou QR code)
-const PUBLIC_PREFIXES = ['/legal/', '/u/', '/aide'];
+// Pages légales (conditions, confidentialité, cookies), centre d'aide, articles du blog et profils partagés (lien ou QR code)
+const PUBLIC_PREFIXES = ['/legal/', '/u/', '/aide', '/blog/'];
 
 // Liens d'invitation : on garde la destination après connexion
 const INVITE_PREFIXES = ['/join/', '/communities/join/'];
