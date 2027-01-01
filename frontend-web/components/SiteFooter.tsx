@@ -8,9 +8,10 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
   {
     title: 'Saturn',
     links: [
-      { label: 'Fonctionnalités', href: '/#fonctionnalites' },
-      { label: 'Nouveautés', href: '/#nouveautes' },
-      { label: 'Le projet', href: '/#projet' },
+      { label: 'Fonctionnalités', href: '/fonctionnalites' },
+      { label: 'Nouveautés', href: '/nouveautes' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Centre d’aide', href: '/aide' },
     ],
   },
   {
@@ -18,7 +19,6 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     links: [
       { label: 'Version web', href: '/login' },
       { label: 'Application mobile', href: `${GITHUB_URL}/tree/main/frontend-mobile`, external: true },
-      { label: 'Centre d’aide', href: '/aide' },
       { label: 'Code source', href: GITHUB_URL, external: true },
     ],
   },
