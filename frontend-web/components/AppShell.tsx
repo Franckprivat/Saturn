@@ -21,8 +21,8 @@ import { mediaUrl } from '@/lib/media';
 import { ToastHost } from '@/components/Toast';
 import { useMobileNavStore } from '@/store/mobileNavStore';
 
-// Pages affichées sans la barre de navigation de l'app (accueil + authentification)
-const AUTH_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
+// Pages affichées sans la barre de navigation de l'app (pages du site + authentification)
+const AUTH_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/fonctionnalites', '/nouveautes', '/blog'];
 
 function NavIcon({
   href,
@@ -185,7 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }).catch(() => {});
   }, [pathname]);
 
-  const isAuthPage = AUTH_ROUTES.includes(pathname) || pathname.startsWith('/legal/') || pathname === '/aide' || pathname.startsWith('/aide/');
+  const isAuthPage = AUTH_ROUTES.includes(pathname) || pathname.startsWith('/legal/') || pathname === '/aide' || pathname.startsWith('/aide/') || pathname.startsWith('/blog/');
   if (isAuthPage) return <>{children}<ToastHost /></>;
 
   const initial = (profile?.nickname || user?.name || user?.email || '?').charAt(0).toUpperCase();

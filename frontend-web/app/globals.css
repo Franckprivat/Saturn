@@ -390,6 +390,21 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
   .help-pop, .help-fade-in, .help-slide-in { animation: none; }
 }
 
+/* En-tête du site : page en cours, et menu du compte */
+.landing-nav-link-active { color: var(--sat-text); background: var(--sat-hover); }
+.landing-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+.landing-menu-item:hover { background: var(--sat-hover); }
+
 /* Message retrouvé par la recherche : bref surlignage */
 @keyframes sat-flash {
   0%, 30% { background: color-mix(in srgb, var(--sat-accent) 22%, transparent); }
