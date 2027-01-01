@@ -10,7 +10,7 @@ import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthL
 
 // Format Tailwind attendu par <Avatar /> (bg-gradient-to-br ${color})
 const AVATAR_COLORS = [
-  'from-[#C96442] to-[#DA8A6A]',
+  'from-[#C17629] to-[#D48E45]',
   'from-[#0EA5E9] to-[#38BDF8]',
   'from-[#10B981] to-[#34D399]',
   'from-[#F59E0B] to-[#FBBF24]',
@@ -141,7 +141,7 @@ export default function SignupPage() {
             </button>
             <button
               type="button" onClick={() => fileRef.current?.click()}
-              className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center shadow-md bg-gradient-to-br from-[#C96442] to-[#DA8A6A]"
+              className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center shadow-md bg-gradient-to-br from-[#C17629] to-[#D48E45]"
               title="Ajouter une photo"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -154,7 +154,7 @@ export default function SignupPage() {
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-[#6B655C] mb-1.5">Photo de profil</p>
             <div className="flex items-center gap-2 text-xs flex-wrap">
-              <button type="button" onClick={() => fileRef.current?.click()} className="font-semibold text-[#C96442] hover:text-[#DA8A6A] transition-colors">
+              <button type="button" onClick={() => fileRef.current?.click()} className="font-semibold text-[#C17629] hover:text-[#D48E45] transition-colors">
                 {image ? 'Changer' : 'Ajouter'}
               </button>
               {image ? (
@@ -162,7 +162,7 @@ export default function SignupPage() {
                 <button type="button" onClick={removePhoto} className="font-medium text-[#6B655C] hover:text-[#EF4444] transition-colors">Supprimer</button></>
               ) : (
                 <><span className="text-[#CBD5E1]">·</span>
-                <button type="button" onClick={() => setShowColors((v) => !v)} className="font-medium text-[#6B655C] hover:text-[#C96442] transition-colors">Couleur</button></>
+                <button type="button" onClick={() => setShowColors((v) => !v)} className="font-medium text-[#6B655C] hover:text-[#C17629] transition-colors">Couleur</button></>
               )}
             </div>
             {preparing && <p className="text-xs text-[#6B655C] mt-1.5">Préparation de la photo…</p>}
@@ -172,7 +172,7 @@ export default function SignupPage() {
                 {AVATAR_COLORS.map((c) => (
                   <button
                     key={c} type="button" onClick={() => setColor(c)}
-                    className={`w-5 h-5 rounded-lg bg-gradient-to-br ${c} ring-2 transition-all ${color === c ? 'ring-[#C96442]' : 'ring-transparent'}`}
+                    className={`w-5 h-5 rounded-lg bg-gradient-to-br ${c} ring-2 transition-all ${color === c ? 'ring-[#C17629]' : 'ring-transparent'}`}
                   />
                 ))}
               </div>
@@ -197,7 +197,7 @@ export default function SignupPage() {
 
       <p className="text-center text-sm mt-6 text-[#6B655C]">
         Déjà un compte ?{' '}
-        <a href="/login" className="font-semibold text-[#C96442] hover:text-[#DA8A6A] transition-colors">Se connecter</a>
+        <a href="/login" className="font-semibold text-[#C17629] hover:text-[#D48E45] transition-colors">Se connecter</a>
       </p>
     </AuthLayout>
   );

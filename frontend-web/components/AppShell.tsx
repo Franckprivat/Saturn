@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isAuthPage) return <>{children}<ToastHost /></>;
 
   const initial = (profile?.nickname || user?.name || user?.email || '?').charAt(0).toUpperCase();
-  const avatarGradient = profile?.avatarColor || 'from-[#2563EB] to-[#60A5FA]';
+  const avatarGradient = profile?.avatarColor || 'from-[#C17629] to-[#D48E45]';
 
   return (
     <div className="flex flex-col md:flex-row h-dvh overflow-hidden">

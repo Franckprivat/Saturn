@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import { mediaUrl } from '@/lib/media';
 
-const DEFAULT_GRADIENT = 'from-[#2563EB] to-[#60A5FA]';
+const DEFAULT_GRADIENT = 'from-[#C17629] to-[#D48E45]';
 
 /**
  * Les couleurs d'avatar sont stockées comme classes Tailwind (« from-[#…] to-[#…] »).

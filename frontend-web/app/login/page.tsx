@@ -51,7 +51,7 @@ export default function LoginPage() {
         <AuthInput
           label="Mot de passe" type="password" value={password} onChange={setPassword}
           placeholder="••••••••" minLength={6} autoComplete="current-password"
-          action={<a href="/forgot-password" className="text-xs font-medium text-[#C96442] hover:text-[#DA8A6A] transition-colors">Oublié ?</a>}
+          action={<a href="/forgot-password" className="text-xs font-medium text-[#C17629] hover:text-[#D48E45] transition-colors">Oublié ?</a>}
         />
 
         <AuthError message={error} />
@@ -62,7 +62,7 @@ export default function LoginPage() {
 
       <p className="text-center text-sm mt-7 text-[#6B655C]">
         Pas encore de compte ?{' '}
-        <a href="/signup" className="font-semibold text-[#C96442] hover:text-[#DA8A6A] transition-colors">Créer un compte</a>
+        <a href="/signup" className="font-semibold text-[#C17629] hover:text-[#D48E45] transition-colors">Créer un compte</a>
       </p>
     </AuthLayout>
   );

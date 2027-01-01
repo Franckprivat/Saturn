@@ -64,7 +64,7 @@ function Screenshot({ image, alt, priority = false }: { image: StaticImageData; 
 function SectionTitle({ eyebrow, title, id }: { eyebrow: string; title: string; id?: string }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-sm font-semibold uppercase tracking-wider text-[#C96442]">{eyebrow}</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-[#C17629]">{eyebrow}</p>
       <h2 id={id} className="mt-2 font-display text-3xl sm:text-4xl font-semibold leading-tight">
         {title}
       </h2>
@@ -131,7 +131,7 @@ export default function LandingPage() {
             <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURES.map((f) => (
                 <li key={f.title} className="rounded-xl bg-white border border-[rgba(60,52,40,0.10)] p-6">
-                  <div className="w-11 h-11 rounded-lg flex items-center justify-center bg-[#C96442]/10 text-[#C96442]">
+                  <div className="w-11 h-11 rounded-lg flex items-center justify-center bg-[#C17629]/10 text-[#C17629]">
                     {f.icon}
                   </div>
                   <h3 className="mt-5 font-display text-lg font-semibold">{f.title}</h3>
@@ -177,7 +177,7 @@ export default function LandingPage() {
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block mt-6 font-semibold text-[#C96442] hover:underline"
+                className="inline-block mt-6 font-semibold text-[#C17629] hover:underline"
               >
                 Lire le code sur GitHub →
               </a>
@@ -217,7 +217,7 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href="/signup"
-                className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-white font-bold text-[15px] bg-[#C96442] hover:bg-[#B5573A] transition-colors"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-white font-bold text-[15px] bg-[#C17629] hover:bg-[#A5621F] transition-colors"
               >
                 Créer un compte
               </Link>
