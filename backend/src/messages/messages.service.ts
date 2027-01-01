@@ -537,4 +537,129 @@ export class MessagesService {
       message: msg,
     };
   }
+
+  /** Nombre maximal de discussions vers lesquelles transférer en une fois. */
+  static readonly MAX_FORWARD_TARGETS = 5;
+
+  /**
+   * Transfère un message vers d'autres discussions : le texte et la pièce jointe
+   * sont recopiés (le fichier déjà stocké est réutilisé) et le message est
+   * marqué « transféré » dans `metadata.forwarded`.
+   */
+  async forwardMessage(
+    userId: string,
+    messageId: string,
+    conversationIds: unknown,
+  ) {
+    const targets = Array.isArray(conversationIds)
+      ? Array.from(
+          new Set(
+            conversationIds.filter(
+              (id): id is string => typeof id === 'string' && !!id,
+            ),
+          ),
+        )
+      : [];
+    if (!targets.length)
+      throw new BadRequestException('Choisis au moins une discussion');
+    if (targets.length > MessagesService.MAX_FORWARD_TARGETS)
+      throw new BadRequestException(
+        `${MessagesService.MAX_FORWARD_TARGETS} discussions au maximum`,
+      );
+
+    const source = await this.getVisibleMessage(messageId, userId);
+    if (source.deletedAt)
+      throw new BadRequestException('Ce message a été supprimé');
+    // Un chuchotement transféré sortirait de son audience
+    if (source.isWhisper)
+      throw new ForbiddenException(
+        'Un chuchotement ne peut pas être transféré',
+      );
+    if (source.type === 'SYSTEM')
+      throw new BadRequestException('Ce message ne peut pas être transféré');
+
+    // Toutes les vérifications avant d'écrire : pas de transfert à moitié fait
+    for (const conversationId of targets) {
+      await this.ensureParticipant(userId, conversationId);
+      await this.ensureNotBlocked(userId, conversationId);
+    }
+
+    const baseMeta =
+      source.metadata &&
+      typeof source.metadata === 'object' &&
+      !Array.isArray(source.metadata)
+        ? source.metadata
+        : {};
+    const created: Awaited<ReturnType<typeof this.createMessage>>[] = [];
+    for (const conversationId of targets) {
+      created.push(
+        await this.prisma.message.create({
+          data: {
+            senderId: userId,
+            conversationId,
+            content: source.content,
+            fileUrl: source.fileUrl,
+            fileName: source.fileName,
+            fileType: source.fileType,
+            type: source.type,
+            metadata: { ...baseMeta, forwarded: true },
+          },
+          include: MESSAGE_INCLUDE,
+        }),
+      );
+    }
+    return created;
+  }
+
+  /** Marque un message comme important (étoile), pour `userId` seulement. */
+  async starMessage(messageId: string, userId: string) {
+    const msg = await this.getVisibleMessage(messageId, userId);
+    if (msg.deletedAt)
+      throw new BadRequestException('Ce message a été supprimé');
+    await this.prisma.starredMessage.upsert({
+      where: { userId_messageId: { userId, messageId } },
+      create: { userId, messageId },
+      update: {},
+    });
+    return { messageId, starred: true };
+  }
+
+  async unstarMessage(messageId: string, userId: string) {
+    await this.prisma.starredMessage.deleteMany({
+      where: { userId, messageId },
+    });
+    return { messageId, starred: false };
+  }
+
+  /**
+   * Messages importants de `userId`, les plus récents d'abord. Avec
+   * `conversationId`, seulement ceux de cette discussion. Les messages devenus
+   * invisibles (supprimés, discussion quittée) sont écartés.
+   */
+  async getStarredMessages(userId: string, conversationId?: string) {
+    if (conversationId) await this.ensureParticipant(userId, conversationId);
+    const rows = await this.prisma.starredMessage.findMany({
+      where: {
+        userId,
+        message: {
+          deletedAt: null,
+          ...visibleTo(userId),
+          ...(conversationId
+            ? { conversationId }
+            : {
+                conversation: {
+                  OR: [
+                    { participants: { some: { userId } } },
+                    { community: { members: { some: { userId } } } },
+                  ],
+                },
+              }),
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      include: { message: { include: MESSAGE_INCLUDE } },
+    });
+    return rows.map((r) => ({ starredAt: r.createdAt, message: r.message }));
+  }
 }

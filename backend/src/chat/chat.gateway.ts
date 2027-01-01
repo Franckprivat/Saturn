@@ -423,11 +423,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     await this.emitToMessageAudience(message, 'new_message', message);
 
+    await this.notifyNewMessage(message, client.user);
+
+    return message;
+  }
+
+  /** Notification (in-app et push) d'un nouveau message aux participants absents. */
+  private async notifyNewMessage(
+    message: Awaited<ReturnType<MessagesService['createMessage']>>,
+    sender: { id: string; email?: string | null },
+  ) {
     // Notification push aux participants absents de la salle
     const senderName =
-      message.sender?.nickname ||
-      client.user.email?.split('@')[0] ||
-      "Quelqu'un";
+      message.sender?.nickname || sender.email?.split('@')[0] || "Quelqu'un";
     const preview = message.content
       ? message.content.substring(0, 80)
       : message.fileType?.startsWith('audio/')
@@ -439,14 +447,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     // sur l'audience du chuchotement. Une seule émission, sans fetchSockets :
     // `except` écarte les sockets qui ont déjà la conversation ouverte.
     const participants = await this.prisma.conversationParticipant.findMany({
-      where: { conversationId: data.conversationId },
+      where: { conversationId: message.conversationId },
       select: { userId: true },
     });
     const recipients = participants
       .map((p) => p.userId)
       .filter(
         (id) =>
-          id !== client.user!.id &&
+          id !== sender.id &&
           (!message.isWhisper || message.whisperTo.includes(id)),
       );
     await this.notify(
@@ -455,14 +463,39 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         type: 'message',
         title: senderName,
         body: preview,
-        href: `/chat?conversationId=${data.conversationId}`,
-        conversationId: data.conversationId,
+        href: `/chat?conversationId=${message.conversationId}`,
+        conversationId: message.conversationId,
         image: message.sender?.image,
       },
-      { except: data.conversationId, tag: data.conversationId },
+      { except: message.conversationId, tag: message.conversationId },
     );
+  }
 
-    return message;
+  @SubscribeMessage('forward_message')
+  async handleForwardMessage(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() data: { messageId: string; conversationIds: string[] },
+  ) {
+    if (!client.user) throw new UnauthorizedException();
+    // Erreur renvoyée dans l'accusé : le client affiche la raison du refus
+    let created: Awaited<ReturnType<MessagesService['forwardMessage']>>;
+    try {
+      created = await this.messagesService.forwardMessage(
+        client.user.id,
+        data?.messageId,
+        data?.conversationIds,
+      );
+    } catch (e) {
+      return {
+        status: 'error',
+        message: e instanceof Error ? e.message : 'Transfert impossible',
+      };
+    }
+    for (const message of created) {
+      await this.emitToMessageAudience(message, 'new_message', message);
+      await this.notifyNewMessage(message, client.user);
+    }
+    return { status: 'ok', count: created.length };
   }
 
   @SubscribeMessage('edit_message')

@@ -32,6 +32,7 @@ model User {
 
   messages                 Message[]
   reactions                MessageReaction[]
+  starredMessages          StarredMessage[]
   readReceipts             ReadReceipt[]
   deliveryReceipts         DeliveryReceipt[]
   conversations            ConversationParticipant[]
@@ -151,6 +152,7 @@ model Message {
   readBy         ReadReceipt[]
   deliveredTo    DeliveryReceipt[]
   pinnedIn       PinnedMessage[]
+  starredBy      StarredMessage[]
 
   @@index([conversationId, createdAt])
 }
@@ -165,6 +167,19 @@ model MessageReaction {
   createdAt DateTime @default(now())
 
   @@unique([messageId, userId])
+}
+
+/// Message marqué « important » (étoile) : propre à chaque utilisateur.
+model StarredMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, messageId])
+  @@index([userId, createdAt])
 }
 
 enum MessageType {

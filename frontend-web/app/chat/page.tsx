@@ -22,6 +22,8 @@ import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatHeader } from '@/components/chat/ChatHeader';
 import { MessageItem } from '@/components/chat/MessageItem';
 import { ChatComposer } from '@/components/chat/ChatComposer';
+import { ForwardDialog } from '@/components/chat/ForwardDialog';
+import { StarredDialog } from '@/components/chat/StarredDialog';
 import { MobileBackButton } from '@/components/MobileBackButton';
 import { cx, getLocalAlias, setLocalAlias } from '@/components/chat/utils';
 import { useHideMobileNav } from '@/store/mobileNavStore';
@@ -292,6 +294,44 @@ function ChatPageContent() {
     socket.emit('delete_message', { messageId });
   };
 
+  // ── Transférer ──
+  const [forwardTarget, setForwardTarget] = useState<ChatMessage | null>(null);
+
+  // ── Messages importants (étoile), propres à l'utilisateur ──
+  const [starredIds, setStarredIds] = useState<Set<string>>(new Set());
+  const [showStarred, setShowStarred] = useState(false);
+
+  useEffect(() => {
+    setStarredIds(new Set());
+    setShowStarred(false);
+    if (!currentConversationId) return;
+    let cancelled = false;
+    api.get<{ message: { id: string } }[]>('/starred', { params: { conversationId: currentConversationId } })
+      .then((r) => { if (!cancelled) setStarredIds(new Set(r.data.map((s) => s.message.id))); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [currentConversationId]);
+
+  const setStar = async (messageId: string, star: boolean) => {
+    // Affichage immédiat, annulé si le serveur refuse
+    setStarredIds((prev) => {
+      const next = new Set(prev);
+      if (star) next.add(messageId); else next.delete(messageId);
+      return next;
+    });
+    try {
+      if (star) await api.post(`/starred/${messageId}`);
+      else await api.delete(`/starred/${messageId}`);
+    } catch (err) {
+      setStarredIds((prev) => {
+        const next = new Set(prev);
+        if (star) next.delete(messageId); else next.add(messageId);
+        return next;
+      });
+      toast(apiErrorMessage(err, 'Action impossible'), 'error');
+    }
+  };
+
   // ── Surnom local (édité depuis le panneau contact) ──
   const handleAliasChange = (newAlias: string) => {
     if (!currentUser || !currentConv) return;
@@ -379,6 +419,7 @@ function ChatPageContent() {
                   lastSeenById={lastSeenById}
                   openGroupPanel={openGroupPanel}
                   onToggleContact={() => setShowContactPanel((v) => !v)}
+                  onShowStarred={() => setShowStarred(true)}
                 />
               )}
             </div>
@@ -440,6 +481,9 @@ function ChatPageContent() {
                   toggleReaction={toggleReaction}
                   onReply={(m) => { setReplyTo(m); inputRef.current?.focus(); }}
                   setDeleteTarget={setDeleteTarget}
+                  starred={starredIds.has(msg.id)}
+                  onToggleStar={(m) => setStar(m.id, !starredIds.has(m.id))}
+                  onForward={setForwardTarget}
                 />
               ))}
               <div ref={messagesEndRef} />
@@ -469,6 +513,28 @@ function ChatPageContent() {
           onDeleteForMe={() => deleteForMe(deleteTarget.id)}
           onDeleteForAll={() => deleteForAll(deleteTarget.id)}
           onClose={() => setDeleteTarget(null)}
+        />
+      )}
+
+      {/* ── Transfert vers d'autres discussions ── */}
+      {forwardTarget && (
+        <ForwardDialog
+          message={forwardTarget}
+          conversations={conversations}
+          getOtherUser={getOtherUser}
+          getTitle={getTitle}
+          socket={socket}
+          onClose={() => setForwardTarget(null)}
+        />
+      )}
+
+      {/* ── Messages importants de la discussion ── */}
+      {showStarred && currentConversationId && (
+        <StarredDialog
+          conversationId={currentConversationId}
+          aliasMap={aliasMap}
+          onUnstar={(id) => setStar(id, false)}
+          onClose={() => setShowStarred(false)}
         />
       )}
 
