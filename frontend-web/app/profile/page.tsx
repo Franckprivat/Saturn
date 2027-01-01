@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { compressImage, mediaUrl } from '@/lib/media';
+import { ProfilePhotoMenu } from '@/components/profile/ProfilePhotoMenu';
 import { ShareProfilePanel } from '@/components/profile/ShareProfilePanel';
 import { useThemeStore, THEMES, ACCENTS, type ThemeName, type AccentColor } from '@/store/themeStore';
 import { PageLoader } from '@/components/Spinner';
@@ -136,6 +137,7 @@ export default function ProfilePage() {
   const [bio, setBio] = useState('');
   const [avatarColor, setAvatarColor] = useState(AVATAR_COLORS[0]);
   const [image, setImage] = useState<string | null>(null);
+  const [photoMenu, setPhotoMenu] = useState(false);
 
   // Sélecteur DiceBear
   const [diceStyle, setDiceStyle] = useState(DICEBEAR_STYLES[0].key);
@@ -205,6 +207,28 @@ export default function ProfilePage() {
       toast("Impossible de déconnecter l'appareil", 'error');
     } finally {
       setRevoking(null);
+    }
+  };
+
+  /** Photo choisie ou prise depuis le menu : envoyée puis appliquée tout de suite. */
+  const applyPhoto = async (file: File | null) => {
+    setSaving(true);
+    try {
+      let url: string | null = null;
+      if (file) {
+        if (file.size > 15 * 1024 * 1024) { toast('Image trop lourde (max 15 Mo).', 'error'); return; }
+        const { file: optimized } = await compressImage(file);
+        const fd = new FormData();
+        fd.append('file', optimized);
+        url = (await api.post('/upload', fd)).data.url;
+      }
+      await api.patch('/users/me', { image: url });
+      setImage(url);
+      toast(url ? 'Photo de profil mise à jour' : 'Photo de profil supprimée', 'success');
+    } catch (err) {
+      toast(apiErrorMessage(err, 'Impossible de changer la photo'), 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -361,16 +385,20 @@ export default function ProfilePage() {
               <p className="text-sm text-[var(--sat-muted)] truncate mt-0.5">{user.email}</p>
             </div>
             <button
-              onClick={() => fileRef.current?.click()}
+              onClick={() => setPhotoMenu(true)}
               disabled={saving}
-              title="Changer la photo"
-              aria-label="Changer la photo"
+              title="Modifier la photo"
+              aria-label="Modifier la photo"
               className="w-11 h-11 rounded-full flex-shrink-0 flex items-center justify-center bg-[var(--sat-hover)] hover:bg-[var(--sat-active)] text-[var(--sat-accent)] transition disabled:opacity-50"
             >
               <Camera size={20} />
             </button>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
           </div>
+          {photoMenu && (
+            <ProfilePhotoMenu image={image} initial={initial} gradient={avatarColor}
+              onPick={(f) => void applyPhoto(f)} onRemove={() => void applyPhoto(null)} onClose={() => setPhotoMenu(false)} />
+          )}
 
           {/* Actions principales */}
           <div className="grid grid-cols-2 gap-3 mt-7">

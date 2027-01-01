@@ -12,6 +12,8 @@ import { PageLoader } from '@/components/Spinner';
 import { MessagesSkeleton } from '@/components/Skeletons';
 import { wallpaperStyle } from '@/lib/wallpapers';
 import { ContactPanel } from '@/components/ContactPanel';
+import { useChatExtrasStore } from '@/store/chatExtrasStore';
+import { LockedConversation } from '@/components/chat/LockedConversation';
 import { SidePanelFrame } from '@/components/SidePanelFrame';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
 import { convAccentStyle, getConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
@@ -279,6 +281,9 @@ function ChatPageContent() {
     [currentConversationId, messagesByConversationId],
   );
   const currentConv = conversations.find((c) => c.id === currentConversationId);
+  // Discussion verrouillée : rien n'est affiché tant que le code n'a pas été saisi
+  const chatUnlocked = useChatExtrasStore((s) => s.unlocked);
+  const lockedOut = !!currentConv?.mySettings?.lockedAt && !chatUnlocked;
 
   const getOtherUser = useCallback(
     (conv: Conversation) => conv.type === 'GROUP' ? null : conv.participants.find((p) => p.user.id !== currentUser?.id)?.user || null,
@@ -494,6 +499,8 @@ function ChatPageContent() {
               </div>
             </div>
           </div>
+        ) : lockedOut ? (
+          <LockedConversation onBack={() => setMobileShowChat(false)} />
         ) : (
           <>
             {/* ── Header conversation ── */}
@@ -643,7 +650,7 @@ function ChatPageContent() {
       )}
 
       {/* ── Panneau contact (DM, façon WhatsApp) ── */}
-      {showContactPanel && currentConv?.type === 'DM' && currentUser && (() => {
+      {showContactPanel && !lockedOut && currentConv?.type === 'DM' && currentUser && (() => {
         const other = getOtherUser(currentConv);
         if (!other) return null;
         return (
@@ -659,6 +666,7 @@ function ChatPageContent() {
             onClose={() => setShowContactPanel(false)}
             onSearch={openSearchFromPanel}
             onShowStarred={() => setShowStarred(true)}
+            friends={friends}
           />
           </SidePanelFrame>
         );

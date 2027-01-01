@@ -13,6 +13,8 @@ import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
 import { toast } from '@/components/Toast';
 import { ConversationShortcuts, PanelTab, SharedFilesList, SharedMediaGrid, splitAttachments, type SharedAttachment } from '@/components/chat/SharedMedia';
 import { apiErrorMessage } from '@/lib/errors';
+import { useChatStore } from '@/store/chatStore';
+import { CommonGroupsSection, ContactActionsCard, ContactSettingsCard } from '@/components/chat/ContactExtras';
 
 interface ContactPanelProps {
   conversationId: string;
@@ -30,6 +32,8 @@ interface ContactPanelProps {
   onSearch?: () => void;
   /** Ouvre la liste des messages importants de la discussion. */
   onShowStarred?: () => void;
+  /** Amis proposés pour « Créer un groupe avec… ». */
+  friends?: ContactPanelProps['contact'][];
 }
 
 type Section = 'infos' | 'medias' | 'fichiers';
@@ -100,9 +104,10 @@ const SOCIAL_LABELS: Record<string, string> = {
  * n'affectent que toi — jamais l'autre utilisateur.
  */
 export function ContactPanel({
-  conversationId, currentUserId, contact, online, alias, onAliasChange, onPrefsChange, onClose, onSearch, onShowStarred,
+  conversationId, currentUserId, contact, online, alias, onAliasChange, onPrefsChange, onClose, onSearch, onShowStarred, friends = [],
 }: ContactPanelProps) {
   const router = useRouter();
+  const conv = useChatStore((s) => s.conversations.find((c) => c.id === conversationId));
   const lastSeenLive = usePresenceStore((s) => s.lastSeenById[contact.id]);
   const [profile, setProfile] = useState<{
     bio?: string | null;
@@ -290,6 +295,8 @@ export function ContactPanel({
           )}
         </div>
 
+        {conv && <ContactSettingsCard conv={conv} />}
+
         {/* Surnom local */}
         <div>
           <p className={SECTION} style={{ color: 'var(--sat-muted)' }}>Surnom</p>
@@ -393,6 +400,10 @@ export function ContactPanel({
             </button>
           </div>
         </div>
+
+        <CommonGroupsSection contact={contact} contactName={displayName} currentUserId={currentUserId} friends={friends} />
+
+        {conv && <ContactActionsCard conv={conv} contact={contact} contactName={displayName} currentUserId={currentUserId} />}
 
         {/* Zone dangereuse */}
         <div className="pt-1 space-y-2" style={{ borderTop: '1px solid var(--sat-border)' }}>

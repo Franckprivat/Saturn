@@ -5,9 +5,17 @@ import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
 import { toast } from '@/components/Toast';
 import { isMuted, useChatStore, type Conversation, type ConversationSettings } from '@/store/chatStore';
+import { Heart, HeartOff } from 'lucide-react';
 import { ArchiveIcon, BellIcon, BellOffIcon, PinIcon, PinOffIcon, UnarchiveIcon } from '@/components/Icons';
 
-type SettingsPatch = { pinned?: boolean; mute?: 'off' | '8h' | '1w' | 'always'; archived?: boolean };
+export type SettingsPatch = {
+  pinned?: boolean;
+  mute?: 'off' | '8h' | '1w' | 'always';
+  archived?: boolean;
+  favorite?: boolean;
+  locked?: boolean;
+  lockCode?: string;
+};
 
 /** Enregistre un réglage personnel de la discussion et met la liste à jour. */
 export async function updateConversationSettings(conv: Conversation, patch: SettingsPatch) {
@@ -16,6 +24,8 @@ export async function updateConversationSettings(conv: Conversation, patch: Sett
     useChatStore.getState().patchConversation(conv.id, { mySettings: res.data });
     if (patch.archived !== undefined) toast(patch.archived ? 'Discussion archivée' : 'Discussion désarchivée', 'success');
     if (patch.mute && patch.mute !== 'off') toast('Notifications coupées pour cette discussion', 'success');
+    if (patch.favorite !== undefined) toast(patch.favorite ? 'Ajoutée aux favoris' : 'Retirée des favoris', 'success');
+    if (patch.locked !== undefined) toast(patch.locked ? 'Discussion verrouillée' : 'Discussion déverrouillée', 'success');
   } catch (err) {
     toast(apiErrorMessage(err, 'Réglage impossible'), 'error');
   }
@@ -72,6 +82,8 @@ export function ConversationMenu({ conv, onClose, style }: { conv: Conversation;
       ) : (
         <Item icon={<BellOffIcon size={15} />} label="Mettre en sourdine…" onClick={() => setMuteOpen(true)} />
       )}
+      <Item icon={s?.favoriteAt ? <HeartOff size={15} /> : <Heart size={15} />}
+        label={s?.favoriteAt ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => act({ favorite: !s?.favoriteAt })} />
       <Item icon={s?.archivedAt ? <UnarchiveIcon size={15} /> : <ArchiveIcon size={15} />}
         label={s?.archivedAt ? 'Désarchiver' : 'Archiver'} onClick={() => act({ archived: !s?.archivedAt })} />
     </div>
