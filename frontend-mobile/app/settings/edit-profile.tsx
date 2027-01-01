@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { Avatar, AVATAR_BACKDROP } from '@/components/avatar';
 import { Icon } from '@/components/icon';
+import { useCirclePhotoPicker } from '@/components/circle-crop';
 import { Button, Loading, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';
@@ -43,6 +43,7 @@ function EditForm({ profile }: { profile: Profile }) {
   const [seeds, setSeeds] = useState(makeSeeds);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const photoPicker = useCirclePhotoPicker();
 
   // Première variante basée sur le pseudo, comme sur le site
   const diceList = useMemo(() => [nickname.trim() || profile.email, ...seeds], [nickname, profile.email, seeds]);
@@ -74,18 +75,11 @@ function EditForm({ profile }: { profile: Profile }) {
   };
 
   const importPhoto = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (res.canceled || !res.assets[0]) return;
-    const asset = res.assets[0];
+    const photo = await photoPicker.pick();
+    if (!photo) return;
     setUploading(true);
     try {
-      const type = asset.mimeType || 'image/jpeg';
-      const uploaded = await uploadFile({ uri: asset.uri, name: asset.fileName || 'avatar.jpg', type });
+      const uploaded = await uploadFile(photo);
       setImage(uploaded.url);
     } catch (e) {
       Alert.alert('Photo non importée', (e as Error).message);
@@ -206,6 +200,7 @@ function EditForm({ profile }: { profile: Profile }) {
         </View>
         <Button title="Enregistrer" onPress={save} loading={saving} disabled={!dirty || uploading} />
       </ScrollView>
+      {photoPicker.element}
     </KeyboardAvoidingView>
   );
 }
