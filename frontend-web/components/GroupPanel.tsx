@@ -8,6 +8,7 @@ import { Avatar } from './Avatar';
 import { toast } from './Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import type { ChatUser } from '@/store/chatStore';
+import { ConversationShortcuts, PanelTab, SharedFilesList, SharedMediaGrid, splitAttachments } from '@/components/chat/SharedMedia';
 
 interface Member {
   id: string;
@@ -39,31 +40,17 @@ interface GroupPanelProps {
   onUpdated: () => void;
   onLeft?: () => void;
   onDeleted?: () => void;
+  /** Ouvre la recherche dans la discussion (rangée ici plutôt que dans l'en-tête). */
+  onSearch?: () => void;
+  /** Ouvre la liste des messages importants du groupe. */
+  onShowStarred?: () => void;
 }
 
-type Section = 'infos' | 'membres' | 'fichiers';
-
-function SectionTab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex-1 py-2 text-[11px] font-semibold transition-all duration-150 relative"
-      style={{ color: active ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
-    >
-      {children}
-      {active && (
-        <span
-          className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full"
-          style={{ background: 'var(--sat-accent)' }}
-        />
-      )}
-    </button>
-  );
-}
+type Section = 'infos' | 'membres' | 'medias' | 'fichiers';
 
 export function GroupPanel({
   conversationId, name, description, image, creatorId, participants, attachments,
-  currentUserId, friends, onClose, onUpdated, onLeft, onDeleted,
+  currentUserId, friends, onClose, onUpdated, onLeft, onDeleted, onSearch, onShowStarred,
 }: GroupPanelProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [section, setSection] = useState<Section>('infos');
@@ -211,18 +198,7 @@ export function GroupPanel({
   const toggleNewMember = (id: string) =>
     setSelectedNew((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id]);
 
-  const FileTypeIcon = ({ type }: { type: string }) => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
-      strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--sat-accent)' }}>
-      {type.startsWith('image/') ? (
-        <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></>
-      ) : type.includes('video') ? (
-        <><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" /></>
-      ) : (
-        <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></>
-      )}
-    </svg>
-  );
+  const shared = splitAttachments(attachments);
 
   return (
     <aside
@@ -308,15 +284,16 @@ export function GroupPanel({
         className="flex flex-shrink-0"
         style={{ borderBottom: '1px solid var(--sat-border)' }}
       >
-        <SectionTab active={section === 'infos'} onClick={() => setSection('infos')}>Infos</SectionTab>
-        <SectionTab active={section === 'membres'} onClick={() => setSection('membres')}>
+        <PanelTab active={section === 'infos'} onClick={() => setSection('infos')}>Infos</PanelTab>
+        <PanelTab active={section === 'membres'} onClick={() => setSection('membres')}>
           Membres{' '}
           <span className="text-[9px] font-black px-1 py-0.5 rounded-full ml-0.5"
             style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}>
             {participants.length}
           </span>
-        </SectionTab>
-        <SectionTab active={section === 'fichiers'} onClick={() => setSection('fichiers')}>Fichiers</SectionTab>
+        </PanelTab>
+        <PanelTab active={section === 'medias'} onClick={() => setSection('medias')}>Médias</PanelTab>
+        <PanelTab active={section === 'fichiers'} onClick={() => setSection('fichiers')}>Fichiers</PanelTab>
       </div>
 
       {/* ── Contenu ── */}
@@ -325,6 +302,8 @@ export function GroupPanel({
         {/* ── INFOS ── */}
         {section === 'infos' && (
           <div className="p-4 space-y-4">
+
+            <ConversationShortcuts onSearch={onSearch} onShowStarred={onShowStarred} />
 
             {/* Nom */}
             <div className="space-y-1.5">
@@ -669,42 +648,11 @@ export function GroupPanel({
           </div>
         )}
 
-        {/* ── FICHIERS ── */}
-        {section === 'fichiers' && (
-          <div className="p-3 space-y-1.5">
-            {attachments.filter((a) => a.fileUrl).length === 0 ? (
-              <div className="flex flex-col items-center py-14 gap-3">
-                <svg className="opacity-20" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--sat-muted)' }}><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
-                <p className="text-xs" style={{ color: 'var(--sat-muted)' }}>Aucun fichier partagé dans ce groupe</p>
-              </div>
-            ) : (
-              attachments.filter((a) => a.fileUrl).map((a) => (
-                <a
-                  key={a.id}
-                  href={mediaUrl(a.fileUrl)}
-                  download={a.fileName}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition"
-                  style={{ background: 'var(--sat-panel)', border: '1px solid var(--sat-border)' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-hover)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--sat-panel)')}
-                >
-                  <span className="flex-shrink-0"><FileTypeIcon type={a.fileType} /></span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold truncate" style={{ color: 'var(--sat-text)' }}>{a.fileName}</p>
-                    <p className="text-[10px]" style={{ color: 'var(--sat-faint)' }}>
-                      {a.sender.nickname || a.sender.email} · {new Date(a.createdAt).toLocaleDateString('fr-FR')}
-                    </p>
-                  </div>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--sat-faint)', flexShrink: 0 }}>
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                </a>
-              ))
-            )}
-          </div>
-        )}
+        {/* ── MÉDIAS (photos, vidéos) ── */}
+        {section === 'medias' && <SharedMediaGrid items={shared.media} />}
+
+        {/* ── FICHIERS (documents, vocaux…) ── */}
+        {section === 'fichiers' && <SharedFilesList items={shared.files} />}
       </div>
     </aside>
   );

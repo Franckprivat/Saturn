@@ -226,7 +226,7 @@ export default function GroupScreen() {
         <Card>
           <Row
             icon="images-outline"
-            label="Médias, liens et docs"
+            label="Médias et fichiers"
             value={String(fileCount)}
             onPress={() => router.push({ pathname: '/contact/media', params: { id } })}
           />

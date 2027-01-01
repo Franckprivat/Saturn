@@ -223,7 +223,7 @@ export default function ContactScreen() {
         <Card>
           <Row
             icon="images-outline"
-            label="Médias, liens et docs"
+            label="Médias et fichiers"
             value={fileCount != null ? String(fileCount) : undefined}
             onPress={() => router.push({ pathname: '/contact/media', params: { id } })}
           />

@@ -421,6 +421,16 @@ function ChatPageContent() {
     setAliasMap((prev) => ({ ...prev, [other.id]: newAlias.trim() }));
   };
 
+  // Recherche lancée depuis les infos du contact / du groupe : sur téléphone et
+  // tablette le panneau couvre la discussion, on le ferme pour voir les résultats.
+  const openSearchFromPanel = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setShowContactPanel(false);
+      setShowGroupPanel(false);
+    }
+    setShowSearch(true);
+  };
+
   // ── Group panel ──
   const openGroupPanel = async () => {
     if (!currentConv || currentConv.type !== 'GROUP') return;
@@ -499,8 +509,6 @@ function ChatPageContent() {
                   lastSeenById={lastSeenById}
                   openGroupPanel={openGroupPanel}
                   onToggleContact={() => setShowContactPanel((v) => !v)}
-                  onSearch={() => setShowSearch((v) => !v)}
-                  onShowStarred={() => setShowStarred(true)}
                 />
               )}
             </div>
@@ -649,6 +657,8 @@ function ChatPageContent() {
             onAliasChange={handleAliasChange}
             onPrefsChange={setConvPrefsState}
             onClose={() => setShowContactPanel(false)}
+            onSearch={openSearchFromPanel}
+            onShowStarred={() => setShowStarred(true)}
           />
           </SidePanelFrame>
         );
@@ -669,6 +679,8 @@ function ChatPageContent() {
           friends={friends}
           onClose={() => setShowGroupPanel(false)}
           onUpdated={refreshGroupDetail}
+          onSearch={openSearchFromPanel}
+          onShowStarred={() => setShowStarred(true)}
         />
         </SidePanelFrame>
       )}
