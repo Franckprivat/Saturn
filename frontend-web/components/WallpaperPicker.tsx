@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { WALLPAPER_PRESETS, normalizeWallpaper } from '@/lib/wallpapers';
+import { WallpaperAdjuster } from './WallpaperAdjuster';
 
 interface WallpaperPickerProps {
   /** Valeur actuelle (`preset:<id>`, `url:<...>` ou null). */
@@ -54,6 +55,17 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
 
   const isCustom = !!value?.startsWith('url:');
 
+  // Cadrage / transparence de l'image perso : aperçu immédiat, enregistrement
+  // groupé quand on arrête de régler (pas un PATCH à chaque pixel).
+  const [draft, setDraft] = useState<string | null>(null);
+  useEffect(() => { setDraft(null); }, [value]);
+  useEffect(() => {
+    if (draft === null || draft === value) return;
+    const t = setTimeout(() => { void persist(draft); }, 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
+
   return (
     <div>
           <div className="grid grid-cols-3 gap-2">
@@ -93,6 +105,7 @@ export function WallpaperPicker({ value, onChange }: WallpaperPickerProps) {
               }}>
               {saving ? 'Enregistrement…' : isCustom ? '✓ Image personnalisée — en changer' : 'Importer une image'}
             </button>
+            {isCustom && value && <WallpaperAdjuster value={draft ?? value} onChange={setDraft} />}
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
             {uploadError && <p className="text-[11px]" style={{ color: '#EF4444' }}>{uploadError}</p>}
           </div>

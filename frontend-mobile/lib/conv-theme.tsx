@@ -98,16 +98,84 @@ export function wallpaperLabel(value: string | null | undefined) {
   return findPreset(value)?.label ?? 'Par défaut';
 }
 
+/**
+ * Image de fond perso, avec son cadrage et sa transparence (même format que le site) :
+ * `url:<adresse>#fit=cover&x=50&y=30&o=70`.
+ */
+export interface CustomWallpaper {
+  src: string;
+  /** `cover` : l'image remplit le fond (cadrée sur x/y) · `contain` : image entière, centrée. */
+  fit: 'cover' | 'contain';
+  /** Point de l'image placé au centre du cadre, en % (50/50 = centrée). */
+  x: number;
+  y: number;
+  /** Visibilité de l'image en % (100 = bien visible). null = ancien voile sombre. */
+  opacity: number | null;
+}
+
+export const WALLPAPER_OPACITY_MIN = 15;
+export const WALLPAPER_OPACITY_DEFAULT = 80;
+
+const clampN = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+export function parseCustomWallpaper(value: string | null | undefined): CustomWallpaper | null {
+  if (!value?.startsWith('url:')) return null;
+  const raw = value.slice(4);
+  const hash = raw.indexOf('#');
+  const src = hash >= 0 ? raw.slice(0, hash) : raw;
+  const params: Record<string, string> = {};
+  if (hash >= 0) {
+    for (const part of raw.slice(hash + 1).split('&')) {
+      const [k, v] = part.split('=');
+      if (k && v !== undefined) params[k] = v;
+    }
+  }
+  const num = (k: string, def: number, min: number, max: number) => {
+    const n = Number(params[k]);
+    return k in params && Number.isFinite(n) ? clampN(Math.round(n), min, max) : def;
+  };
+  return {
+    src,
+    fit: params.fit === 'contain' ? 'contain' : 'cover',
+    x: num('x', 50, 0, 100),
+    y: num('y', 50, 0, 100),
+    opacity: 'o' in params ? num('o', WALLPAPER_OPACITY_DEFAULT, WALLPAPER_OPACITY_MIN, 100) : null,
+  };
+}
+
+export function formatCustomWallpaper(w: CustomWallpaper): string {
+  const o = w.opacity ?? WALLPAPER_OPACITY_DEFAULT;
+  return `url:${w.src}#fit=${w.fit}&x=${Math.round(w.x)}&y=${Math.round(w.y)}&o=${Math.round(o)}`;
+}
+
+/** Adresse affichable de l'image perso d'une valeur de fond (sans ses réglages). */
+export function customWallpaperUri(value: string | null | undefined) {
+  const wp = parseCustomWallpaper(value);
+  return wp ? mediaUrl(wp.src) : undefined;
+}
+
 /** Fond de discussion en couche absolue, derrière les messages. */
 export function Wallpaper({ value, style }: { value: string | null | undefined; style?: ViewStyle }) {
-  if (value?.startsWith('url:')) {
-    const uri = mediaUrl(value.slice(4));
+  const wp = parseCustomWallpaper(value);
+  if (wp) {
+    const uri = mediaUrl(wp.src);
     if (!uri) return null;
     return (
-      <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-        {/* Voile pour garder les bulles lisibles, comme sur le site (plus marqué en thème sombre) */}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.isDark ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.28)' }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.bg }, style]} pointerEvents="none">
+        <Image
+          source={{ uri }}
+          style={StyleSheet.absoluteFill}
+          contentFit={wp.fit}
+          contentPosition={wp.fit === 'cover' ? { left: `${wp.x}%`, top: `${wp.y}%` } : 'center'}
+          transition={150}
+        />
+        {wp.opacity === null ? (
+          // Ancien réglage : voile sombre pour garder les bulles lisibles (plus marqué en thème sombre)
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.isDark ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.28)' }]} />
+        ) : (
+          // Transparence choisie : la photo se fond dans le fond du thème, les messages ressortent
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.bg, opacity: 1 - wp.opacity / 100 }]} />
+        )}
       </View>
     );
   }

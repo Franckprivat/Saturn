@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 import { Spinner } from '@/components/Spinner';
 import { WALLPAPER_PRESETS, normalizeWallpaper, wallpaperStyle } from '@/lib/wallpapers';
+import { WallpaperAdjuster } from './WallpaperAdjuster';
 import { BUBBLE_COLORS, bubbleGradient, convAccentStyle, getConvPrefs, setConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
 import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
 import { toast } from '@/components/Toast';
@@ -322,6 +323,12 @@ export function ContactPanel({
                 )}
               </WallpaperTile>
             </div>
+            {customActive && prefs.wallpaper && (
+              <div className="mt-2.5">
+                <WallpaperAdjuster value={prefs.wallpaper} bubble={bubbleGradient(prefs.bubble)}
+                  onChange={(wallpaper) => applyPrefs({ wallpaper })} />
+              </div>
+            )}
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleWallpaperUpload} />
             {uploadError && <p className="text-[11px] mt-1.5" style={{ color: '#EF4444' }}>{uploadError}</p>}
           </div>
