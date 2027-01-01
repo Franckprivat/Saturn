@@ -18,11 +18,11 @@ export const SITE_NAV: { label: string; href: string }[] = [
 
 type SessionUser = { name?: string | null; email?: string | null; image?: string | null; nickname?: string | null };
 
-/** Compte connecté : avatar, pseudo et email, avec un petit menu */
+/** Compte connecté : avatar et pseudo, avec un petit menu */
 function AccountMenu({ user }: { user: SessionUser }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const name = user.nickname || user.name || user.email || 'Mon compte';
+  const name = user.nickname || user.name || 'Mon compte';
 
   useEffect(() => {
     if (!open) return;
@@ -54,14 +54,7 @@ function AccountMenu({ user }: { user: SessionUser }) {
         className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:bg-[var(--sat-hover)] transition-colors"
       >
         <Avatar user={{ nickname: name, email: user.email, image: user.image }} size="md" ring="none" />
-        <span className="hidden sm:flex flex-col items-start leading-tight text-left max-w-[190px]">
-          <span className="font-semibold text-[15px] truncate max-w-full">{name}</span>
-          {user.email && (
-            <span className="text-xs truncate max-w-full" style={{ color: 'var(--sat-muted)' }}>
-              {user.email}
-            </span>
-          )}
-        </span>
+        <span className="hidden sm:block font-semibold text-[15px] truncate max-w-[160px]">{name}</span>
         <ChevronDown size={16} aria-hidden className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -71,14 +64,7 @@ function AccountMenu({ user }: { user: SessionUser }) {
           className="absolute right-0 mt-2 w-64 rounded-2xl border shadow-xl p-2 z-40"
           style={{ background: 'var(--sat-surface)', borderColor: 'var(--sat-border)' }}
         >
-          <div className="px-3 py-2 sm:hidden">
-            <p className="font-semibold truncate">{name}</p>
-            {user.email && (
-              <p className="text-xs truncate" style={{ color: 'var(--sat-muted)' }}>
-                {user.email}
-              </p>
-            )}
-          </div>
+          <p className="px-3 py-2 font-semibold truncate sm:hidden">{name}</p>
           <Link role="menuitem" href="/chat" prefetch={false} className="landing-menu-item">
             <MessageCircle size={18} aria-hidden /> Mes discussions
           </Link>
@@ -96,7 +82,7 @@ function AccountMenu({ user }: { user: SessionUser }) {
 
 /**
  * En-tête des pages du site : logo à gauche, pages au centre, et à droite
- * « Se connecter ↗ » (ou le compte si on est déjà connecté).
+ * « Se connecter ↗ » (ou l'avatar et le pseudo si on est déjà connecté).
  * Sur téléphone, les pages passent dans un menu qui s'ouvre sous l'en-tête.
  */
 export function LandingHeader() {
