@@ -69,6 +69,11 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  // `npm run dev` utilise Turbopack (3 à 4 fois moins de code à charger par page
+  // que webpack en développement). Le hot reload par scrutation (Docker,
+  // WATCHPACK_POLLING) passe par `npm run dev:webpack` et le bloc ci-dessous.
+  turbopack: {},
+
   webpack: (config, { isServer }) => {
     if (!isServer && process.env.WATCHPACK_POLLING === 'true') {
       config.watchOptions = { poll: 1000, aggregateTimeout: 300 };

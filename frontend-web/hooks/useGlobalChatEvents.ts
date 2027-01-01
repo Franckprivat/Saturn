@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { Socket } from 'socket.io-client';
 import { api } from '@/lib/api';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { prefetchIceConfig } from '@/lib/iceServers';
 import { useChatStore, type ChatMessage, type Conversation, type MessageReaction } from '@/store/chatStore';
 import { useBadgeStore } from '@/store/badgeStore';
@@ -27,7 +27,7 @@ export function useGlobalChatEvents(socket: Socket | null) {
   // un autre appareil) ne comptent pas comme non lus
   const myIdRef = useRef<string | null>(null);
   useEffect(() => {
-    authClient.getSession().then(({ data }) => { myIdRef.current = data?.user?.id ?? null; }).catch(() => {});
+    getSession().then(({ data }) => { myIdRef.current = data?.user?.id ?? null; }).catch(() => {});
   }, []);
 
   // Config TURN prête avant le premier appel (entrant ou sortant)
