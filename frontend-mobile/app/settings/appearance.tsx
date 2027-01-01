@@ -1,8 +1,6 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
-import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
+import { useSyncExternalStore } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Stack, router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Loading } from '@/components/ui';
 import {
@@ -19,10 +17,7 @@ import {
   type AccentName,
   type ThemeChoice,
 } from '@/constants/theme';
-import { api, uploadFile } from '@/lib/api';
-import { WALLPAPER_PRESETS, customWallpaperUri, findPreset, wallpaperLabel } from '@/lib/conv-theme';
-import { WallpaperAdjuster } from '@/components/wallpaper-adjuster';
-import type { Profile } from '@/lib/types';
+import { Wallpaper, colorLabel, makeConvTheme, themeLabel } from '@/lib/conv-theme';
 import { useSessionStore } from '@/store/session';
 
 const THEME_CHOICES: { id: ThemeChoice; label: string; hint?: string }[] = [
@@ -52,75 +47,23 @@ function ThemePreview({ id }: { id: ThemeChoice }) {
 
 /**
  * Apparence, comme sur le site : thème (dont les thèmes sombres) et couleur
- * d'accent, enregistrés sur le téléphone ; fond par défaut de toutes les
- * discussions, enregistré sur le compte. Une discussion peut toujours avoir
- * son propre fond (Infos du contact → Modifier).
+ * d'accent, enregistrés sur le téléphone ; thème par défaut de toutes les
+ * discussions (fond + couleur des messages), enregistré sur le compte. Une
+ * discussion peut toujours avoir son propre thème (dans sa fiche).
  */
 export default function AppearanceScreen() {
   const profile = useSessionStore((s) => s.profile);
-  const setProfile = useSessionStore((s) => s.setProfile);
-  const [busy, setBusy] = useState<string | null>(null);
-  // Cadrage / transparence de l'image perso : aperçu immédiat, enregistré quand on arrête de régler
-  const [pending, setPending] = useState<{ base: string | null; value: string } | null>(null);
-  const [gesturing, setGesturing] = useState(false);
-  const saved = profile?.chatWallpaper ?? null;
-  // Un réglage en attente ne vaut que pour le fond sur lequel il a été fait
-  const draft = pending && pending.base === saved ? pending.value : null;
-  const setDraft = (value: string) => setPending({ base: saved, value });
-  useEffect(() => {
-    if (draft === null || draft === saved || gesturing) return;
-    const t = setTimeout(() => {
-      api<Profile>('/users/me', { method: 'PATCH', body: { chatWallpaper: draft } })
-        .then(() => {
-          const p = useSessionStore.getState().profile;
-          if (p) setProfile({ ...p, chatWallpaper: draft });
-        })
-        .catch((e) => Alert.alert('Fond non enregistré', (e as Error).message));
-    }, 600);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, gesturing]);
   // Redessine l'écran quand le thème change
   useSyncExternalStore(subscribeTheme, getThemeVersion, getThemeVersion);
   const { theme, accent } = themePrefs;
 
   if (!profile) return <Loading />;
-  const value = profile.chatWallpaper ?? null;
-  const customImage = customWallpaperUri(value);
-
-  const apply = async (next: string | null, key: string) => {
-    if (busy) return;
-    const previous = profile;
-    setBusy(key);
-    setProfile({ ...profile, chatWallpaper: next });
-    try {
-      await api<Profile>('/users/me', { method: 'PATCH', body: { chatWallpaper: next } });
-    } catch (e) {
-      setProfile(previous);
-      Alert.alert('Fond non enregistré', (e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const pickImage = async () => {
-    try {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
-      const asset = !res.canceled ? res.assets[0] : undefined;
-      if (!asset) return;
-      setBusy('image');
-      const type = asset.mimeType === 'image/png' || asset.mimeType === 'image/webp' ? asset.mimeType : 'image/jpeg';
-      const uploaded = await uploadFile({ uri: asset.uri, name: asset.fileName || `fond.${type.split('/')[1]}`, type });
-      setBusy(null);
-      await apply(`url:${uploaded.url}`, 'image');
-    } catch (e) {
-      setBusy(null);
-      Alert.alert('Image non importée', (e as Error).message);
-    }
-  };
+  const wallpaper = profile.chatWallpaper ?? null;
+  const bubble = profile.chatBubble ?? null;
+  const chatTheme = makeConvTheme(bubble);
 
   return (
-    <ScrollView contentContainerStyle={styles.container} scrollEnabled={!gesturing}>
+    <ScrollView contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: 'Apparence' }} />
 
       <Text style={styles.sectionTitle}>Thème</Text>
@@ -173,86 +116,47 @@ export default function AppearanceScreen() {
         La couleur choisie pour une discussion (dans sa fiche) reste prioritaire dans cette discussion.
       </Text>
 
-      <View style={[styles.card, { marginTop: 10 }]}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Fond des discussions</Text>
-          <Text style={styles.value}>{wallpaperLabel(value)}</Text>
+      <Text style={[styles.sectionTitle, { marginTop: 10 }]}>Discussions</Text>
+      <Pressable
+        onPress={() => router.push('/chat-theme')}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.listCard, styles.row, pressed && { backgroundColor: Colors.hover }]}
+      >
+        <View style={styles.themeThumb}>
+          <Wallpaper value={wallpaper} />
+          <View style={[styles.themeThumbBubble, { alignSelf: 'flex-start', width: '62%', backgroundColor: Colors.bubbleOther }]} />
+          <View style={[styles.themeThumbBubble, { alignSelf: 'flex-end', width: '50%', backgroundColor: chatTheme.accent, backgroundImage: chatTheme.bubbleImage }]} />
         </View>
-        <Text style={styles.hint}>
-          S’applique à toutes tes discussions, ici et sur le site. Une discussion peut garder son propre fond.
-        </Text>
-        <View style={styles.tiles}>
-          <Tile label="Par défaut" active={!value} onPress={() => apply(null, 'none')}>
-            <Text style={styles.tileText}>Défaut</Text>
-          </Tile>
-          {WALLPAPER_PRESETS.map((p) => (
-            <Tile
-              key={p.id}
-              label={p.label}
-              active={findPreset(value)?.id === p.id}
-              onPress={() => apply(`preset:${p.id}`, p.id)}
-              style={Colors.isDark ? { backgroundColor: Colors.bg, backgroundImage: p.dark } : { backgroundColor: p.color, backgroundImage: p.image }}
-            >
-              {busy === p.id && <ActivityIndicator color={Colors.primary} />}
-            </Tile>
-          ))}
-          <Tile label={customImage ? 'Changer l’image' : 'Importer une image'} active={!!customImage} onPress={pickImage} dashed={!customImage}>
-            {customImage && <Image source={{ uri: customImage }} style={StyleSheet.absoluteFill} contentFit="cover" />}
-            {busy === 'image' ? (
-              <ActivityIndicator color={Colors.primary} />
-            ) : (
-              <Icon name={customImage ? 'create-outline' : 'add'} size={20} color={customImage ? '#fff' : Colors.muted} />
-            )}
-          </Tile>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.rowLabel}>Thème par défaut des discussions</Text>
+          <Text style={styles.rowHint}>
+            {themeLabel(wallpaper, bubble)} · messages {colorLabel(bubble)}
+          </Text>
         </View>
-        {customImage && value && (
-          <WallpaperAdjuster value={draft ?? value} onChange={setDraft} onGesture={setGesturing} />
-        )}
-      </View>
+        <Icon name="chevron-forward" size={18} color={Colors.faint} />
+      </Pressable>
+      <Text style={styles.note}>
+        S’applique à toutes tes discussions, ici et sur le site. Une discussion peut avoir son propre thème (dans sa fiche).
+      </Text>
     </ScrollView>
-  );
-}
-
-function Tile({
-  label,
-  active,
-  onPress,
-  style,
-  dashed,
-  children,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  style?: object;
-  dashed?: boolean;
-  children?: ReactNode;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      style={[
-        styles.tile,
-        style,
-        dashed && { borderStyle: 'dashed', borderWidth: 1.5, borderColor: Colors.border2, backgroundColor: 'transparent' },
-        active && { borderWidth: 2.5, borderColor: Colors.primary, borderStyle: 'solid' },
-      ]}
-    >
-      {children}
-      {active && (
-        <View style={styles.tileCheck}>
-          <Icon name="checkmark" size={10} color="#fff" />
-        </View>
-      )}
-    </Pressable>
   );
 }
 
 const styles = themedStyles(() => ({
   container: { padding: 16, gap: 10, paddingBottom: 40 },
+  themeThumb: {
+    width: 40,
+    height: 54,
+    borderRadius: 8,
+    overflow: 'hidden',
+    backgroundColor: Colors.bg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+    gap: 5,
+  },
+  themeThumbBubble: { height: 8, borderRadius: 4 },
   card: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,

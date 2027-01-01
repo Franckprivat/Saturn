@@ -225,7 +225,7 @@ export function ChatThemeDialog({ conversationId, title, onClose }: {
                 {perChat && (
                   <div className="flex flex-col gap-1.5">
                     <Tile active={followDefault} label="Thème par défaut" onClick={() => setFollowDefault(true)} className="aspect-[3/4]">
-                      <ThemePreview wallpaper={defaults.wallpaper} bubble={defaults.bubble} compact className="absolute inset-0" />
+                      <ThemePreview wallpaper={defaults.wallpaper} bubble={defaults.bubble} compact className="!absolute inset-0" />
                     </Tile>
                     <span className="text-[11.5px] font-medium text-center truncate">Par défaut</span>
                   </div>
@@ -234,7 +234,7 @@ export function ChatThemeDialog({ conversationId, title, onClose }: {
                   <div key={t.id} className="flex flex-col gap-1.5">
                     <Tile active={activeTheme?.id === t.id} label={t.label} className="aspect-[3/4]"
                       onClick={() => { setFollowDefault(false); setWallpaper(t.wallpaper); setBubble(t.bubble); }}>
-                      <ThemePreview wallpaper={t.wallpaper} bubble={t.bubble} compact className="absolute inset-0" />
+                      <ThemePreview wallpaper={t.wallpaper} bubble={t.bubble} compact className="!absolute inset-0" />
                     </Tile>
                     <span className="text-[11.5px] font-medium text-center truncate">{t.label}</span>
                   </div>

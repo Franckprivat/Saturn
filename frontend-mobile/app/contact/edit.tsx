@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,39 +12,22 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
-import { WallpaperAdjuster } from '@/components/wallpaper-adjuster';
 
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
-import { uploadFile } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
-import {
-  BUBBLE_COLORS,
-  defaultBubble,
-  WALLPAPER_PRESETS,
-  Wallpaper,
-  customWallpaperUri,
-  colorLabel,
-  findPreset,
-  makeConvTheme,
-  wallpaperLabel,
-} from '@/lib/conv-theme';
+import { Wallpaper, makeConvTheme, themeLabel } from '@/lib/conv-theme';
 import { displayName, otherParticipant } from '@/lib/format';
 import { useChatStore } from '@/store/chat';
 import { useConvPrefsStore, useConvPrefs } from '@/store/conv-prefs';
-import { useSessionStore } from '@/store/session';
 
 /**
- * Personnalisation d'une discussion privée : surnom, couleur et fond.
- * Les choix restent en aperçu jusqu'au bouton « Mettre à jour ».
+ * Modifier un contact : surnom (visible par soi seul), et accès au thème de
+ * la discussion (fond + couleur, écran « Thème de la discussion »).
  */
 export default function EditContactScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  // Le formulaire part des réglages enregistrés : on attend qu'ils soient lus
-  useConvPrefs(id);
-  const ready = useConvPrefsStore((s) => !!s.prefs[id]);
+  const ready = useConvPrefsStore((s) => !!s.me);
   if (!ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -62,50 +44,17 @@ function EditContactForm({ id }: { id: string }) {
   const conv = useChatStore((s) => s.conversations.find((c) => c.id === id));
   const contact = conv?.type === 'DM' ? otherParticipant(conv, session?.user?.id) : undefined;
 
-  const savedPrefs = useConvPrefs(id);
+  const prefs = useConvPrefs(id);
   const savedAlias = useConvPrefsStore((s) => (contact ? s.aliases[contact.id] : undefined)) ?? '';
-  const profileWallpaper = useSessionStore((s) => s.profile?.chatWallpaper ?? null);
-
   const [alias, setAlias] = useState(savedAlias);
-  const [bubble, setBubble] = useState<string | undefined>(savedPrefs.bubble);
-  const [wallpaper, setWallpaper] = useState<string | null | undefined>(savedPrefs.wallpaper);
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  const theme = useMemo(() => makeConvTheme(bubble), [bubble]);
-  const dirty =
-    alias.trim() !== savedAlias ||
-    (bubble ?? '') !== (savedPrefs.bubble ?? '') ||
-    (wallpaper ?? '') !== (savedPrefs.wallpaper ?? '');
-  const customImage = customWallpaperUri(wallpaper);
-  const [gesturing, setGesturing] = useState(false);
-
-  const pickImage = async () => {
-    try {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
-      const asset = !res.canceled ? res.assets[0] : undefined;
-      if (!asset) return;
-      setUploading(true);
-      const type = asset.mimeType === 'image/png' || asset.mimeType === 'image/webp' ? asset.mimeType : 'image/jpeg';
-      const uploaded = await uploadFile({
-        uri: asset.uri,
-        name: asset.fileName || `fond.${type.split('/')[1]}`,
-        type,
-      });
-      setWallpaper(`url:${uploaded.url}`);
-    } catch (e) {
-      Alert.alert('Image non importée', (e as Error).message);
-    } finally {
-      setUploading(false);
-    }
-  };
+  const theme = useMemo(() => makeConvTheme(prefs.bubble), [prefs.bubble]);
+  const dirty = alias.trim() !== savedAlias;
 
   const save = async () => {
-    if (!dirty || saving) return;
+    if (!dirty || saving || !contact) return;
     setSaving(true);
-    const store = useConvPrefsStore.getState();
-    await store.savePrefs(id, { bubble, wallpaper });
-    if (contact) await store.saveAlias(contact.id, alias);
+    await useConvPrefsStore.getState().saveAlias(contact.id, alias);
     setSaving(false);
     router.back();
   };
@@ -114,7 +63,7 @@ function EditContactForm({ id }: { id: string }) {
     <View style={{ flex: 1, backgroundColor: Colors.bg }}>
       <Stack.Screen
         options={{
-          title: contact ? 'Modifier' : 'Thème de la discussion',
+          title: 'Modifier',
           headerTintColor: theme.accent,
           headerLeft: () => (
             <Pressable onPress={() => router.back()} hitSlop={8} accessibilityRole="button">
@@ -124,10 +73,10 @@ function EditContactForm({ id }: { id: string }) {
         }}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled" scrollEnabled={!gesturing}>
+        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
           {/* Aperçu en direct */}
           <View style={styles.preview}>
-            <Wallpaper value={wallpaper ?? profileWallpaper} />
+            <Wallpaper value={prefs.wallpaper} />
             <View style={[styles.bubble, styles.bubbleOther]}>
               <Text style={styles.bubbleText}>Salut, ça va ?</Text>
             </View>
@@ -165,61 +114,28 @@ function EditContactForm({ id }: { id: string }) {
           </Group>
           )}
 
-          <Group title="Couleur de la discussion" value={colorLabel(bubble)}>
-            <View style={styles.swatches}>
-              <Swatch label="Saturn" value={defaultBubble()} active={!bubble} onPress={() => setBubble(undefined)} />
-              {BUBBLE_COLORS.map((c) => (
-                <Swatch key={c.id} label={c.label} value={c.value} active={bubble === c.value} onPress={() => setBubble(c.value)} />
-              ))}
-            </View>
-            <Text style={styles.hint}>Bulles, vocaux, micro et boutons prennent cette couleur.</Text>
-          </Group>
-
-          <Group title="Fond de la discussion" value={wallpaperLabel(wallpaper)}>
-            <View style={styles.tiles}>
-              <Tile label="Par défaut" active={!wallpaper} onPress={() => setWallpaper(undefined)} accent={theme.accent}>
-                <Text style={styles.tileText}>Défaut</Text>
-              </Tile>
-              {WALLPAPER_PRESETS.map((p) => (
-                <Tile
-                  key={p.id}
-                  label={p.label}
-                  active={findPreset(wallpaper)?.id === p.id}
-                  onPress={() => setWallpaper(`preset:${p.id}`)}
-                  accent={theme.accent}
-                  style={Colors.isDark ? { backgroundColor: Colors.bg, backgroundImage: p.dark } : { backgroundColor: p.color, backgroundImage: p.image }}
-                />
-              ))}
-              <Tile
-                label={customImage ? 'Changer l’image' : 'Importer une image'}
-                active={!!customImage}
-                onPress={pickImage}
-                accent={theme.accent}
-                dashed={!customImage}
-              >
-                {customImage && <Image source={{ uri: customImage }} style={StyleSheet.absoluteFill} contentFit="cover" />}
-                {uploading ? (
-                  <ActivityIndicator color={theme.accent} />
-                ) : (
-                  <Icon name={customImage ? 'create-outline' : 'add'} size={20} color={customImage ? '#fff' : Colors.muted} />
-                )}
-              </Tile>
-            </View>
-            {customImage && wallpaper && (
-              <WallpaperAdjuster value={wallpaper} onChange={setWallpaper} accent={theme.accent} onGesture={setGesturing} />
-            )}
+          <Group title="Thème de la discussion" value={prefs.custom ? themeLabel(prefs.wallpaper, prefs.bubble) : 'Par défaut'}>
+            <Pressable
+              onPress={() => router.push({ pathname: '/chat-theme', params: { id } })}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.themeRow, pressed && { opacity: 0.8 }]}
+            >
+              <Icon name="color-palette-outline" size={20} color={theme.accent} />
+              <Text style={styles.themeRowText}>Thèmes, couleur des messages et fond d’écran</Text>
+              <Icon name="chevron-forward" size={18} color={Colors.faint} />
+            </Pressable>
           </Group>
         </ScrollView>
 
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <Pressable
             onPress={save}
-            disabled={!dirty || saving || uploading}
+            disabled={!dirty || saving}
             accessibilityRole="button"
             style={({ pressed }) => [
               styles.saveButton,
               { backgroundColor: theme.accent },
-              (!dirty || uploading) && { opacity: 0.45 },
+              !dirty && { opacity: 0.45 },
               pressed && { opacity: 0.85 },
             ]}
           >
@@ -241,65 +157,6 @@ function Group({ title, value, hint, children }: { title: string; value?: string
       {children}
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
-  );
-}
-
-function Swatch({ label, value, active, onPress }: { label: string; value: string; active: boolean; onPress: () => void }) {
-  const [c1, c2] = value.split('|');
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      style={[
-        styles.swatch,
-        { backgroundColor: c1, backgroundImage: `linear-gradient(135deg, ${c1}, ${c2})` },
-        active && { borderWidth: 3, borderColor: Colors.surface, outlineWidth: 2, outlineColor: Colors.text, outlineStyle: 'solid' },
-      ]}
-    >
-      {active && <Icon name="checkmark" size={18} color="#fff" />}
-    </Pressable>
-  );
-}
-
-function Tile({
-  label,
-  active,
-  onPress,
-  accent,
-  style,
-  dashed,
-  children,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  accent: string;
-  style?: object;
-  dashed?: boolean;
-  children?: ReactNode;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      style={[
-        styles.tile,
-        style,
-        dashed && { borderStyle: 'dashed', borderWidth: 1.5, borderColor: Colors.border2, backgroundColor: 'transparent' },
-        active && { borderWidth: 2.5, borderColor: accent, borderStyle: 'solid' },
-      ]}
-    >
-      {children}
-      {active && (
-        <View style={[styles.tileCheck, { backgroundColor: accent }]}>
-          <Icon name="checkmark" size={10} color="#fff" />
-        </View>
-      )}
-    </Pressable>
   );
 }
 
@@ -374,6 +231,18 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  themeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+  },
+  themeRowText: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
   footer: {
     paddingHorizontal: 16,
     paddingTop: 10,

@@ -4,23 +4,103 @@ import { Image } from 'expo-image';
 import { Colors } from '@/constants/theme';
 import { mediaUrl } from '@/lib/media';
 
-/** Couleurs de conversation : mêmes valeurs que le site (frontend-web/lib/convPrefs.ts). */
+/**
+ * Thèmes de discussion, sur le modèle de WhatsApp : un thème associe un fond
+ * et une couleur de messages. Mêmes valeurs que le site (frontend-web/lib/chatThemes.ts).
+ * - Thème par défaut : profil (`chatWallpaper` + `chatBubble`).
+ * - Thème d'une discussion : ses réglages (`themeWallpaper` / `themeBubble`),
+ *   visible par soi seul, sur tous ses appareils.
+ */
 export const BUBBLE_COLORS: { id: string; label: string; value: string }[] = [
-  { id: 'blue', label: 'Bleu', value: '#2563EB|#60A5FA' },
-  { id: 'green', label: 'Vert', value: '#10B981|#34D399' },
-  { id: 'purple', label: 'Violet', value: '#7C3AED|#A78BFA' },
-  { id: 'pink', label: 'Rose', value: '#EC4899|#F43F5E' },
+  { id: 'clay', label: 'Argile', value: '#C96442|#DA8A6A' },
+  { id: 'amber', label: 'Ambre', value: '#C17629|#D48E45' },
   { id: 'orange', label: 'Orange', value: '#F97316|#EAB308' },
   { id: 'red', label: 'Rouge', value: '#EF4444|#F97316' },
+  { id: 'pink', label: 'Rose', value: '#EC4899|#F43F5E' },
+  { id: 'raspberry', label: 'Framboise', value: '#C026D3|#E879F9' },
+  { id: 'purple', label: 'Violet', value: '#7C3AED|#A78BFA' },
+  { id: 'indigo', label: 'Indigo', value: '#4F46E5|#818CF8' },
+  { id: 'blue', label: 'Bleu', value: '#2563EB|#60A5FA' },
+  { id: 'sky', label: 'Ciel', value: '#0284C7|#38BDF8' },
   { id: 'teal', label: 'Turquoise', value: '#0D9488|#2DD4BF' },
+  { id: 'green', label: 'Vert', value: '#10B981|#34D399' },
+  { id: 'olive', label: 'Olive', value: '#65A30D|#A3E635' },
+  { id: 'cocoa', label: 'Cacao', value: '#92400E|#B45309' },
   { id: 'slate', label: 'Ardoise', value: '#475569|#94A3B8' },
+  { id: 'graphite', label: 'Graphite', value: '#1F2937|#4B5563' },
 ];
+
+/** Fonds de couleur unie (onglet « Couleurs unies »). */
+export const SOLID_WALLPAPERS: { label: string; color: string }[] = [
+  { label: 'Sable', color: '#f4ede4' },
+  { label: 'Crème', color: '#efe3d3' },
+  { label: 'Pêche', color: '#f6e1d3' },
+  { label: 'Rose poudré', color: '#f8dde2' },
+  { label: 'Lilas', color: '#eadcf3' },
+  { label: 'Brume', color: '#dce4f5' },
+  { label: 'Lagon', color: '#d6ecef' },
+  { label: 'Sauge', color: '#ddebd9' },
+  { label: 'Tilleul', color: '#eef0d5' },
+  { label: 'Galet', color: '#e6e1da' },
+  { label: 'Moka', color: '#3a2e28' },
+  { label: 'Nuit', color: '#23222b' },
+];
+
+export interface ChatTheme {
+  id: string;
+  label: string;
+  wallpaper: string | null;
+  bubble: string | null;
+}
+
+const colorOf = (id: string) => BUBBLE_COLORS.find((c) => c.id === id)!.value;
+
+/** Thèmes prêts à l'emploi : un fond et une couleur assortis. */
+export const CHAT_THEMES: ChatTheme[] = [
+  { id: 'saturn', label: 'Saturn', wallpaper: null, bubble: null },
+  { id: 'cocoon', label: 'Cocon', wallpaper: 'preset:cocoon', bubble: colorOf('clay') },
+  { id: 'ocean', label: 'Océan', wallpaper: 'preset:dawn', bubble: colorOf('blue') },
+  { id: 'garden', label: 'Jardin', wallpaper: 'preset:garden', bubble: colorOf('green') },
+  { id: 'lavender', label: 'Lavande', wallpaper: 'preset:lavender', bubble: colorOf('purple') },
+  { id: 'peach', label: 'Pêche', wallpaper: 'preset:peach', bubble: colorOf('orange') },
+  { id: 'aurora', label: 'Aurore', wallpaper: 'preset:aurora', bubble: colorOf('pink') },
+  { id: 'dunes', label: 'Dunes', wallpaper: 'preset:dunes', bubble: colorOf('amber') },
+  { id: 'linen', label: 'Lin', wallpaper: 'preset:linen', bubble: colorOf('slate') },
+  { id: 'lagoon', label: 'Lagon', wallpaper: 'color:#d6ecef', bubble: colorOf('teal') },
+  { id: 'sand', label: 'Sable', wallpaper: 'color:#f4ede4', bubble: colorOf('cocoa') },
+  { id: 'night', label: 'Nuit', wallpaper: 'color:#23222b', bubble: colorOf('indigo') },
+];
+
+export function matchTheme(wallpaper: string | null | undefined, bubble: string | null | undefined) {
+  return CHAT_THEMES.find(
+    (t) => t.wallpaper === (wallpaper ?? null) && (t.bubble ?? '').toUpperCase() === (bubble ?? '').toUpperCase(),
+  );
+}
+
+export function themeLabel(wallpaper: string | null | undefined, bubble: string | null | undefined) {
+  return matchTheme(wallpaper, bubble)?.label ?? 'Personnalisé';
+}
+
+/**
+ * Thème affiché dans une discussion : le thème propre à la discussion forme un
+ * tout (fond + couleur) ; sans lui, la discussion suit le thème par défaut.
+ */
+export function effectiveTheme(
+  settings: { themeWallpaper?: string | null; themeBubble?: string | null } | null | undefined,
+  defaults: { wallpaper: string | null; bubble: string | null },
+): { wallpaper: string | null; bubble: string | null; custom: boolean } {
+  if (settings?.themeWallpaper || settings?.themeBubble) {
+    return { wallpaper: settings.themeWallpaper ?? null, bubble: settings.themeBubble ?? null, custom: true };
+  }
+  return { ...defaults, custom: false };
+}
 
 /** Couleur d'accent de Saturn (réglage Apparence), utilisée quand aucune couleur n'est choisie. */
 export const defaultBubble = () => `${Colors.primary}|${Colors.secondary}`;
 
-export function colorLabel(value: string | undefined) {
-  return BUBBLE_COLORS.find((c) => c.value === value)?.label ?? 'Saturn';
+export function colorLabel(value: string | null | undefined) {
+  if (!value) return 'Saturn';
+  return BUBBLE_COLORS.find((c) => c.value.toUpperCase() === value.toUpperCase())?.label ?? 'Personnalisée';
 }
 
 /**
@@ -95,6 +175,7 @@ export function findPreset(value: string | null | undefined) {
 export function wallpaperLabel(value: string | null | undefined) {
   if (!value) return 'Par défaut';
   if (value.startsWith('url:')) return 'Image perso';
+  if (value.startsWith('color:')) return SOLID_WALLPAPERS.find((w) => `color:${w.color}` === value)?.label ?? 'Couleur unie';
   return findPreset(value)?.label ?? 'Par défaut';
 }
 
@@ -154,6 +235,29 @@ export function customWallpaperUri(value: string | null | undefined) {
   return wp ? mediaUrl(wp.src) : undefined;
 }
 
+/** Couleur assez sombre pour porter du texte clair (fonds « Nuit », « Moka »…). */
+export function isDarkColor(hex: string) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 110;
+}
+
+/**
+ * Fond uni. En thème sombre, une couleur claire devient un voile léger sur le
+ * fond du thème (comme sur le site), pour garder les bulles lisibles.
+ */
+export function solidWallpaperStyle(hex: string): ViewStyle {
+  if (!Colors.isDark || isDarkColor(hex)) return { backgroundColor: hex };
+  return { backgroundColor: Colors.bg, backgroundImage: `linear-gradient(${hex}1a, ${hex}1a)` } as ViewStyle;
+}
+
+/** Style d'une vignette de fond (preset, couleur unie ou rien). */
+export function wallpaperTileStyle(value: string | null | undefined): ViewStyle {
+  if (value?.startsWith('color:')) return solidWallpaperStyle(value.slice(6));
+  const p = findPreset(value);
+  if (!p) return { backgroundColor: Colors.bg };
+  return (Colors.isDark ? { backgroundColor: Colors.bg, backgroundImage: p.dark } : { backgroundColor: p.color, backgroundImage: p.image }) as ViewStyle;
+}
+
 /** Fond de discussion en couche absolue, derrière les messages. */
 export function Wallpaper({ value, style }: { value: string | null | undefined; style?: ViewStyle }) {
   const wp = parseCustomWallpaper(value);
@@ -178,6 +282,11 @@ export function Wallpaper({ value, style }: { value: string | null | undefined; 
         )}
       </View>
     );
+  }
+  if (value?.startsWith('color:')) {
+    const c = value.slice(6);
+    if (!/^#[0-9a-f]{6}$/i.test(c)) return null;
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, solidWallpaperStyle(c), style]} />;
   }
   const preset = findPreset(value);
   if (!preset) return null;
@@ -243,7 +352,7 @@ function softOf(hex: string) {
 }
 
 /** Paire de couleurs de la conversation (couleur de Saturn si aucune n'est choisie). */
-export function makeConvTheme(bubble: string | undefined): ConvTheme {
+export function makeConvTheme(bubble: string | null | undefined): ConvTheme {
   const [c1, c2] = (bubble ?? '').split('|');
   const custom = !!(c1 && c2);
   const accent = custom ? readable(c1, 4.5) : Colors.primary;
@@ -259,7 +368,7 @@ export function makeConvTheme(bubble: string | undefined): ConvTheme {
 const ConvThemeContext = createContext<ConvTheme | null>(null);
 
 /** Donne la couleur choisie à tout ce qui est dans la conversation. */
-export function ConvThemeProvider({ bubble, children }: { bubble: string | undefined; children: ReactNode }) {
+export function ConvThemeProvider({ bubble, children }: { bubble: string | null | undefined; children: ReactNode }) {
   const theme = useMemo(() => makeConvTheme(bubble), [bubble]);
   return <ConvThemeContext.Provider value={theme}>{children}</ConvThemeContext.Provider>;
 }

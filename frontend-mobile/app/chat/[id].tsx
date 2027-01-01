@@ -61,7 +61,6 @@ import { useChatStore } from '@/store/chat';
 import { useAlias, useConvPrefs } from '@/store/conv-prefs';
 import { useHiddenMessagesStore } from '@/store/hidden-messages';
 import { useDraftStore } from '@/store/drafts';
-import { useSessionStore } from '@/store/session';
 import { usePresenceStore } from '@/store/presence';
 
 type Row =
@@ -210,10 +209,9 @@ function ChatScreen() {
     ? `# ${params.title ?? 'salon'}`
     : alias || (conv ? conversationTitle(conv, myId) : (params.title ?? ''));
 
-  // Réglages locaux de la conversation (fiche contact) : couleur et fond
+  // Thème de la discussion (le sien, sinon le thème par défaut) : couleur et fond
   const prefs = useConvPrefs(isChannel ? undefined : id);
-  const profileWallpaper = useSessionStore((s) => s.profile?.chatWallpaper ?? null);
-  const wallpaper = isChannel ? null : (prefs.wallpaper ?? profileWallpaper);
+  const wallpaper = isChannel ? null : (prefs.wallpaper ?? null);
   const theme = useMemo(() => makeConvTheme(prefs.bubble), [prefs.bubble]);
   const canOpenInfo = !!other || conv?.type === 'GROUP';
   const openContact = () => {

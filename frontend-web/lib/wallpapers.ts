@@ -132,7 +132,9 @@ export function wallpaperStyle(value: string | null | undefined): CSSProperties 
     // En thème sombre, une couleur claire devient un voile léger sur le fond du thème
     // (les bulles restent lisibles) ; une couleur sombre reste telle quelle.
     const dark = isDarkColor(c) ? c : `linear-gradient(color-mix(in srgb, ${c} 10%, transparent), color-mix(in srgb, ${c} 10%, transparent)), var(--sat-void)`;
-    return { background: c, '--sat-wp-dark': dark } as CSSProperties;
+    // Fond sombre : heures et textes discrets passent en clair pour rester lisibles
+    const light: Record<string, string> = isDarkColor(c) ? { '--sat-faint': 'rgba(255,255,255,0.62)', '--sat-muted': 'rgba(255,255,255,0.72)' } : {};
+    return { background: c, '--sat-wp-dark': dark, ...light } as CSSProperties;
   }
   if (value.startsWith('preset:')) {
     const id = value.slice(7);

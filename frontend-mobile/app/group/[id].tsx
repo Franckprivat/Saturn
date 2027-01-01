@@ -12,7 +12,7 @@ import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { SERVER_URL } from '@/lib/config';
-import { colorLabel, makeConvTheme, wallpaperLabel } from '@/lib/conv-theme';
+import { makeConvTheme, themeLabel } from '@/lib/conv-theme';
 import { displayName } from '@/lib/format';
 import type { ChatUser, Conversation } from '@/lib/types';
 import { loadConversations } from '@/hooks/use-realtime';
@@ -214,7 +214,7 @@ export default function GroupScreen() {
               icon="color-palette-outline"
               label="Thème"
               color={theme.accent}
-              onPress={() => router.push({ pathname: '/contact/edit', params: { id } })}
+              onPress={() => router.push({ pathname: '/chat-theme', params: { id } })}
             />
           )}
         </View>
@@ -251,16 +251,10 @@ export default function GroupScreen() {
         <Card>
           <Row
             icon="color-palette-outline"
-            label="Couleur de la discussion"
-            value={colorLabel(prefs.bubble)}
+            label="Thème de la discussion"
+            value={prefs.custom ? themeLabel(prefs.wallpaper, prefs.bubble) : 'Par défaut'}
             swatch={theme.bubbleImage}
-            onPress={() => router.push({ pathname: '/contact/edit', params: { id } })}
-          />
-          <Row
-            icon="image-outline"
-            label="Fond de la discussion"
-            value={wallpaperLabel(prefs.wallpaper)}
-            onPress={() => router.push({ pathname: '/contact/edit', params: { id } })}
+            onPress={() => router.push({ pathname: '/chat-theme', params: { id } })}
             last
           />
         </Card>
