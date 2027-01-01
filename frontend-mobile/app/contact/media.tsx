@@ -55,14 +55,14 @@ export default function ConversationMediaScreen() {
   return (
     <ConvThemeProvider bubble={prefs.bubble}>
       <View style={{ flex: 1, backgroundColor: Colors.bg }}>
-        <Stack.Screen options={{ title: 'Médias, liens et docs', headerTintColor: theme.accent }} />
+        <Stack.Screen options={{ title: 'Médias et fichiers', headerTintColor: theme.accent }} />
         <View style={{ padding: 16, paddingBottom: 8 }}>
           <Segmented
             value={tab}
             onChange={setTab}
             options={[
               { value: 'media', label: `Médias${files ? ` (${media.length})` : ''}` },
-              { value: 'docs', label: `Docs${files ? ` (${docs.length})` : ''}` },
+              { value: 'docs', label: `Fichiers${files ? ` (${docs.length})` : ''}` },
               { value: 'voice', label: `Vocaux${files ? ` (${voices.length})` : ''}` },
             ]}
           />
@@ -105,7 +105,7 @@ export default function ConversationMediaScreen() {
             {(tab === 'docs' ? docs : voices).length === 0 ? (
               <EmptyState
                 icon={tab === 'docs' ? 'document-outline' : 'mic-outline'}
-                title={tab === 'docs' ? 'Aucun document' : 'Aucun message vocal'}
+                title={tab === 'docs' ? 'Aucun fichier' : 'Aucun message vocal'}
                 text={tab === 'docs' ? 'Les PDF et fichiers envoyés ici apparaîtront dans cet onglet.' : 'Les vocaux envoyés ici apparaîtront dans cet onglet.'}
               />
             ) : (

@@ -171,17 +171,20 @@ export class ConversationsService {
       where: { id: conversationId },
       include: {
         participants: PARTICIPANTS_INCLUDE,
+        // Les 100 derniers messages avec fichier (médias et fichiers des panneaux d'infos)
         messages: {
-          orderBy: { createdAt: 'asc' },
+          orderBy: { createdAt: 'desc' },
           include: { sender: { select: USER_SELECT } },
           where: { fileUrl: { not: null }, ...visibleTo(userId) },
-          take: 50,
+          take: 100,
         },
       },
     });
     if (!conv) throw new NotFoundException('Conversation not found');
     const isMember = conv.participants.some((p) => p.userId === userId);
     if (!isMember) throw new ForbiddenException('Not a participant');
+    // Renvoyés du plus ancien au plus récent, comme avant
+    conv.messages.reverse();
     return conv;
   }
 

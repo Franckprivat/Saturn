@@ -11,6 +11,7 @@ import { WallpaperAdjuster } from './WallpaperAdjuster';
 import { BUBBLE_COLORS, bubbleGradient, convAccentStyle, getConvPrefs, setConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
 import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
 import { toast } from '@/components/Toast';
+import { ConversationShortcuts, PanelTab, SharedFilesList, SharedMediaGrid, splitAttachments, type SharedAttachment } from '@/components/chat/SharedMedia';
 import { apiErrorMessage } from '@/lib/errors';
 
 interface ContactPanelProps {
@@ -25,7 +26,13 @@ interface ContactPanelProps {
   /** Notifie la page que les préférences (fond / couleur) ont changé. */
   onPrefsChange: (prefs: ConvPrefs) => void;
   onClose: () => void;
+  /** Ouvre la recherche dans la discussion (rangée ici plutôt que dans l'en-tête). */
+  onSearch?: () => void;
+  /** Ouvre la liste des messages importants de la discussion. */
+  onShowStarred?: () => void;
 }
+
+type Section = 'infos' | 'medias' | 'fichiers';
 
 // Couleur du thème, figée sur <aside> avant que la couleur de la conversation ne la remplace dans le contenu.
 const THEME_GRADIENT = 'linear-gradient(135deg,var(--theme-accent,var(--sat-accent)),var(--theme-accent2,var(--sat-accent2)))';
@@ -93,7 +100,7 @@ const SOCIAL_LABELS: Record<string, string> = {
  * n'affectent que toi — jamais l'autre utilisateur.
  */
 export function ContactPanel({
-  conversationId, currentUserId, contact, online, alias, onAliasChange, onPrefsChange, onClose,
+  conversationId, currentUserId, contact, online, alias, onAliasChange, onPrefsChange, onClose, onSearch, onShowStarred,
 }: ContactPanelProps) {
   const router = useRouter();
   const lastSeenLive = usePresenceStore((s) => s.lastSeenById[contact.id]);
@@ -114,6 +121,17 @@ export function ContactPanel({
   const [uploading, setUploading] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'block' | 'unfriend' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [section, setSection] = useState<Section>('infos');
+  const [attachments, setAttachments] = useState<SharedAttachment[] | null>(null);
+
+  // Photos, vidéos et fichiers échangés (joints à la conversation détaillée)
+  useEffect(() => {
+    setAttachments(null);
+    api.get(`/conversations/${conversationId}`)
+      .then((r) => setAttachments(r.data?.messages ?? []))
+      .catch(() => setAttachments([]));
+  }, [conversationId]);
+  const shared = splitAttachments(attachments ?? []);
 
   useEffect(() => {
     api.get(`/users/${contact.id}`)
@@ -210,7 +228,8 @@ export function ContactPanel({
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>✕</button>
       </div>
 
-      <div className="p-4 space-y-5" style={convAccentStyle(saved.bubble)}>
+      <div style={convAccentStyle(saved.bubble)}>
+      <div className="p-4 pb-3 space-y-4">
         {/* Identité */}
         <div className="flex flex-col items-center text-center gap-2 py-2">
           <div className="relative">
@@ -231,6 +250,25 @@ export function ContactPanel({
           </div>
         </div>
 
+        <ConversationShortcuts onSearch={onSearch} onShowStarred={onShowStarred} />
+      </div>
+
+      {/* Onglets */}
+      <div role="tablist" className="flex sticky top-0 z-10" style={{ borderBottom: '1px solid var(--sat-border)', borderTop: '1px solid var(--sat-border)', background: 'var(--sat-panel)' }}>
+        <PanelTab active={section === 'infos'} onClick={() => setSection('infos')}>Infos</PanelTab>
+        <PanelTab active={section === 'medias'} onClick={() => setSection('medias')}>
+          Médias{attachments ? ` (${shared.media.length})` : ''}
+        </PanelTab>
+        <PanelTab active={section === 'fichiers'} onClick={() => setSection('fichiers')}>
+          Fichiers{attachments ? ` (${shared.files.length})` : ''}
+        </PanelTab>
+      </div>
+
+      {section === 'medias' && <SharedMediaGrid items={shared.media} loading={!attachments} />}
+      {section === 'fichiers' && <SharedFilesList items={shared.files} loading={!attachments} />}
+
+      {section === 'infos' && (
+      <div className="p-4 space-y-5">
         {/* Bio */}
         <div>
           <p className={SECTION} style={{ color: 'var(--sat-muted)' }}>Bio</p>
@@ -389,6 +427,8 @@ export function ContactPanel({
             </div>
           )}
         </div>
+      </div>
+      )}
       </div>
     </aside>
   );

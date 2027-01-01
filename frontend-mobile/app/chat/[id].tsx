@@ -964,36 +964,27 @@ export default function ChatScreen() {
             <Text style={styles.joinText}>Rejoindre</Text>
           </Pressable>
         )}
-        <View style={[styles.pill, styles.callPill]}>
-          <Pressable
-            onPress={() => setSearchOpen(true)}
-            style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
-            accessibilityLabel="Rechercher dans la discussion"
-            hitSlop={4}
-          >
-            <Icon name="search-outline" size={21} color={Colors.text} />
-          </Pressable>
-          {canCall && !canJoin && (
-            <>
-              <Pressable
-                onPress={() => startCall('video')}
-                style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
-                accessibilityLabel={isGroup ? 'Appel vidéo de groupe' : 'Appel vidéo'}
-                hitSlop={4}
-              >
-                <Icon name="videocam-outline" size={23} color={Colors.text} />
-              </Pressable>
-              <Pressable
-                onPress={() => startCall('audio')}
-                style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
-                accessibilityLabel={isGroup ? 'Appel vocal de groupe' : 'Appel audio'}
-                hitSlop={4}
-              >
-                <Icon name="call-outline" size={21} color={Colors.text} />
-              </Pressable>
-            </>
-          )}
-        </View>
+        {/* En-tête épuré : seulement les appels. Recherche et messages importants sont dans la fiche du contact / du groupe. */}
+        {canCall && !canJoin && (
+          <View style={[styles.pill, styles.callPill]}>
+            <Pressable
+              onPress={() => startCall('video')}
+              style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
+              accessibilityLabel={isGroup ? 'Appel vidéo de groupe' : 'Appel vidéo'}
+              hitSlop={4}
+            >
+              <Icon name="videocam-outline" size={23} color={Colors.text} />
+            </Pressable>
+            <Pressable
+              onPress={() => startCall('audio')}
+              style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
+              accessibilityLabel={isGroup ? 'Appel vocal de groupe' : 'Appel audio'}
+              hitSlop={4}
+            >
+              <Icon name="call-outline" size={21} color={Colors.text} />
+            </Pressable>
+          </View>
+        )}
       </View>
 
       {awayFromBottom && !searchOpen && (
