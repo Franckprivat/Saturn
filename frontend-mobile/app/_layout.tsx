@@ -16,6 +16,7 @@ import type { Profile } from '@/lib/types';
 import { useRealtime } from '@/hooks/use-realtime';
 import { useConvPrefsStore } from '@/store/conv-prefs';
 import { useHiddenMessagesStore } from '@/store/hidden-messages';
+import { useDraftStore } from '@/store/drafts';
 import { useSessionStore } from '@/store/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -81,6 +82,7 @@ function SessionEffects({ userId }: { userId: string }) {
   useEffect(() => {
     void useConvPrefsStore.getState().load(userId);
     void useHiddenMessagesStore.getState().load(userId);
+    void useDraftStore.getState().load(userId);
   }, [userId]);
   useEffect(() => {
     api<Profile>('/users/me')

@@ -404,3 +404,10 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
   transition: background-color 150ms ease;
 }
 .landing-menu-item:hover { background: var(--sat-hover); }
+
+/* Message retrouvé par la recherche : bref surlignage */
+@keyframes sat-flash {
+  0%, 30% { background: color-mix(in srgb, var(--sat-accent) 22%, transparent); }
+  100% { background: transparent; }
+}
+.sat-flash { animation: sat-flash 1.8s ease-out; }

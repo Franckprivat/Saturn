@@ -5,7 +5,7 @@ import { formatLastSeen } from '@/store/presenceStore';
 import { useCallStore } from '@/store/callStore';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { PhoneIcon, StarIcon, UsersIcon, VideoIcon } from '@/components/Icons';
+import { PhoneIcon, SearchIcon, StarIcon, UsersIcon, VideoIcon } from '@/components/Icons';
 
 interface Props {
   currentConv: Conversation;
@@ -15,13 +15,14 @@ interface Props {
   lastSeenById: Record<string, string | null | undefined>;
   openGroupPanel: () => void;
   onToggleContact: () => void;
+  onSearch: () => void;
   onShowStarred?: () => void;
 }
 
 // En-tête de la conversation ouverte : avatar, statut, appels
 export function ChatHeader({
   currentConv, getOtherUser, getTitle, isOnline, lastSeenById,
-  openGroupPanel, onToggleContact, onShowStarred,
+  openGroupPanel, onToggleContact, onSearch, onShowStarred,
 }: Props) {
   const startCall = useCallStore((s) => s.startCall);
           const otherUser = getOtherUser(currentConv);
@@ -62,6 +63,13 @@ export function ChatHeader({
 
           {/* Actions header */}
           <div className="flex items-center gap-0.5">
+            <button onClick={onSearch} title="Rechercher dans la discussion" aria-label="Rechercher dans la discussion"
+              className="w-8 h-8 rounded flex items-center justify-center transition"
+              style={{ color: 'var(--sat-muted)' }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
+              <SearchIcon size={16} />
+            </button>
             {onShowStarred && (
               <button onClick={onShowStarred} title="Messages importants" aria-label="Messages importants"
                 className="w-8 h-8 rounded flex items-center justify-center transition"
