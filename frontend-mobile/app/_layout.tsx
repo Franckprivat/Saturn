@@ -126,7 +126,8 @@ function ThemedNavigator({ signedIn, version }: { signedIn: boolean; version: nu
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       >
-        <Stack.Protected guard={signedIn}>
+        {/* Déconnecté : retour à la connexion (sans redirectTo, expo-router prend le nom d'écran le plus court) */}
+        <Stack.Protected guard={signedIn} redirectTo="/login">
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="chat/[id]" options={{ title: '' }} />
           <Stack.Screen name="community/[id]" options={{ title: '' }} />
@@ -140,6 +141,23 @@ function ThemedNavigator({ signedIn, version }: { signedIn: boolean; version: nu
           <Stack.Screen name="group/add-members" options={{ title: 'Ajouter des membres', presentation: 'modal' }} />
           <Stack.Screen name="new-group" options={{ title: 'Nouveau groupe', presentation: 'modal' }} />
           <Stack.Screen name="activity" options={{ title: 'Activité' }} />
+          {/*
+            Écrans du compte : non protégés, ils restaient ouverts une fois
+            déconnecté, et « Se déconnecter » tombait sur « Scanner un QR code ».
+          */}
+          <Stack.Screen name="settings/index" />
+          <Stack.Screen name="settings/account" />
+          <Stack.Screen name="settings/appearance" />
+          <Stack.Screen name="settings/devices" />
+          <Stack.Screen name="settings/edit-profile" />
+          <Stack.Screen name="settings/faq" />
+          <Stack.Screen name="settings/links" />
+          <Stack.Screen name="settings/notifications" />
+          <Stack.Screen name="settings/password" />
+          <Stack.Screen name="settings/privacy" />
+          <Stack.Screen name="scan" />
+          <Stack.Screen name="share-profile" />
+          <Stack.Screen name="send-profile" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
