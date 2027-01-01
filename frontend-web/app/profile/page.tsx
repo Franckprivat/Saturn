@@ -34,7 +34,7 @@ const VIEW_TITLES: Record<Exclude<View, 'accueil'>, string> = {
 };
 
 const AVATAR_COLORS = [
-  'from-[#2563EB] to-[#60A5FA]',
+  'from-[#C17629] to-[#D48E45]',
   'from-[#2563EB] to-[#2563EB]',
   'from-[#0EA5E9] to-[#6366F1]',
   'from-[#10B981] to-[#0EA5E9]',
@@ -706,7 +706,7 @@ export default function ProfilePage() {
                               : 'bg-[var(--sat-surface)] border-[var(--sat-border)] hover:bg-[var(--sat-hover)]',
                           )}
                         >
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#2563EB] to-[#60A5FA] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#C17629] to-[#D48E45] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
                             {(f.nickname || f.email).charAt(0).toUpperCase()}
                           </div>
                           <p className="flex-1 min-w-0 text-sm font-semibold truncate">{f.nickname || f.email}</p>

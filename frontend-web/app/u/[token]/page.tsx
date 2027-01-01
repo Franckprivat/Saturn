@@ -65,7 +65,7 @@ export default function SharedProfilePage() {
 
   const redirect = encodeURIComponent(`/u/${token}`);
   const src = profile && !imgFailed ? mediaUrl(profile.image) : undefined;
-  const gradient = profile?.avatarColor || 'from-[#2563EB] to-[#60A5FA]';
+  const gradient = profile?.avatarColor || 'from-[#C17629] to-[#D48E45]';
   const PRIMARY = 'w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[var(--sat-accent)] hover:bg-[var(--sat-accent2)] text-white text-sm font-semibold transition disabled:opacity-60';
   const SECONDARY = 'w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[var(--sat-hover)] hover:bg-[var(--sat-active)] text-[var(--sat-text)] text-sm font-semibold transition';
 

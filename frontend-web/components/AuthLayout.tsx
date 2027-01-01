@@ -19,7 +19,7 @@ function PhotoCard({
           transform: `rotate(${rotate}deg)`,
           background: gradient,
           border: '3px solid #fff',
-          boxShadow: '0 16px 40px rgba(201,100,66,0.20)',
+          boxShadow: '0 16px 40px rgba(193,118,41,0.20)',
         }}
       >
         <svg viewBox="0 0 80 96" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -45,16 +45,16 @@ function PhoneMockup() {
   return (
     <div className="relative" style={{ width: 360, height: 480 }}>
       {/* Cartes photos décoratives */}
-      <PhotoCard gradient="linear-gradient(145deg,#A0593C,#C96442)" rotate={-9}  style={{ width: 84, height: 100, left: 0,  top: 56  }} />
+      <PhotoCard gradient="linear-gradient(145deg,#A0593C,#C17629)" rotate={-9}  style={{ width: 84, height: 100, left: 0,  top: 56  }} />
       <PhotoCard gradient="linear-gradient(145deg,#B5734A,#D9A574)" rotate={7}   style={{ width: 72, height: 86,  left: 8,  top: 190 }} />
-      <PhotoCard gradient="linear-gradient(145deg,#C96442,#DA8A6A)" rotate={-6}  style={{ width: 76, height: 90,  left: 2,  top: 312 }} />
+      <PhotoCard gradient="linear-gradient(145deg,#C17629,#D48E45)" rotate={-6}  style={{ width: 76, height: 90,  left: 2,  top: 312 }} />
       <PhotoCard gradient="linear-gradient(145deg,#8C7B68,#B8AA97)" rotate={9}   style={{ width: 80, height: 94,  right: 0, top: 78  }} />
-      <PhotoCard gradient="linear-gradient(145deg,#DA8A6A,#E8B89A)" rotate={-8}  style={{ width: 70, height: 84,  right: 6, top: 232 }} />
+      <PhotoCard gradient="linear-gradient(145deg,#D48E45,#EBC594)" rotate={-8}  style={{ width: 70, height: 84,  right: 6, top: 232 }} />
 
       {/* Halo */}
       <div
         className="absolute rounded-full blur-3xl pointer-events-none"
-        style={{ width: 260, height: 260, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', background: 'rgba(218,138,106,0.35)' }}
+        style={{ width: 260, height: 260, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', background: 'rgba(212,142,69,0.35)' }}
       />
 
       {/* Téléphone */}
@@ -64,7 +64,7 @@ function PhoneMockup() {
           width: 224, height: 464, borderRadius: 40,
           background: '#FFFFFF',
           border: '1px solid rgba(30,41,59,0.08)',
-          boxShadow: '0 40px 90px rgba(201,100,66,0.28), 0 8px 24px rgba(30,41,59,0.10)',
+          boxShadow: '0 40px 90px rgba(193,118,41,0.28), 0 8px 24px rgba(30,41,59,0.10)',
         }}
       >
         {/* Dynamic island */}
@@ -72,14 +72,14 @@ function PhoneMockup() {
 
         {/* Status bar */}
         <div className="flex justify-between items-center px-5 mt-1.5 flex-shrink-0">
-          <span className="text-[#94A3B8] font-semibold" style={{ fontSize: 9 }}>9:41</span>
-          <div className="flex gap-0.5 items-end">{[3, 4, 5].map((h) => (<div key={h} className="rounded-sm bg-[#94A3B8]" style={{ width: 3, height: h }} />))}</div>
+          <span className="text-[#9C968B] font-semibold" style={{ fontSize: 9 }}>9:41</span>
+          <div className="flex gap-0.5 items-end">{[3, 4, 5].map((h) => (<div key={h} className="rounded-sm bg-[#9C968B]" style={{ width: 3, height: h }} />))}</div>
         </div>
 
         {/* Header conversation */}
-        <div className="flex items-center gap-2 px-3 py-2 mt-1 border-b border-[#F1F5F9] flex-shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C96442" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-          <div className="rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style={{ width: 26, height: 26, fontSize: 10, background: 'linear-gradient(135deg,#C96442,#DA8A6A)' }}>A</div>
+        <div className="flex items-center gap-2 px-3 py-2 mt-1 border-b border-[#F0EEE6] flex-shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C17629" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+          <div className="rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style={{ width: 26, height: 26, fontSize: 10, background: 'linear-gradient(135deg,#C17629,#D48E45)' }}>A</div>
           <div className="flex-1 min-w-0">
             <div className="text-[#2B2A27] font-semibold leading-none" style={{ fontSize: 10 }}>Anna Dominik</div>
             <div className="text-[#10B981] mt-0.5 font-medium" style={{ fontSize: 8 }}>Active à l&apos;instant</div>
@@ -88,7 +88,7 @@ function PhoneMockup() {
             <path key="p" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 11a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />,
             <g key="v"><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" /></g>,
           ].map((icon, i) => (
-            <svg key={i} width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C96442" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+            <svg key={i} width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C17629" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
           ))}
         </div>
 
@@ -100,7 +100,7 @@ function PhoneMockup() {
                 className="leading-snug"
                 style={{
                   fontSize: 9.5, maxWidth: '80%', padding: '6px 10px',
-                  background: own ? 'linear-gradient(135deg,#C96442,#DA8A6A)' : '#F1F5F9',
+                  background: own ? 'linear-gradient(135deg,#C17629,#D48E45)' : '#F0EEE6',
                   color: own ? '#fff' : '#2B2A27',
                   borderRadius: own ? '15px 15px 4px 15px' : '15px 15px 15px 4px',
                 }}
@@ -111,11 +111,11 @@ function PhoneMockup() {
 
         {/* Barre d'envoi */}
         <div className="px-3 pb-5 pt-1 flex-shrink-0 flex items-center gap-2">
-          <div className="flex-1 flex items-center justify-between px-3 rounded-full bg-[#F1F5F9]" style={{ height: 30 }}>
-            <span className="text-[#94A3B8]" style={{ fontSize: 10 }}>Aa</span>
-            <SmileyIcon size={12} style={{ color: '#94A3B8' }} />
+          <div className="flex-1 flex items-center justify-between px-3 rounded-full bg-[#F0EEE6]" style={{ height: 30 }}>
+            <span className="text-[#9C968B]" style={{ fontSize: 10 }}>Aa</span>
+            <SmileyIcon size={12} style={{ color: '#9C968B' }} />
           </div>
-          <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 30, height: 30, background: 'linear-gradient(135deg,#C96442,#DA8A6A)' }}>
+          <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 30, height: 30, background: 'linear-gradient(135deg,#C17629,#D48E45)' }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M2 21l21-9L2 3v7l15 2-15 2z" /></svg>
           </div>
         </div>
@@ -137,8 +137,8 @@ function Showcase({ tagline }: { tagline: [string, string] }) {
         backgroundSize: '44px 44px', opacity: 0.035,
       }} />
       {/* Blobs */}
-      <div className="absolute -top-24 -left-16 w-80 h-80 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(201,100,66,0.16)' }} />
-      <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(218,138,106,0.18)' }} />
+      <div className="absolute -top-24 -left-16 w-80 h-80 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(193,118,41,0.16)' }} />
+      <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(212,142,69,0.18)' }} />
 
       {/* Logo */}
       <div className="flex items-center gap-3 relative z-10">
@@ -154,7 +154,7 @@ function Showcase({ tagline }: { tagline: [string, string] }) {
       {/* Tagline */}
       <div className="relative z-10">
         <p className="font-display text-[#2B2A27] text-[30px] font-medium leading-tight">{tagline[0]}</p>
-        <p className="font-display text-[30px] font-medium italic leading-tight text-[#C96442]">{tagline[1]}</p>
+        <p className="font-display text-[30px] font-medium italic leading-tight text-[#C17629]">{tagline[1]}</p>
         <p className="mt-4 text-sm text-[#6B655C]">Messages · Communautés · Appels chiffrés</p>
       </div>
     </div>
@@ -168,7 +168,7 @@ function MobileHero({ tagline }: { tagline: [string, string] }) {
       className="md:hidden relative overflow-hidden px-6 pt-10 pb-8"
       style={{ background: 'linear-gradient(160deg,#F0EEE6 0%,#F5F4EE 100%)' }}
     >
-      <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(201,100,66,0.18)' }} />
+      <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(193,118,41,0.18)' }} />
       <div className="relative z-10 flex flex-col items-center text-center">
         <div className="flex items-center gap-3 mb-4">
           <SaturnLogo size={64} tone="dark" glow />
@@ -177,11 +177,11 @@ function MobileHero({ tagline }: { tagline: [string, string] }) {
         {/* Mini bulles teaser */}
         <div className="flex items-end gap-2 mb-4">
           <div className="px-3 py-1.5 rounded-2xl rounded-bl-md bg-[#EDEBE2] text-[#2B2A27]" style={{ fontSize: 11 }}>Le brunch était top</div>
-          <div className="px-3 py-1.5 rounded-2xl rounded-br-md text-white" style={{ fontSize: 11, background: 'linear-gradient(135deg,#C96442,#DA8A6A)' }}>Carrément !</div>
+          <div className="px-3 py-1.5 rounded-2xl rounded-br-md text-white" style={{ fontSize: 11, background: 'linear-gradient(135deg,#C17629,#D48E45)' }}>Carrément !</div>
         </div>
         <h2 className="font-display text-xl font-medium text-[#2B2A27] leading-tight">
           {tagline[0]}{' '}
-          <span className="italic text-[#C96442]">{tagline[1]}</span>
+          <span className="italic text-[#C17629]">{tagline[1]}</span>
         </h2>
       </div>
     </div>
@@ -222,9 +222,9 @@ export function AuthInput({
       <input
         type={type} value={value} onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder} required minLength={minLength} autoComplete={autoComplete}
-        className="w-full px-4 py-3 rounded-xl bg-white border border-[rgba(60,52,40,0.14)] text-[#2B2A27] text-sm placeholder:text-[#9C968B] outline-none transition-all focus:border-[#C96442] focus:ring-4 focus:ring-[#C96442]/10"
+        className="auth-field w-full px-4 py-3 rounded-xl bg-white border border-[rgba(60,52,40,0.14)] text-[#2B2A27] text-sm placeholder:text-[#9C968B] outline-none transition-all focus:border-[#C17629] focus:ring-4 focus:ring-[#C17629]/10"
       />
-      {hint && <p className="text-xs text-[#94A3B8]">{hint}</p>}
+      {hint && <p className="text-xs text-[#9C968B]">{hint}</p>}
     </div>
   );
 }
@@ -235,7 +235,7 @@ export function AuthButton({ loading, children }: { loading: boolean; children: 
     <button
       type="submit"
       disabled={loading}
-      className="w-full mt-1 py-3.5 rounded-xl text-white font-bold text-[15px] bg-gradient-to-r from-[#C96442] to-[#DA8A6A] shadow-lg shadow-[#C96442]/25 transition-all hover:shadow-[#C96442]/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+      className="w-full mt-1 py-3.5 rounded-xl text-white font-bold text-[15px] bg-gradient-to-r from-[#C17629] to-[#D48E45] shadow-lg shadow-[#C17629]/25 transition-all hover:shadow-[#C17629]/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
     >
       {loading ? (
         <span className="flex items-center justify-center gap-2">

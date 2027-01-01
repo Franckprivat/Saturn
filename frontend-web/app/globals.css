@@ -53,9 +53,9 @@
 
 /* ─── Saturn Design System ──────────────────────────────────────────────── */
 :root {
-  /* Brand palette — esthétique Claude (papier chaud + argile) */
-  --brand-primary:   #C96442;
-  --brand-secondary: #DA8A6A;
+  /* Brand palette — papier chaud + ambre */
+  --brand-primary:   #C17629;
+  --brand-secondary: #D48E45;
   --brand-bg:        #F5F4EE;
   --brand-text:      #2B2A27;
   --brand-success:   #10B981;
@@ -87,7 +87,7 @@
   --sat-accent:      var(--brand-primary);
   --sat-accent2:     var(--brand-secondary);
   --sat-accent3:     var(--brand-secondary);
-  --sat-accent-glow: rgba(201, 100, 66, 0.22);
+  --sat-accent-glow: rgba(193, 118, 41, 0.22);
 
   /* Status */
   --sat-online:  var(--brand-success);
@@ -303,3 +303,26 @@ h1 { font-weight: 600; }
   .sat-emoji-cell, .sat-reaction-chip { transition: none; }
   .sat-emoji-cell:hover, .sat-reaction-chip:hover { transform: none; }
 }
+
+/* Remplissage automatique du navigateur (Chrome, Edge, Safari) : sans ça,
+   le champ e-mail / mot de passe prend un fond gris-bleu imposé par le
+   navigateur. On garde le fond du champ et la couleur du texte du thème.
+   Les champs des pages de connexion (.auth-field) restent blancs. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset !important;
+  box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset !important;
+  -webkit-text-fill-color: var(--autofill-text, var(--sat-text)) !important;
+  caret-color: var(--autofill-text, var(--sat-text));
+  transition: background-color 99999s ease-out 0s;
+}
+input:-webkit-autofill:focus {
+  /* garde l'anneau amber au focus en plus du fond */
+  -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset, 0 0 0 4px rgba(193, 118, 41, 0.12) !important;
+  box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset, 0 0 0 4px rgba(193, 118, 41, 0.12) !important;
+}
+input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !important; }
+.auth-field { --autofill-bg: #FFFFFF; --autofill-text: #2B2A27; }

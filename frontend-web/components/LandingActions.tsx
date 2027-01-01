@@ -5,7 +5,7 @@ import { authClient } from '@/lib/auth-client';
 import { DemoLoginButton } from '@/components/DemoLoginButton';
 
 const primary =
-  'inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-white font-bold text-[15px] bg-[#C96442] hover:bg-[#B5573A] transition-colors';
+  'inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-white font-bold text-[15px] bg-[#C17629] hover:bg-[#A5621F] transition-colors';
 const secondary =
   'inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-bold text-[15px] text-[#2B2A27] bg-white border border-[rgba(60,52,40,0.18)] hover:border-[#2B2A27] transition-colors';
 

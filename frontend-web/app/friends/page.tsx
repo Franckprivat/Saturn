@@ -233,7 +233,7 @@ export default function FriendsPage() {
                   right={
                     <div className="flex items-center gap-2">
                       <button onClick={() => handleOpenDm(f.id)}
-                        className="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#60A5FA] text-white text-xs font-semibold transition">
+                        className="px-3 py-1.5 rounded-xl bg-[#C17629] hover:bg-[#D48E45] text-white text-xs font-semibold transition">
                         Message
                       </button>
                       <button
@@ -348,7 +348,7 @@ export default function FriendsPage() {
                       </span>
                     ) : (
                       <button onClick={() => handleSendRequest(u.id)}
-                        className="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#60A5FA] text-white text-xs font-semibold transition">
+                        className="px-3 py-1.5 rounded-xl bg-[#C17629] hover:bg-[#D48E45] text-white text-xs font-semibold transition">
                         Ajouter
                       </button>
                     )
