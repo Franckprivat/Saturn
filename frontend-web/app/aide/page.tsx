@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import { HelpShell, HelpIcon } from '@/components/help/HelpShell';
+import { HelpShell } from '@/components/help/HelpShell';
 import { HelpSearch } from '@/components/help/HelpSearch';
 import { ArticleList, ContactCard, TopicCard } from '@/components/help/HelpBlocks';
-import { LifeBuoy, MessageCircleQuestion, UserRound } from 'lucide-react';
-import Link from 'next/link';
-import { HELP_TOPICS, POPULAR_ARTICLES, POPULAR_TOPICS, articlesOf, findArticle, topicOf } from '@/lib/help';
+import { MessageCircleQuestion, UserRound } from 'lucide-react';
+import { POPULAR_ARTICLES, POPULAR_TOPICS, findArticle, topicOf } from '@/lib/help';
 
 export const metadata: Metadata = {
   title: 'Saturn Help Center',
@@ -60,10 +59,7 @@ export default function HelpHomePage() {
           </div>
           <div className="relative flex items-center gap-10">
             <div className="flex-1 min-w-0">
-              <span className="badge border-0 bg-white/70 text-[#8A5A26] font-semibold gap-1.5 px-3 py-3">
-                <LifeBuoy size={15} strokeWidth={2.3} /> Help Center
-              </span>
-              <h1 className="font-display text-3xl sm:text-[2.6rem] leading-tight font-semibold mt-4">
+              <h1 className="font-display text-3xl sm:text-[2.6rem] leading-tight font-semibold">
                 Comment pouvons-nous t’aider ?
               </h1>
               <p className="mt-3 text-[16px] text-[#6B5A45] max-w-lg">
@@ -88,33 +84,9 @@ export default function HelpHomePage() {
         </section>
 
         {/* Articles populaires */}
-        <section className="grid lg:grid-cols-[1fr_18rem] gap-8 items-start">
-          <div>
-            <h2 className="font-display text-2xl font-semibold mb-5">Articles populaires</h2>
-            <ArticleList articles={POPULAR_ARTICLES.map((s) => findArticle(s)!)} />
-          </div>
-          {/* Toutes les rubriques, en raccourcis */}
-          <div>
-            <h2 className="font-display text-2xl font-semibold mb-5">Toutes les rubriques</h2>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-              {HELP_TOPICS.map((t) => (
-                <li key={t.id}>
-                  <Link
-                    href={`/aide/rubrique/${t.id}`}
-                    className="flex items-center gap-3 rounded-2xl px-3 py-2.5 bg-white border border-[rgba(60,52,40,0.08)] hover:border-[#C17629]/40 hover:bg-[#FBF6EE] transition"
-                  >
-                    <span className="w-9 h-9 rounded-full flex items-center justify-center bg-[#F1ECE1] text-[#8A5A26] shrink-0">
-                      <HelpIcon name={t.icon} size={17} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[14.5px] font-semibold leading-tight truncate">{t.title}</span>
-                      <span className="block text-[12.5px] text-[#8A8378]">{articlesOf(t.id).length} articles</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section>
+          <h2 className="font-display text-2xl font-semibold mb-5">Articles populaires</h2>
+          <ArticleList articles={POPULAR_ARTICLES.map((s) => findArticle(s)!)} />
         </section>
 
         <ContactCard />
