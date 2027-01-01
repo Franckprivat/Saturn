@@ -29,6 +29,7 @@ import { Avatar } from '@/components/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
 import { MessageActions, type MessageAction } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
+import { ChatSearch } from '@/components/chat/chat-search';
 import { formatDuration } from '@/components/chat/voice-message';
 import { EmojiSheet } from '@/components/emoji/emoji-picker';
 import { EmptyState } from '@/components/ui';
@@ -53,10 +54,27 @@ import { useCallStore, type CallType } from '@/store/call';
 import { useChatStore } from '@/store/chat';
 import { useAlias, useConvPrefs } from '@/store/conv-prefs';
 import { useHiddenMessagesStore } from '@/store/hidden-messages';
+import { useDraftStore } from '@/store/drafts';
 import { useSessionStore } from '@/store/session';
 import { usePresenceStore } from '@/store/presence';
 
-type Row = { kind: 'message'; message: ChatMessage; first: boolean } | { kind: 'day'; id: string; label: string };
+type Row =
+  | { kind: 'message'; message: ChatMessage; first: boolean }
+  | { kind: 'day'; id: string; label: string }
+  | { kind: 'unread'; id: string; count: number };
+
+/** Message reçu que `myId` n'a pas encore lu (ni système, ni supprimé). */
+function isUnreadFor(m: ChatMessage, myId: string) {
+  if (m.sender?.id === myId || m.deletedAt || m.type === 'SYSTEM') return false;
+  return !m.readBy?.some((r) => r.userId === myId);
+}
+
+/** Premier message non lu et nombre de non-lus, pour la barre « Messages non lus ». */
+function findUnread(messages: ChatMessage[], myId: string | undefined) {
+  if (!myId) return null;
+  const unread = messages.filter((m) => isUnreadFor(m, myId));
+  return unread.length ? { id: unread[0].id, count: unread.length } : null;
+}
 
 const EMPTY: ChatMessage[] = [];
 /** Couleur des chuchotements (violet, comme le badge du site). */
@@ -105,7 +123,8 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(!useChatStore.getState().messages[id]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
-  const [text, setText] = useState('');
+  // Brouillon : on retrouve le message commencé dans cette discussion
+  const [text, setText] = useState(() => useDraftStore.getState().drafts[id] ?? '');
   const [sending, setSending] = useState(false);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
@@ -117,6 +136,19 @@ export default function ChatScreen() {
   const [whisperTargets, setWhisperTargets] = useState<string[]>([]);
   const [viewer, setViewer] = useState<string | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
+  const listRef = useRef<FlatList<Row>>(null);
+  const myIdRef = useRef(myId);
+  useEffect(() => { myIdRef.current = myId; }, [myId]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  // Barre « Messages non lus » : repérée avant que la discussion soit marquée lue
+  const [unreadMarker, setUnreadMarker] = useState(() =>
+    findUnread(useChatStore.getState().messages[id] ?? [], myId),
+  );
+  const unreadScrolled = useRef(false);
+  // Bouton pour redescendre, avec le nombre de messages arrivés entre-temps
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
+  const [newWhileAway, setNewWhileAway] = useState(0);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTyping = useRef(false);
 
@@ -198,6 +230,7 @@ export default function ChatScreen() {
       .then((page) => {
         if (cancelled) return;
         useChatStore.getState().setMessages(id, page.messages, { nextCursor: page.nextCursor, hasMore: page.hasMore });
+        setUnreadMarker((cur) => cur ?? findUnread(page.messages, myIdRef.current));
         markRead();
       })
       .catch((e: Error) => !cancelled && setError(e.message))
@@ -223,6 +256,20 @@ export default function ChatScreen() {
   useEffect(() => {
     if (lastId && lastFromOther && !loading) markRead();
   }, [lastId, lastFromOther, loading, markRead]);
+
+  // Le brouillon suit la saisie (pas pendant la modification d'un message)
+  useEffect(() => {
+    if (!editing) useDraftStore.getState().setDraft(id, text);
+  }, [id, text, editing]);
+
+  // Nouveaux messages pendant qu'on lit plus haut : compteur sur le bouton
+  const lastIdRef = useRef(lastId);
+  useEffect(() => {
+    if (lastIdRef.current && lastId && lastId !== lastIdRef.current && awayFromBottom && lastFromOther) {
+      setNewWhileAway((n) => n + 1);
+    }
+    lastIdRef.current = lastId;
+  }, [lastId, awayFromBottom, lastFromOther]);
 
   const loadOlder = async () => {
     if (loadingMore || !pagination?.hasMore || !pagination.nextCursor) return;
@@ -252,10 +299,54 @@ export default function ChatScreen() {
         prev.type === 'SYSTEM' ||
         new Date(m.createdAt).getTime() - new Date(prev.createdAt).getTime() > 5 * 60 * 1000;
       out.push({ kind: 'message', message: m, first });
+      // Liste inversée : la barre passe juste au-dessus du premier non-lu
+      if (unreadMarker?.id === m.id) out.push({ kind: 'unread', id: `unread-${m.id}`, count: unreadMarker.count });
       if (newDay) out.push({ kind: 'day', id: `day-${m.id}`, label: formatDayLabel(m.createdAt) });
     }
     return out;
-  }, [messages]);
+  }, [messages, unreadMarker]);
+
+  // À l'ouverture, on s'arrête sur le premier message non lu (pas tout en bas)
+  useEffect(() => {
+    if (unreadScrolled.current || loading || !unreadMarker) return;
+    const index = rows.findIndex((r) => r.kind === 'unread');
+    if (index < 0) return;
+    unreadScrolled.current = true;
+    if (index < 8) return; // déjà visible
+    setTimeout(() => listRef.current?.scrollToIndex({ index, viewPosition: 0.8, animated: false }), 60);
+  }, [rows, loading, unreadMarker]);
+
+  // Recherche : aller jusqu'au message, en chargeant l'historique au besoin
+  const jumpToMessage = async (target: ChatMessage) => {
+    setSearchOpen(false);
+    const has = () => (useChatStore.getState().messages[id] ?? []).some((m) => m.id === target.id);
+    for (let i = 0; i < 25 && !has(); i++) {
+      const p = useChatStore.getState().pagination[id];
+      if (!p?.hasMore || !p.nextCursor) break;
+      try {
+        const page = await api<MessagesPage>(
+          `/conversations/${id}/messages?limit=40&cursor=${encodeURIComponent(p.nextCursor)}`,
+        );
+        useChatStore.getState().prependMessages(id, page.messages, { nextCursor: page.nextCursor, hasMore: page.hasMore });
+      } catch {
+        break;
+      }
+    }
+    if (!has()) {
+      Alert.alert('Message introuvable', 'Ce message est trop ancien pour être affiché.');
+      return;
+    }
+    setHighlightId(target.id);
+    setTimeout(() => setHighlightId((h) => (h === target.id ? null : h)), 1800);
+  };
+
+  // Défile jusqu'au message surligné une fois la liste à jour
+  useEffect(() => {
+    if (!highlightId) return;
+    const index = rows.findIndex((r) => r.kind === 'message' && r.message.id === highlightId);
+    if (index >= 0) listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois par message recherché
+  }, [highlightId]);
 
   const onChangeText = (value: string) => {
     setText(value);
@@ -495,15 +586,36 @@ export default function ChatScreen() {
           <EmptyState icon="alert-circle-outline" title="Impossible de charger les messages" text={error} />
         ) : (
           <FlatList
+            ref={listRef}
             data={rows}
             inverted
-            keyExtractor={(r) => (r.kind === 'day' ? r.id : r.message.id)}
+            keyExtractor={(r) => (r.kind === 'message' ? r.message.id : r.id)}
+            onScroll={(e) => {
+              const away = e.nativeEvent.contentOffset.y > 500;
+              if (away !== awayFromBottom) setAwayFromBottom(away);
+              if (!away && newWhileAway) setNewWhileAway(0);
+            }}
+            scrollEventThrottle={100}
+            onScrollToIndexFailed={(info) => {
+              // Ligne pas encore mesurée : on s'en approche puis on réessaie
+              listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+              setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.5, animated: true }), 120);
+            }}
             renderItem={({ item }) =>
               item.kind === 'day' ? (
                 <View style={styles.day}>
                   <Text style={styles.dayText}>{item.label}</Text>
                 </View>
+              ) : item.kind === 'unread' ? (
+                <View style={styles.unreadRow} accessibilityRole="text">
+                  <View style={styles.unreadLine} />
+                  <Text style={styles.unreadText}>
+                    {item.count > 1 ? `${item.count} messages non lus` : '1 message non lu'}
+                  </Text>
+                  <View style={styles.unreadLine} />
+                </View>
               ) : (
+                <View style={highlightId === item.message.id && { backgroundColor: theme.soft }}>
                 <MessageBubble
                   message={item.message}
                   myId={myId}
@@ -514,6 +626,7 @@ export default function ChatScreen() {
                   onOpenImage={setViewer}
                   tint={theme.accent}
                 />
+                </View>
               )
             }
             onEndReached={loadOlder}
@@ -737,10 +850,18 @@ export default function ChatScreen() {
             )}
           </View>
         </Pressable>
+        <View style={{ flex: 1 }} />
+        <View style={[styles.pill, styles.callPill]}>
+          <Pressable
+            onPress={() => setSearchOpen(true)}
+            style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
+            accessibilityLabel="Rechercher dans la discussion"
+            hitSlop={4}
+          >
+            <Icon name="search-outline" size={21} color={Colors.text} />
+          </Pressable>
         {other && (
           <>
-            <View style={{ flex: 1 }} />
-            <View style={[styles.pill, styles.callPill]}>
               <Pressable
                 onPress={() => startCall('video')}
                 style={({ pressed }) => [styles.callBtn, pressed && styles.pillPressed]}
@@ -757,10 +878,37 @@ export default function ChatScreen() {
               >
                 <Icon name="call-outline" size={21} color={Colors.text} />
               </Pressable>
-            </View>
           </>
         )}
+        </View>
       </View>
+
+      {awayFromBottom && !searchOpen && (
+        <Pressable
+          onPress={() => {
+            listRef.current?.scrollToOffset({ offset: 0, animated: true });
+            setNewWhileAway(0);
+          }}
+          style={({ pressed }) => [styles.toBottom, { bottom: insets.bottom + 84 }, pressed && styles.pillPressed]}
+          accessibilityLabel="Aller au dernier message"
+        >
+          <Icon name="chevron-down" size={22} color={Colors.text} />
+          {newWhileAway > 0 && (
+            <View style={[styles.toBottomBadge, { backgroundColor: theme.accent }]}>
+              <Text style={styles.toBottomBadgeText}>{newWhileAway > 99 ? '99+' : newWhileAway}</Text>
+            </View>
+          )}
+        </Pressable>
+      )}
+
+      {searchOpen && (
+        <ChatSearch
+          conversationId={id}
+          top={insets.top + 6}
+          onJump={jumpToMessage}
+          onClose={() => setSearchOpen(false)}
+        />
+      )}
 
       <AttachSheet
         visible={attachOpen}
@@ -858,6 +1006,47 @@ const styles = themedStyles(() => ({
   headerName: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
   headerSub: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.muted },
   day: { alignItems: 'center', marginVertical: 10 },
+  unreadRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 10, paddingHorizontal: 14 },
+  unreadLine: { flex: 1, height: StyleSheet.hairlineWidth * 2, backgroundColor: Colors.error },
+  unreadText: {
+    fontSize: 12,
+    fontFamily: Fonts.bold,
+    color: '#fff',
+    backgroundColor: Colors.error,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  toBottom: {
+    position: 'absolute',
+    right: 14,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.glass,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+    elevation: 4,
+    shadowColor: '#2B2A27',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  toBottomBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toBottomBadgeText: { color: '#fff', fontSize: 11, fontFamily: Fonts.bold },
   dayText: {
     fontSize: 12,
     fontFamily: Fonts.semibold,

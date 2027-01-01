@@ -11,6 +11,7 @@ import type { Conversation } from '@/lib/types';
 import { loadConversations } from '@/hooks/use-realtime';
 import { useChatStore } from '@/store/chat';
 import { useConvPrefsStore } from '@/store/conv-prefs';
+import { useDraftStore } from '@/store/drafts';
 import { usePresenceStore } from '@/store/presence';
 
 function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) {
@@ -21,6 +22,7 @@ function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) 
   const last = conv.messages?.[0];
   const alias = useConvPrefsStore((s) => (other ? s.aliases[other.id] : undefined));
   const title = alias || conversationTitle(conv, myId);
+  const draft = useDraftStore((s) => s.drafts[conv.id]);
 
   return (
     <Pressable
@@ -47,7 +49,12 @@ function ConversationRow({ conv, myId }: { conv: Conversation; myId?: string }) 
             style={[styles.rowPreview, unread > 0 && { color: Colors.text, fontFamily: Fonts.semibold }, typing && styles.typing]}
             numberOfLines={1}
           >
-            {typing ? 'écrit…' : messagePreview(last, myId)}
+            {typing ? 'écrit…' : draft ? (
+              <>
+                <Text style={styles.draftLabel}>Brouillon : </Text>
+                {draft.replace(/\s+/g, ' ')}
+              </>
+            ) : messagePreview(last, myId)}
           </Text>
           <Badge count={unread} />
         </View>
@@ -159,5 +166,6 @@ const styles = themedStyles(() => ({
   rowTitle: { flex: 1, fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
   rowDate: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   rowPreview: { flex: 1, fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
+  draftLabel: { color: Colors.error, fontFamily: Fonts.semibold },
   typing: { color: Colors.primary, fontFamily: Fonts.italic },
 }));

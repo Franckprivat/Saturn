@@ -22,6 +22,8 @@ import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatHeader } from '@/components/chat/ChatHeader';
 import { MessageItem } from '@/components/chat/MessageItem';
 import { ChatComposer } from '@/components/chat/ChatComposer';
+import { ChatSearch } from '@/components/chat/ChatSearch';
+import { UnreadDivider, ScrollToBottomButton, isUnreadFor } from '@/components/chat/UnreadMarkers';
 import { MobileBackButton } from '@/components/MobileBackButton';
 import { cx, getLocalAlias, setLocalAlias } from '@/components/chat/utils';
 import { useHideMobileNav } from '@/store/mobileNavStore';
@@ -146,8 +148,27 @@ function ChatPageContent() {
   useEffect(() => {
     if (!socket || !currentConversationId) return;
     socket.emit('join_conversation', { conversationId: currentConversationId });
-    socket.emit('mark_read', { conversationId: currentConversationId });
   }, [socket, currentConversationId]);
+
+  // Barre « Messages non lus » : repérée une fois les messages chargés, juste
+  // avant de tout marquer comme lu (sinon on ne saurait plus où elle tombe).
+  const [unreadMarker, setUnreadMarker] = useState<{ convId: string; messageId: string; count: number } | null>(null);
+  const markerConvRef = useRef<string | null>(null);
+  const messagesLoaded = !!(currentConversationId && messagesByConversationId[currentConversationId]);
+  useEffect(() => {
+    if (!socket || !currentConversationId || !messagesLoaded || !currentUser) return;
+    socket.emit('mark_read', { conversationId: currentConversationId });
+    // Une seule fois par ouverture : un second passage verrait tout déjà lu
+    if (markerConvRef.current === currentConversationId) return;
+    markerConvRef.current = currentConversationId;
+    const msgs = useChatStore.getState().messagesByConversationId[currentConversationId] ?? [];
+    const unread = msgs.filter((m) => isUnreadFor(m, currentUser.id));
+    setUnreadMarker(unread.length ? { convId: currentConversationId, messageId: unread[0].id, count: unread.length } : null);
+    if (unread.length) {
+      // On ouvre la discussion sur le premier message non lu, pas tout en bas
+      setTimeout(() => document.getElementById('sat-unread-divider')?.scrollIntoView({ block: 'center' }), 80);
+    }
+  }, [socket, currentConversationId, messagesLoaded, currentUser]);
 
   // Le store est alimenté par le pont global (AppShell) — ici, uniquement l'UX locale
   useEffect(() => {
@@ -189,9 +210,33 @@ function ChatPageContent() {
   const lastMessageId = currentConversationId
     ? messagesByConversationId[currentConversationId]?.at(-1)?.id
     : undefined;
+  // On ne ramène en bas que si l'on y était déjà, ou si le message vient de
+  // nous : lire l'historique n'est plus interrompu par chaque nouveau message.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [nearBottom, setNearBottom] = useState(true);
+  const [newWhileAway, setNewWhileAway] = useState(0);
+  const lastConvRef = useRef<string | null>(null);
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const convChanged = lastConvRef.current !== currentConversationId;
+    lastConvRef.current = currentConversationId;
+    const last = currentConversationId ? useChatStore.getState().messagesByConversationId[currentConversationId]?.at(-1) : undefined;
+    const mine = last?.sender?.id === currentUser?.id;
+    if (convChanged || nearBottom || mine) {
+      messagesEndRef.current?.scrollIntoView({ behavior: convChanged ? 'auto' : 'smooth' });
+      setNewWhileAway(0);
+    } else if (last) {
+      setNewWhileAway((n) => n + 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seulement à l'arrivée d'un message ou au changement de discussion
   }, [lastMessageId, currentConversationId]);
+
+  const handleMessagesScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 240;
+    setNearBottom(near);
+    if (near) setNewWhileAway(0);
+  };
 
   useEffect(() => {
     if (!currentUser || !conversations.length) return;
@@ -212,6 +257,10 @@ function ChatPageContent() {
     setReplyTo(null);
     setEditingId(null);
     setReactionPicker(null);
+    setShowSearch(false);
+    if (markerConvRef.current !== currentConversationId) markerConvRef.current = null;
+    setNearBottom(true);
+    setNewWhileAway(0);
   }, [currentConversationId]);
 
   useEffect(() => {
@@ -272,6 +321,37 @@ function ChatPageContent() {
       });
     } catch { /* silencieux */ }
     finally { setLoadingMore(false); }
+  };
+
+  // ── Recherche : aller jusqu'au message (en chargeant l'historique au besoin) ──
+  const [showSearch, setShowSearch] = useState(false);
+  const flashMessage = (id: string) => {
+    const el = document.getElementById(`msg-${id}`);
+    if (!el) return false;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('sat-flash');
+    void el.offsetWidth; // relance l'animation si on clique deux fois
+    el.classList.add('sat-flash');
+    return true;
+  };
+  const jumpToMessage = async (target: ChatMessage) => {
+    const convId = target.conversationId || currentConversationId;
+    if (!convId) return;
+    setShowSearch(false);
+    const has = () => (useChatStore.getState().messagesByConversationId[convId] ?? []).some((m) => m.id === target.id);
+    // Au plus 20 pages d'historique (1 000 messages) : au-delà, on prévient
+    for (let i = 0; i < 20 && !has(); i++) {
+      const pagination = useChatStore.getState().paginationByConversationId[convId];
+      if (!pagination?.hasMore || !pagination.nextCursor) break;
+      try {
+        const res = await api.get(`/conversations/${convId}/messages`, { params: { cursor: pagination.nextCursor } });
+        prependMessages(convId, res.data.messages ?? [], { nextCursor: res.data.nextCursor ?? null, hasMore: res.data.hasMore ?? false });
+      } catch { break; }
+    }
+    if (!has()) { toast('Ce message est trop ancien pour être affiché', 'error'); return; }
+    setTimeout(() => {
+      if (!flashMessage(target.id)) toast('Ce message est masqué sur cet appareil', 'error');
+    }, 60);
   };
 
   // ── Suppression : pour moi (masquage local) / pour tous (serveur) ──
@@ -379,11 +459,17 @@ function ChatPageContent() {
                   lastSeenById={lastSeenById}
                   openGroupPanel={openGroupPanel}
                   onToggleContact={() => setShowContactPanel((v) => !v)}
+                  onSearch={() => setShowSearch((v) => !v)}
                 />
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-3 md:px-5 py-4 space-y-0.5"
+            {showSearch && currentConversationId && (
+              <ChatSearch conversationId={currentConversationId} onJump={jumpToMessage} onClose={() => setShowSearch(false)} />
+            )}
+
+            <div className="relative flex-1 min-h-0 flex flex-col">
+            <div ref={scrollRef} onScroll={handleMessagesScroll} className="flex-1 overflow-y-auto px-3 md:px-5 py-4 space-y-0.5"
               style={wallpaperStyle(convPrefs.wallpaper !== undefined ? convPrefs.wallpaper : wallpaper)}>
               {error && (
                 <div className="mx-1 mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#EF4444' }}>
@@ -421,8 +507,11 @@ function ChatPageContent() {
 
 
               {visibleMessages.map((msg, i) => (
+                <div key={msg.id} id={`msg-${msg.id}`} className="rounded-lg">
+                {unreadMarker?.convId === currentConversationId && unreadMarker.messageId === msg.id && (
+                  <UnreadDivider count={unreadMarker.count} />
+                )}
                 <MessageItem
-                  key={msg.id}
                   msg={msg}
                   prevMsg={visibleMessages[i - 1]}
                   nextMsg={visibleMessages[i + 1]}
@@ -441,8 +530,14 @@ function ChatPageContent() {
                   onReply={(m) => { setReplyTo(m); inputRef.current?.focus(); }}
                   setDeleteTarget={setDeleteTarget}
                 />
+                </div>
               ))}
               <div ref={messagesEndRef} />
+            </div>
+            {!nearBottom && (
+              <ScrollToBottomButton count={newWhileAway}
+                onClick={() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); setNewWhileAway(0); }} />
+            )}
             </div>
 
             {/* ── Zone de saisie — Discord style ── */}
