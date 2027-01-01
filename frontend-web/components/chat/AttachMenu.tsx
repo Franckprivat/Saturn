@@ -104,7 +104,7 @@ export function AttachMenu({ disabled, onFile, onPoll }: Props) {
               title={opt.hint}
               className="sat-attach-item group flex flex-col items-center gap-1.5 w-24 py-1 rounded-2xl"
               // Les options apparaissent l'une après l'autre, de gauche à droite
-              style={{ '--sat-delay': `${i * 50}ms` } as CSSProperties}
+              style={{ '--sat-delay': `${i * 30}ms` } as CSSProperties}
             >
               {/* Pastille arrondie avec l'icône en couleur (façon WhatsApp) */}
               <span className="w-[68px] h-[46px] rounded-full flex items-center justify-center transition-colors group-hover:bg-[var(--sat-active)]"

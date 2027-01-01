@@ -42,10 +42,10 @@ function ConversationRow({ conv, myId, onLongPress }: { conv: Conversation; myId
       )}
       <View style={styles.rowBody}>
         <View style={styles.rowTop}>
-          <Text style={styles.rowTitle} numberOfLines={1}>
-            {conv.type === 'GROUP' && <Icon name="people" size={14} color={Colors.muted} />}{' '}
-            {title}
-          </Text>
+          <View style={styles.rowTitleWrap}>
+            {conv.type === 'GROUP' && <Icon name="people" size={14} color={Colors.muted} />}
+            <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
+          </View>
           <Text style={[styles.rowDate, unread > 0 && { color: Colors.primary, fontFamily: Fonts.bold }]}>
             {formatListDate(last?.createdAt ?? conv.lastMessageAt ?? conv.createdAt)}
           </Text>
@@ -162,7 +162,7 @@ export default function ConversationsScreen() {
               </View>
               <Pressable onPress={() => router.push('/new-group')} style={styles.newGroup} accessibilityLabel="Nouveau groupe">
                 <Icon name="people-outline" size={20} color={Colors.primary} />
-                <Icon name="add" size={14} color={Colors.primary} style={{ marginLeft: -4 }} />
+                <Icon name="add" size={14} color={Colors.primary} style={{ marginLeft: 1 }} />
               </Pressable>
             </View>
             {!query && (showArchived || archivedCount > 0) && (
@@ -200,7 +200,7 @@ export default function ConversationsScreen() {
 }
 
 const styles = themedStyles(() => ({
-  header: { flexDirection: 'row', gap: 10, padding: 12, paddingBottom: 6 },
+  header: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
   search: {
     flex: 1,
     flexDirection: 'row',
@@ -209,22 +209,23 @@ const styles = themedStyles(() => ({
     backgroundColor: Colors.sidebar,
     borderRadius: Radius.md,
     paddingHorizontal: 12,
-    height: 42,
+    height: 44,
   },
   searchInput: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
   newGroup: {
-    width: 42,
-    height: 42,
+    width: 48,
+    height: 44,
     borderRadius: Radius.md,
     backgroundColor: Colors.primarySoft,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
-  rowBody: { flex: 1, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border, paddingBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 12 },
+  rowBody: { flex: 1, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border, paddingBottom: 12 },
+  rowTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   rowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  rowTitle: { flex: 1, fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
+  rowTitle: { flexShrink: 1, fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
   rowDate: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   rowPreview: { flex: 1, fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   draftLabel: { color: Colors.error, fontFamily: Fonts.semibold },

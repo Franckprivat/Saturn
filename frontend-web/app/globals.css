@@ -108,6 +108,9 @@
      soutenu que le fond de page, pour que l'avatar ressorte sans se confondre. */
   --sat-avatar-bg: linear-gradient(135deg, #F4E8D2 0%, #E6D2AE 100%);
 
+  /* Courbe commune des animations : départ vif, arrivée douce, sans rebond */
+  --sat-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* logo.png est BLANC : 1 = rendu noir (thèmes clairs), 0 = rendu blanc (thèmes sombres) */
   --logo-invert: 1;
 }
@@ -172,6 +175,25 @@ h1 { font-weight: 600; }
 }
 .group:focus-within .group-hover\:opacity-100 { opacity: 1; }
 
+/* Bouton-icône : zone de clic confortable, fond au survol, léger enfoncement
+   au clic. Utilisé pour les actions d'en-tête et de message. */
+.sat-icon-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--sat-muted);
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--sat-ease-out);
+}
+.sat-icon-btn:hover { background: var(--sat-hover); color: var(--sat-text); }
+.sat-icon-btn:active { transform: scale(0.94); }
+.sat-icon-btn-sm { width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; }
+@media (min-width: 768px) { .sat-icon-btn-sm { width: 1.875rem; height: 1.875rem; } }
+@media (prefers-reduced-motion: reduce) { .sat-icon-btn:active { transform: none; } }
+
 /* Téléphone : iOS zoome sur un champ dont le texte fait moins de 16px */
 @media (max-width: 767px) {
   input, textarea, select { font-size: 16px !important; }
@@ -181,7 +203,7 @@ h1 { font-weight: 600; }
    s'assombrit (daisyUI ne fait que le fondu du fond à l'ouverture). */
 @media (prefers-reduced-motion: no-preference) {
   @starting-style {
-    .modal.modal-open > .modal-box { opacity: 0; scale: 0.95; }
+    .modal.modal-open > .modal-box { opacity: 0; scale: 0.98; translate: 0 6px; }
   }
 }
 
@@ -190,7 +212,7 @@ h1 { font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) {
   .sat-receipt-read .sat-receipt-ring {
     transform-origin: center;
-    animation: sat-receipt-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: sat-receipt-pop 260ms var(--sat-ease-out) both;
   }
   .sat-receipt-read .sat-receipt-check {
     stroke-dasharray: 1;
@@ -202,7 +224,7 @@ h1 { font-weight: 600; }
   }
 }
 @keyframes sat-receipt-pop {
-  from { transform: scale(0.4); opacity: 0; }
+  from { transform: scale(0.7); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 @keyframes sat-receipt-draw {
@@ -225,24 +247,24 @@ h1 { font-weight: 600; }
 
 /* Menu « Joindre » : le « + » pivote en « × », le menu se déplie depuis le
    bouton et les options arrivent l'une après l'autre. */
-.sat-attach-toggle { display: inline-flex; transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sat-attach-toggle { display: inline-flex; transition: transform 200ms var(--sat-ease-out); }
 .sat-attach-toggle.is-open { transform: rotate(45deg); }
 .sat-attach-menu {
   transform-origin: bottom left;
   opacity: 0;
-  transform: translateY(8px) scale(0.92);
+  transform: translateY(6px) scale(0.97);
   pointer-events: none;
   visibility: hidden;
-  transition: opacity 160ms ease, transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1), visibility 0s linear 200ms;
+  transition: opacity 150ms ease, transform 180ms var(--sat-ease-out), visibility 0s linear 180ms;
 }
 .sat-attach-menu.is-open {
   opacity: 1;
   transform: none;
   pointer-events: auto;
   visibility: visible;
-  transition: opacity 160ms ease, transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1), visibility 0s;
+  transition: opacity 150ms ease, transform 200ms var(--sat-ease-out), visibility 0s;
 }
-.sat-attach-item { opacity: 0; transform: translateY(6px); transition: opacity 160ms ease, transform 200ms ease, background-color 150ms; }
+.sat-attach-item { opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 200ms ease, background-color 150ms; }
 .sat-attach-menu.is-open .sat-attach-item {
   opacity: 1;
   transform: none;
@@ -267,30 +289,28 @@ h1 { font-weight: 600; }
 
 /* Émojis Fluent : survol du sélecteur, réaction qui « saute » quand elle
    arrive ou change, émoji seul en grand qui rebondit à l'affichage. */
-.sat-emoji-cell { transition: background-color 120ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.sat-emoji-cell:hover { background: var(--sat-hover); transform: scale(1.18); }
-.sat-emoji-cell:active { transform: scale(0.92); }
-.sat-reaction-chip { transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.sat-reaction-chip:hover { transform: translateY(-1px) scale(1.06); }
+.sat-emoji-cell { transition: background-color 120ms ease, transform 150ms var(--sat-ease-out); }
+.sat-emoji-cell:hover { background: var(--sat-hover); transform: scale(1.08); }
+.sat-emoji-cell:active { transform: scale(0.96); }
+.sat-reaction-chip { transition: transform 150ms var(--sat-ease-out), background-color 150ms ease; }
+.sat-reaction-chip:hover { transform: translateY(-1px); }
 @keyframes sat-reaction-pop {
-  0%   { transform: scale(0.4); opacity: 0; }
-  55%  { transform: scale(1.35); opacity: 1; }
-  80%  { transform: scale(0.92); }
+  0%   { transform: scale(0.7); opacity: 0; }
+  60%  { transform: scale(1.06); opacity: 1; }
   100% { transform: scale(1); }
 }
 @keyframes sat-emoji-bounce {
-  0%   { transform: scale(0.6) translateY(4px); }
-  60%  { transform: scale(1.12) translateY(-2px); }
-  100% { transform: none; }
+  0%   { transform: scale(0.85) translateY(4px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes sat-picker-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
   to   { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sat-reaction-pop { display: inline-flex; animation: sat-reaction-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .sat-emoji-jumbo { animation: sat-emoji-bounce 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .sat-emoji-picker { animation: sat-picker-in 180ms ease-out; }
+  .sat-reaction-pop { display: inline-flex; animation: sat-reaction-pop 260ms var(--sat-ease-out); }
+  .sat-emoji-jumbo { animation: sat-emoji-bounce 280ms var(--sat-ease-out); }
+  .sat-emoji-picker { animation: sat-picker-in 160ms var(--sat-ease-out); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sat-emoji-cell, .sat-reaction-chip { transition: none; }
@@ -378,12 +398,12 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
 
 /* ─── Centre d'aide (/aide) ─── */
 @keyframes help-pop {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes help-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes help-slide-in { from { transform: translateX(-100%); } to { transform: none; } }
-.help-pop { animation: help-pop 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.help-pop { animation: help-pop 300ms var(--sat-ease-out) both; }
 .help-fade-in { animation: help-fade-in 160ms ease-out both; }
 .help-slide-in { animation: help-slide-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
@@ -411,3 +431,45 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
   100% { background: transparent; }
 }
 .sat-flash { animation: sat-flash 1.8s ease-out; }
+
+/* Appel en attente : halo qui s'élargit doucement autour de l'avatar
+   (plus discret que l'animate-ping de Tailwind, qui double de taille). */
+@keyframes sat-soft-ping {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.sat-soft-ping { animation: sat-soft-ping 1.8s var(--sat-ease-out) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sat-soft-ping { animation: none; opacity: 0.35; }
+}
+
+/* Barre du bas du site sur téléphone : onglets aérés, pastille derrière
+   l'icône de l'onglet actif (elle ne touche jamais les bords de la barre). */
+.sat-mobile-tab {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.125rem 0.6rem;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+.sat-tab-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 1.875rem;
+  border-radius: 9999px;
+  transition: background-color 200ms ease, transform 150ms var(--sat-ease-out);
+}
+.sat-tab-icon.is-active { background: color-mix(in srgb, var(--sat-accent) 15%, transparent); }
+.sat-mobile-tab:active .sat-tab-icon { transform: scale(0.94); }
+@media (max-width: 340px) { .sat-tab-icon { width: 2.6rem; } }
+@media (prefers-reduced-motion: reduce) { .sat-mobile-tab:active .sat-tab-icon { transform: none; } }
