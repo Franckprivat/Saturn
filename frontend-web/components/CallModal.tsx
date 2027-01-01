@@ -465,8 +465,8 @@ function Avatar({ image, initial, ringing }: { image?: string; initial: string; 
     <div className="relative flex items-center justify-center">
       {ringing && (
         <>
-          <span className="absolute w-32 h-32 rounded-full animate-ping" style={{ background: 'var(--sat-accent-glow)', animationDuration: '1.5s' }} />
-          <span className="absolute w-28 h-28 rounded-full animate-ping" style={{ background: 'var(--sat-accent-glow)', animationDuration: '1.5s', animationDelay: '0.4s' }} />
+          <span className="absolute w-32 h-32 rounded-full sat-soft-ping" style={{ background: 'var(--sat-accent-glow)', animationDuration: '1.5s' }} />
+          <span className="absolute w-28 h-28 rounded-full sat-soft-ping" style={{ background: 'var(--sat-accent-glow)', animationDuration: '1.5s', animationDelay: '0.4s' }} />
         </>
       )}
       <div className="relative w-24 h-24 rounded-full overflow-hidden shadow-xl z-10" style={{ border: '3px solid var(--sat-border-2)' }}>

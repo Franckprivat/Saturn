@@ -84,8 +84,8 @@ export function GroupCallModal({ socket, call, myId, myName, myImage, onClose }:
           <div className="mt-6 mb-5 relative flex items-center justify-center">
             {s.phase === 'ringing' && (
               <>
-                <span className="absolute w-36 h-36 rounded-full animate-ping" style={{ background: 'rgba(212,142,69,0.25)', animationDuration: '1.6s' }} />
-                <span className="absolute w-32 h-32 rounded-full animate-ping" style={{ background: 'rgba(212,142,69,0.2)', animationDuration: '1.6s', animationDelay: '0.4s' }} />
+                <span className="absolute w-36 h-36 rounded-full sat-soft-ping" style={{ background: 'rgba(212,142,69,0.25)', animationDuration: '1.6s' }} />
+                <span className="absolute w-32 h-32 rounded-full sat-soft-ping" style={{ background: 'rgba(212,142,69,0.2)', animationDuration: '1.6s', animationDelay: '0.4s' }} />
               </>
             )}
             <GroupAvatar name={call.groupName} image={call.groupImage} size={112} />
@@ -134,7 +134,7 @@ export function GroupCallModal({ socket, call, myId, myName, myImage, onClose }:
             <div className="relative rounded-2xl aspect-[4/3] sm:aspect-video flex flex-col items-center justify-center gap-4"
               style={{ background: tileGradient(call.conversationId) }}>
               <div className="relative flex items-center justify-center">
-                {s.phase === 'waiting' && <span className="absolute w-36 h-36 rounded-full animate-ping" style={{ background: 'rgba(255,255,255,0.12)', animationDuration: '1.8s' }} />}
+                {s.phase === 'waiting' && <span className="absolute w-36 h-36 rounded-full sat-soft-ping" style={{ background: 'rgba(255,255,255,0.12)', animationDuration: '1.8s' }} />}
                 <GroupAvatar name={call.groupName} image={call.groupImage} size={112} ring />
               </div>
               <p className="text-white/85 text-sm font-medium px-4 text-center">

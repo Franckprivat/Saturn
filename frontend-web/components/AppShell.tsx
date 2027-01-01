@@ -20,6 +20,7 @@ import { useBadgeStore } from '@/store/badgeStore';
 import { mediaUrl } from '@/lib/media';
 import { ToastHost } from '@/components/Toast';
 import { useMobileNavStore } from '@/store/mobileNavStore';
+import { cx } from '@/components/chat/utils';
 
 // Pages affichées sans la barre de navigation de l'app (pages du site + authentification)
 const AUTH_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/fonctionnalites', '/nouveautes', '/blog'];
@@ -105,7 +106,8 @@ function TabBadge({ count }: { count?: number }) {
 }
 
 // Onglet de la barre du bas (téléphone) : largeur selon le libellé (flex-basis auto),
-// pour que « Communautés » tienne entier jusqu'à 320 px
+// pour que « Communautés » tienne entier jusqu'à 320 px. L'onglet actif a une
+// pastille derrière l'icône, loin des bords de la barre.
 function MobileTab({ href, label, active, badge, children }: {
   href: string; label: string; active: boolean; badge?: number; children: React.ReactNode;
 }) {
@@ -113,10 +115,10 @@ function MobileTab({ href, label, active, badge, children }: {
     <Link
       href={href}
       aria-label={label}
-      className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
+      className="sat-mobile-tab"
       style={{ color: active ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
     >
-      <span className="relative">
+      <span className={cx('sat-tab-icon', active && 'is-active')}>
         {children}
         <TabBadge count={badge} />
       </span>
@@ -291,7 +293,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ── Barre de navigation du bas (téléphone) ── */}
       {!mobileNavHidden && (
         <nav
-          className="md:hidden flex items-stretch justify-around flex-shrink-0"
+          className="md:hidden flex items-stretch justify-around flex-shrink-0 px-1"
           style={{
             background: 'var(--sat-sidebar)',
             borderTop: '1px solid var(--sat-border)',
@@ -314,10 +316,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setNotifOpen((v) => !v)}
               aria-label="Activité"
-              className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
+              className="sat-mobile-tab"
               style={{ color: notifOpen ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
             >
-              <span className="relative">
+              <span className={cx('sat-tab-icon', notifOpen && 'is-active')}>
                 <BellIcon size={22} />
                 <TabBadge count={unreadCount} />
               </span>
@@ -328,9 +330,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/profile"
             aria-label="Profil"
-            className="flex-[1_1_auto] flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap"
+            className="sat-mobile-tab"
             style={{ color: pathname.startsWith('/profile') ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
           >
+            <span className={cx('sat-tab-icon', pathname.startsWith('/profile') && 'is-active')}>
             <span
               className="w-[22px] h-[22px] rounded-full overflow-hidden flex items-center justify-center text-[10px] font-black"
               style={{ boxShadow: pathname.startsWith('/profile') ? '0 0 0 2px var(--sat-accent)' : '0 0 0 1.5px var(--sat-border-2)' }}
@@ -340,6 +343,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               ) : (
                 <span className={`w-full h-full flex items-center justify-center text-white bg-gradient-to-br ${avatarGradient}`}>{initial}</span>
               )}
+            </span>
             </span>
             Profil
           </Link>
