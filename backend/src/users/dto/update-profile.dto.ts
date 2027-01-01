@@ -34,4 +34,10 @@ export class UpdateProfileDto {
   @IsString()
   @MaxLength(2100)
   chatWallpaper?: string | null;
+
+  /** Couleur des messages par défaut : `#rrggbb|#rrggbb`. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  chatBubble?: string | null;
 }

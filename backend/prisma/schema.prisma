@@ -22,6 +22,8 @@ model User {
   socialLinks   Json?
   avatarColor   String?
   chatWallpaper String?
+  /// Couleur des messages par défaut (« #rrggbb|#rrggbb »), comme le thème par défaut de WhatsApp
+  chatBubble    String?
   /// Dernière déconnexion — affiché « Vu à HH:MM » quand l'utilisateur est hors ligne
   lastSeenAt    DateTime?
   /// Jeton du lien de partage du profil (/u/<jeton>), régénérable par l'utilisateur
@@ -207,6 +209,9 @@ model ConversationSetting {
   lockedAt       DateTime?
   /// Discussion effacée pour soi : les messages antérieurs ne sont plus affichés
   clearedAt      DateTime?
+  /// Thème de la discussion (pour soi seul) : fond et couleur des messages. Null = thème par défaut
+  themeWallpaper String?
+  themeBubble    String?
 
   @@id([userId, conversationId])
 }

@@ -16,7 +16,9 @@ import { useChatExtrasStore } from '@/store/chatExtrasStore';
 import { LockedConversation } from '@/components/chat/LockedConversation';
 import { SidePanelFrame } from '@/components/SidePanelFrame';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
-import { convAccentStyle, getConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
+import { convAccentStyle, getConvPrefs, setConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
+import { effectiveTheme } from '@/lib/chatThemes';
+import { useChatThemeStore } from '@/store/chatThemeStore';
 import { getHiddenMessageIds, hideMessageForMe } from '@/lib/hiddenMessages';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
@@ -100,12 +102,11 @@ function ChatPageContent() {
   // Surnom local
   const [aliasMap, setAliasMap] = useState<Record<string, string>>({});
 
-  // Panneau contact (DM) + préférences locales de la conversation
+  // Panneau contact (DM)
   const [showContactPanel, setShowContactPanel] = useState(false);
-  const [convPrefs, setConvPrefsState] = useState<ConvPrefs>({});
 
-  // Fond d'écran de discussion (persisté dans le profil, façon WhatsApp)
-  const [wallpaper, setWallpaper] = useState<string | null>(null);
+  // Thème par défaut des discussions (profil), façon WhatsApp
+  const defaultTheme = useChatThemeStore();
 
   // ── Init ──
   useEffect(() => {
@@ -114,7 +115,7 @@ function ChatPageContent() {
     }).catch(() => {});
     api.get('/friends').then((r) => setFriends(r.data))
       .catch((err) => toast(apiErrorMessage(err, 'Chargement des amis impossible'), 'error'));
-    api.get('/users/me').then((r) => setWallpaper(r.data?.chatWallpaper ?? null)).catch(() => {});
+    useChatThemeStore.getState().load().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -279,13 +280,22 @@ function ChatPageContent() {
     setNewWhileAway(0);
   }, [currentConversationId]);
 
+  // Ancien thème gardé dans ce navigateur : envoyé une fois au serveur pour
+  // être retrouvé sur tous les appareils, puis oublié localement.
   useEffect(() => {
-    if (currentUser?.id && currentConversationId) {
-      setConvPrefsState(getConvPrefs(currentUser.id, currentConversationId));
-    } else {
-      setConvPrefsState({});
-    }
-  }, [currentUser, currentConversationId]);
+    if (!currentUser?.id || !currentConversationId) return;
+    const local = getConvPrefs(currentUser.id, currentConversationId);
+    if (!local.wallpaper && !local.bubble) return;
+    const conv = useChatStore.getState().conversations.find((c) => c.id === currentConversationId);
+    if (!conv) return;
+    const userId = currentUser.id;
+    const convId = currentConversationId;
+    const forget = () => setConvPrefs(userId, convId, { wallpaper: undefined, bubble: undefined });
+    if (conv.mySettings?.themeWallpaper || conv.mySettings?.themeBubble) { forget(); return; }
+    api.patch(`/conversations/${convId}/settings`, { themeWallpaper: local.wallpaper ?? null, themeBubble: local.bubble ?? null })
+      .then((r) => { useChatStore.getState().patchConversation(convId, { mySettings: r.data }); forget(); })
+      .catch(() => {});
+  }, [currentUser, currentConversationId, conversations.length]);
 
   // ── Helpers ──
   const currentMessages = useMemo(
@@ -293,6 +303,8 @@ function ChatPageContent() {
     [currentConversationId, messagesByConversationId],
   );
   const currentConv = conversations.find((c) => c.id === currentConversationId);
+  const theme = effectiveTheme(currentConv?.mySettings, defaultTheme);
+  const convPrefs: ConvPrefs = { wallpaper: theme.wallpaper, bubble: theme.bubble ?? undefined };
   // Discussion verrouillée : rien n'est affiché tant que le code n'a pas été saisi
   const chatUnlocked = useChatExtrasStore((s) => s.unlocked);
   const lockedOut = !!currentConv?.mySettings?.lockedAt && !chatUnlocked;
@@ -542,7 +554,7 @@ function ChatPageContent() {
 
             <div className="relative flex-1 min-h-0 flex flex-col">
             <div ref={scrollRef} onScroll={handleMessagesScroll} className="flex-1 overflow-y-auto px-3 md:px-5 py-4 space-y-0.5"
-              style={wallpaperStyle(convPrefs.wallpaper !== undefined ? convPrefs.wallpaper : wallpaper)}>
+              style={wallpaperStyle(convPrefs.wallpaper)}>
               {error && (
                 <div className="mx-1 mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#EF4444' }}>
                   {error}
@@ -678,7 +690,6 @@ function ChatPageContent() {
             online={isOnline(other.id)}
             alias={aliasMap[other.id] || ''}
             onAliasChange={handleAliasChange}
-            onPrefsChange={setConvPrefsState}
             onClose={() => setShowContactPanel(false)}
             onSearch={openSearchFromPanel}
             onShowStarred={() => setShowStarred(true)}

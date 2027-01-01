@@ -13,6 +13,7 @@ import {
   visibleTo,
 } from '../messages/messages.service';
 import { verifyLockCode } from './chat-lock';
+import { validateBubble, validateWallpaper } from '../common/chat-theme';
 
 const USER_SELECT = {
   id: true,
@@ -35,6 +36,8 @@ const SETTINGS_SELECT = {
   favoriteAt: true,
   lockedAt: true,
   clearedAt: true,
+  themeWallpaper: true,
+  themeBubble: true,
 } as const;
 
 /** Nombre maximum de messages dans un export de discussion. */
@@ -140,6 +143,8 @@ export class ConversationsService {
       favorite?: boolean;
       locked?: boolean;
       lockCode?: string;
+      themeWallpaper?: string | null;
+      themeBubble?: string | null;
     },
   ) {
     const member = await this.prisma.conversationParticipant.count({
@@ -152,6 +157,8 @@ export class ConversationsService {
       archivedAt?: Date | null;
       favoriteAt?: Date | null;
       lockedAt?: Date | null;
+      themeWallpaper?: string | null;
+      themeBubble?: string | null;
     } = {};
     if (dto.pinned !== undefined) {
       if (dto.pinned) {
@@ -179,6 +186,11 @@ export class ConversationsService {
       // Une discussion archivée n'a pas sa place en haut de la liste
       if (dto.archived) data.pinnedAt = null;
     }
+    // Thème de la discussion : null = revenir au thème par défaut
+    if (dto.themeWallpaper !== undefined)
+      data.themeWallpaper = validateWallpaper(dto.themeWallpaper);
+    if (dto.themeBubble !== undefined)
+      data.themeBubble = validateBubble(dto.themeBubble);
     if (dto.favorite !== undefined)
       data.favoriteAt = dto.favorite ? new Date() : null;
     if (dto.locked !== undefined) {

@@ -7,6 +7,7 @@ import { mediaUrl } from './media';
  * Valeur persistée dans le profil (`user.chatWallpaper`) :
  *  - null / ''            → fond par défaut du thème
  *  - `preset:<id>`        → un des presets ci-dessous
+ *  - `color:#rrggbb`      → une couleur unie
  *  - `url:<https://...>`  → image personnalisée uploadée
  *  - `url:<https://...>#fit=cover&x=50&y=30&o=70`
  *                         → même image, avec son cadrage et sa transparence
@@ -125,6 +126,14 @@ export function normalizeWallpaper<T extends string | null | undefined>(value: T
 /** Style CSS à appliquer au fil de discussion pour une valeur persistée donnée. */
 export function wallpaperStyle(value: string | null | undefined): CSSProperties {
   if (!value) return {};
+  if (value.startsWith('color:')) {
+    const c = value.slice(6);
+    if (!/^#[0-9a-f]{6}$/i.test(c)) return {};
+    // En thème sombre, une couleur claire devient un voile léger sur le fond du thème
+    // (les bulles restent lisibles) ; une couleur sombre reste telle quelle.
+    const dark = isDarkColor(c) ? c : `linear-gradient(color-mix(in srgb, ${c} 10%, transparent), color-mix(in srgb, ${c} 10%, transparent)), var(--sat-void)`;
+    return { background: c, '--sat-wp-dark': dark } as CSSProperties;
+  }
   if (value.startsWith('preset:')) {
     const id = value.slice(7);
     const preset = WALLPAPER_PRESETS.find((p) => p.id === (LEGACY_PRESETS[id] ?? id));
@@ -153,6 +162,13 @@ export function wallpaperStyle(value: string | null | undefined): CSSProperties 
     return { background: css, '--sat-wp-dark': css } as CSSProperties;
   }
   return {};
+}
+
+/** Couleur assez sombre pour porter du texte clair (fonds « Nuit », « Moka »…). */
+export function isDarkColor(hex: string) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 110;
 }
 
 // ─── Image personnalisée : cadrage et transparence ─────────────────────────

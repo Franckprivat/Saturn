@@ -4,6 +4,7 @@ import { Flag } from 'lucide-react';
 import { ReportDialog } from '@/components/ReportDialog';
 import { useRef, useState } from 'react';
 import { DisappearingSetting } from '@/components/chat/DisappearingSetting';
+import { ChatThemeRow } from '@/components/chat/ChatThemeRow';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from './Avatar';
@@ -334,6 +335,8 @@ export function GroupPanel({
             </div>
 
             <DisappearingSetting conversationId={conversationId} />
+
+            <ChatThemeRow conversationId={conversationId} title={name} />
 
             {/* Description */}
             <div className="space-y-1.5">

@@ -1,11 +1,11 @@
 import type React from 'react';
 
 /**
- * Préférences locales par conversation (façon WhatsApp) :
- * fond d'écran et couleur des bulles propres à UNE conversation.
+ * Couleurs des bulles d'une conversation (lisibilité, variables CSS).
  *
- * Stockées en localStorage, par utilisateur : elles ne sont visibles que par
- * toi et n'affectent jamais l'autre utilisateur.
+ * Le thème d'une discussion est enregistré sur le serveur (lib/chatThemes.ts).
+ * Les fonctions get/setConvPrefs ne servent plus qu'à reprendre l'ancien thème
+ * gardé dans ce navigateur, pour l'envoyer une fois au serveur.
  */
 
 export interface ConvPrefs {
@@ -14,18 +14,6 @@ export interface ConvPrefs {
   /** Couleur des bulles ("hex1|hex2" → dégradé). Absent = accent du thème. */
   bubble?: string;
 }
-
-/** Palette de couleurs de conversation (dégradés de bulles). */
-export const BUBBLE_COLORS: { id: string; label: string; value: string }[] = [
-  { id: 'blue', label: 'Bleu', value: '#2563EB|#60A5FA' },
-  { id: 'green', label: 'Vert', value: '#10B981|#34D399' },
-  { id: 'purple', label: 'Violet', value: '#7C3AED|#A78BFA' },
-  { id: 'pink', label: 'Rose', value: '#EC4899|#F43F5E' },
-  { id: 'orange', label: 'Orange', value: '#F97316|#EAB308' },
-  { id: 'red', label: 'Rouge', value: '#EF4444|#F97316' },
-  { id: 'teal', label: 'Turquoise', value: '#0D9488|#2DD4BF' },
-  { id: 'slate', label: 'Ardoise', value: '#475569|#94A3B8' },
-];
 
 function key(userId: string, conversationId: string) {
   return `saturn_convprefs_${userId}_${conversationId}`;
