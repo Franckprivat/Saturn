@@ -6,7 +6,9 @@ import { Icon } from '@/components/icon';
 import { useCirclePhotoPicker, type CroppedPhoto } from '@/components/circle-crop';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { Button, EmptyState, ErrorText, TextField } from '@/components/ui';
+import { PasswordRules } from '@/components/password-rules';
 import { api, uploadFile } from '@/lib/api';
+import { isStrongPassword, isValidEmailFormat, nicknameProblem } from '@/lib/credential-rules';
 import { authClient } from '@/lib/auth-client';
 import type { Profile } from '@/lib/types';
 import { useSessionStore } from '@/store/session';
@@ -55,8 +57,18 @@ export default function SignupScreen() {
       setError('Tous les champs sont obligatoires.');
       return;
     }
-    if (password.length < 8) {
-      setError('Le mot de passe doit faire au moins 8 caractères.');
+    // Mêmes règles que le serveur, vérifiées avant l'envoi
+    const pseudoError = nicknameProblem(nickname);
+    if (pseudoError) {
+      setError(`Pseudo : ${pseudoError.charAt(0).toLowerCase()}${pseudoError.slice(1)}.`);
+      return;
+    }
+    if (!isValidEmailFormat(email)) {
+      setError('Adresse e-mail invalide (exemple : jean@exemple.com).');
+      return;
+    }
+    if (!isStrongPassword(password)) {
+      setError('Le mot de passe ne respecte pas toutes les règles.');
       return;
     }
     if (password !== confirm) {
@@ -142,7 +154,18 @@ export default function SignupScreen() {
             <TextField label="Nom" value={lastName} onChangeText={setLastName} placeholder="Dupont" autoComplete="family-name" maxLength={50} />
           </View>
         </View>
-        <TextField label="Pseudo" value={nickname} onChangeText={setNickname} placeholder="Ton pseudo" maxLength={50} />
+        <TextField
+          label="Pseudo"
+          value={nickname}
+          onChangeText={setNickname}
+          placeholder="jean_dupont"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="username"
+          maxLength={30}
+          error={nickname && nicknameProblem(nickname) ? nicknameProblem(nickname)! : undefined}
+        />
+        <Text style={styles.hint}>Unique, il sert aussi à te connecter. Sans espace.</Text>
         <TextField
           label="E-mail"
           value={email}
@@ -156,11 +179,12 @@ export default function SignupScreen() {
           label="Mot de passe"
           value={password}
           onChangeText={setPassword}
-          placeholder="8 caractères minimum"
+          placeholder="10 caractères minimum"
           secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
         />
+        <PasswordRules password={password} />
         <TextField
           label="Confirmer le mot de passe"
           value={confirm}
@@ -220,5 +244,6 @@ const styles = themedStyles(() => ({
   photoLabel: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   terms: { textAlign: 'center', fontSize: 13, lineHeight: 19, fontFamily: Fonts.regular, color: Colors.muted },
   termsLink: { color: Colors.primary, fontFamily: Fonts.semibold },
+  hint: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted, marginTop: -8 },
   photoAction: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
 }));

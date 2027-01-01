@@ -4,6 +4,8 @@ import { router, Stack } from 'expo-router';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
+import { PasswordRules } from '@/components/password-rules';
+import { isStrongPassword } from '@/lib/credential-rules';
 
 /** Changer de mot de passe, connecté, avec l'ancien (route better-auth /change-password). */
 export default function ChangePasswordScreen() {
@@ -19,7 +21,7 @@ export default function ChangePasswordScreen() {
   const submit = async () => {
     setError('');
     if (!current) return setError('Renseigne ton mot de passe actuel.');
-    if (next.length < 8) return setError('Le nouveau mot de passe doit faire au moins 8 caractères.');
+    if (!isStrongPassword(next)) return setError('Le nouveau mot de passe ne respecte pas toutes les règles.');
     if (next !== confirm) return setError('Les mots de passe ne correspondent pas.');
     setLoading(true);
     try {
@@ -65,13 +67,14 @@ export default function ChangePasswordScreen() {
             label="Nouveau mot de passe"
             value={next}
             onChangeText={setNext}
-            placeholder="8 caractères minimum"
+            placeholder="10 caractères minimum"
             secureTextEntry
             autoComplete="new-password"
             textContentType="newPassword"
             returnKeyType="next"
             onSubmitEditing={() => confirmRef.current?.focus()}
           />
+          <PasswordRules password={next} />
           <TextField
             ref={confirmRef}
             label="Confirmer le nouveau mot de passe"

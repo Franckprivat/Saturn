@@ -9,6 +9,16 @@ import {
   getSessionFromCtx,
 } from 'better-auth/api';
 import { DEMO_LOCKED_AUTH_PATHS, isDemoEmail } from '../demo/demo.config';
+import {
+  emailDomainAcceptsMail,
+  emailDomainCheckEnabled,
+  isValidEmailFormat,
+  nicknameProblem,
+  normalizeEmail,
+  passwordErrorMessage,
+  passwordProblems,
+  PASSWORD_MAX_LENGTH,
+} from './credential-rules';
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
@@ -56,10 +66,54 @@ const mobileOrigins = [
 /** En-tête interne qui porte l'adresse du client jusqu'à better-auth (voir main.ts). */
 export const CLIENT_IP_HEADER = 'x-saturn-client-ip';
 
+const pool = new Pool({
+  connectionString: process.env.BETTER_AUTH_DATABASE_URL,
+});
+
+/** Utilisateur dont le pseudo est `nickname` (sans tenir compte de la casse). */
+async function findUserByNickname(
+  nickname: string,
+): Promise<{ id: string; email: string } | null> {
+  const { rows } = await pool.query<{ id: string; email: string }>(
+    'SELECT "id", "email" FROM "user" WHERE lower("nickname") = lower($1) ORDER BY "createdAt" LIMIT 1',
+    [nickname.trim()],
+  );
+  return rows[0] ?? null;
+}
+
+/** Pseudo libre dérivé de `base` (« jean », puis « jean2 », « jean3 »…). */
+async function availableNickname(base: string): Promise<string> {
+  const root = base.replace(/[^\p{L}\p{N}_.-]/gu, '').slice(0, 26) || 'membre';
+  for (let i = 1; i < 1000; i++) {
+    const candidate = i === 1 ? root : `${root}${i}`;
+    if (!(await findUserByNickname(candidate))) return candidate;
+  }
+  return `${root}${Date.now().toString(36)}`;
+}
+
+/** Adresse qui ne correspond à aucun compte : un pseudo inconnu échoue comme un mauvais mot de passe. */
+const UNKNOWN_LOGIN_EMAIL = 'pseudo-inconnu@saturn.invalid';
+
+function badRequest(message: string): never {
+  // APIError hérite bien d'Error, mais son typage (better-call) est opaque pour le linter
+  // eslint-disable-next-line @typescript-eslint/only-throw-error
+  throw new APIError('BAD_REQUEST', { message });
+}
+
+function checkPassword(password: unknown) {
+  const problems = passwordProblems(password);
+  if (problems.length) badRequest(passwordErrorMessage(problems));
+}
+
+/** Routes où l'utilisateur choisit un nouveau mot de passe (champ newPassword). */
+const NEW_PASSWORD_PATHS = [
+  '/change-password',
+  '/reset-password',
+  '/set-password',
+];
+
 export const auth = betterAuth({
-  database: new Pool({
-    connectionString: process.env.BETTER_AUTH_DATABASE_URL,
-  }),
+  database: pool,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [
     ...(process.env.ALLOWED_ORIGINS
@@ -78,6 +132,10 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    // Les règles complètes (10 caractères, majuscule, chiffre, symbole…) sont
+    // vérifiées dans hooks.before ; ce minimum ne sert que de filet.
+    minPasswordLength: 8,
+    maxPasswordLength: PASSWORD_MAX_LENGTH,
     sendResetPassword: async ({ user, url }) => {
       if (!process.env.SMTP_USER) {
         // Sans SMTP, aucun e-mail ne part : le signaler dans les logs
@@ -154,17 +212,21 @@ export const auth = betterAuth({
       create: {
         // Le pseudo sert de nom affiché partout (l'e-mail n'est plus exposé
         // aux autres utilisateurs) : on garantit qu'il est toujours rempli.
-        before: (user) => {
+        // Le pseudo sert aussi à se connecter : il doit être unique.
+        before: async (user) => {
           const nickname = (user as { nickname?: string | null }).nickname;
-          return Promise.resolve({
+          const wanted = nickname?.trim();
+          return {
             data: {
               ...user,
               nickname:
-                nickname?.trim() ||
-                user.name?.trim() ||
-                user.email.split('@')[0],
+                wanted && !(await findUserByNickname(wanted))
+                  ? wanted
+                  : await availableNickname(
+                      wanted || user.name?.trim() || user.email.split('@')[0],
+                    ),
             },
-          });
+          };
         },
       },
     },
@@ -173,6 +235,41 @@ export const auth = betterAuth({
   hooks: {
     // Compte démo partagé : personne ne doit pouvoir en changer l'accès.
     before: createAuthMiddleware(async (ctx) => {
+      const body = (ctx.body ?? {}) as Record<string, unknown>;
+
+      // Connexion avec l'e-mail ou le pseudo : un identifiant sans « @ » est
+      // un pseudo, remplacé par l'e-mail du compte avant la connexion.
+      if (ctx.path === '/sign-in/email' && typeof body.email === 'string') {
+        const login = body.email.trim();
+        if (login && !login.includes('@')) {
+          const user = await findUserByNickname(login);
+          return {
+            context: {
+              body: { ...body, email: user?.email ?? UNKNOWN_LOGIN_EMAIL },
+            },
+          };
+        }
+        return;
+      }
+
+      // Inscription : e-mail valide et joignable, mot de passe robuste, pseudo libre
+      if (ctx.path === '/sign-up/email' && !isDemoEmail(body.email)) {
+        if (!isValidEmailFormat(body.email))
+          badRequest('Adresse e-mail invalide (exemple : jean@exemple.com).');
+        const email = normalizeEmail(body.email);
+        if (emailDomainCheckEnabled() && !(await emailDomainAcceptsMail(email)))
+          badRequest(
+            `Le domaine « ${email.split('@')[1]} » ne reçoit pas d'e-mails : vérifie ton adresse.`,
+          );
+        checkPassword(body.password);
+        const problem = nicknameProblem(body.nickname);
+        if (problem) badRequest(`${problem}.`);
+        const nickname = (body.nickname as string).trim();
+        if (await findUserByNickname(nickname))
+          badRequest('Ce pseudo est déjà pris, choisis-en un autre.');
+        return { context: { body: { ...body, email, nickname } } };
+      }
+
       let email: unknown;
       if (ctx.path === '/request-password-reset') {
         email = (ctx.body as { email?: unknown } | undefined)?.email;
@@ -185,6 +282,22 @@ export const auth = betterAuth({
         throw new APIError('FORBIDDEN', {
           message: 'Action désactivée pour le compte démo',
         });
+      }
+
+      if (NEW_PASSWORD_PATHS.includes(ctx.path))
+        checkPassword(body.newPassword);
+      if (ctx.path === '/change-email' && !isValidEmailFormat(body.newEmail))
+        badRequest('Adresse e-mail invalide (exemple : jean@exemple.com).');
+
+      // Le pseudo se change normalement via PATCH /users/me, mais better-auth
+      // accepte aussi ce champ : mêmes règles et même unicité.
+      if (ctx.path === '/update-user' && body.nickname !== undefined) {
+        const problem = nicknameProblem(body.nickname);
+        if (problem) badRequest(`${problem}.`);
+        const taken = await findUserByNickname(body.nickname as string);
+        const me = (await getSessionFromCtx(ctx))?.user.id;
+        if (taken && taken.id !== me)
+          badRequest('Ce pseudo est déjà pris, choisis-en un autre.');
       }
     }),
   },

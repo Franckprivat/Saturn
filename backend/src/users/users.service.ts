@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
+import { nicknameProblem } from '../auth/credential-rules';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
@@ -97,7 +102,29 @@ export class UsersService {
       chatWallpaper?: string | null;
     } = {};
     if (typeof data.nickname === 'string' && data.nickname.trim()) {
-      update.nickname = data.nickname.trim().slice(0, 50);
+      const nickname = data.nickname.trim();
+      const current = await this.prisma.user.findUnique({
+        where: { id },
+        select: { nickname: true },
+      });
+      // Le pseudo sert aussi à se connecter : règles et unicité vérifiées
+      // seulement s'il change (les anciens pseudos restent enregistrables).
+      if (nickname !== current?.nickname) {
+        const problem = nicknameProblem(nickname);
+        if (problem) throw new BadRequestException(problem);
+        const taken = await this.prisma.user.findFirst({
+          where: {
+            id: { not: id },
+            nickname: { equals: nickname, mode: 'insensitive' },
+          },
+          select: { id: true },
+        });
+        if (taken)
+          throw new ConflictException(
+            'Ce pseudo est déjà pris, choisis-en un autre',
+          );
+        update.nickname = nickname;
+      }
     }
     if (typeof data.bio === 'string')
       update.bio = data.bio.trim().slice(0, 300);

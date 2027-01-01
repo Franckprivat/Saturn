@@ -7,6 +7,8 @@ import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
 import { prepareAvatarImage } from '@/lib/media';
 import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
+import { PasswordRules } from '@/components/PasswordRules';
+import { isStrongPassword, isValidEmailFormat, nicknameProblem } from '@/lib/credential-rules';
 
 // Format Tailwind attendu par <Avatar /> (bg-gradient-to-br ${color})
 const AVATAR_COLORS = [
@@ -82,6 +84,13 @@ export default function SignupPage() {
     setPhotoError('');
     setLoading(true);
     if (!accountCreated) {
+      // Mêmes règles que le serveur, vérifiées avant l'envoi
+      const pseudoError = nicknameProblem(nickname);
+      const localError = pseudoError ? `Pseudo : ${pseudoError.charAt(0).toLowerCase()}${pseudoError.slice(1)}.`
+        : !isValidEmailFormat(email) ? 'Adresse e-mail invalide (exemple : jean@exemple.com).'
+        : !isStrongPassword(password) ? 'Le mot de passe ne respecte pas toutes les règles ci-dessus.'
+        : '';
+      if (localError) { setError(localError); setLoading(false); return; }
       const { data, error: authError } = await authClient.signUp.email({
         email, password, name: nickname, firstName, lastName, nickname,
       } as Parameters<typeof authClient.signUp.email>[0]); // champs additionnels déclarés côté serveur
@@ -184,9 +193,15 @@ export default function SignupPage() {
           <AuthInput label="Prénom" value={firstName} onChange={setFirstName} placeholder="Jean" minLength={2} autoComplete="given-name" />
           <AuthInput label="Nom" value={lastName} onChange={setLastName} placeholder="Dupont" minLength={2} autoComplete="family-name" />
         </div>
-        <AuthInput label="Nom d'utilisateur" value={nickname} onChange={setNickname} placeholder="@pseudo" minLength={3} autoComplete="username" />
+        <AuthInput
+          label="Pseudo" value={nickname} onChange={setNickname} placeholder="jean_dupont" minLength={3} autoComplete="username"
+          hint={nickname && nicknameProblem(nickname) ? nicknameProblem(nickname)! : 'Unique, il sert aussi à te connecter. Sans espace.'}
+        />
         <AuthInput label="Email" type="email" value={email} onChange={setEmail} placeholder="jean@exemple.com" autoComplete="email" />
-        <AuthInput label="Mot de passe" type="password" value={password} onChange={setPassword} placeholder="••••••••" hint="Minimum 6 caractères" minLength={6} autoComplete="new-password" />
+        <div className="flex flex-col gap-2">
+          <AuthInput label="Mot de passe" type="password" value={password} onChange={setPassword} placeholder="••••••••••" minLength={10} autoComplete="new-password" />
+          <PasswordRules password={password} />
+        </div>
 
         <AuthError message={error} />
         {accountCreated && (

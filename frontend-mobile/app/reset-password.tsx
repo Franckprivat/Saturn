@@ -5,6 +5,8 @@ import { Icon } from '@/components/icon';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
+import { PasswordRules } from '@/components/password-rules';
+import { isStrongPassword } from '@/lib/credential-rules';
 
 /**
  * « Nouveau mot de passe », ouvert par le lien de l'e-mail de réinitialisation.
@@ -23,8 +25,8 @@ export default function ResetPasswordScreen() {
 
   const submit = async () => {
     setError('');
-    if (password.length < 8) {
-      setError('Le mot de passe doit faire au moins 8 caractères.');
+    if (!isStrongPassword(password)) {
+      setError('Le mot de passe ne respecte pas toutes les règles.');
       return;
     }
     if (password !== confirm) {
@@ -68,7 +70,7 @@ export default function ResetPasswordScreen() {
               ? 'Tu peux maintenant te connecter avec ton nouveau mot de passe.'
               : invalid
                 ? 'Ce lien a expiré ou a déjà servi. Demande un nouveau lien depuis l’écran de connexion.'
-                : '8 caractères minimum.'}
+                : 'Au moins 10 caractères, avec majuscule, minuscule, chiffre et symbole.'}
           </Text>
         </View>
 
@@ -85,13 +87,14 @@ export default function ResetPasswordScreen() {
               label="Nouveau mot de passe"
               value={password}
               onChangeText={setPassword}
-              placeholder="8 caractères minimum"
+              placeholder="10 caractères minimum"
               secureTextEntry
               autoComplete="new-password"
               textContentType="newPassword"
               returnKeyType="next"
               onSubmitEditing={() => confirmRef.current?.focus()}
             />
+            <PasswordRules password={password} />
             <TextField
               ref={confirmRef}
               label="Confirmer le mot de passe"
