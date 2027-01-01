@@ -268,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             }}
           >
             {profile?.image ? (
-              <img src={mediaUrl(profile.image)} alt="avatar" className="w-full h-full object-cover" />
+              <img src={mediaUrl(profile.image)} alt="avatar" className="w-full h-full object-cover sat-avatar-bg" />
             ) : (
               <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${avatarGradient}`}>
                 {initial}
@@ -336,7 +336,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               style={{ boxShadow: pathname.startsWith('/profile') ? '0 0 0 2px var(--sat-accent)' : '0 0 0 1.5px var(--sat-border-2)' }}
             >
               {profile?.image ? (
-                <img src={mediaUrl(profile.image)} alt="" className="w-full h-full object-cover" />
+                <img src={mediaUrl(profile.image)} alt="" className="w-full h-full object-cover sat-avatar-bg" />
               ) : (
                 <span className={`w-full h-full flex items-center justify-center text-white bg-gradient-to-br ${avatarGradient}`}>{initial}</span>
               )}

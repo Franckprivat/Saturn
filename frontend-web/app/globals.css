@@ -104,6 +104,10 @@
   --accent:  var(--sat-accent);
   --accent2: var(--sat-accent2);
 
+  /* Fond beige des avatars (DiceBear, photos détourées) : plus chaud et plus
+     soutenu que le fond de page, pour que l'avatar ressorte sans se confondre. */
+  --sat-avatar-bg: linear-gradient(135deg, #F4E8D2 0%, #E6D2AE 100%);
+
   /* logo.png est BLANC : 1 = rendu noir (thèmes clairs), 0 = rendu blanc (thèmes sombres) */
   --logo-invert: 1;
 }
@@ -112,6 +116,9 @@
    (posée par lib/wallpapers.ts dans --sat-wp-dark), au lieu de rester un
    fond pastel clair au milieu d'une interface sombre. */
 html[data-sat-dark] [style*="--sat-wp-dark"] { background: var(--sat-wp-dark) !important; }
+
+/* Disque beige derrière une image d'avatar (thèmes clairs et sombres) */
+.sat-avatar-bg { background: var(--sat-avatar-bg); }
 
 *, *::before, *::after { box-sizing: border-box; }
 

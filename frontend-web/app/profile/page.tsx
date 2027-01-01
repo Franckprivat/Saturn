@@ -340,13 +340,16 @@ export default function ProfilePage() {
                 <span className="block truncate">{user.bio || 'Quoi de neuf ?'}</span>
                 <span className="absolute -bottom-[7px] left-6 w-3 h-3 rotate-45 bg-[var(--sat-surface)] border-r border-b border-[var(--sat-border-2)]" />
               </button>
-              <div
-                className={classNames(
-                  'w-24 h-24 rounded-full flex items-center justify-center text-4xl font-black text-white overflow-hidden ring-1 ring-[var(--sat-border-2)]',
-                  !image ? `bg-gradient-to-br ${avatarColor}` : 'bg-[var(--sat-hover)]',
-                )}
-              >
-                {image ? <img src={mediaUrl(image)} alt="Photo de profil" className="w-full h-full object-cover" /> : initial}
+              {/* Avatar daisyUI, rond, sur un disque beige qui le met en relief */}
+              <div className={classNames('avatar', !image && 'avatar-placeholder')}>
+                <div
+                  className={classNames(
+                    'w-24 h-24 rounded-full ring-2 ring-primary ring-offset-2 ring-offset-base-100 flex! items-center justify-center text-4xl font-black text-white',
+                    !image ? `bg-gradient-to-br ${avatarColor}` : 'sat-avatar-bg',
+                  )}
+                >
+                  {image ? <img src={mediaUrl(image)} alt="Photo de profil" className="w-full h-full object-cover" /> : initial}
+                </div>
               </div>
             </div>
             <div className="flex-1 min-w-0">
@@ -522,8 +525,8 @@ export default function ProfilePage() {
                             onClick={() => setImage(url)}
                             title={i === 0 ? 'Basé sur ton pseudo' : 'Variante aléatoire'}
                             className={classNames(
-                              'relative aspect-square rounded-full p-1.5 flex items-center justify-center transition ring-2 bg-[var(--sat-hover)]',
-                              active ? 'ring-[var(--sat-accent)]' : 'ring-transparent hover:bg-[var(--sat-active)]',
+                              'relative aspect-square rounded-full p-1.5 flex items-center justify-center transition ring-2 ring-offset-2 ring-offset-base-100 sat-avatar-bg',
+                              active ? 'ring-primary' : 'ring-transparent hover:ring-primary/30',
                             )}
                           >
                             <img src={url} alt={`Avatar ${i + 1}`} className="w-full h-full object-contain" loading="lazy" />

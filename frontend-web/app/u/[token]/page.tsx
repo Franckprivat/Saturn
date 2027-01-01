@@ -98,8 +98,10 @@ export default function SharedProfilePage() {
           {profile && (
             <>
               <div className="-mt-14 mb-4 flex justify-center">
-                <div className={`w-28 h-28 rounded-full ring-[6px] ring-[var(--sat-surface)] overflow-hidden flex items-center justify-center text-5xl font-black text-white ${src ? 'bg-[var(--sat-hover)]' : `bg-gradient-to-br ${gradient}`}`}>
-                  {src ? <img src={src} alt="" className="w-full h-full object-cover" onError={() => setImgFailed(true)} /> : profile.nickname.charAt(0).toUpperCase()}
+                <div className={`avatar ${src ? '' : 'avatar-placeholder'}`}>
+                  <div className={`w-28 h-28 rounded-full ring-2 ring-primary ring-offset-4 ring-offset-base-100 flex! items-center justify-center text-5xl font-black text-white ${src ? 'sat-avatar-bg' : `bg-gradient-to-br ${gradient}`}`}>
+                    {src ? <img src={src} alt="" className="w-full h-full object-cover" onError={() => setImgFailed(true)} /> : profile.nickname.charAt(0).toUpperCase()}
+                  </div>
                 </div>
               </div>
               <h1 className="text-2xl font-extrabold break-words">{profile.nickname}</h1>
