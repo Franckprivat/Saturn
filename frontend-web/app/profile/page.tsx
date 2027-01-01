@@ -237,8 +237,9 @@ export default function ProfilePage() {
       await api.patch('/users/me', { nickname, bio, avatarColor, image });
       setUser((u) => (u ? { ...u, nickname, bio } : u));
       setMessage('Profil mis à jour !');
-    } catch {
-      setMessage('Erreur lors de la mise à jour.');
+    } catch (err) {
+      // Pseudo déjà pris ou invalide : le serveur dit pourquoi
+      setMessage(apiErrorMessage(err, 'Erreur lors de la mise à jour.'));
     } finally {
       setSaving(false);
     }

@@ -193,7 +193,7 @@ function EditForm({ profile }: { profile: Profile }) {
         </View>
 
         <View style={styles.card}>
-          <TextField label="Pseudo" value={nickname} onChangeText={setNickname} maxLength={50} />
+          <TextField label="Pseudo" value={nickname} onChangeText={setNickname} maxLength={50} autoCapitalize="none" autoCorrect={false} />
           <TextField
             label="Statut"
             value={bio}

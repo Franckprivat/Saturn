@@ -28,7 +28,7 @@ export default function LoginScreen() {
   const signIn = async (creds: { email: string; password: string }, kind: 'form' | 'demo') => {
     setError('');
     if (!creds.email.trim() || !creds.password) {
-      setError('Renseigne ton e-mail et ton mot de passe.');
+      setError('Renseigne ton e-mail (ou ton pseudo) et ton mot de passe.');
       return;
     }
     setLoading(kind);
@@ -38,7 +38,12 @@ export default function LoginScreen() {
         password: creds.password,
       });
       // Succès : la session change et la navigation bascule vers l'app
-      if (authError) setError(authError.message || 'E-mail ou mot de passe incorrect.');
+      if (authError)
+        setError(
+          authError.code === 'INVALID_EMAIL_OR_PASSWORD'
+            ? 'Identifiant ou mot de passe incorrect.'
+            : authError.message || 'Identifiant ou mot de passe incorrect.',
+        );
     } catch {
       setError('Serveur injoignable. Vérifie ta connexion.');
     } finally {
@@ -60,14 +65,15 @@ export default function LoginScreen() {
 
           <View style={styles.form}>
             <TextField
-              label="E-mail"
+              label="E-mail ou pseudo"
               value={email}
               onChangeText={setEmail}
-              placeholder="toi@exemple.com"
+              placeholder="toi@exemple.com ou ton_pseudo"
               autoCapitalize="none"
-              autoComplete="email"
+              autoCorrect={false}
+              autoComplete="username"
               keyboardType="email-address"
-              textContentType="emailAddress"
+              textContentType="username"
               returnKeyType="next"
               onSubmitEditing={() => passwordRef.current?.focus()}
             />

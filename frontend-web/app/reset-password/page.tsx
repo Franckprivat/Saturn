@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
 import { EyeIcon, EyeOffIcon } from '@/components/Icons';
+import { PasswordRules } from '@/components/PasswordRules';
+import { isStrongPassword } from '@/lib/credential-rules';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -18,14 +20,11 @@ function ResetPasswordForm() {
   const [error, setError] = useState('');
   const [showPass, setShowPass] = useState(false);
 
-  const strength = password.length === 0 ? 0 : password.length < 6 ? 1 : password.length < 10 ? 2 : 3;
-  const strengthLabel = ['', 'Trop court', 'Moyen', 'Solide'];
-  const strengthColor = ['', 'bg-[#EF4444]', 'bg-yellow-500', 'bg-[#10B981]'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirm) { setError('Les mots de passe ne correspondent pas.'); return; }
-    if (password.length < 8) { setError('Le mot de passe doit faire au moins 8 caractères.'); return; }
+    if (!isStrongPassword(password)) { setError('Le mot de passe ne respecte pas toutes les règles.'); return; }
     if (!token) { setError('Lien invalide ou expiré.'); return; }
     setLoading(true);
     setError('');
@@ -74,7 +73,7 @@ function ResetPasswordForm() {
             type={showPass ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Min. 8 caractères"
+            placeholder="10 caractères minimum"
             required
             className="auth-field w-full bg-white border border-[rgba(60,52,40,0.14)] rounded-xl px-4 py-3 pr-12 text-sm text-[#2B2A27] focus:outline-none focus:border-[#C17629] focus:ring-2 focus:ring-[#C17629]/20 transition placeholder:text-[#9C968B]"
           />
@@ -86,22 +85,8 @@ function ResetPasswordForm() {
             {showPass ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         </div>
-        {/* Barre de force */}
-        {password.length > 0 && (
-          <div className="space-y-1">
-            <div className="flex gap-1">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={`h-1 flex-1 rounded-full transition-all ${i <= strength ? strengthColor[strength] : 'bg-slate-200'}`}
-                />
-              ))}
-            </div>
-            <p className={`text-[10px] ${strength === 1 ? 'text-[#EF4444]' : strength === 2 ? 'text-yellow-500' : 'text-[#10B981]'}`}>
-              {strengthLabel[strength]}
-            </p>
-          </div>
-        )}
+        {/* Règles cochées pendant la saisie */}
+        <PasswordRules password={password} />
       </div>
 
       {/* Confirmer */}
@@ -128,7 +113,7 @@ function ResetPasswordForm() {
 
       <button
         type="submit"
-        disabled={loading || !password || !confirm || password !== confirm}
+        disabled={loading || !isStrongPassword(password) || !confirm || password !== confirm}
         className="w-full py-3 rounded-xl bg-gradient-to-r from-[#C17629] to-[#D48E45] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-bold text-white transition shadow-lg shadow-[#C17629]/20"
       >
         {loading ? (

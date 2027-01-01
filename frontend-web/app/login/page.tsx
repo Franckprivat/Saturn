@@ -14,7 +14,8 @@ function safeRedirect(target: string | null) {
 
 export default function LoginPage() {
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState('');
+  // E-mail ou pseudo : le serveur reconnaît un pseudo à l'absence de « @ »
+  const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,11 +24,13 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const { error: authError } = await authClient.signIn.email({ email, password });
+    const { error: authError } = await authClient.signIn.email({ email: login.trim(), password });
     if (authError) {
       setError(authError.code === 'EMAIL_NOT_VERIFIED'
         ? 'Confirme d\'abord ton adresse : un nouveau lien vient de t\'être envoyé par e-mail.'
-        : authError.message || 'Erreur lors de la connexion');
+        : authError.code === 'INVALID_EMAIL_OR_PASSWORD'
+          ? 'Identifiant ou mot de passe incorrect.'
+          : authError.message || 'Erreur lors de la connexion');
       setLoading(false);
       return;
     }
@@ -45,12 +48,12 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AuthInput
-          label="Email" type="email" value={email} onChange={setEmail}
-          placeholder="jean@exemple.com" autoComplete="email"
+          label="Email ou pseudo" value={login} onChange={setLogin}
+          placeholder="jean@exemple.com ou jean_dupont" autoComplete="username"
         />
         <AuthInput
           label="Mot de passe" type="password" value={password} onChange={setPassword}
-          placeholder="••••••••" minLength={6} autoComplete="current-password"
+          placeholder="••••••••" autoComplete="current-password"
           action={<a href="/forgot-password" className="text-xs font-medium text-[#C17629] hover:text-[#D48E45] transition-colors">Oublié ?</a>}
         />
 

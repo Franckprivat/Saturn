@@ -45,9 +45,10 @@ describe('Règles d’accès (intégration)', () => {
       .set('Origin', ORIGIN)
       .send({
         email: `${name}-${run}@test.local`,
-        password: 'motdepasse-solide-123',
+        password: 'Motdepasse-solide-123',
         name,
-        nickname: name,
+        // Le pseudo est unique : un par exécution
+        nickname: `${name}_${run}`,
       })
       .expect(200);
     const cookies = res.headers['set-cookie'] as unknown as string[];
@@ -96,6 +97,8 @@ describe('Règles d’accès (intégration)', () => {
         ALLOWED_ORIGINS: ORIGIN,
         BETTER_AUTH_URL: BASE,
         SMTP_USER: '',
+        // Adresses en .local, sans DNS : pas de vérification du domaine
+        EMAIL_DOMAIN_CHECK: 'false',
       },
       stdio: ['ignore', 'ignore', 'inherit'],
     });
