@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { Spinner } from '@/components/Spinner';
 import { apiErrorMessage } from '@/lib/errors';
 
@@ -17,7 +17,7 @@ export default function JoinGroupPage() {
 
   useEffect(() => {
     if (!token) return;
-    authClient.getSession().then(({ data }) => {
+    getSession().then(({ data }) => {
       if (!data?.user) { router.push(`/login?redirect=/join/${token}`); return; }
       setState('ready');
     }).catch(() => {});

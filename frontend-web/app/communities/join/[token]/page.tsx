@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { Spinner } from '@/components/Spinner';
 import { apiErrorMessage } from '@/lib/errors';
 
@@ -50,7 +50,7 @@ export default function JoinCommunityPage() {
 
   useEffect(() => {
     if (!token) return;
-    authClient.getSession().then(async ({ data }) => {
+    getSession().then(async ({ data }) => {
       if (!data?.user) { router.push(`/login?redirect=/communities/join/${token}`); return; }
       try {
         const res = await api.get<LinkPreview>(`/community-invitations/link/${token}`);

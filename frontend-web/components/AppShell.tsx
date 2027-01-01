@@ -4,7 +4,7 @@ import { BellIcon, ChatIcon, HomeIcon, PhoneIcon, UsersIcon } from '@/components
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { useChatStore } from '@/store/chatStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -171,9 +171,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('mousedown', handler);
   }, [notifOpen]);
 
+  const isAuthPage = AUTH_ROUTES.includes(pathname) || pathname.startsWith('/legal/') || pathname === '/aide' || pathname.startsWith('/aide/') || pathname.startsWith('/blog/');
+
+  // Session, profil et badges : chargés une fois en entrant dans l'app, et non
+  // plus à chaque changement de page (6 requêtes par clic auparavant). Les
+  // badges se remettent à jour quand on revient sur l'onglet ; le temps réel
+  // (socket) s'occupe du reste.
+  const sessionLoaded = useRef(false);
   useEffect(() => {
-    authClient.getSession().then(({ data }) => {
-      if (!data?.user) return;
+    if (isAuthPage) { sessionLoaded.current = false; return; }
+    if (sessionLoaded.current) return;
+    sessionLoaded.current = true;
+    getSession().then(({ data }) => {
+      if (!data?.user) { sessionLoaded.current = false; return; }
       setUser(data.user);
       // Notifications push : abonnement de ce navigateur si déjà autorisé
       void syncPush();
@@ -182,10 +192,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       useBadgeStore.getState().refreshFriendRequests(data.user.id);
       useBadgeStore.getState().refreshMissedCalls();
       void useActivityStore.getState().refresh(data.user.id);
-    }).catch(() => {});
-  }, [pathname]);
+    }).catch(() => { sessionLoaded.current = false; });
+  }, [isAuthPage]);
 
-  const isAuthPage = AUTH_ROUTES.includes(pathname) || pathname.startsWith('/legal/') || pathname === '/aide' || pathname.startsWith('/aide/') || pathname.startsWith('/blog/');
+  // Profil modifié (photo, pseudo, couleur) : l'avatar de la barre suit
+  useEffect(() => {
+    const reload = () => { api.get('/users/me').then((res) => setProfile(res.data)).catch(() => {}); };
+    window.addEventListener('saturn:profile-updated', reload);
+    return () => window.removeEventListener('saturn:profile-updated', reload);
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      useBadgeStore.getState().refreshFriendRequests(user.id);
+      useBadgeStore.getState().refreshMissedCalls();
+      void useActivityStore.getState().refresh(user.id);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [user]);
+
   if (isAuthPage) return <>{children}<ToastHost /></>;
 
   const initial = (profile?.nickname || user?.name || user?.email || '?').charAt(0).toUpperCase();
