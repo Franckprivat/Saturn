@@ -19,6 +19,9 @@ export interface Channel {
   categoryId: string | null;
   conversationId: string | null;
   position: number;
+  /** Salon d'annonces : seule l'équipe y écrit */
+  announcement?: boolean;
+  topic?: string | null;
 }
 
 export interface ChannelCategory {
@@ -32,8 +35,15 @@ export interface CommunityMemberEntry {
   id: string;
   role: CommunityRole;
   joinedAt: string;
+  /** En sourdine jusqu'à cette date (visible par l'équipe et l'intéressé) */
+  mutedUntil?: string | null;
   user: { id: string; email: string; nickname: string; image?: string | null; avatarColor?: string | null };
 }
+
+/** Actions réglables par rôle (Réglages > Rôles et autorisations). */
+export type PermissionAction =
+  | 'invite' | 'createLink' | 'manageLinks' | 'approveRequests'
+  | 'kick' | 'ban' | 'promote' | 'manageChannels' | 'mute' | 'reviewReports';
 
 export interface CommunityDetail {
   id: string;
@@ -41,7 +51,13 @@ export interface CommunityDetail {
   description?: string | null;
   image?: string | null;
   ownerId: string;
+  createdAt?: string;
+  rules?: string | null;
+  joinPolicy?: 'OPEN' | 'APPROVAL';
   myRole: CommunityRole;
+  myPermissions?: Partial<Record<PermissionAction, boolean>>;
+  pendingRequests?: number;
+  openReports?: number;
   categories: ChannelCategory[];
   channels: Channel[];
   members: CommunityMemberEntry[];
@@ -96,3 +112,17 @@ export const ROLE_COLORS: Record<CommunityRole, string> = {
   MODERATOR: '#10B981',
   MEMBER: '#64748B',
 };
+
+const RANKS: Record<CommunityRole, number> = { OWNER: 3, ADMIN: 2, MODERATOR: 1, MEMBER: 0 };
+export function roleRank(role: CommunityRole): number { return RANKS[role]; }
+
+/** Droit de l'utilisateur sur une action (repli sur les rôles si le serveur est ancien). */
+export function can(detail: Pick<CommunityDetail, 'myRole' | 'myPermissions'>, action: PermissionAction): boolean {
+  const v = detail.myPermissions?.[action];
+  if (typeof v === 'boolean') return v;
+  const fallback: Record<PermissionAction, CommunityRole> = {
+    invite: 'MEMBER', createLink: 'MODERATOR', manageLinks: 'ADMIN', approveRequests: 'MODERATOR',
+    kick: 'MODERATOR', ban: 'ADMIN', promote: 'ADMIN', manageChannels: 'MODERATOR', mute: 'MODERATOR', reviewReports: 'MODERATOR',
+  };
+  return RANKS[detail.myRole] >= RANKS[fallback[action]];
+}

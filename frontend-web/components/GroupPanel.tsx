@@ -1,5 +1,7 @@
 'use client';
 
+import { Flag } from 'lucide-react';
+import { ReportDialog } from '@/components/ReportDialog';
 import { useRef, useState } from 'react';
 import { DisappearingSetting } from '@/components/chat/DisappearingSetting';
 import { api } from '@/lib/api';
@@ -155,6 +157,8 @@ export function GroupPanel({
       toast(apiErrorMessage(err, 'Exclusion impossible'), 'error');
     }
   };
+
+  const [showReport, setShowReport] = useState(false);
 
   const handleLeave = async () => {
     setBusy(true);
@@ -424,6 +428,13 @@ export function GroupPanel({
                 Zone de danger
               </p>
 
+              {/* Signaler */}
+              <button onClick={() => setShowReport(true)}
+                className="w-full py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 hover:bg-[var(--sat-hover)]"
+                style={{ color: '#EF4444' }}>
+                <Flag size={13} strokeWidth={2.4} /> Signaler le groupe
+              </button>
+
               {/* Quitter */}
               {!confirmLeave ? (
                 <button
@@ -654,6 +665,12 @@ export function GroupPanel({
         {/* ── FICHIERS (documents, vocaux…) ── */}
         {section === 'fichiers' && <SharedFilesList items={shared.files} />}
       </div>
+      {showReport && (
+        <ReportDialog
+          target={{ type: 'GROUP', label: `le groupe « ${name} »`, conversationId }}
+          followUp={{ label: 'Quitter le groupe', run: handleLeave }}
+          onClose={() => setShowReport(false)} />
+      )}
     </aside>
   );
 }

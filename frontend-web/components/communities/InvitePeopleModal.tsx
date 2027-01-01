@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { api } from '@/lib/api';
+import { formatInviteCode } from '@/lib/reports';
 import { mediaUrl } from '@/lib/media';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
@@ -51,7 +52,7 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
   const [alreadyInvited, setAlreadyInvited] = useState<Set<string>>(new Set());
 
   // ── Onglet lien ──
-  const [link, setLink] = useState<{ token: string; expiresAt?: string | null; maxUses?: number | null } | null>(null);
+  const [link, setLink] = useState<{ token: string; code?: string | null; expiresAt?: string | null; maxUses?: number | null } | null>(null);
   const [creatingLink, setCreatingLink] = useState(false);
   const [expiry, setExpiry] = useState<number | null>(24 * 7);
   const [maxUses, setMaxUses] = useState<number | null>(null);
@@ -126,7 +127,7 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
 
   const copy = async (what: 'url' | 'code') => {
     if (!link) return;
-    await navigator.clipboard.writeText(what === 'url' ? linkUrl : link.token);
+    await navigator.clipboard.writeText(what === 'url' ? linkUrl : (formatInviteCode(link.code) || link.token));
     setCopied(what);
     setTimeout(() => setCopied(null), 1800);
   };
@@ -329,7 +330,7 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
                         background: 'var(--sat-void)', color: copied === 'code' ? '#10B981' : 'var(--sat-text)',
                         border: `1px dashed ${copied === 'code' ? '#10B981' : 'var(--sat-border-2)'}`,
                       }}>
-                      {copied === 'code' ? 'Code copié' : link.token}
+                      {copied === 'code' ? 'Code copié' : (formatInviteCode(link.code) || link.token)}
                     </button>
                     <p className="text-[10px] mt-1.5 text-center" style={{ color: 'var(--sat-faint)' }}>
                       À saisir dans « Rejoindre avec un code » depuis la page Communautés
