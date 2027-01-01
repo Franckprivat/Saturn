@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Globe, Link2, Smartphone, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { Check, Globe, Heart, Link2, Smartphone, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { ISSUES_URL } from '@/components/LegalPage';
-import { FluentEmoji } from '@/components/emoji/FluentEmoji';
 
 export function CopyLinkButton() {
   const [copied, setCopied] = useState(false);
@@ -110,11 +109,16 @@ export function ArticleFeedback() {
             </>
           ) : answer === 'yes' ? (
             <p className="flex items-center gap-3 text-[15px] pr-6">
-              <FluentEmoji emoji="🥳" size={34} /> Super, merci pour ton retour !
+              <span className="w-9 h-9 rounded-full bg-[#10B981]/12 text-[#10B981] flex items-center justify-center shrink-0">
+                <Check size={18} strokeWidth={2.5} />
+              </span>
+              Super, merci pour ton retour !
             </p>
           ) : (
             <div className="flex items-start gap-3 pr-6">
-              <FluentEmoji emoji="🙏" size={34} />
+              <span className="w-9 h-9 rounded-full bg-[#C17629]/12 text-[#C17629] flex items-center justify-center shrink-0">
+                <Heart size={17} strokeWidth={2.3} />
+              </span>
               <p className="text-[15px] leading-snug">
                 Merci. Dis-nous ce qui manque{' '}
                 <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className="link link-hover font-semibold text-[#C17629]">

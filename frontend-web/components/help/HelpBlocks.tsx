@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronRight } from 'lucide-react';
-import { FluentEmoji } from '@/components/emoji/FluentEmoji';
+import { ArrowRight, ChevronRight, LifeBuoy } from 'lucide-react';
+import { HelpIcon } from '@/components/help/HelpShell';
 import { ISSUES_URL } from '@/components/LegalPage';
 import { articlesOf, type HelpArticle, type HelpTopic } from '@/lib/help';
 
-/** Carte d'une rubrique : grand émoji 3D sur fond chaud, titre et description. */
+/** Carte d'une rubrique : grande icône sur fond chaud, titre et description. */
 export function TopicCard({ topic }: { topic: HelpTopic }) {
   return (
     <Link
@@ -14,8 +14,8 @@ export function TopicCard({ topic }: { topic: HelpTopic }) {
       <figure className="h-28 sm:h-36 bg-gradient-to-br from-[#FBF1E2] via-[#F8E6CC] to-[#F2D3A8] relative">
         <span className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/35" aria-hidden="true" />
         <span className="absolute left-5 bottom-4 w-10 h-10 rounded-full bg-white/30" aria-hidden="true" />
-        <span className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-          <FluentEmoji emoji={topic.emoji} size={76} className="w-14! h-14! sm:w-[76px]! sm:h-[76px]!" />
+        <span className="relative w-14 h-14 sm:w-[72px] sm:h-[72px] rounded-full bg-white text-[#C17629] flex items-center justify-center shadow-[0_10px_24px_-10px_rgba(193,118,41,0.55)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 [&>svg]:w-6 [&>svg]:h-6 sm:[&>svg]:w-8 sm:[&>svg]:h-8">
+          <HelpIcon name={topic.icon} size={32} />
         </span>
       </figure>
       <div className="card-body gap-1.5 p-4 sm:p-5">
@@ -54,7 +54,9 @@ export function ContactCard() {
   return (
     <section className="card sm:card-side items-center bg-[#2B2A27] text-white rounded-3xl overflow-hidden">
       <figure className="pt-8 sm:pt-0 sm:pl-8 shrink-0">
-        <FluentEmoji emoji="🙋" size={88} />
+        <span className="w-20 h-20 rounded-full bg-[#C17629]/15 text-[#E3A765] flex items-center justify-center">
+          <LifeBuoy size={38} strokeWidth={1.8} aria-hidden="true" />
+        </span>
       </figure>
       <div className="card-body items-center text-center sm:items-start sm:text-left p-7 sm:p-8">
         <h2 className="card-title font-display text-xl">Tu ne trouves pas ta réponse ?</h2>

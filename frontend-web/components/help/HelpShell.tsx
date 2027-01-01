@@ -130,12 +130,25 @@ export function HelpShell({ children, headerSearch = true }: { children: ReactNo
           >
             <Menu size={22} />
           </button>
-          <Link href="/aide" className="flex items-center gap-2 shrink-0" aria-label="Centre d’aide Saturn">
-            <SaturnLogo size={36} tone="dark" />
-            <span className="font-display font-semibold text-lg tracking-tight">
-              Saturn <span className="text-[#C17629]">Aide</span>
-            </span>
-          </Link>
+          {/* Deux blocs : le logo ramène à l'accueil du site, « Help Center » à l'accueil de l'aide */}
+          <div className="flex items-center shrink-0">
+            <Link
+              href="/"
+              title="Accueil de Saturn"
+              className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 hover:bg-[#F5F4EE] transition-colors"
+            >
+              <SaturnLogo size={34} tone="dark" />
+              <span className="font-display font-semibold text-lg tracking-tight">Saturn</span>
+            </Link>
+            <span className="w-px h-6 bg-[rgba(60,52,40,0.18)] mx-1" aria-hidden="true" />
+            <Link
+              href="/aide"
+              title="Accueil du Help Center"
+              className="font-display font-semibold text-lg tracking-tight text-[#C17629] rounded-full px-3 py-1.5 hover:bg-[#FBF1E2] transition-colors whitespace-nowrap"
+            >
+              Help Center
+            </Link>
+          </div>
           <div className="flex-1" />
           {headerSearch && (
             <div className="hidden md:block w-full max-w-xs">
@@ -183,7 +196,7 @@ export function HelpShell({ children, headerSearch = true }: { children: ReactNo
         </div>
       )}
 
-      <SiteFooter />
+      <SiteFooter tone="light" />
     </div>
   );
 }

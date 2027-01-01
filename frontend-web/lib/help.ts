@@ -13,8 +13,6 @@ export interface HelpTopic {
   id: HelpTopicId;
   title: string;
   icon: HelpIconName;
-  /** Émoji Fluent 3D affiché en grand sur la carte de la rubrique */
-  emoji: string;
   description: string;
 }
 
@@ -35,14 +33,14 @@ export interface HelpArticle {
 }
 
 export const HELP_TOPICS: HelpTopic[] = [
-  { id: 'demarrer', title: 'Premiers pas', icon: 'flag', emoji: '🚀', description: 'Crée ton compte et découvre Saturn en quelques minutes.' },
-  { id: 'discussions', title: 'Discussions', icon: 'message', emoji: '💬', description: 'Messages, groupes, photos, vocaux et messages chuchotés.' },
-  { id: 'amis', title: 'Amis', icon: 'users', emoji: '🤝', description: 'Ajoute, retrouve ou bloque les personnes avec qui tu parles.' },
-  { id: 'communautes', title: 'Communautés', icon: 'planet', emoji: '🪐', description: 'Des espaces avec des salons textuels et vocaux, sur invitation.' },
-  { id: 'appels', title: 'Appels vocaux et vidéo', icon: 'phone', emoji: '📞', description: 'Appelle un ami en audio ou en vidéo, gratuitement.' },
-  { id: 'notifications', title: 'Notifications', icon: 'bell', emoji: '🔔', description: 'Choisis ce qui te prévient, sur le site et sur ton téléphone.' },
-  { id: 'personnaliser', title: 'Personnaliser Saturn', icon: 'palette', emoji: '🎨', description: 'Thèmes, couleurs, fonds de discussion et photo de profil.' },
-  { id: 'securite', title: 'Compte et sécurité', icon: 'shield', emoji: '🔐', description: 'Mot de passe, appareils connectés et données personnelles.' },
+  { id: 'demarrer', title: 'Premiers pas', icon: 'flag', description: 'Crée ton compte et découvre Saturn en quelques minutes.' },
+  { id: 'discussions', title: 'Discussions', icon: 'message', description: 'Messages, groupes, photos, vocaux et messages chuchotés.' },
+  { id: 'amis', title: 'Amis', icon: 'users', description: 'Ajoute, retrouve ou bloque les personnes avec qui tu parles.' },
+  { id: 'communautes', title: 'Communautés', icon: 'planet', description: 'Des espaces avec des salons textuels et vocaux, sur invitation.' },
+  { id: 'appels', title: 'Appels vocaux et vidéo', icon: 'phone', description: 'Appelle un ami en audio ou en vidéo, gratuitement.' },
+  { id: 'notifications', title: 'Notifications', icon: 'bell', description: 'Choisis ce qui te prévient, sur le site et sur ton téléphone.' },
+  { id: 'personnaliser', title: 'Personnaliser Saturn', icon: 'palette', description: 'Thèmes, couleurs, fonds de discussion et photo de profil.' },
+  { id: 'securite', title: 'Compte et sécurité', icon: 'shield', description: 'Mot de passe, appareils connectés et données personnelles.' },
 ];
 
 /** Rubriques mises en avant sur la page d'accueil de l'aide */
