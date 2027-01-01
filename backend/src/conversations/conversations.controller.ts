@@ -8,6 +8,7 @@ import {
   Post,
   Query,
   Req,
+  Res,
 } from '@nestjs/common';
 import { ConversationsService } from './conversations.service';
 import { ChatGateway } from '../chat/chat.gateway';
@@ -16,13 +17,14 @@ import {
   AddMembersDto,
   CreateDmDto,
   CreateGroupDto,
+  ExportConversationQuery,
   ListConversationsQuery,
   SetDisappearingDto,
   SetGroupRoleDto,
   UpdateConversationSettingsDto,
   UpdateGroupDto,
 } from './dto/conversation.dto';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 
 function displayName(
   user: { nickname?: string | null; email?: string | null } | null | undefined,
@@ -95,6 +97,37 @@ export class ConversationsController {
       );
     }
     return { disappearingSeconds: result.seconds };
+  }
+
+  /** Groupes en commun avec un autre utilisateur (fiche contact). */
+  @Get('common/:userId')
+  async commonGroups(@Req() req: Request, @Param('userId') userId: string) {
+    const user = await getSessionUser(req);
+    return this.conversationsService.getCommonGroups(user.id, userId);
+  }
+
+  /** Efface la discussion pour soi seul (l'autre personne garde tout). */
+  @Post(':id/clear')
+  async clear(@Req() req: Request, @Param('id') id: string) {
+    const user = await getSessionUser(req);
+    return this.conversationsService.clearForMe(id, user.id);
+  }
+
+  /** Télécharge la discussion au format texte. */
+  @Get(':id/export')
+  async export(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param('id') id: string,
+    @Query() { tz }: ExportConversationQuery,
+  ) {
+    const user = await getSessionUser(req);
+    const { fileName, text } =
+      await this.conversationsService.exportConversation(id, user.id, tz ?? 0);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(text);
   }
 
   @Get(':id')

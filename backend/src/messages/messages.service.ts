@@ -99,6 +99,11 @@ export function normalizePoll(input: {
  * Filtre Prisma des messages visibles par `userId` : les chuchotements ne sont
  * visibles que par leur auteur et leurs destinataires.
  */
+/** Messages postérieurs à l'effacement de la discussion (rien si jamais effacée). */
+export function afterClear(clearedAt?: Date | null) {
+  return clearedAt ? { createdAt: { gt: clearedAt } } : {};
+}
+
 export function visibleTo(userId: string) {
   return {
     OR: [
@@ -230,12 +235,17 @@ export class MessagesService {
     limit = 50,
   ) {
     await this.ensureParticipant(userId, conversationId);
+    const clearedAt = await this.clearedAt(userId, conversationId);
     const take = Math.min(
       Math.max(Number.isFinite(limit) ? limit : 50, 1),
       100,
     );
     const messages = await this.prisma.message.findMany({
-      where: { conversationId, ...visibleTo(userId), AND: [notExpired()] },
+      where: {
+        conversationId,
+        ...visibleTo(userId),
+        AND: [notExpired(), afterClear(clearedAt)],
+      },
       orderBy: { createdAt: 'desc' },
       take: take + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -250,8 +260,18 @@ export class MessagesService {
     };
   }
 
+  /** Date à laquelle `userId` a effacé la discussion (null si jamais). */
+  private async clearedAt(userId: string, conversationId: string) {
+    const s = await this.prisma.conversationSetting.findUnique({
+      where: { userId_conversationId: { userId, conversationId } },
+      select: { clearedAt: true },
+    });
+    return s?.clearedAt ?? null;
+  }
+
   async searchMessages(conversationId: string, userId: string, query: string) {
     await this.ensureParticipant(userId, conversationId);
+    const clearedAt = await this.clearedAt(userId, conversationId);
     return this.prisma.message.findMany({
       where: {
         conversationId,
@@ -259,7 +279,7 @@ export class MessagesService {
         type: 'MESSAGE',
         content: { contains: query, mode: 'insensitive' },
         ...visibleTo(userId),
-        AND: [notExpired()],
+        AND: [notExpired(), afterClear(clearedAt)],
       },
       orderBy: { createdAt: 'desc' },
       take: 30,
