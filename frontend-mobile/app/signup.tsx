@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/icon';
+import { useCirclePhotoPicker, type CroppedPhoto } from '@/components/circle-crop';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { Button, EmptyState, ErrorText, TextField } from '@/components/ui';
 import { api, uploadFile } from '@/lib/api';
@@ -16,13 +16,9 @@ import { useSessionStore } from '@/store/session';
  * (l'upload l'exige). L'écran d'inscription a déjà laissé place à l'app à ce
  * moment-là : en cas d'échec, une alerte prévient au lieu de perdre la photo en silence.
  */
-async function uploadSignupPhoto(asset: ImagePicker.ImagePickerAsset) {
+async function uploadSignupPhoto(photo: CroppedPhoto) {
   try {
-    const uploaded = await uploadFile({
-      uri: asset.uri,
-      name: asset.fileName || 'avatar.jpg',
-      type: asset.mimeType || 'image/jpeg',
-    });
+    const uploaded = await uploadFile(photo);
     const updated = await api<Profile>('/users/me', { method: 'PATCH', body: { image: uploaded.url } });
     const { profile, setProfile } = useSessionStore.getState();
     setProfile({ ...(profile ?? {}), ...updated } as Profile);
@@ -44,17 +40,13 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [checkEmail, setCheckEmail] = useState(false);
-  const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [photo, setPhoto] = useState<CroppedPhoto | null>(null);
+  const photoPicker = useCirclePhotoPicker();
 
-  // Mêmes réglages que l'onglet Profil : recadrage carré, JPEG compressé
+  // Même choix que l'onglet Profil : recadrage dans un cercle, JPEG compressé
   const pickPhoto = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (!res.canceled && res.assets[0]) setPhoto(res.assets[0]);
+    const picked = await photoPicker.pick();
+    if (picked) setPhoto(picked);
   };
 
   const submit = async () => {
@@ -113,7 +105,7 @@ export default function SignupScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Icon name="planet-outline" size={36} color={Colors.primary} />
+          <Icon name="person-round-add-outline" size={48} color={Colors.primary} strokeWidth={1.6} />
           <Text style={styles.title}>Rejoins Saturn</Text>
           <Text style={styles.subtitle}>Discute avec tes amis et tes communautés.</Text>
         </View>
@@ -191,6 +183,7 @@ export default function SignupScreen() {
           .
         </Text>
       </ScrollView>
+      {photoPicker.element}
     </KeyboardAvoidingView>
   );
 }

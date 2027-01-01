@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/icon';
+import { useCirclePhotoPicker } from '@/components/circle-crop';
 
 import { Avatar } from '@/components/avatar';
 import { Button, ErrorText, TextField } from '@/components/ui';
@@ -21,6 +21,7 @@ export default function EditGroupScreen() {
   const [description, setDescription] = useState('');
   const [image, setImage] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const photoPicker = useCirclePhotoPicker();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -37,17 +38,10 @@ export default function EditGroupScreen() {
 
   const pickImage = async () => {
     try {
-      const res = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        quality: 0.8,
-        allowsEditing: true,
-        aspect: [1, 1],
-      });
-      const asset = !res.canceled ? res.assets[0] : undefined;
-      if (!asset) return;
+      const photo = await photoPicker.pick();
+      if (!photo) return;
       setUploading(true);
-      const type = asset.mimeType === 'image/png' || asset.mimeType === 'image/webp' ? asset.mimeType : 'image/jpeg';
-      const uploaded = await uploadFile({ uri: asset.uri, name: asset.fileName || `groupe.${type.split('/')[1]}`, type });
+      const uploaded = await uploadFile({ ...photo, name: 'groupe.jpg' });
       setImage(uploaded.url);
     } catch (e) {
       Alert.alert('Photo non importée', (e as Error).message);
@@ -118,6 +112,7 @@ export default function EditGroupScreen() {
           </View>
         </KeyboardAvoidingView>
       )}
+      {photoPicker.element}
     </View>
   );
 }

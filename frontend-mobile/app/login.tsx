@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View, type TextInputInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { Button, ErrorText, TextField } from '@/components/ui';
+import { Icon } from '@/components/icon';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { SERVER_URL } from '@/lib/config';
@@ -51,9 +51,8 @@ export default function LoginScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <View style={styles.logoWrap}>
-              <Image source={require('@/assets/images/logo.png')} style={styles.logo} tintColor={Colors.white} />
-            </View>
+            {/* Icône posée sur le fond, sans tuile : lisible en clair comme en sombre */}
+            <Icon name="chatbubbles-square-outline" size={56} color={Colors.primary} strokeWidth={1.6} style={styles.icon} />
             <Text style={styles.title}>Saturn</Text>
             <Text style={styles.subtitle}>Content de te revoir</Text>
           </View>
@@ -135,16 +134,7 @@ const styles = themedStyles(() => ({
   safe: { flex: 1, backgroundColor: Colors.bg },
   container: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 28 },
   brand: { alignItems: 'center', gap: 8 },
-  logoWrap: {
-    width: 84,
-    height: 84,
-    borderRadius: 24,
-    backgroundColor: Colors.text,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  logo: { width: 84, height: 84 },
+  icon: { marginBottom: 8 },
   title: { fontSize: 32, fontFamily: Fonts.headingBold, color: Colors.text, letterSpacing: -0.5 },
   subtitle: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.muted },
   form: { gap: 14 },
