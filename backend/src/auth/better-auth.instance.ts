@@ -53,6 +53,9 @@ const mobileOrigins = [
   ...(process.env.NODE_ENV === 'production' ? [] : ['exp://']),
 ];
 
+/** En-tête interne qui porte l'adresse du client jusqu'à better-auth (voir main.ts). */
+export const CLIENT_IP_HEADER = 'x-saturn-client-ip';
+
 export const auth = betterAuth({
   database: new Pool({
     connectionString: process.env.BETTER_AUTH_DATABASE_URL,
@@ -134,8 +137,8 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    // X-Real-IP est posé par Nginx (non falsifiable par le client derrière le proxy)
-    ipAddress: { ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'] },
+    // Posé par main.ts à partir de req.ip (« trust proxy ») pour chaque requête
+    ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
   },
   user: {
     modelName: 'user',
