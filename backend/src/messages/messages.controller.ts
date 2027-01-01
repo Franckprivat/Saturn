@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -10,6 +11,7 @@ import {
 import { MessagesService } from './messages.service';
 import { getSessionUser } from '../auth/get-session-user';
 import type { Request } from 'express';
+import { ScheduleMessageDto } from './dto/scheduled.dto';
 
 @Controller('conversations/:conversationId/messages')
 export class MessagesController {
@@ -29,6 +31,35 @@ export class MessagesController {
       cursor,
       limit ? parseInt(limit, 10) : 50,
     );
+  }
+
+  /** Mes messages programmés dans cette discussion (visibles par moi seul). */
+  @Get('scheduled')
+  async listScheduled(
+    @Req() req: Request,
+    @Param('conversationId') conversationId: string,
+  ) {
+    const user = await getSessionUser(req);
+    return this.messagesService.listScheduled(user.id, conversationId);
+  }
+
+  @Post('scheduled')
+  async schedule(
+    @Req() req: Request,
+    @Param('conversationId') conversationId: string,
+    @Body() body: ScheduleMessageDto,
+  ) {
+    const user = await getSessionUser(req);
+    return this.messagesService.scheduleMessage(user.id, conversationId, body);
+  }
+
+  @Delete('scheduled/:scheduledId')
+  async cancelScheduled(
+    @Req() req: Request,
+    @Param('scheduledId') scheduledId: string,
+  ) {
+    const user = await getSessionUser(req);
+    return this.messagesService.cancelScheduled(user.id, scheduledId);
   }
 
   @Get('search')

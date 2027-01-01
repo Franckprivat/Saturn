@@ -7,7 +7,7 @@ import {
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { FriendsService } from '../friends/friends.service';
-import { visibleTo } from '../messages/messages.service';
+import { notExpired, visibleTo } from '../messages/messages.service';
 
 const USER_SELECT = {
   id: true,
@@ -16,6 +16,11 @@ const USER_SELECT = {
   avatarColor: true,
   lastSeenAt: true,
 } as const;
+
+/** Nombre maximum de discussions épinglées (3 sur WhatsApp). */
+const MAX_PINNED = 5;
+/** Sourdine « toujours » : une date assez lointaine pour ne jamais arriver. */
+export const MUTED_FOREVER = new Date('9999-12-31T00:00:00.000Z');
 
 const PARTICIPANTS_INCLUDE = {
   include: {
@@ -52,7 +57,7 @@ export class ConversationsService {
     opts: { limit?: number; before?: Date } = {},
   ) {
     const limit = Math.min(Math.max(opts.limit ?? 100, 1), 200);
-    return this.prisma.conversation.findMany({
+    const convs = await this.prisma.conversation.findMany({
       where: {
         participants: { some: { userId } },
         ...(opts.before ? { lastMessageAt: { lt: opts.before } } : {}),
@@ -62,13 +67,103 @@ export class ConversationsService {
       include: {
         participants: PARTICIPANTS_INCLUDE,
         messages: {
-          where: visibleTo(userId),
+          where: { ...visibleTo(userId), AND: [notExpired()] },
           orderBy: { createdAt: 'desc' },
           take: 1,
           include: { sender: { select: USER_SELECT } },
         },
+        // Réglages personnels : seulement ceux de l'utilisateur
+        settings: {
+          where: { userId },
+          select: { pinnedAt: true, mutedUntil: true, archivedAt: true },
+        },
       },
     });
+    return convs.map(({ settings, ...conv }) => ({
+      ...conv,
+      mySettings: settings[0] ?? null,
+    }));
+  }
+
+  /** Épingler, mettre en sourdine ou archiver une discussion (pour soi seul). */
+  async updateSettings(
+    conversationId: string,
+    userId: string,
+    dto: {
+      pinned?: boolean;
+      mute?: 'off' | '8h' | '1w' | 'always';
+      archived?: boolean;
+    },
+  ) {
+    const member = await this.prisma.conversationParticipant.count({
+      where: { conversationId, userId },
+    });
+    if (!member) throw new ForbiddenException('Not a participant');
+    const data: {
+      pinnedAt?: Date | null;
+      mutedUntil?: Date | null;
+      archivedAt?: Date | null;
+    } = {};
+    if (dto.pinned !== undefined) {
+      if (dto.pinned) {
+        const pinned = await this.prisma.conversationSetting.count({
+          where: { userId, pinnedAt: { not: null }, NOT: { conversationId } },
+        });
+        if (pinned >= MAX_PINNED)
+          throw new BadRequestException(
+            `Tu peux épingler ${MAX_PINNED} discussions au maximum`,
+          );
+      }
+      data.pinnedAt = dto.pinned ? new Date() : null;
+    }
+    if (dto.mute !== undefined) {
+      const hours = { '8h': 8, '1w': 24 * 7 }[dto.mute as '8h' | '1w'];
+      data.mutedUntil =
+        dto.mute === 'off'
+          ? null
+          : dto.mute === 'always'
+            ? MUTED_FOREVER
+            : new Date(Date.now() + hours * 3600 * 1000);
+    }
+    if (dto.archived !== undefined) {
+      data.archivedAt = dto.archived ? new Date() : null;
+      // Une discussion archivée n'a pas sa place en haut de la liste
+      if (dto.archived) data.pinnedAt = null;
+    }
+    return this.prisma.conversationSetting.upsert({
+      where: { userId_conversationId: { userId, conversationId } },
+      create: { userId, conversationId, ...data },
+      update: data,
+      select: { pinnedAt: true, mutedUntil: true, archivedAt: true },
+    });
+  }
+
+  /** Active (durée en secondes) ou coupe (0) les messages éphémères. */
+  async setDisappearing(
+    conversationId: string,
+    userId: string,
+    seconds: number,
+  ) {
+    const conv = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: {
+        type: true,
+        disappearingSeconds: true,
+        participants: { where: { userId }, select: { role: true } },
+      },
+    });
+    if (!conv || !conv.participants.length)
+      throw new ForbiddenException('Not a participant');
+    if (conv.type === 'CHANNEL')
+      throw new BadRequestException('Pas de messages éphémères dans un salon');
+    const next = seconds > 0 ? seconds : null;
+    if ((conv.disappearingSeconds ?? null) === next)
+      return { changed: false, seconds: next };
+    await this.prisma.conversation.update({
+      where: { id: conversationId },
+      data: { disappearingSeconds: next },
+    });
+    return { changed: true, seconds: next };
   }
 
   async getConversationById(conversationId: string, userId: string) {

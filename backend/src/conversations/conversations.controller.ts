@@ -17,7 +17,9 @@ import {
   CreateDmDto,
   CreateGroupDto,
   ListConversationsQuery,
+  SetDisappearingDto,
   SetGroupRoleDto,
+  UpdateConversationSettingsDto,
   UpdateGroupDto,
 } from './dto/conversation.dto';
 import type { Request } from 'express';
@@ -28,6 +30,13 @@ function displayName(
 ) {
   if (!user) return fallback;
   return user.nickname?.trim() || user.email?.split('@')[0] || fallback;
+}
+
+function disappearingLabel(seconds: number) {
+  if (seconds === 86_400) return '24 heures';
+  if (seconds === 604_800) return '7 jours';
+  if (seconds === 7_776_000) return '90 jours';
+  return `${Math.round(seconds / 3600)} heures`;
 }
 
 @Controller('conversations')
@@ -47,6 +56,45 @@ export class ConversationsController {
       limit,
       before: before ? new Date(before) : undefined,
     });
+  }
+
+  /** Épingler, mettre en sourdine, archiver (réglages visibles par soi seul). */
+  @Patch(':id/settings')
+  async updateSettings(
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() body: UpdateConversationSettingsDto,
+  ) {
+    const user = await getSessionUser(req);
+    return this.conversationsService.updateSettings(id, user.id, body);
+  }
+
+  /** Messages éphémères : 24 h, 7 jours, 90 jours ou désactivés (0). */
+  @Patch(':id/disappearing')
+  async setDisappearing(
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() { seconds }: SetDisappearingDto,
+  ) {
+    const user = await getSessionUser(req);
+    const result = await this.conversationsService.setDisappearing(
+      id,
+      user.id,
+      seconds,
+    );
+    if (result.changed) {
+      this.chatGateway.emitConversationUpdate(id, {
+        disappearingSeconds: result.seconds,
+      });
+      await this.chatGateway.emitSystemMessage(
+        id,
+        user.id,
+        result.seconds
+          ? `a activé les messages éphémères : les nouveaux messages disparaîtront après ${disappearingLabel(result.seconds)}`
+          : 'a désactivé les messages éphémères',
+      );
+    }
+    return { disappearingSeconds: result.seconds };
   }
 
   @Get(':id')

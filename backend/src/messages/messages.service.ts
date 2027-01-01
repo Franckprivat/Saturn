@@ -28,7 +28,72 @@ const MESSAGE_INCLUDE = {
   deliveredTo: {
     select: { userId: true, deliveredAt: true },
   },
+  pollVotes: {
+    select: { userId: true, optionId: true },
+  },
 };
+
+/** Messages éphémères : ceux dont la date d'expiration est passée sont cachés. */
+export function notExpired() {
+  return { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] };
+}
+
+/** Durées proposées pour les messages éphémères (24 h, 7 jours, 90 jours). */
+export const DISAPPEARING_CHOICES = [86_400, 604_800, 7_776_000] as const;
+
+export const POLL_LIMITS = {
+  question: 200,
+  option: 100,
+  minOptions: 2,
+  maxOptions: 12,
+};
+
+export interface PollData {
+  question: string;
+  options: { id: string; text: string }[];
+  multiple: boolean;
+}
+
+/** Valide et normalise un sondage envoyé par un client. */
+export function normalizePoll(input: {
+  question?: unknown;
+  options?: unknown;
+  multiple?: unknown;
+}): PollData {
+  const question =
+    typeof input?.question === 'string' ? input.question.trim() : '';
+  if (!question) throw new BadRequestException('Pose une question');
+  if (question.length > POLL_LIMITS.question)
+    throw new BadRequestException(
+      `Question trop longue (${POLL_LIMITS.question} caractères max)`,
+    );
+  const raw = Array.isArray(input?.options) ? input.options : [];
+  const seen = new Set<string>();
+  const texts: string[] = [];
+  for (const o of raw) {
+    const t = typeof o === 'string' ? o.trim() : '';
+    if (!t) continue;
+    if (t.length > POLL_LIMITS.option)
+      throw new BadRequestException(
+        `Option trop longue (${POLL_LIMITS.option} caractères max)`,
+      );
+    const key = t.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    texts.push(t);
+  }
+  if (texts.length < POLL_LIMITS.minOptions)
+    throw new BadRequestException('Il faut au moins deux options différentes');
+  if (texts.length > POLL_LIMITS.maxOptions)
+    throw new BadRequestException(
+      `${POLL_LIMITS.maxOptions} options au maximum`,
+    );
+  return {
+    question,
+    options: texts.map((text, i) => ({ id: `o${i + 1}`, text })),
+    multiple: input?.multiple === true,
+  };
+}
 
 /**
  * Filtre Prisma des messages visibles par `userId` : les chuchotements ne sont
@@ -170,7 +235,7 @@ export class MessagesService {
       100,
     );
     const messages = await this.prisma.message.findMany({
-      where: { conversationId, ...visibleTo(userId) },
+      where: { conversationId, ...visibleTo(userId), AND: [notExpired()] },
       orderBy: { createdAt: 'desc' },
       take: take + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -194,6 +259,7 @@ export class MessagesService {
         type: 'MESSAGE',
         content: { contains: query, mode: 'insensitive' },
         ...visibleTo(userId),
+        AND: [notExpired()],
       },
       orderBy: { createdAt: 'desc' },
       take: 30,
@@ -290,9 +356,178 @@ export class MessagesService {
         whisperTo: recipients,
         replyToId: replyToId ?? null,
         type: 'MESSAGE',
+        expiresAt: await this.expiryFor(conversationId),
       },
       include: MESSAGE_INCLUDE,
     });
+  }
+
+  /** Date d'effacement d'un nouveau message si la discussion est éphémère. */
+  private async expiryFor(conversationId: string): Promise<Date | null> {
+    const conv = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: { disappearingSeconds: true },
+    });
+    return conv?.disappearingSeconds
+      ? new Date(Date.now() + conv.disappearingSeconds * 1000)
+      : null;
+  }
+
+  // ── Sondages ──────────────────────────────────────────────────────────────
+
+  async createPoll(
+    userId: string,
+    conversationId: string,
+    input: { question?: unknown; options?: unknown; multiple?: unknown },
+  ) {
+    await this.ensureParticipant(userId, conversationId);
+    await this.ensureNotBlocked(userId, conversationId);
+    const poll = normalizePoll(input);
+    return this.prisma.message.create({
+      data: {
+        senderId: userId,
+        conversationId,
+        // La question sert d'aperçu (liste, notifications, recherche)
+        content: poll.question,
+        type: 'POLL',
+        metadata: { poll: { ...poll } },
+        expiresAt: await this.expiryFor(conversationId),
+      },
+      include: MESSAGE_INCLUDE,
+    });
+  }
+
+  /**
+   * Vote : remplace les choix de `userId` par `optionIds` (liste vide = retirer
+   * son vote). Un seul choix sauf si le sondage accepte plusieurs réponses.
+   */
+  async votePoll(messageId: string, userId: string, optionIds: unknown) {
+    const msg = await this.getVisibleMessage(messageId, userId);
+    if (msg.type !== 'POLL' || msg.deletedAt)
+      throw new BadRequestException("Ce message n'est pas un sondage");
+    const poll = (msg.metadata as { poll?: PollData } | null)?.poll;
+    if (!poll) throw new BadRequestException('Sondage invalide');
+    const valid = new Set(poll.options.map((o) => o.id));
+    const chosen = Array.from(
+      new Set(
+        (Array.isArray(optionIds) ? optionIds : []).filter(
+          (id): id is string => typeof id === 'string' && valid.has(id),
+        ),
+      ),
+    );
+    if (!poll.multiple && chosen.length > 1)
+      throw new BadRequestException('Une seule réponse possible');
+    await this.prisma.$transaction([
+      this.prisma.pollVote.deleteMany({ where: { messageId, userId } }),
+      this.prisma.pollVote.createMany({
+        data: chosen.map((optionId) => ({ messageId, userId, optionId })),
+      }),
+    ]);
+    const votes = await this.prisma.pollVote.findMany({
+      where: { messageId },
+      select: { userId: true, optionId: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    return { message: msg, votes };
+  }
+
+  // ── Messages éphémères ────────────────────────────────────────────────────
+
+  /** Efface les messages expirés ; renvoie leurs ids par conversation. */
+  async purgeExpired(): Promise<Map<string, string[]>> {
+    const expired = await this.prisma.message.findMany({
+      where: { expiresAt: { lte: new Date() } },
+      select: { id: true, conversationId: true },
+      take: 500,
+    });
+    const byConv = new Map<string, string[]>();
+    if (!expired.length) return byConv;
+    await this.prisma.message.deleteMany({
+      where: { id: { in: expired.map((m) => m.id) } },
+    });
+    for (const m of expired) {
+      byConv.set(m.conversationId, [
+        ...(byConv.get(m.conversationId) ?? []),
+        m.id,
+      ]);
+    }
+    return byConv;
+  }
+
+  // ── Messages programmés ───────────────────────────────────────────────────
+
+  private static readonly MAX_SCHEDULED_PER_CONV = 20;
+
+  async scheduleMessage(
+    userId: string,
+    conversationId: string,
+    input: { content?: unknown; sendAt?: unknown; replyToId?: unknown },
+  ) {
+    await this.ensureParticipant(userId, conversationId);
+    const content = normalizeContent(input?.content);
+    if (!content) throw new BadRequestException('Message vide');
+    const sendAt = new Date(
+      typeof input?.sendAt === 'string' ? input.sendAt : NaN,
+    );
+    if (Number.isNaN(sendAt.getTime()))
+      throw new BadRequestException("Date d'envoi invalide");
+    if (sendAt.getTime() < Date.now() + 30_000)
+      throw new BadRequestException("Choisis une heure d'envoi dans le futur");
+    if (sendAt.getTime() > Date.now() + 365 * 24 * 3600 * 1000)
+      throw new BadRequestException("Au plus un an à l'avance");
+    const count = await this.prisma.scheduledMessage.count({
+      where: { conversationId, senderId: userId },
+    });
+    if (count >= MessagesService.MAX_SCHEDULED_PER_CONV)
+      throw new BadRequestException(
+        `${MessagesService.MAX_SCHEDULED_PER_CONV} messages programmés au maximum par discussion`,
+      );
+    return this.prisma.scheduledMessage.create({
+      data: {
+        senderId: userId,
+        conversationId,
+        content,
+        sendAt,
+        replyToId:
+          typeof input?.replyToId === 'string' ? input.replyToId : null,
+      },
+    });
+  }
+
+  async listScheduled(userId: string, conversationId: string) {
+    await this.ensureParticipant(userId, conversationId);
+    return this.prisma.scheduledMessage.findMany({
+      where: { conversationId, senderId: userId },
+      orderBy: { sendAt: 'asc' },
+    });
+  }
+
+  async cancelScheduled(userId: string, id: string) {
+    const { count } = await this.prisma.scheduledMessage.deleteMany({
+      where: { id, senderId: userId },
+    });
+    if (!count) throw new NotFoundException('Message programmé introuvable');
+    return { ok: true };
+  }
+
+  /**
+   * Messages programmés arrivés à échéance. Chacun est « réservé » en le
+   * supprimant : avec plusieurs serveurs, un seul l'envoie.
+   */
+  async takeDueScheduled() {
+    const due = await this.prisma.scheduledMessage.findMany({
+      where: { sendAt: { lte: new Date() } },
+      orderBy: { sendAt: 'asc' },
+      take: 100,
+    });
+    const taken: typeof due = [];
+    for (const d of due) {
+      const { count } = await this.prisma.scheduledMessage.deleteMany({
+        where: { id: d.id },
+      });
+      if (count) taken.push(d);
+    }
+    return taken;
   }
 
   async editMessage(messageId: string, userId: string, content: string) {
