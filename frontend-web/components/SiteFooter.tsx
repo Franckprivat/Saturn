@@ -18,7 +18,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     links: [
       { label: 'Version web', href: '/login' },
       { label: 'Application mobile', href: `${GITHUB_URL}/tree/main/frontend-mobile`, external: true },
-      { label: 'Centre d’aide', href: '/aide' },
+      { label: 'Help Center', href: '/aide' },
       { label: 'Code source', href: GITHUB_URL, external: true },
     ],
   },
@@ -48,13 +48,31 @@ function GitHubIcon() {
   );
 }
 
-export function SiteFooter() {
+// Deux tons : sombre (accueil, pages légales) ou clair, de la couleur de
+// l'en-tête blanc (centre d'aide).
+const TONES = {
+  dark: {
+    footer: 'bg-[#1F1D1A] text-white/70',
+    strong: 'text-white',
+    hover: 'hover:text-white',
+    line: 'border-white/10',
+  },
+  light: {
+    footer: 'bg-white text-[#6B655C] border-t border-[rgba(60,52,40,0.08)]',
+    strong: 'text-[#2B2A27]',
+    hover: 'hover:text-[#2B2A27]',
+    line: 'border-[rgba(60,52,40,0.08)]',
+  },
+};
+
+export function SiteFooter({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+  const t = TONES[tone];
   return (
-    <footer className="bg-[#1F1D1A] text-white/70">
+    <footer className={t.footer}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 pb-10">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-10 border-b border-white/10">
-          <Link href="/" className="flex items-center gap-2 text-white" aria-label="Saturn, accueil">
-            <SaturnLogo size={40} tone="light" />
+        <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-10 border-b ${t.line}`}>
+          <Link href="/" className={`flex items-center gap-2 ${t.strong}`} aria-label="Saturn, accueil">
+            <SaturnLogo size={40} tone={tone === 'dark' ? 'light' : 'dark'} />
             <span className="font-display font-semibold text-xl tracking-tight">Saturn</span>
           </Link>
           <Link
@@ -68,16 +86,16 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 pt-10">
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="font-display text-[15px] font-semibold text-white">{col.title}</h2>
+              <h2 className={`font-display text-[15px] font-semibold ${t.strong}`}>{col.title}</h2>
               <ul className="mt-4 space-y-3 text-[15px]">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.external ? (
-                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className={`${t.hover} transition-colors`}>
                         {l.label}
                       </a>
                     ) : (
-                      <Link href={l.href} className="hover:text-white transition-colors">
+                      <Link href={l.href} className={`${t.hover} transition-colors`}>
                         {l.label}
                       </Link>
                     )}
@@ -89,10 +107,10 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
+      <div className={`border-t ${t.line}`}>
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center gap-4 text-sm">
           <p>© {new Date().getFullYear()} Saturn, un projet personnel de Franck.</p>
-          <Link href="/legal/conditions" className="hover:text-white transition-colors">
+          <Link href="/legal/conditions" className={`${t.hover} transition-colors`}>
             Conditions et confidentialité
           </Link>
           <a
@@ -101,7 +119,7 @@ export function SiteFooter() {
             rel="noopener noreferrer"
             aria-label="Saturn sur GitHub"
             title="Saturn sur GitHub"
-            className="sm:ml-auto hover:text-white transition-colors"
+            className={`sm:ml-auto ${t.hover} transition-colors`}
           >
             <GitHubIcon />
           </a>
