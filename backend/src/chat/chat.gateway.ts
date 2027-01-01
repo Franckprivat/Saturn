@@ -38,6 +38,16 @@ interface SocketData {
   user?: { id: string; email: string };
   /** Salon vocal où se trouve ce socket (affichage « qui est en vocal ») */
   voice?: { channelId: string; communityId: string };
+  /** Appel de groupe auquel participe ce socket */
+  groupCall?: GroupCallData;
+}
+
+interface GroupCallData {
+  conversationId: string;
+  callType: 'audio' | 'video';
+  userId: string;
+  name: string;
+  image: string | null;
 }
 
 /** Utilisateur d'un socket, y compris ceux renvoyés par fetchSockets(). */
@@ -158,6 +168,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   /** Un membre retiré d'une conversation ne doit plus recevoir ses évènements. */
   evictFromConversation(userId: string, conversationId: string) {
     this.server.in(`user:${userId}`).socketsLeave(conversationId);
+    // …ni rester dans son appel de groupe
+    this.server
+      .in(`user:${userId}`)
+      .socketsLeave(this.groupCallRoom(conversationId));
+    this.server
+      .to(`user:${userId}`)
+      .emit('group_call_removed', { conversationId });
   }
 
   /** Conversation supprimée : plus personne ne reste dans sa salle. */
@@ -297,6 +314,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const voice = (client.data as SocketData).voice;
     if (voice) {
       void this.broadcastVoiceState(voice.channelId, voice.communityId).catch(
+        () => {},
+      );
+    }
+    // Appel de groupe : les autres participants ferment leur connexion avec lui
+    const groupCall = (client.data as SocketData).groupCall;
+    if (groupCall) {
+      this.server
+        .to(this.groupCallRoom(groupCall.conversationId))
+        .emit('group_call_peer_left', {
+          conversationId: groupCall.conversationId,
+          socketId: client.id,
+        });
+      void this.broadcastGroupCallState(groupCall.conversationId).catch(
         () => {},
       );
     }
@@ -703,6 +733,261 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     await this.relayCall(data.conversationId, client.user.id, 'call_rejected', {
       from: client.user.id,
     });
+  }
+
+  // ── Appels de groupe ────────────────────────────────────────────────────────
+  // Maillage WebRTC : chaque participant a une connexion directe avec chacun des
+  // autres (pas de serveur média), d'où la limite de GROUP_CALL_MAX personnes.
+  // L'état vit dans les salles Socket.IO `gcall:<conversationId>` et les données
+  // des sockets : il reste juste avec plusieurs instances (adaptateur Redis).
+  // Le signaling est adressé à un socket précis (un appareil par personne).
+
+  private static readonly GROUP_CALL_MAX = 8;
+
+  private groupCallRoom(conversationId: string) {
+    return `gcall:${conversationId}`;
+  }
+
+  /** Participants d'une conversation de groupe, si `userId` en fait partie. */
+  private async groupMemberIds(
+    conversationId: string,
+    userId: string,
+  ): Promise<string[] | null> {
+    if (typeof conversationId !== 'string') return null;
+    const conv = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: { type: true, participants: { select: { userId: true } } },
+    });
+    if (!conv || conv.type !== 'GROUP') return null;
+    const ids = conv.participants.map((p) => p.userId);
+    return ids.includes(userId) ? ids : null;
+  }
+
+  private async groupCallSockets(conversationId: string) {
+    const sockets = await this.server
+      .in(this.groupCallRoom(conversationId))
+      .fetchSockets();
+    return sockets
+      .map((s) => ({ id: s.id, call: (s.data as SocketData).groupCall }))
+      .filter(
+        (s): s is { id: string; call: GroupCallData } =>
+          !!s.call && s.call.conversationId === conversationId,
+      );
+  }
+
+  private groupCallPeer(s: { id: string; call: GroupCallData }) {
+    return {
+      socketId: s.id,
+      userId: s.call.userId,
+      name: s.call.name,
+      image: s.call.image,
+    };
+  }
+
+  /** Annonce à tout le groupe qui est dans l'appel (bouton « Rejoindre », fin de sonnerie). */
+  private async broadcastGroupCallState(conversationId: string) {
+    const [sockets, conv] = await Promise.all([
+      this.groupCallSockets(conversationId),
+      this.prisma.conversation.findUnique({
+        where: { id: conversationId },
+        select: { participants: { select: { userId: true } } },
+      }),
+    ]);
+    if (!conv) return;
+    const payload = {
+      conversationId,
+      active: sockets.length > 0,
+      callType: sockets[0]?.call.callType ?? null,
+      participantIds: [...new Set(sockets.map((s) => s.call.userId))],
+    };
+    const rooms = conv.participants.map((p) => `user:${p.userId}`);
+    if (rooms.length) this.server.to(rooms).emit('group_call_state', payload);
+  }
+
+  /** Entre dans l'appel ; renvoie les personnes déjà présentes (à qui envoyer une offre). */
+  private async enterGroupCall(
+    client: AuthedSocket,
+    conversationId: string,
+    callType: 'audio' | 'video',
+    existing: { id: string; call: GroupCallData }[],
+  ) {
+    const userId = client.user!.id;
+    // Même personne sur un autre appareil : l'ancien appareil sort de l'appel
+    for (const s of existing.filter((e) => e.call.userId === userId)) {
+      this.server.to(s.id).emit('group_call_moved', { conversationId });
+      this.server.in(s.id).socketsLeave(this.groupCallRoom(conversationId));
+      this.server
+        .to(this.groupCallRoom(conversationId))
+        .emit('group_call_peer_left', { conversationId, socketId: s.id });
+    }
+    const others = existing.filter((e) => e.call.userId !== userId);
+    const profile = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { nickname: true, name: true, email: true, image: true },
+    });
+    const call: GroupCallData = {
+      conversationId,
+      callType,
+      userId,
+      name:
+        profile?.nickname ||
+        profile?.name ||
+        profile?.email?.split('@')[0] ||
+        'Membre',
+      image: profile?.image ?? null,
+    };
+    // Un seul appel de groupe à la fois par socket
+    const data = client.data as SocketData;
+    if (data.groupCall && data.groupCall.conversationId !== conversationId) {
+      await this.leaveGroupCall(client);
+    }
+    data.groupCall = call;
+    if (others.length) {
+      this.server
+        .to(this.groupCallRoom(conversationId))
+        .emit('group_call_peer_joined', {
+          conversationId,
+          peer: this.groupCallPeer({ id: client.id, call }),
+        });
+    }
+    await client.join(this.groupCallRoom(conversationId));
+    await this.broadcastGroupCallState(conversationId);
+    return { call, peers: others.map((s) => this.groupCallPeer(s)) };
+  }
+
+  private async leaveGroupCall(client: AuthedSocket) {
+    const data = client.data as SocketData;
+    const call = data.groupCall;
+    if (!call) return;
+    data.groupCall = undefined;
+    await client.leave(this.groupCallRoom(call.conversationId));
+    this.server
+      .to(this.groupCallRoom(call.conversationId))
+      .emit('group_call_peer_left', {
+        conversationId: call.conversationId,
+        socketId: client.id,
+      });
+    await this.broadcastGroupCallState(call.conversationId);
+  }
+
+  /** Lance un appel de groupe (ou rejoint celui qui est déjà en cours). */
+  @SubscribeMessage('group_call_start')
+  async handleGroupCallStart(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody()
+    data: { conversationId: string; callType: 'audio' | 'video' },
+  ) {
+    if (!client.user) return { ok: false, error: 'unauthorized' };
+    const memberIds = await this.groupMemberIds(
+      data?.conversationId,
+      client.user.id,
+    );
+    if (!memberIds) return { ok: false, error: 'forbidden' };
+    const existing = await this.groupCallSockets(data.conversationId);
+    if (existing.length) {
+      // Un appel est déjà en cours : on le rejoint, avec son type
+      return this.handleGroupCallJoin(client, {
+        conversationId: data.conversationId,
+      });
+    }
+    const callType = data.callType === 'video' ? 'video' : 'audio';
+    const { call } = await this.enterGroupCall(
+      client,
+      data.conversationId,
+      callType,
+      [],
+    );
+    const conv = await this.prisma.conversation.findUnique({
+      where: { id: data.conversationId },
+      select: { name: true, image: true },
+    });
+    const others = memberIds.filter((id) => id !== client.user!.id);
+    if (others.length) {
+      this.server
+        .to(others.map((id) => `user:${id}`))
+        .emit('group_call_incoming', {
+          conversationId: data.conversationId,
+          callType,
+          callerId: client.user.id,
+          callerName: call.name,
+          callerImage: call.image,
+          groupName: conv?.name || 'Groupe',
+          groupImage: conv?.image || null,
+        });
+    }
+    return { ok: true, callType, peers: [] };
+  }
+
+  @SubscribeMessage('group_call_join')
+  async handleGroupCallJoin(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() data: { conversationId: string },
+  ) {
+    if (!client.user) return { ok: false, error: 'unauthorized' };
+    if (!(await this.groupMemberIds(data?.conversationId, client.user.id)))
+      return { ok: false, error: 'forbidden' };
+    const existing = await this.groupCallSockets(data.conversationId);
+    if (!existing.length) return { ok: false, error: 'ended' };
+    const others = existing.filter((e) => e.call.userId !== client.user!.id);
+    if (others.length >= ChatGateway.GROUP_CALL_MAX)
+      return { ok: false, error: 'full' };
+    const callType = existing[0].call.callType;
+    const { peers } = await this.enterGroupCall(
+      client,
+      data.conversationId,
+      callType,
+      existing,
+    );
+    return { ok: true, callType, peers };
+  }
+
+  /** Offre, réponse ou candidat ICE pour un autre participant de l'appel. */
+  @SubscribeMessage('group_call_signal')
+  async handleGroupCallSignal(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody()
+    data: { conversationId: string; to: string; signal: unknown },
+  ) {
+    const call = (client.data as SocketData).groupCall;
+    if (!client.user || !call || call.conversationId !== data?.conversationId)
+      return;
+    if (typeof data.to !== 'string') return;
+    const sockets = await this.groupCallSockets(data.conversationId);
+    if (!sockets.some((s) => s.id === data.to)) return;
+    this.server.to(data.to).emit('group_call_signal', {
+      conversationId: data.conversationId,
+      from: client.id,
+      signal: data.signal,
+    });
+  }
+
+  @SubscribeMessage('group_call_leave')
+  async handleGroupCallLeave(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() data: { conversationId: string },
+  ) {
+    const call = (client.data as SocketData).groupCall;
+    if (!client.user || !call || call.conversationId !== data?.conversationId)
+      return;
+    await this.leaveGroupCall(client);
+  }
+
+  /** État de l'appel de groupe d'une conversation (à l'ouverture de la discussion). */
+  @SubscribeMessage('group_call_status')
+  async handleGroupCallStatus(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() data: { conversationId: string },
+  ) {
+    if (!client.user) return null;
+    if (!(await this.groupMemberIds(data?.conversationId, client.user.id)))
+      return null;
+    const sockets = await this.groupCallSockets(data.conversationId);
+    return {
+      conversationId: data.conversationId,
+      active: sockets.length > 0,
+      callType: sockets[0]?.call.callType ?? null,
+      participantIds: [...new Set(sockets.map((s) => s.call.userId))],
+    };
   }
 
   // ── Communautés : room de présence (état vocal, évènements de communauté) ──
