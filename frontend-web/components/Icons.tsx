@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ComponentType } from 'react';
 import {
-  Bell, Camera, CirclePlus, EyeOff, Check, Copy, FileText, Ghost, House, Image as ImageLucide, MessageCircle, Mic, MicOff,
+  Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, House, Image as ImageLucide, MessageCircle, Mic, MicOff,
   Paperclip, Pencil, Phone, PhoneOff, Pin, Plus, Reply, Search, SendHorizontal, Smile,
   SquarePen, Trash2, Users, Video, VideoOff, Volume2, X,
   type LucideProps,
@@ -66,6 +66,7 @@ export const UsersIcon = make(Users, 18);
 export const PlusIcon = make(Plus, 18);
 export const NewChatIcon = make(SquarePen, 18);
 export const CloseIcon = make(X, 18);
+export const EyeIcon = make(Eye, 18);
 export const EyeOffIcon = make(EyeOff, 18);
 export const GhostIcon = make(Ghost, 18);
 export const CheckIcon = make(Check, 14, 2.5);
