@@ -9,6 +9,10 @@ import { ConversationsService } from '../conversations/conversations.service';
 import { MessagesService } from '../messages/messages.service';
 import { ChatGateway } from '../chat/chat.gateway';
 import { randomBytes } from 'crypto';
+import {
+  InvitationsService,
+  type PermissionAction,
+} from './invitations.service';
 
 type Role = 'OWNER' | 'ADMIN' | 'MODERATOR' | 'MEMBER';
 const RANK: Record<Role, number> = {
@@ -18,10 +22,18 @@ const RANK: Record<Role, number> = {
   MEMBER: 0,
 };
 
+const ROLE_NAMES: Record<Role, string> = {
+  OWNER: 'propriétaire',
+  ADMIN: 'admin',
+  MODERATOR: 'modérateur',
+  MEMBER: 'membre',
+};
+
 const MEMBER_SELECT = {
   id: true,
   role: true,
   joinedAt: true,
+  mutedUntil: true,
   user: {
     select: {
       id: true,
@@ -67,7 +79,17 @@ export class CommunitiesService {
     private readonly conversationsService: ConversationsService,
     private readonly messagesService: MessagesService,
     private readonly chatGateway: ChatGateway,
+    private readonly invitations: InvitationsService,
   ) {}
+
+  /** Rôle minimal configurable par la communauté (voir Réglages > Rôles). */
+  private requirePermission(
+    communityId: string,
+    userId: string,
+    action: PermissionAction,
+  ) {
+    return this.invitations.requirePermission(communityId, userId, action);
+  }
 
   private async getMembership(communityId: string, userId: string) {
     const m = await this.prisma.communityMember.findUnique({
@@ -190,13 +212,109 @@ export class CommunitiesService {
     });
     if (!community) throw new NotFoundException('Communauté introuvable');
     const me = community.members.find((m) => m.user.id === userId);
-    return { ...community, myRole: me?.role ?? 'MEMBER' };
+    const myRole = me?.role ?? 'MEMBER';
+    const { permissions, ...rest } = community;
+    const myPermissions = this.invitations.can(myRole, permissions);
+    // Compteurs de la vue d'ensemble pour l'équipe (demandes, signalements)
+    const [pendingRequests, openReports] = await Promise.all([
+      myPermissions.approveRequests
+        ? this.prisma.communityJoinRequest.count({
+            where: { communityId, status: 'PENDING' },
+          })
+        : 0,
+      myPermissions.reviewReports
+        ? this.prisma.report.count({ where: { communityId, status: 'OPEN' } })
+        : 0,
+    ]);
+    const now = new Date();
+    return {
+      ...rest,
+      // La date de sourdine ne concerne que l'équipe et l'intéressé
+      members: community.members.map((m) => ({
+        ...m,
+        mutedUntil:
+          m.mutedUntil &&
+          m.mutedUntil > now &&
+          (myPermissions.mute || m.user.id === userId)
+            ? m.mutedUntil
+            : null,
+      })),
+      myRole,
+      myPermissions,
+      pendingRequests,
+      openReports,
+    };
+  }
+
+  /** Fiche d'un membre : rôle, arrivée, parrain (qui l'a fait entrer). */
+  async getMemberProfile(
+    communityId: string,
+    userId: string,
+    targetUserId: string,
+  ) {
+    const me = await this.getMembership(communityId, userId);
+    const member = await this.prisma.communityMember.findUnique({
+      where: { communityId_userId: { communityId, userId: targetUserId } },
+      select: {
+        ...MEMBER_SELECT,
+        user: {
+          select: {
+            id: true,
+            nickname: true,
+            firstName: true,
+            lastName: true,
+            image: true,
+            avatarColor: true,
+            bio: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+    if (!member) throw new NotFoundException('Membre introuvable');
+    const join = await this.prisma.communityJoinLog.findFirst({
+      where: { communityId, userId: targetUserId },
+      orderBy: { joinedAt: 'desc' },
+      select: {
+        viaInviterId: true,
+        viaLink: { select: { label: true, creatorId: true } },
+      },
+    });
+    const inviterId = join?.viaInviterId ?? join?.viaLink?.creatorId ?? null;
+    const invitedBy = inviterId
+      ? await this.prisma.user.findUnique({
+          where: { id: inviterId },
+          select: { id: true, nickname: true, image: true, avatarColor: true },
+        })
+      : null;
+    const community = await this.prisma.community.findUnique({
+      where: { id: communityId },
+      select: { permissions: true },
+    });
+    const can = this.invitations.can(me.role, community?.permissions);
+    const now = new Date();
+    return {
+      ...member,
+      mutedUntil:
+        member.mutedUntil &&
+        member.mutedUntil > now &&
+        (can.mute || targetUserId === userId)
+          ? member.mutedUntil
+          : null,
+      invitedBy,
+      viaLinkLabel: join?.viaLink?.label ?? null,
+    };
   }
 
   async updateCommunity(
     communityId: string,
     userId: string,
-    data: { name?: string; description?: string; image?: string },
+    data: {
+      name?: string;
+      description?: string;
+      image?: string;
+      rules?: string | null;
+    },
   ) {
     await this.requireRole(communityId, userId, 'ADMIN');
     await this.prisma.community.update({
@@ -211,7 +329,13 @@ export class CommunitiesService {
         ...(data.image !== undefined
           ? { image: validateImage(data.image) }
           : {}),
+        ...(data.rules !== undefined
+          ? { rules: optionalText(data.rules, 3000) }
+          : {}),
       },
+    });
+    await this.invitations.audit(communityId, userId, 'community_updated', {
+      metadata: { fields: Object.keys(data) },
     });
     return this.getCommunityDetail(communityId, userId);
   }
@@ -247,7 +371,7 @@ export class CommunitiesService {
   // ── Catégories ─────────────────────────────────────────────────────────────
 
   async createCategory(communityId: string, userId: string, name: string) {
-    await this.requireRole(communityId, userId, 'ADMIN');
+    await this.requirePermission(communityId, userId, 'manageChannels');
     const count = await this.prisma.channelCategory.count({
       where: { communityId },
     });
@@ -266,7 +390,7 @@ export class CommunitiesService {
     userId: string,
     categoryId: string,
   ) {
-    await this.requireRole(communityId, userId, 'ADMIN');
+    await this.requirePermission(communityId, userId, 'manageChannels');
     // La catégorie doit appartenir à cette communauté (sinon IDOR inter-communautés)
     await this.ensureCategoryInCommunity(communityId, categoryId);
     await this.prisma.channel.updateMany({
@@ -285,8 +409,9 @@ export class CommunitiesService {
     name: string,
     type: 'TEXT' | 'VOICE',
     categoryId?: string,
+    options: { announcement?: boolean; topic?: string } = {},
   ) {
-    await this.requireRole(communityId, userId, 'MODERATOR');
+    await this.requirePermission(communityId, userId, 'manageChannels');
     if (type !== 'TEXT' && type !== 'VOICE') {
       throw new BadRequestException('Type de salon invalide');
     }
@@ -311,7 +436,12 @@ export class CommunitiesService {
         type,
         position: count,
         conversationId,
+        announcement: type === 'TEXT' && !!options.announcement,
+        topic: optionalText(options.topic, 200),
       },
+    });
+    await this.invitations.audit(communityId, userId, 'channel_created', {
+      metadata: { name, type },
     });
     return this.getCommunityDetail(communityId, userId);
   }
@@ -322,8 +452,28 @@ export class CommunitiesService {
     channelId: string,
     name: string,
   ) {
-    await this.requireRole(communityId, userId, 'MODERATOR');
-    name = requireName(name, 'Nom du salon requis', 100);
+    return this.updateChannel(communityId, userId, channelId, { name });
+  }
+
+  /** Nom, sujet, mode annonces et catégorie d'un salon. */
+  async updateChannel(
+    communityId: string,
+    userId: string,
+    channelId: string,
+    data: {
+      name?: string;
+      topic?: string | null;
+      announcement?: boolean;
+      categoryId?: string | null;
+    },
+  ) {
+    await this.requirePermission(communityId, userId, 'manageChannels');
+    const name =
+      data.name !== undefined
+        ? requireName(data.name, 'Nom du salon requis', 100)
+        : undefined;
+    if (data.categoryId)
+      await this.ensureCategoryInCommunity(communityId, data.categoryId);
     const channel = await this.prisma.channel.findUnique({
       where: { id: channelId },
     });
@@ -331,25 +481,39 @@ export class CommunitiesService {
       throw new NotFoundException('Salon introuvable');
     await this.prisma.channel.update({
       where: { id: channelId },
-      data: { name: name.trim() },
+      data: {
+        ...(name !== undefined ? { name } : {}),
+        ...(data.topic !== undefined
+          ? { topic: optionalText(data.topic, 200) }
+          : {}),
+        ...(data.announcement !== undefined && channel.type === 'TEXT'
+          ? { announcement: !!data.announcement }
+          : {}),
+        ...(data.categoryId !== undefined
+          ? { categoryId: data.categoryId || null }
+          : {}),
+      },
     });
-    if (channel.conversationId) {
+    if (name !== undefined && channel.conversationId) {
       await this.prisma.conversation.update({
         where: { id: channel.conversationId },
-        data: { name: name.trim() },
+        data: { name },
       });
     }
     return this.getCommunityDetail(communityId, userId);
   }
 
   async deleteChannel(communityId: string, userId: string, channelId: string) {
-    await this.requireRole(communityId, userId, 'MODERATOR');
+    await this.requirePermission(communityId, userId, 'manageChannels');
     const channel = await this.prisma.channel.findUnique({
       where: { id: channelId },
     });
     if (!channel || channel.communityId !== communityId)
       throw new NotFoundException('Salon introuvable');
     await this.prisma.channel.delete({ where: { id: channelId } });
+    await this.invitations.audit(communityId, userId, 'channel_deleted', {
+      metadata: { name: channel.name },
+    });
     if (channel.conversationId) {
       this.chatGateway.closeConversationRoom(channel.conversationId);
       await this.prisma.message.deleteMany({
@@ -370,7 +534,7 @@ export class CommunitiesService {
     targetUserId: string,
     role: Role,
   ) {
-    const me = await this.requireRole(communityId, userId, 'ADMIN');
+    const me = await this.requirePermission(communityId, userId, 'promote');
     if (!['ADMIN', 'MODERATOR', 'MEMBER', 'OWNER'].includes(role)) {
       throw new BadRequestException('Rôle invalide');
     }
@@ -389,11 +553,83 @@ export class CommunitiesService {
       where: { communityId_userId: { communityId, userId: targetUserId } },
       data: { role },
     });
+    await this.invitations.audit(communityId, userId, 'role_changed', {
+      targetUserId,
+      metadata: { from: target.role, to: role },
+    });
+    void this.chatGateway.notify([targetUserId], {
+      type: 'community_role',
+      title: 'Nouveau rôle',
+      body: `Ton rôle a changé : ${ROLE_NAMES[role]}`,
+      href: `/communities/${communityId}`,
+    });
+    return this.getCommunityDetail(communityId, userId);
+  }
+
+  /** Rend muet un membre pendant `minutes` (0 = lever la sourdine). */
+  async muteMember(
+    communityId: string,
+    userId: string,
+    targetUserId: string,
+    minutes: number,
+  ) {
+    const me = await this.requirePermission(communityId, userId, 'mute');
+    const target = await this.getMembership(communityId, targetUserId);
+    if (targetUserId === userId)
+      throw new BadRequestException('Impossible de se rendre muet soi-même');
+    if (RANK[target.role] >= RANK[me.role])
+      throw new ForbiddenException('Permissions insuffisantes');
+    const mins = Math.max(0, Math.min(Math.floor(minutes || 0), 28 * 24 * 60));
+    const mutedUntil = mins ? new Date(Date.now() + mins * 60_000) : null;
+    await this.prisma.communityMember.update({
+      where: { communityId_userId: { communityId, userId: targetUserId } },
+      data: { mutedUntil },
+    });
+    await this.invitations.audit(
+      communityId,
+      userId,
+      mins ? 'member_muted' : 'member_unmuted',
+      { targetUserId, metadata: mins ? { minutes: mins } : undefined },
+    );
+    return this.getCommunityDetail(communityId, userId);
+  }
+
+  /** Le propriétaire cède la communauté à un autre membre (il devient admin). */
+  async transferOwnership(
+    communityId: string,
+    userId: string,
+    targetUserId: string,
+  ) {
+    const me = await this.getMembership(communityId, userId);
+    if (me.role !== 'OWNER')
+      throw new ForbiddenException(
+        'Seul le propriétaire peut transférer la communauté',
+      );
+    if (targetUserId === userId)
+      throw new BadRequestException('Tu es déjà le propriétaire');
+    await this.getMembership(communityId, targetUserId);
+    await this.prisma.$transaction([
+      this.prisma.communityMember.update({
+        where: { communityId_userId: { communityId, userId } },
+        data: { role: 'ADMIN' },
+      }),
+      this.prisma.communityMember.update({
+        where: { communityId_userId: { communityId, userId: targetUserId } },
+        data: { role: 'OWNER', mutedUntil: null },
+      }),
+      this.prisma.community.update({
+        where: { id: communityId },
+        data: { ownerId: targetUserId },
+      }),
+    ]);
+    await this.invitations.audit(communityId, userId, 'ownership_transferred', {
+      targetUserId,
+    });
     return this.getCommunityDetail(communityId, userId);
   }
 
   async kickMember(communityId: string, userId: string, targetUserId: string) {
-    const me = await this.requireRole(communityId, userId, 'MODERATOR');
+    const me = await this.requirePermission(communityId, userId, 'kick');
     const target = await this.getMembership(communityId, targetUserId);
     if (target.role === 'OWNER')
       throw new ForbiddenException("Impossible d'exclure le propriétaire");
@@ -403,6 +639,9 @@ export class CommunitiesService {
       where: { communityId_userId: { communityId, userId: targetUserId } },
     });
     await this.chatGateway.evictFromCommunity(targetUserId, communityId);
+    await this.invitations.audit(communityId, userId, 'member_kicked', {
+      targetUserId,
+    });
     return { ok: true };
   }
 
@@ -426,7 +665,7 @@ export class CommunitiesService {
     actorId: string,
     targetUserId: string,
   ) {
-    await this.requireRole(communityId, actorId, 'ADMIN');
+    await this.requirePermission(communityId, actorId, 'invite');
 
     const community = await this.prisma.community.findUnique({
       where: { id: communityId },
@@ -440,6 +679,7 @@ export class CommunitiesService {
         communityId,
         creatorId: actorId,
         token: randomBytes(10).toString('hex'),
+        code: await this.invitations.freshCode(),
         label: 'Invitation par message',
         maxUses: 1,
         expiresAt: new Date(Date.now() + 7 * 24 * 3600_000),

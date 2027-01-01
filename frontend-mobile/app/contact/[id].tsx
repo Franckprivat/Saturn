@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ReportSheet } from '@/components/report-sheet';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
@@ -51,6 +52,7 @@ export default function ContactScreen() {
   const storeConv = useChatStore((s) => s.conversations.find((c) => c.id === id));
   const conversations = useChatStore((s) => s.conversations);
   const [fetchedConv, setFetchedConv] = useState<Conversation | null>(null);
+  const [reporting, setReporting] = useState(false);
   const conv = storeConv ?? fetchedConv;
   const contact = conv?.type === 'DM' ? otherParticipant(conv, myId) : undefined;
 
@@ -370,9 +372,23 @@ export default function ContactScreen() {
         {/* Actions sensibles */}
         <Card>
           {isFriend && <TextRow label={`Retirer ${firstName} des amis`} danger onPress={confirmUnfriend} disabled={busy} />}
-          <TextRow label={`Bloquer ${name}`} danger onPress={confirmBlock} disabled={busy} last />
+          <TextRow label={`Bloquer ${name}`} danger onPress={confirmBlock} disabled={busy} />
+          <TextRow label={`Signaler ${name}`} danger onPress={() => setReporting(true)} disabled={busy} last />
         </Card>
       </ScrollView>
+      <ReportSheet
+        target={reporting ? { type: 'USER', label: name, userId: contact.id } : null}
+        followUp={{
+          label: `Bloquer ${name}`,
+          run: async () => {
+            await api(`/friends/block/${contact.id}`, { method: 'POST' });
+            await loadConversations().catch(() => {});
+            setReporting(false);
+            leaveTo();
+          },
+        }}
+        onClose={() => setReporting(false)}
+      />
       <ListPickerSheet visible={sheet === 'list'} conversationId={id} title={name} onClose={() => setSheet(null)} />
       <AddToGroupSheet
         visible={sheet === 'group'}

@@ -7,6 +7,7 @@ import {
   SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Star, Tag, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
   Video, Volume1, X,
   ChartColumn, Minus, BellOff, Archive, ArchiveRestore, Timer, PinOff,
+  Flag, Megaphone, Ban, Crown, BookOpen, KeyRound, RefreshCw, CalendarDays,
   Lock, LockOpen, HeartOff, ListPlus, Download, Eraser, Share2,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -18,6 +19,14 @@ import {
  */
 const ICONS = {
   'add': Plus,
+  'flag-outline': Flag,
+  'megaphone-outline': Megaphone,
+  'ban-outline': Ban,
+  'crown-outline': Crown,
+  'book-outline': BookOpen,
+  'key-outline': KeyRound,
+  'refresh-outline': RefreshCw,
+  'calendar-outline': CalendarDays,
   'alert-circle-outline': CircleAlert,
   'arrow-down-outline': ArrowDown,
   'arrow-forward': ArrowRight,

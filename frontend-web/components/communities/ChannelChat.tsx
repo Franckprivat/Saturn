@@ -17,6 +17,8 @@ import { apiErrorMessage } from '@/lib/errors';
 import { MobileBackButton } from '@/components/MobileBackButton';
 import { EmojiText } from '@/components/emoji/FluentEmoji';
 import { QuickReactionBar, ReactionChip } from '@/components/emoji/Reactions';
+import { Flag, Lock, Megaphone, BellOff } from 'lucide-react';
+import { ReportDialog } from '@/components/ReportDialog';
 
 // Sélecteur d'émojis Fluent : son catalogue n'est chargé qu'à l'ouverture
 const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
@@ -41,9 +43,22 @@ interface ChannelChatProps {
   currentUser: { id: string } | null;
   // Téléphone : retour à la liste des salons
   onBack?: () => void;
+  /** Sujet affiché sous le nom */
+  topic?: string | null;
+  /** Salon d'annonces */
+  announcement?: boolean;
+  /** Pourquoi l'écriture est fermée (annonces, sourdine) ; null = ouverte */
+  readOnlyReason?: 'announcement' | 'muted' | null;
+  mutedUntil?: string | null;
+  /** Modérateur (et +) : peut supprimer les messages des autres pour tous */
+  canModerate?: boolean;
+  communityId?: string;
+  /** Clic sur un auteur : ouvre sa fiche de membre */
+  onOpenMember?: (userId: string) => void;
 }
 
-export function ChannelChat({ conversationId, channelName, socket, currentUser, onBack }: ChannelChatProps) {
+export function ChannelChat({ conversationId, channelName, socket, currentUser, onBack, topic, announcement, readOnlyReason, mutedUntil, canModerate, communityId, onOpenMember }: ChannelChatProps) {
+  const [reportTarget, setReportTarget] = useState<ChatMessage | null>(null);
   const { messagesByConversationId, paginationByConversationId, setMessages, prependMessages } = useChatStore();
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
@@ -101,6 +116,12 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
   useEffect(() => {
     if (!socket || !conversationId) return;
     socket.emit('join_conversation', { conversationId });
+    // Refus d'envoi (sourdine, salon d'annonces) : le dire plutôt que perdre le message
+    const onSendError = (e: { conversationId?: string; message?: string }) => {
+      if (e.conversationId === conversationId) toast(e.message || 'Message refusé', 'error');
+    };
+    socket.on('send_error', onSendError);
+    return () => { socket.off('send_error', onSendError); };
   }, [socket, conversationId]);
 
   // Auto-scroll seulement pour les nouveaux messages (pas l'historique chargé en haut)
@@ -156,8 +177,16 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
       {/* Header */}
       <div className="h-14 md:h-12 pl-3 pr-14 md:px-4 flex items-center gap-2 flex-shrink-0" style={{ borderBottom: '1px solid var(--sat-border)' }}>
         {onBack && <MobileBackButton onClick={onBack} label="Retour aux salons" />}
-        <span className="text-lg" style={{ color: 'var(--sat-faint)' }}>#</span>
-        <span className="font-bold text-[15px] truncate" style={{ color: 'var(--sat-text)' }}>{channelName}</span>
+        {announcement
+          ? <Megaphone size={17} style={{ color: 'var(--sat-faint)' }} className="flex-shrink-0" />
+          : <span className="text-lg" style={{ color: 'var(--sat-faint)' }}>#</span>}
+        <span className="font-bold text-[15px] truncate flex-shrink-0 max-w-[50%]" style={{ color: 'var(--sat-text)' }}>{channelName}</span>
+        {topic && (
+          <>
+            <span className="hidden sm:block w-px h-5 mx-2 flex-shrink-0" style={{ background: 'var(--sat-border-2)' }} />
+            <span className="hidden sm:block text-sm truncate" style={{ color: 'var(--sat-muted)' }} title={topic}>{topic}</span>
+          </>
+        )}
       </div>
 
       {/* Messages */}
@@ -206,12 +235,16 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
               onMouseLeave={() => { setHovered(null); if (reactionPicker === msg.id) setReactionPicker(null); }}
               style={{ background: hovered === msg.id ? 'var(--sat-hover)' : 'transparent' }}>
               <div className="w-10 flex-shrink-0">
-                {!grouped ? <Avatar user={msg.sender} size="sm" className="w-10 h-10" /> : <div className="w-10" />}
+                {!grouped ? (
+                  <button onClick={() => onOpenMember?.(msg.sender.id)} className="rounded-full transition hover:opacity-85" aria-label={`Fiche de ${dn(msg.sender)}`}>
+                    <Avatar user={msg.sender} size="sm" className="w-10 h-10" />
+                  </button>
+                ) : <div className="w-10" />}
               </div>
               <div className="flex-1 min-w-0">
                 {!grouped && (
                   <div className="flex items-baseline gap-2">
-                    <span className="font-bold text-sm" style={{ color: colorFor(msg.sender.id) }}>{dn(msg.sender)}</span>
+                    <button onClick={() => onOpenMember?.(msg.sender.id)} className="font-bold text-sm hover:underline" style={{ color: colorFor(msg.sender.id) }}>{dn(msg.sender)}</button>
                     <span className="text-[10px]" style={{ color: 'var(--sat-faint)' }}>
                       {new Date(msg.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                     </span>
@@ -284,7 +317,12 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
                       <EditIcon size={13} strokeWidth={2.5} />
                     </button>
                   )}
-                  <button onClick={() => setDeleteTarget(msg)} className="w-7 h-7 rounded flex items-center justify-center" style={{ color: isMe ? '#EF4444' : 'var(--sat-muted)' }} title="Supprimer">
+                  {!isMe && (
+                    <button onClick={() => setReportTarget(msg)} className="w-7 h-7 rounded hover:bg-[var(--sat-hover)] flex items-center justify-center" style={{ color: 'var(--sat-muted)' }} title="Signaler">
+                      <Flag size={13} strokeWidth={2.4} />
+                    </button>
+                  )}
+                  <button onClick={() => setDeleteTarget(msg)} className="w-7 h-7 rounded flex items-center justify-center" style={{ color: isMe || canModerate ? '#EF4444' : 'var(--sat-muted)' }} title="Supprimer">
                     <TrashIcon size={13} strokeWidth={2.5} />
                   </button>
                 </div>
@@ -303,14 +341,31 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
       {/* Dialogue de suppression */}
       {deleteTarget && (
         <DeleteMessageDialog
-          canDeleteForAll={deleteTarget.sender?.id === currentUser?.id}
+          canDeleteForAll={deleteTarget.sender?.id === currentUser?.id || !!canModerate}
           onDeleteForMe={() => { if (currentUser?.id) setHiddenIds(hideMessageForMe(currentUser.id, deleteTarget.id)); }}
           onDeleteForAll={() => socket?.emit('delete_message', { messageId: deleteTarget.id })}
           onClose={() => setDeleteTarget(null)}
         />
       )}
 
-      {/* Input */}
+      {reportTarget && (
+        <ReportDialog
+          target={{ type: 'MESSAGE', label: `le message de ${dn(reportTarget.sender)}`, messageId: reportTarget.id, communityId }}
+          onClose={() => setReportTarget(null)} />
+      )}
+
+      {/* Écriture fermée : salon d'annonces ou sourdine */}
+      {readOnlyReason ? (
+        <div className="px-3 md:px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 flex-shrink-0">
+          <div className="flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl text-sm"
+            style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border)', color: 'var(--sat-muted)' }}>
+            {readOnlyReason === 'muted' ? <BellOff size={17} /> : <Lock size={17} />}
+            {readOnlyReason === 'muted'
+              ? `L’équipe t’a rendu muet${mutedUntil ? ` jusqu’à ${new Date(mutedUntil).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}.`
+              : 'Seule l’équipe de la communauté peut écrire dans ce salon.'}
+          </div>
+        </div>
+      ) : (
       <div className="px-2 md:px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pb-5 pt-0 flex-shrink-0">
         {replyTo && (
           <div className="flex items-center gap-2 px-3 py-1.5 mb-1.5 rounded-t-xl text-xs" style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}>
@@ -337,6 +392,7 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { Flag } from 'lucide-react';
+import { ReportDialog } from '@/components/ReportDialog';
 import { useEffect, useRef, useState } from 'react';
 import { DisappearingSetting } from '@/components/chat/DisappearingSetting';
 import { useRouter } from 'next/navigation';
@@ -125,6 +127,7 @@ export function ContactPanel({
   const [uploadError, setUploadError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'block' | 'unfriend' | null>(null);
+  const [showReport, setShowReport] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [section, setSection] = useState<Section>('infos');
   const [attachments, setAttachments] = useState<SharedAttachment[] | null>(null);
@@ -435,12 +438,23 @@ export function ContactPanel({
                 style={{ background: 'rgba(239,68,68,0.08)', color: '#EF4444', border: '1px solid rgba(239,68,68,0.2)' }}>
                 Bloquer
               </button>
+              <button onClick={() => setShowReport(true)}
+                className="w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
+                style={{ background: 'transparent', color: '#EF4444' }}>
+                <Flag size={13} strokeWidth={2.4} /> Signaler {displayName}
+              </button>
             </div>
           )}
         </div>
       </div>
       )}
       </div>
+      {showReport && (
+        <ReportDialog
+          target={{ type: 'USER', label: displayName, userId: contact.id }}
+          followUp={{ label: `Bloquer ${displayName}`, run: blockContact }}
+          onClose={() => setShowReport(false)} />
+      )}
     </aside>
   );
 }

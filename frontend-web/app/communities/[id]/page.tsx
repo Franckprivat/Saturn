@@ -1,14 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { getSession } from '@/lib/auth-client';
 import { useChatSocket } from '@/hooks/useChatSocket';
 import { useVoiceChannel } from '@/hooks/useVoiceChannel';
 import {
-  useCommunityStore, canManage, canAdmin, ROLE_LABELS, ROLE_COLORS,
+  useCommunityStore, canAdmin, can, ROLE_LABELS, ROLE_COLORS,
   type CommunityDetail, type Channel, type CommunityRole,
   type CommunityMemberEntry,
 } from '@/store/communityStore';
@@ -18,7 +18,11 @@ import { toast } from '@/components/Toast';
 import { ChannelChat } from '@/components/communities/ChannelChat';
 import { CreateCommunityModal } from '@/components/communities/CreateCommunityModal';
 import { InvitePeopleModal } from '@/components/communities/InvitePeopleModal';
-import { CommunityManageModal } from '@/components/communities/CommunityManageModal';
+import { CommunityOverview, RoleIcon, type SettingsSection } from '@/components/communities/CommunityOverview';
+import { CommunitySettings } from '@/components/communities/CommunitySettings';
+import { MemberCard } from '@/components/communities/MemberCard';
+import { ChannelDialog, type ChannelDraft } from '@/components/communities/ChannelDialog';
+import { ReportDialog, type ReportTargetRef } from '@/components/ReportDialog';
 import { MicIcon, MicOffIcon, PhoneOffIcon, SpeakerIcon } from '@/components/Icons';
 import type { ChatUser } from '@/store/chatStore';
 import { apiErrorMessage } from '@/lib/errors';
@@ -28,8 +32,8 @@ import { useHideMobileNav } from '@/store/mobileNavStore';
 import { IconSwap } from '@/components/IconSwap';
 import { SidePanelFrame } from '@/components/SidePanelFrame';
 import {
-  Check, ChevronDown, FolderPlus, Hash, HeadphoneOff, Headphones, LogOut, MessageCircle, Plus,
-  Settings, ShieldCheck, Trash2, UserMinus, UserPlus, Users, Ban, X,
+  BellOff, BookOpen, ChevronDown, Flag, FolderPlus, Hash, HeadphoneOff, Headphones, LogOut, Megaphone, Plus,
+  Settings, UserPlus, Users,
 } from 'lucide-react';
 import { ConfirmDialog, PromptDialog } from '@/components/communities/CommunityUI';
 
@@ -42,7 +46,6 @@ function dn(u: { nickname?: string | null; email?: string | null } | null | unde
   if (!u) return 'Inconnu';
   return u.nickname?.trim() || u.email?.split('@')[0] || 'Inconnu';
 }
-const RANK: Record<CommunityRole, number> = { OWNER: 3, ADMIN: 2, MODERATOR: 1, MEMBER: 0 };
 
 export default function CommunityPage() {
   const params = useParams();
@@ -69,12 +72,16 @@ export default function CommunityPage() {
   useHideMobileNav(mobileShowMain);
   const [voiceUsers, setVoiceUsers] = useState<Record<string, string[]>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [addChannel, setAddChannel] = useState<null | { categoryId: string | null }>(null);
-  const [memberMenu, setMemberMenu] = useState<string | null>(null);
+  // Réglages en pleine page (section ouverte), fiche membre, salon à créer / modifier, signalement
+  const searchParams = useSearchParams();
+  const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(
+    () => (searchParams?.get('settings') as SettingsSection | null) ?? null,
+  );
+  const [memberCard, setMemberCard] = useState<string | null>(null);
+  const [channelDialog, setChannelDialog] = useState<null | { categoryId: string | null; channel?: Channel }>(null);
+  const [reportTarget, setReportTarget] = useState<null | { target: ReportTargetRef; followUp?: { label: string; run: () => Promise<void> } }>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
-  const [showManage, setShowManage] = useState(false);
   const [friends, setFriends] = useState<ChatUser[]>([]);
   // Fenêtres de confirmation et de saisie (à la place de window.confirm / window.prompt)
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
@@ -101,11 +108,9 @@ export default function CommunityPage() {
 
   useEffect(() => {
     const init = async () => {
-      const d = await loadDetail();
-      if (d) {
-        const firstText = [...d.categories.flatMap((c) => c.channels), ...d.channels].find((ch) => ch.type === 'TEXT');
-        setCurrentChannel(firstText ?? null);
-      }
+      await loadDetail();
+      // On arrive sur la vue d'ensemble de la communauté
+      setCurrentChannel(null);
       setLoadedId(communityId);
     };
     void init();
@@ -185,11 +190,25 @@ export default function CommunityPage() {
     }
   };
 
-  const createChannel = async (name: string, type: 'TEXT' | 'VOICE', categoryId: string | null) => {
-    if (!name.trim()) return;
-    await api.post(`/communities/${communityId}/channels`, { name: name.trim(), type, categoryId: categoryId ?? undefined })
-      .then((r) => setDetail(r.data)).catch(() => toast('Erreur', 'error'));
-    setAddChannel(null);
+  const submitChannel = async (draft: ChannelDraft, channel?: Channel) => {
+    try {
+      const res = channel
+        ? await api.patch(`/communities/${communityId}/channels/${channel.id}`, {
+            name: draft.name, topic: draft.topic || null, announcement: draft.announcement, categoryId: draft.categoryId,
+          })
+        : await api.post(`/communities/${communityId}/channels`, {
+            name: draft.name, type: draft.type, categoryId: draft.categoryId ?? undefined,
+            announcement: draft.announcement, topic: draft.topic || undefined,
+          });
+      setDetail(res.data);
+      if (channel && currentChannel?.id === channel.id) {
+        const updated = [...(res.data as CommunityDetail).categories.flatMap((c) => c.channels), ...(res.data as CommunityDetail).channels].find((c) => c.id === channel.id);
+        if (updated) setCurrentChannel(updated);
+      }
+      setChannelDialog(null);
+    } catch (err) {
+      toast(apiErrorMessage(err, channel ? 'Modification du salon impossible' : 'Création du salon impossible'), 'error');
+    }
   };
 
   const addCategory = () => setPromptState({
@@ -218,42 +237,77 @@ export default function CommunityPage() {
   });
 
   const setMemberRole = async (userId: string, role: CommunityRole) => {
-    await api.patch(`/communities/${communityId}/members/${userId}/role`, { role }).then((r) => setDetail(r.data)).catch(() => toast('Action refusée', 'error'));
-    setMemberMenu(null);
+    try {
+      const r = await api.patch(`/communities/${communityId}/members/${userId}/role`, { role });
+      setDetail(r.data);
+      toast(`${dn(userById[userId])} est maintenant ${ROLE_LABELS[role].toLowerCase()}`, 'success');
+    } catch (err) { toast(apiErrorMessage(err, 'Action refusée'), 'error'); }
+  };
+  const muteMember = async (userId: string, minutes: number) => {
+    try {
+      const r = await api.post(`/communities/${communityId}/members/${userId}/mute`, { minutes });
+      setDetail(r.data);
+      toast(minutes ? `${dn(userById[userId])} ne peut plus écrire pour le moment` : 'Sourdine levée', 'success');
+    } catch (err) { toast(apiErrorMessage(err, 'Action refusée'), 'error'); }
   };
   const kickMember = (userId: string) => {
-    setMemberMenu(null);
+    setMemberCard(null);
     setConfirmState({
       title: `Exclure ${dn(userById[userId])} ?`,
       text: 'Ce membre quitte la communauté. Il pourra revenir avec une nouvelle invitation.',
       label: 'Exclure',
       danger: true,
       run: async () => {
-        await api.delete(`/communities/${communityId}/members/${userId}`).then(loadDetail).catch(() => toast('Action refusée', 'error'));
+        await api.delete(`/communities/${communityId}/members/${userId}`).then(loadDetail)
+          .catch((err) => toast(apiErrorMessage(err, 'Action refusée'), 'error'));
         setConfirmState(null);
       },
     });
   };
 
   const banMember = (userId: string) => {
-    setMemberMenu(null);
+    setMemberCard(null);
     setPromptState({
       title: `Bannir ${dn(userById[userId])} ?`,
       label: 'Raison (facultative)',
-      placeholder: 'Visible dans le journal de la communauté',
+      placeholder: 'Visible par l’équipe dans le journal',
       confirmLabel: 'Bannir',
       required: false,
       run: async (reason) => {
         await api.post(`/communities/${communityId}/bans`, { userId, reason: reason || undefined })
-          .then(loadDetail).catch(() => toast('Action refusée', 'error'));
+          .then(loadDetail).catch((err) => toast(apiErrorMessage(err, 'Action refusée'), 'error'));
         setPromptState(null);
       },
     });
   };
 
+  const transferOwnership = (userId: string) => {
+    setMemberCard(null);
+    setConfirmState({
+      title: `Confier la communauté à ${dn(userById[userId])} ?`,
+      text: 'Cette personne devient propriétaire et tu deviens admin. Seule elle pourra te rendre la propriété.',
+      label: 'Transférer',
+      danger: true,
+      run: async () => {
+        await api.post(`/communities/${communityId}/transfer`, { userId }).then((r) => setDetail(r.data))
+          .catch((err) => toast(apiErrorMessage(err, 'Transfert impossible'), 'error'));
+        setConfirmState(null);
+      },
+    });
+  };
+
+  const reportMember = (userId: string) => {
+    setMemberCard(null);
+    setReportTarget({ target: { type: 'USER', label: dn(userById[userId]), userId, communityId } });
+  };
+  const reportCommunity = () => setReportTarget({
+    target: { type: 'COMMUNITY', label: 'cette communauté', communityId },
+    followUp: myRole !== 'OWNER' ? { label: 'Quitter la communauté', run: doLeave } : undefined,
+  });
+
   /** Ouvre (ou crée) la conversation privée avec un membre. */
   const messageMember = async (userId: string) => {
-    setMemberMenu(null);
+    setMemberCard(null);
     try {
       const res = await api.post('/conversations/dm', { userId });
       router.push(`/chat?conversationId=${res.data.id}`);
@@ -266,6 +320,10 @@ export default function CommunityPage() {
   if (!detail) return null;
 
   const orphanChannels = detail.channels;
+  const isStaff = myRole !== 'MEMBER';
+  const todoCount = (detail.pendingRequests ?? 0) + (detail.openReports ?? 0);
+  const me = detail.members.find((m) => m.user.id === currentUser?.id);
+  const amMuted = !!me?.mutedUntil && new Date(me.mutedUntil) > new Date();
   const membersByRole = (['OWNER', 'ADMIN', 'MODERATOR', 'MEMBER'] as CommunityRole[])
     .map((role) => ({ role, list: detail.members.filter((m) => m.role === role) }))
     .filter((g) => g.list.length > 0);
@@ -308,22 +366,22 @@ export default function CommunityPage() {
               <div className="fixed inset-0 z-20" onClick={() => setSettingsOpen(false)} />
               <div className="absolute top-12 left-2 right-2 z-30 rounded-2xl py-1.5 shadow-xl"
                 style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-                <MenuItem icon={UserPlus} label="Inviter des gens" accent onClick={openInvite} />
-                {canManage(myRole) && (
-                  <MenuItem icon={ShieldCheck} label="Invitations et demandes" onClick={() => { setSettingsOpen(false); setShowManage(true); }} />
+                <MenuItem icon={BookOpen} label="Vue d’ensemble" onClick={() => { setSettingsOpen(false); setCurrentChannel(null); setMobileShowMain(true); }} />
+                {can(detail, 'invite') && <MenuItem icon={UserPlus} label="Inviter des gens" accent onClick={openInvite} />}
+                {isStaff && (
+                  <MenuItem icon={Settings} label="Réglages de la communauté" onClick={() => { setSettingsOpen(false); setSettingsSection(canAdmin(myRole) ? 'general' : 'members'); }} />
                 )}
-                {canManage(myRole) && (
-                  <MenuItem icon={Plus} label="Créer un salon" onClick={() => { setSettingsOpen(false); setAddChannel({ categoryId: null }); }} />
-                )}
-                {canAdmin(myRole) && (
-                  <MenuItem icon={FolderPlus} label="Créer une catégorie" onClick={() => { setSettingsOpen(false); addCategory(); }} />
-                )}
-                <MenuItem icon={Settings} label={canAdmin(myRole) ? 'Paramètres' : 'À propos'} onClick={() => { setSettingsOpen(false); setShowSettings(true); }} />
-                {myRole !== 'OWNER' && (
+                {can(detail, 'manageChannels') && (
                   <>
                     <div className="h-px my-1.5 mx-3" style={{ background: 'var(--sat-border)' }} />
-                    <MenuItem icon={LogOut} label="Quitter la communauté" danger onClick={() => { setSettingsOpen(false); leaveCommunity(); }} />
+                    <MenuItem icon={Plus} label="Créer un salon" onClick={() => { setSettingsOpen(false); setChannelDialog({ categoryId: null }); }} />
+                    <MenuItem icon={FolderPlus} label="Créer une catégorie" onClick={() => { setSettingsOpen(false); addCategory(); }} />
                   </>
+                )}
+                <div className="h-px my-1.5 mx-3" style={{ background: 'var(--sat-border)' }} />
+                <MenuItem icon={Flag} label="Signaler la communauté" onClick={() => { setSettingsOpen(false); reportCommunity(); }} />
+                {myRole !== 'OWNER' && (
+                  <MenuItem icon={LogOut} label="Quitter la communauté" danger onClick={() => { setSettingsOpen(false); leaveCommunity(); }} />
                 )}
               </div>
             </>
@@ -331,20 +389,31 @@ export default function CommunityPage() {
         </div>
 
         {/* Liste salons */}
-        <div className="flex-1 overflow-y-auto py-3 px-2 space-y-3">
+        <div className="flex-1 overflow-y-auto py-3 px-2 space-y-4">
+          <button onClick={() => { setCurrentChannel(null); setMobileShowMain(true); }}
+            className="sat-c-press w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-semibold transition"
+            style={{ background: !currentChannel ? 'var(--sat-active)' : 'transparent', color: !currentChannel ? 'var(--sat-text)' : 'var(--sat-muted)' }}
+            onMouseEnter={(e) => { if (currentChannel) e.currentTarget.style.background = 'var(--sat-hover)'; }}
+            onMouseLeave={(e) => { if (currentChannel) e.currentTarget.style.background = 'transparent'; }}>
+            <BookOpen size={17} />
+            <span className="flex-1 text-left">Vue d’ensemble</span>
+            {isStaff && todoCount > 0 && (
+              <span className="min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center text-white" style={{ background: '#EF4444' }}>{todoCount}</span>
+            )}
+          </button>
           {detail.categories.map((cat) => (
             <div key={cat.id}>
               <div className="flex items-center justify-between px-2 mb-1 group">
                 <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--sat-muted)' }}>{cat.name}</span>
-                {canManage(myRole) && (
-                  <button onClick={() => setAddChannel({ categoryId: cat.id })} title="Ajouter un salon"
+                {can(detail, 'manageChannels') && (
+                  <button onClick={() => setChannelDialog({ categoryId: cat.id })} title="Ajouter un salon"
                     className="md:opacity-0 md:group-hover:opacity-100 transition" style={{ color: 'var(--sat-muted)' }}><Plus size={15} /></button>
                 )}
               </div>
               {cat.channels.map((ch) => (
                 <ChannelRow key={ch.id} ch={ch} active={currentChannel?.id === ch.id}
                   voiceUsers={voiceUsers[ch.id] ?? []} userById={userById}
-                  canManage={canManage(myRole)} onSelect={() => selectChannel(ch)} onDelete={() => deleteChannel(ch)} />
+                  canManage={can(detail, 'manageChannels')} onSelect={() => selectChannel(ch)} onEdit={() => setChannelDialog({ categoryId: ch.categoryId, channel: ch })} />
               ))}
             </div>
           ))}
@@ -354,12 +423,12 @@ export default function CommunityPage() {
               {orphanChannels.map((ch) => (
                 <ChannelRow key={ch.id} ch={ch} active={currentChannel?.id === ch.id}
                   voiceUsers={voiceUsers[ch.id] ?? []} userById={userById}
-                  canManage={canManage(myRole)} onSelect={() => selectChannel(ch)} onDelete={() => deleteChannel(ch)} />
+                  canManage={can(detail, 'manageChannels')} onSelect={() => selectChannel(ch)} onEdit={() => setChannelDialog({ categoryId: ch.categoryId, channel: ch })} />
               ))}
             </div>
           )}
 
-          {canAdmin(myRole) && (
+          {can(detail, 'manageChannels') && (
             <button onClick={addCategory} className="w-full flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold uppercase tracking-wider transition hover:opacity-80" style={{ color: 'var(--sat-faint)' }}>
               <FolderPlus size={14} /> Catégorie
             </button>
@@ -399,11 +468,21 @@ export default function CommunityPage() {
       {currentChannel?.type === 'VOICE' ? (
         <VoiceStage channel={currentChannel} voice={voice} userById={userById} currentUserId={currentUser?.id} onBack={() => setMobileShowMain(false)} />
       ) : currentChannel?.conversationId ? (
-        <ChannelChat conversationId={currentChannel.conversationId} channelName={currentChannel.name} socket={socket} currentUser={currentUser} onBack={() => setMobileShowMain(false)} />
+        <ChannelChat key={currentChannel.id} conversationId={currentChannel.conversationId} channelName={currentChannel.name} socket={socket} currentUser={currentUser}
+          onBack={() => setMobileShowMain(false)}
+          topic={currentChannel.topic} announcement={currentChannel.announcement}
+          readOnlyReason={amMuted ? 'muted' : currentChannel.announcement && myRole === 'MEMBER' ? 'announcement' : null}
+          mutedUntil={me?.mutedUntil} canModerate={isStaff} communityId={communityId}
+          onOpenMember={(id) => setMemberCard(id)} />
       ) : (
-        <div className="flex-1 flex items-center justify-center" style={{ background: 'var(--sat-main)' }}>
-          <p className="text-sm" style={{ color: 'var(--sat-muted)' }}>Sélectionne un salon pour commencer</p>
-        </div>
+        <CommunityOverview detail={detail} currentUserId={currentUser?.id}
+          onBack={() => setMobileShowMain(false)}
+          onInvite={openInvite}
+          onOpenSettings={(section) => setSettingsSection(section ?? 'members')}
+          onOpenChannel={selectChannel}
+          onOpenMember={(id) => setMemberCard(id)}
+          onReport={reportCommunity}
+          onLeave={leaveCommunity} />
       )}
       </div>
 
@@ -421,7 +500,7 @@ export default function CommunityPage() {
           <div className="h-14 md:h-12 px-4 flex items-center justify-between gap-2 flex-shrink-0" style={{ borderBottom: '1px solid var(--sat-border)' }}>
             <MobileBackButton onClick={() => setShowMembers(false)} label="Fermer la liste des membres" />
             <span className="flex-1 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--sat-muted)' }}>Membres — {detail.members.length}</span>
-            {canAdmin(myRole) && (
+            {can(detail, 'invite') && (
               <button onClick={openInvite} title="Inviter des membres" aria-label="Inviter des membres"
                 className="w-6 h-6 rounded flex items-center justify-center transition font-bold text-sm"
                 style={{ color: 'var(--sat-muted)', background: 'var(--sat-hover)' }}
@@ -439,49 +518,18 @@ export default function CommunityPage() {
                 </p>
                 {list.map((mem) => {
                   const isMe = mem.user.id === currentUser?.id;
-                  const canActOn = canManage(myRole) && RANK[myRole] > RANK[mem.role] && !isMe;
-                  const open = memberMenu === mem.user.id;
+                  const muted = !!mem.mutedUntil && new Date(mem.mutedUntil) > new Date();
                   return (
-                    <div key={mem.id} className="relative">
-                      <button onClick={() => !isMe && setMemberMenu(open ? null : mem.user.id)}
-                        disabled={isMe}
-                        className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl transition text-left hover:bg-[var(--sat-hover)] disabled:hover:bg-transparent disabled:cursor-default"
-                        style={{ background: open ? 'var(--sat-hover)' : undefined }}>
-                        <Avatar user={mem.user} size="xs" className="w-8 h-8" />
-                        <span className="flex-1 min-w-0 text-sm font-medium truncate" style={{ color: 'var(--sat-text)' }}>
-                          {dn(mem.user)}{isMe && <span style={{ color: 'var(--sat-faint)' }}> (toi)</span>}
-                        </span>
-                      </button>
-                      {open && !isMe && (
-                        <>
-                          <div className="fixed inset-0 z-20" onClick={() => setMemberMenu(null)} />
-                          <div className="absolute right-2 top-10 z-30 rounded-2xl py-1.5 shadow-xl w-52" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}>
-                            <MenuItem icon={MessageCircle} label="Envoyer un message" accent onClick={() => messageMember(mem.user.id)} />
-                            {canActOn && canAdmin(myRole) && (
-                              <>
-                                <div className="h-px my-1.5 mx-3" style={{ background: 'var(--sat-border)' }} />
-                                <p className="px-3 pt-0.5 pb-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--sat-faint)' }}>Rôle</p>
-                                {(['ADMIN', 'MODERATOR', 'MEMBER'] as CommunityRole[]).filter((r) => myRole === 'OWNER' || RANK[r] < RANK[myRole]).map((r) => (
-                                  <button key={r} onClick={() => setMemberRole(mem.user.id, r)}
-                                    className="w-full flex items-center gap-2.5 px-3 py-1.5 text-sm transition hover:bg-[var(--sat-hover)]"
-                                    style={{ color: mem.role === r ? 'var(--sat-accent)' : 'var(--sat-text)' }}>
-                                    <span className="w-4 flex justify-center">{mem.role === r && <Check size={15} strokeWidth={2.4} />}</span>
-                                    {ROLE_LABELS[r]}
-                                  </button>
-                                ))}
-                              </>
-                            )}
-                            {canActOn && (
-                              <>
-                                <div className="h-px my-1.5 mx-3" style={{ background: 'var(--sat-border)' }} />
-                                <MenuItem icon={UserMinus} label="Exclure" danger onClick={() => kickMember(mem.user.id)} />
-                                {canAdmin(myRole) && <MenuItem icon={Ban} label="Bannir" danger onClick={() => banMember(mem.user.id)} />}
-                              </>
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </div>
+                    <button key={mem.id} onClick={() => setMemberCard(mem.user.id)}
+                      className="sat-c-press w-full flex items-center gap-3 px-2 py-2 rounded-xl transition text-left hover:bg-[var(--sat-hover)]"
+                      style={{ background: memberCard === mem.user.id ? 'var(--sat-hover)' : undefined }}>
+                      <Avatar user={mem.user} size="xs" className="w-8 h-8" />
+                      <span className="flex-1 min-w-0 text-sm font-medium truncate" style={{ color: 'var(--sat-text)' }}>
+                        {dn(mem.user)}{isMe && <span style={{ color: 'var(--sat-faint)' }}> (toi)</span>}
+                      </span>
+                      {muted && <BellOff size={13} style={{ color: '#F59E0B' }} aria-label="En sourdine" />}
+                      <RoleIcon role={mem.role} />
+                    </button>
                   );
                 })}
               </div>
@@ -491,9 +539,11 @@ export default function CommunityPage() {
         </SidePanelFrame>
       )}
 
-      {/* Modale ajout salon */}
-      {addChannel && (
-        <AddChannelModal categoryId={addChannel.categoryId} onClose={() => setAddChannel(null)} onCreate={createChannel} />
+      {channelDialog && (
+        <ChannelDialog channel={channelDialog.channel} categoryId={channelDialog.categoryId} categories={detail.categories}
+          onClose={() => setChannelDialog(null)}
+          onSubmit={(draft) => submitChannel(draft, channelDialog.channel)}
+          onDelete={channelDialog.channel ? () => { const ch = channelDialog.channel!; setChannelDialog(null); deleteChannel(ch); } : undefined} />
       )}
       {showCreate && (
         <CreateCommunityModal onClose={() => setShowCreate(false)} onCreated={(id) => { setShowCreate(false); router.push(`/communities/${id}`); }} />
@@ -507,23 +557,31 @@ export default function CommunityPage() {
           onClose={() => setShowInvite(false)}
         />
       )}
-      {showManage && (
-        <CommunityManageModal
-          communityId={communityId}
-          communityName={detail.name}
-          onClose={() => { setShowManage(false); loadDetail(); }}
-        />
-      )}
-      {showSettings && (
-        <CommunitySettingsModal
+      {settingsSection && (
+        <CommunitySettings
           detail={detail}
-          myRole={myRole}
-          communityId={communityId}
-          onClose={() => setShowSettings(false)}
-          onUpdated={loadDetail}
+          initialSection={settingsSection}
+          currentUserId={currentUser?.id}
+          onClose={() => { setSettingsSection(null); if (searchParams?.get('settings')) router.replace(`/communities/${communityId}`); }}
+          onChanged={loadDetail}
+          onOpenMember={(id) => setMemberCard(id)}
           onLeave={leaveCommunity}
           onDelete={deleteCommunity}
         />
+      )}
+      {memberCard && (
+        <MemberCard detail={detail} userId={memberCard} currentUserId={currentUser?.id}
+          onClose={() => setMemberCard(null)}
+          onMessage={messageMember}
+          onSetRole={setMemberRole}
+          onMute={muteMember}
+          onKick={kickMember}
+          onBan={banMember}
+          onReport={reportMember}
+          onTransfer={transferOwnership} />
+      )}
+      {reportTarget && (
+        <ReportDialog target={reportTarget.target} followUp={reportTarget.followUp} onClose={() => setReportTarget(null)} />
       )}
       {confirmState && (
         <ConfirmDialog title={confirmState.title} text={confirmState.text} confirmLabel={confirmState.label} danger={confirmState.danger}
@@ -553,9 +611,9 @@ function MenuItem({ icon: Icon, label, onClick, accent, danger }: {
 }
 
 // ── Ligne de salon ──
-function ChannelRow({ ch, active, voiceUsers, userById, canManage, onSelect, onDelete }: {
+function ChannelRow({ ch, active, voiceUsers, userById, canManage, onSelect, onEdit }: {
   ch: Channel; active: boolean; voiceUsers: string[]; userById: Record<string, MemberUser>;
-  canManage: boolean; onSelect: () => void; onDelete: () => void;
+  canManage: boolean; onSelect: () => void; onEdit: () => void;
 }) {
   return (
     <div>
@@ -567,11 +625,11 @@ function ChannelRow({ ch, active, voiceUsers, userById, canManage, onSelect, onD
         <span className="flex-shrink-0" style={{ color: 'var(--sat-faint)' }}>
           {ch.type === 'VOICE'
             ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
-            : <Hash size={16} />}
+            : ch.announcement ? <Megaphone size={16} /> : <Hash size={16} />}
         </span>
         <span className="flex-1 text-sm font-medium truncate">{ch.name}</span>
         {canManage && (
-          <button aria-label="Supprimer le salon" title="Supprimer le salon" onClick={(e) => { e.stopPropagation(); onDelete(); }} className="md:opacity-0 md:group-hover:opacity-100 transition hover:text-[#EF4444]" style={{ color: 'var(--sat-faint)' }}><Trash2 size={14} /></button>
+          <button aria-label="Modifier le salon" title="Modifier le salon" onClick={(e) => { e.stopPropagation(); onEdit(); }} className="md:opacity-0 md:group-hover:opacity-100 transition hover:text-[var(--sat-text)]" style={{ color: 'var(--sat-faint)' }}><Settings size={14} /></button>
         )}
       </div>
       {/* Présence vocale */}
@@ -659,193 +717,6 @@ function VoiceStage({ channel, voice, userById, currentUserId, onBack }: {
             </div>
           </>
         )}
-      </div>
-    </div>
-  );
-}
-
-// ── Modale paramètres communauté ──
-function CommunitySettingsModal({ detail, myRole, communityId, onClose, onUpdated, onLeave, onDelete }: {
-  detail: CommunityDetail; myRole: CommunityRole; communityId: string;
-  onClose: () => void; onUpdated: () => void; onLeave: () => void; onDelete: () => void;
-}) {
-  const [name, setName] = useState(detail.name);
-  const [description, setDescription] = useState(detail.description || '');
-  const [image, setImage] = useState(detail.image || '');
-  const [saving, setSaving] = useState(false);
-  const [uploadingImg, setUploadingImg] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'danger'>('overview');
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingImg(true);
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await api.post('/upload', fd);
-      setImage(res.data.url);
-    } catch { toast('Erreur lors de l\'upload', 'error'); }
-    setUploadingImg(false);
-  };
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await api.patch(`/communities/${communityId}`, { name: name.trim(), description: description.trim() || null, image: image || null });
-      onUpdated();
-      onClose();
-    } catch { toast('Erreur lors de la sauvegarde', 'error'); }
-    setSaving(false);
-  };
-
-  return (
-    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4"
-      style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)' }} onClick={onClose}>
-      <div className="modal-box p-0 max-h-none w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl"
-        style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
-        onClick={(e) => e.stopPropagation()}>
-
-        {/* Banner / image de la communauté */}
-        <div className="relative h-24 overflow-hidden"
-          style={{ background: image ? 'transparent' : 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' }}>
-          {image && <img src={mediaUrl(image)} alt="" className="w-full h-full object-cover" />}
-          <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.3)' }}>
-            {canAdmin(myRole) && (
-              <button onClick={() => fileRef.current?.click()}
-                disabled={uploadingImg}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white transition hover:opacity-90"
-                style={{ background: 'rgba(0,0,0,0.5)', border: '1.5px solid rgba(255,255,255,0.4)' }}>
-                {uploadingImg ? 'Upload...' : image ? 'Changer l\'image' : 'Ajouter une image'}
-              </button>
-            )}
-          </div>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-        </div>
-
-        {/* Tabs */}
-        <div className="flex" style={{ borderBottom: '1px solid var(--sat-border)' }}>
-          {(['overview', 'danger'] as const).map((t) => (
-            <button key={t} onClick={() => setActiveTab(t)}
-              className="px-5 py-3 text-sm font-semibold transition"
-              style={{ color: activeTab === t ? 'var(--sat-accent)' : 'var(--sat-muted)', borderBottom: activeTab === t ? '2px solid var(--sat-accent)' : '2px solid transparent' }}>
-              {t === 'overview' ? 'Vue d\'ensemble' : 'Danger'}
-            </button>
-          ))}
-          <div className="flex-1" />
-          <button aria-label="Fermer" onClick={onClose} className="w-10 h-10 m-1 flex items-center justify-center rounded-lg transition"
-            style={{ color: 'var(--sat-faint)', background: 'var(--sat-hover)' }}><X size={16} /></button>
-        </div>
-
-        <div className="p-5">
-          {activeTab === 'overview' && (
-            <div className="space-y-4">
-              {/* Infos */}
-              <div className="flex items-center gap-4 mb-2">
-                <div className="w-12 h-12 rounded-2xl overflow-hidden flex-shrink-0 flex items-center justify-center font-bold text-xl text-white"
-                  style={{ background: image ? 'transparent' : 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' }}>
-                  {image ? <img src={mediaUrl(image)} alt="" className="w-full h-full object-cover" /> : detail.name.charAt(0)}
-                </div>
-                <div>
-                  <p className="font-bold text-base" style={{ color: 'var(--sat-text)' }}>{detail.name}</p>
-                  <p className="text-xs" style={{ color: 'var(--sat-muted)' }}>{detail.members.length} membre{detail.members.length !== 1 ? 's' : ''}</p>
-                </div>
-              </div>
-
-              {canAdmin(myRole) ? (
-                <>
-                  <div>
-                    <label className="text-[10px] font-bold uppercase tracking-widest block mb-1.5" style={{ color: 'var(--sat-muted)' }}>Nom de la communauté</label>
-                    <input value={name} onChange={(e) => setName(e.target.value)}
-                      className="w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
-                      style={{ background: 'var(--sat-void)', border: '1px solid var(--sat-border-2)', color: 'var(--sat-text)' }} />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold uppercase tracking-widest block mb-1.5" style={{ color: 'var(--sat-muted)' }}>Description</label>
-                    <textarea value={description} onChange={(e) => setDescription(e.target.value)}
-                      rows={3} placeholder="Décris ta communauté..."
-                      className="w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none resize-none"
-                      style={{ background: 'var(--sat-void)', border: '1px solid var(--sat-border-2)', color: 'var(--sat-text)' }} />
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <button onClick={onClose} className="px-4 py-2.5 rounded-xl text-sm font-medium" style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}>Annuler</button>
-                    <button onClick={handleSave} disabled={saving || !name.trim()}
-                      className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition disabled:opacity-40"
-                      style={{ background: 'var(--sat-accent)' }}>
-                      {saving ? 'Enregistrement...' : 'Enregistrer les modifications'}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="py-4 text-center">
-                  <p className="text-sm" style={{ color: 'var(--sat-muted)' }}>Seuls les administrateurs peuvent modifier la communauté.</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'danger' && (
-            <div className="space-y-3">
-              {myRole !== 'OWNER' && (
-                <button onClick={onLeave}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition text-left hover:opacity-90"
-                  style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)' }}>
-                  <div>
-                    <p className="text-sm font-bold" style={{ color: '#EF4444' }}>Quitter la communauté</p>
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--sat-faint)' }}>Tu pourras la rejoindre à nouveau via une invitation.</p>
-                  </div>
-                </button>
-              )}
-              {myRole === 'OWNER' && (
-                <button onClick={onDelete}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition text-left hover:opacity-90"
-                  style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)' }}>
-                  <div>
-                    <p className="text-sm font-bold" style={{ color: '#EF4444' }}>Supprimer la communauté</p>
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--sat-faint)' }}>Action irréversible. Tous les salons et messages seront perdus.</p>
-                  </div>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── Modale ajout salon ──
-function AddChannelModal({ categoryId, onClose, onCreate }: {
-  categoryId: string | null; onClose: () => void; onCreate: (name: string, type: 'TEXT' | 'VOICE', categoryId: string | null) => void;
-}) {
-  const [name, setName] = useState('');
-  const [type, setType] = useState<'TEXT' | 'VOICE'>('TEXT');
-  return (
-    <div className="modal modal-open fixed inset-0 z-[9990] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)' }} onClick={onClose}>
-      <div className="modal-box w-full max-w-sm rounded-2xl p-5" style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }} onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-base font-bold mb-4" style={{ color: 'var(--sat-text)' }}>Créer un salon</h2>
-        <div className="flex gap-2 mb-4">
-          {(['TEXT', 'VOICE'] as const).map((t) => (
-            <button key={t} onClick={() => setType(t)}
-              className="flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2"
-              style={{ background: type === t ? 'var(--sat-accent-glow)' : 'var(--sat-hover)', border: `1.5px solid ${type === t ? 'var(--sat-accent)' : 'transparent'}`, color: type === t ? 'var(--sat-accent)' : 'var(--sat-muted)' }}>
-              {t === 'TEXT' ? <><Hash size={15} /> Textuel</> : <><SpeakerIcon size={15} /> Vocal</>}
-            </button>
-          ))}
-        </div>
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') onCreate(name, type, categoryId); }}
-          placeholder="nom-du-salon"
-          className="w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none mb-4"
-          style={{ background: 'var(--sat-void)', border: '1px solid var(--sat-border-2)', color: 'var(--sat-text)' }} />
-        <div className="flex gap-2">
-          <button onClick={onClose} className="px-4 py-2.5 rounded-xl text-sm font-medium" style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}>Annuler</button>
-          <button onClick={() => onCreate(name, type, categoryId)} disabled={!name.trim()}
-            className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition disabled:opacity-40" style={{ background: 'var(--sat-accent)' }}>
-            Créer le salon
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export const STAR_COLOR = '#F5B301';
 
 export const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
-export type MessageAction = 'reply' | 'forward' | 'copy' | 'star' | 'edit' | 'deleteForMe' | 'deleteForAll';
+export type MessageAction = 'reply' | 'forward' | 'copy' | 'star' | 'edit' | 'report' | 'deleteForMe' | 'deleteForAll';
 
 interface Props {
   message: ChatMessage | null;
@@ -49,6 +49,7 @@ export function MessageActions({ message, myId, mine, canDeleteForAll, starred, 
     icon: starred ? 'star' : 'star-outline',
   });
   if (mine && message?.content && message.type !== 'POLL') items.push({ action: 'edit', label: 'Modifier', icon: 'create-outline' });
+  if (!mine && message && message.type !== 'SYSTEM') items.push({ action: 'report', label: 'Signaler', icon: 'flag-outline', danger: true });
   items.push({ action: 'delete', label: 'Supprimer', icon: 'trash-outline', danger: true });
 
   return (

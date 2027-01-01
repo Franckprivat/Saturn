@@ -132,7 +132,15 @@ export interface Channel {
   position: number;
   categoryId?: string | null;
   conversationId?: string | null;
+  /** Salon d'annonces : seule l'équipe y écrit */
+  announcement?: boolean;
+  topic?: string | null;
 }
+
+/** Actions réglables par rôle dans une communauté. */
+export type CommunityPermission =
+  | 'invite' | 'createLink' | 'manageLinks' | 'approveRequests'
+  | 'kick' | 'ban' | 'promote' | 'manageChannels' | 'mute' | 'reviewReports';
 
 export interface CommunityDetail {
   id: string;
@@ -140,9 +148,15 @@ export interface CommunityDetail {
   description?: string | null;
   image?: string | null;
   myRole: CommunityRole;
+  ownerId?: string;
+  createdAt?: string;
+  rules?: string | null;
+  myPermissions?: Partial<Record<CommunityPermission, boolean>>;
+  pendingRequests?: number;
+  openReports?: number;
   categories: { id: string; name: string; position: number; channels: Channel[] }[];
   channels: Channel[];
-  members: { id: string; role: CommunityRole; user: ChatUser }[];
+  members: { id: string; role: CommunityRole; joinedAt?: string; mutedUntil?: string | null; user: ChatUser }[];
 }
 
 export interface Profile extends ChatUser {

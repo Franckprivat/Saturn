@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ReportSheet } from '@/components/report-sheet';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
@@ -34,6 +35,7 @@ export default function GroupScreen() {
   const online = usePresenceStore((s) => s.online);
 
   const [group, setGroup] = useState<Conversation | null>(null);
+  const [reporting, setReporting] = useState(false);
   const [error, setError] = useState('');
   const [pinnedCount, setPinnedCount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -310,10 +312,23 @@ export default function GroupScreen() {
         </View>
 
         <Card>
+          <TextRow label="Signaler le groupe" danger onPress={() => setReporting(true)} disabled={busy} />
           <TextRow label="Quitter le groupe" danger onPress={confirmLeave} disabled={busy} last={!canDelete} />
           {canDelete && <TextRow label="Supprimer le groupe" danger onPress={confirmDelete} disabled={busy} last />}
         </Card>
       </ScrollView>
+      <ReportSheet
+        target={reporting ? { type: 'GROUP', label: `le groupe « ${name} »`, conversationId: id } : null}
+        followUp={{
+          label: 'Quitter le groupe',
+          run: async () => {
+            await api(`/conversations/${id}/leave`, { method: 'POST' });
+            setReporting(false);
+            router.dismissAll();
+          },
+        }}
+        onClose={() => setReporting(false)}
+      />
     </>
   );
 }

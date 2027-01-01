@@ -182,7 +182,7 @@ export default function CommunitiesHomePage() {
         <PromptDialog
           title="Rejoindre une communauté"
           label="Lien ou code d'invitation"
-          placeholder="https://…/communities/join/…"
+          placeholder="Code (ex. 4K9P-QX2M) ou lien"
           confirmLabel="Continuer"
           maxLength={300}
           onClose={() => setShowJoin(false)}

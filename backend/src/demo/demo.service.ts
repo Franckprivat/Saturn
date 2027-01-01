@@ -70,6 +70,26 @@ const COMMUNITY_GENERAL: Line[] = [
   ['demo-thomas', 60, "Quelqu'un a déjà testé Prisma 7 ?"],
 ];
 
+const COMMUNITY_ANNOUNCEMENTS: Line[] = [
+  [
+    'demo-sofia',
+    1440,
+    'Bienvenue dans Dev & Café ! Lisez les règles dans la vue d’ensemble avant de poster.',
+  ],
+  [
+    'demo-karim',
+    120,
+    'Apéro-code vendredi à 18 h dans le salon vocal Général. Venez avec vos questions.',
+  ],
+];
+
+const COMMUNITY_RULES = [
+  'Sois bienveillant, on a tous débuté un jour.',
+  'Pas de pub ni de spam.',
+  'Pose tes questions techniques dans #entraide.',
+  'Pas de données personnelles dans les salons.',
+].join('\n');
+
 const COMMUNITY_HELP: Line[] = [
   [
     'demo-karim',
@@ -321,7 +341,13 @@ export class DemoService implements OnApplicationBootstrap {
         name: 'Dev & Café',
         description: 'La communauté des devs qui carburent au café',
         ownerId: 'demo-sofia',
+        rules: COMMUNITY_RULES,
       },
+    });
+    // Comptes démo créés avant les règles : on les ajoute une fois
+    await this.prisma.community.updateMany({
+      where: { id: communityId, rules: null },
+      data: { rules: COMMUNITY_RULES },
     });
 
     const roles: [string, 'OWNER' | 'ADMIN' | 'MEMBER'][] = [
@@ -343,6 +369,7 @@ export class DemoService implements OnApplicationBootstrap {
     });
 
     const categories = [
+      { id: 'demo-cat-info', name: 'Informations', position: -1 },
       { id: 'demo-cat-text', name: 'Salons textuels', position: 0 },
       { id: 'demo-cat-voice', name: 'Salons vocaux', position: 1 },
     ];
@@ -355,10 +382,24 @@ export class DemoService implements OnApplicationBootstrap {
     }
 
     const textChannels = [
+      {
+        id: 'demo-ch-annonces',
+        name: 'annonces',
+        lines: COMMUNITY_ANNOUNCEMENTS,
+        categoryId: 'demo-cat-info',
+        announcement: true,
+        topic: 'Les nouvelles de la communauté, écrites par l’équipe',
+      },
       { id: 'demo-ch-general', name: 'général', lines: COMMUNITY_GENERAL },
-      { id: 'demo-ch-entraide', name: 'entraide', lines: COMMUNITY_HELP },
+      {
+        id: 'demo-ch-entraide',
+        name: 'entraide',
+        lines: COMMUNITY_HELP,
+        topic: 'Bloqué sur un bug ? Demande ici',
+      },
     ];
-    for (const [position, ch] of textChannels.entries()) {
+    for (const [index, ch] of textChannels.entries()) {
+      const position = ch.categoryId ? 0 : index - 1;
       const conversationId = `${ch.id}-conv`;
       await this.ensureConversation(
         conversationId,
@@ -371,11 +412,13 @@ export class DemoService implements OnApplicationBootstrap {
         create: {
           id: ch.id,
           communityId,
-          categoryId: 'demo-cat-text',
+          categoryId: ch.categoryId ?? 'demo-cat-text',
           name: ch.name,
           type: 'TEXT',
           position,
           conversationId,
+          announcement: ch.announcement ?? false,
+          topic: ch.topic ?? null,
         },
       });
       await this.ensureMessages(conversationId, ch.lines, demoId);

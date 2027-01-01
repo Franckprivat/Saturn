@@ -197,6 +197,35 @@ export class MessagesService {
     return conv?.type;
   }
 
+  /**
+   * Salon de communauté : un membre en sourdine ne peut plus écrire, et seuls
+   * les modérateurs (et +) écrivent dans un salon d'annonces.
+   */
+  private async ensureCanPost(userId: string, conversationId: string) {
+    const channel = await this.prisma.channel.findUnique({
+      where: { conversationId },
+      select: { communityId: true, announcement: true },
+    });
+    if (!channel) return;
+    const member = await this.prisma.communityMember.findUnique({
+      where: {
+        communityId_userId: { communityId: channel.communityId, userId },
+      },
+      select: { role: true, mutedUntil: true },
+    });
+    if (!member) return; // ensureParticipant a déjà refusé
+    if (member.mutedUntil && member.mutedUntil > new Date()) {
+      throw new ForbiddenException(
+        "L'équipe t'a rendu muet dans cette communauté pour le moment",
+      );
+    }
+    if (channel.announcement && member.role === 'MEMBER') {
+      throw new ForbiddenException(
+        "Seule l'équipe de la communauté peut écrire dans ce salon d'annonces",
+      );
+    }
+  }
+
   /** Vérifie que tous les `userIds` ont accès à la conversation. */
   private async ensureAllCanAccess(conversationId: string, userIds: string[]) {
     const conv = await this.prisma.conversation.findUnique({
@@ -321,6 +350,7 @@ export class MessagesService {
   ) {
     await this.ensureParticipant(userId, conversationId);
     await this.ensureNotBlocked(userId, conversationId);
+    await this.ensureCanPost(userId, conversationId);
 
     content = normalizeContent(content);
     if (file) file = validateAttachment(file);
@@ -402,6 +432,7 @@ export class MessagesService {
   ) {
     await this.ensureParticipant(userId, conversationId);
     await this.ensureNotBlocked(userId, conversationId);
+    await this.ensureCanPost(userId, conversationId);
     const poll = normalizePoll(input);
     return this.prisma.message.create({
       data: {
@@ -641,9 +672,26 @@ export class MessagesService {
     });
     if (!msg) throw new NotFoundException('Message not found');
 
-    const isAdmin = msg.conversation.participants.some(
+    let isAdmin = msg.conversation.participants.some(
       (p) => p.userId === userId && p.role === 'ADMIN',
     );
+    // Salon de communauté : les modérateurs (et +) modèrent les messages
+    if (
+      !isAdmin &&
+      msg.conversation.type === 'CHANNEL' &&
+      msg.conversation.communityId
+    ) {
+      const member = await this.prisma.communityMember.findUnique({
+        where: {
+          communityId_userId: {
+            communityId: msg.conversation.communityId,
+            userId,
+          },
+        },
+        select: { role: true },
+      });
+      isAdmin = !!member && member.role !== 'MEMBER';
+    }
     if (msg.senderId !== userId && !isAdmin) {
       throw new ForbiddenException('Cannot delete this message');
     }

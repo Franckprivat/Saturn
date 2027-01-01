@@ -28,6 +28,7 @@ import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
 import { MessageActions, type MessageAction } from '@/components/chat/message-actions';
+import { ReportSheet } from '@/components/report-sheet';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { ChatSearch } from '@/components/chat/chat-search';
 import { PollComposer } from '@/components/chat/poll-composer';
@@ -128,9 +129,27 @@ export default function ChatRoute() {
 }
 
 function ChatScreen() {
-  const params = useLocalSearchParams<{ id: string; title?: string; channel?: string }>();
+  const params = useLocalSearchParams<{
+    id: string;
+    title?: string;
+    channel?: string;
+    announcement?: string;
+    topic?: string;
+    role?: string;
+    communityId?: string;
+    mutedUntil?: string;
+  }>();
   const id = params.id;
   const isChannel = params.channel === '1';
+  // Salon de communauté : qui peut écrire (annonces réservées à l'équipe, sourdine)
+  const channelStaff = isChannel && !!params.role && params.role !== 'MEMBER';
+  const channelMuted = isChannel && !!params.mutedUntil && new Date(params.mutedUntil) > new Date();
+  const readOnly: null | 'announcement' | 'muted' = channelMuted
+    ? 'muted'
+    : isChannel && params.announcement === '1' && params.role === 'MEMBER'
+      ? 'announcement'
+      : null;
+  const [reportMsg, setReportMsg] = useState<ChatMessage | null>(null);
   const { data: session } = authClient.useSession();
   const myId = session?.user?.id;
   const insets = useSafeAreaInsets();
@@ -227,7 +246,7 @@ function ChatScreen() {
       : conv?.type === 'GROUP'
         ? `${conv.participants.length} membres`
         : isChannel
-          ? 'Salon de communauté'
+          ? params.topic || (params.announcement === '1' ? 'Salon d’annonces' : 'Salon de communauté')
           : '';
 
   // Appels : à deux (contact) ou de groupe, comme sur le site
@@ -658,6 +677,8 @@ function ChatScreen() {
       inputRef.current?.focus();
     } else if (action === 'deleteForMe') {
       void useHiddenMessagesStore.getState().hide(m.id);
+    } else if (action === 'report') {
+      setReportMsg(m);
     } else if (action === 'deleteForAll') {
       emitWithAck('delete_message', { messageId: m.id }).catch((e: Error) =>
         Alert.alert('Suppression impossible', e.message),
@@ -670,7 +691,8 @@ function ChatScreen() {
   const canDeleteForAll = (m: ChatMessage | null) =>
     !!m &&
     ((m.sender?.id === myId && selectedAt - new Date(m.createdAt).getTime() < 24 * 60 * 60 * 1000) ||
-      (conv?.type === 'GROUP' && myRole === 'ADMIN'));
+      (conv?.type === 'GROUP' && myRole === 'ADMIN') ||
+      channelStaff);
 
   const whisperCandidates = useMemo(
     () => (conv?.type === 'GROUP' ? conv.participants.map((p) => p.user).filter((u) => u.id !== myId) : []),
@@ -830,7 +852,16 @@ function ChatScreen() {
         )}
 
         {/* Zone de saisie (façon WhatsApp) : « + », champ avec appareil photo, puis micro ou envoyer */}
-        {voice.recording ? (
+        {readOnly ? (
+          <View style={[styles.readOnly, { paddingBottom: Math.max(insets.bottom, 10) + 6 }]}>
+            <Icon name={readOnly === 'muted' ? 'notifications-off-outline' : 'lock-closed-outline'} size={18} color={Colors.muted} />
+            <Text style={styles.readOnlyText}>
+              {readOnly === 'muted'
+                ? `L’équipe t’a rendu muet jusqu’à ${new Date(params.mutedUntil!).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}.`
+                : 'Seule l’équipe de la communauté peut écrire ici.'}
+            </Text>
+          </View>
+        ) : voice.recording ? (
           <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
             <Pressable
               onPress={() => voice.finish(false)}
@@ -1076,6 +1107,19 @@ function ChatScreen() {
         }}
         onAction={onAction}
       />
+      <ReportSheet
+        target={
+          reportMsg
+            ? {
+                type: 'MESSAGE',
+                label: `le message de ${displayName(reportMsg.sender)}`,
+                messageId: reportMsg.id,
+                communityId: isChannel ? params.communityId : undefined,
+              }
+            : null
+        }
+        onClose={() => setReportMsg(null)}
+      />
 
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewer(null)}>
@@ -1245,6 +1289,18 @@ const styles = themedStyles(() => ({
   },
   contextTitle: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
   contextText: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
+  readOnly: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    backgroundColor: Colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border2,
+  },
+  readOnlyText: { flexShrink: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted, textAlign: 'center' },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

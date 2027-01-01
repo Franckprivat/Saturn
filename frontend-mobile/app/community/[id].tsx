@@ -8,11 +8,13 @@ import { ActionList, GroupTitle, PillAction, Sheet, communityStyles, type SheetA
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Badge, Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
+import { ReportSheet, type ReportTargetRef } from '@/components/report-sheet';
+import { REASON_LABEL, formatInviteCode, type ReportRow } from '@/lib/reports';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { inviteMessage } from '@/lib/community-links';
 import { displayName } from '@/lib/format';
-import type { Channel, ChatUser, CommunityDetail, CommunityRole, Conversation } from '@/lib/types';
+import type { Channel, ChatUser, CommunityDetail, CommunityPermission, CommunityRole, Conversation } from '@/lib/types';
 import { usePresenceStore } from '@/store/presence';
 
 type Member = CommunityDetail['members'][number];
@@ -38,8 +40,21 @@ const ROLE_LABELS: Record<CommunityRole, string> = {
   MEMBER: 'Membre',
 };
 const RANK: Record<CommunityRole, number> = { OWNER: 3, ADMIN: 2, MODERATOR: 1, MEMBER: 0 };
-const canManage = (r: CommunityRole) => RANK[r] >= RANK.MODERATOR;
 const canAdmin = (r: CommunityRole) => RANK[r] >= RANK.ADMIN;
+
+/** Rôle minimal par défaut (si le serveur ne renvoie pas encore les droits). */
+const DEFAULT_MIN: Record<CommunityPermission, CommunityRole> = {
+  invite: 'MEMBER', createLink: 'MODERATOR', manageLinks: 'ADMIN', approveRequests: 'MODERATOR',
+  kick: 'MODERATOR', ban: 'ADMIN', promote: 'ADMIN', manageChannels: 'MODERATOR', mute: 'MODERATOR', reviewReports: 'MODERATOR',
+};
+function can(c: CommunityDetail, action: CommunityPermission) {
+  const v = c.myPermissions?.[action];
+  return typeof v === 'boolean' ? v : RANK[c.myRole] >= RANK[DEFAULT_MIN[action]];
+}
+const isMuted = (m?: { mutedUntil?: string | null }) => !!m?.mutedUntil && new Date(m.mutedUntil) > new Date();
+function shortDate(d: string) {
+  return new Date(d).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+}
 
 /** Nombre de membres affichés avant « Voir tout ». */
 const MEMBERS_PREVIEW = 8;
@@ -48,29 +63,58 @@ function plural(n: number, one: string, many: string) {
   return `${n} ${n > 1 ? many : one}`;
 }
 
-function ChannelRow({ channel, last, onLongPress }: { channel: Channel; last: boolean; onLongPress?: () => void }) {
+function ChannelRow({
+  channel,
+  last,
+  onLongPress,
+  extra,
+}: {
+  channel: Channel;
+  last: boolean;
+  onLongPress?: () => void;
+  /** Rôle, sourdine et communauté : le salon sait qui peut y écrire */
+  extra?: Record<string, string>;
+}) {
   return (
     <Pressable
       onPress={() => {
         if (!channel.conversationId) return;
         router.push({
           pathname: '/chat/[id]',
-          params: { id: channel.conversationId, title: channel.name, channel: '1' },
+          params: {
+            id: channel.conversationId,
+            title: channel.name,
+            channel: '1',
+            ...(channel.announcement ? { announcement: '1' } : {}),
+            ...(channel.topic ? { topic: channel.topic } : {}),
+            ...extra,
+          },
         });
       }}
       onLongPress={onLongPress}
       delayLongPress={350}
       style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]}
       accessibilityRole="button"
-      accessibilityHint={onLongPress ? 'Appui long pour supprimer le salon' : undefined}
+      accessibilityHint={onLongPress ? 'Appui long pour modifier le salon' : undefined}
     >
-      <View style={styles.hash}>
-        <Text style={styles.hashText}>#</Text>
+      <View style={[styles.hash, channel.announcement && { backgroundColor: Colors.primarySoft }]}>
+        {channel.announcement ? (
+          <Icon name="megaphone-outline" size={18} color={Colors.primary} />
+        ) : (
+          <Text style={styles.hashText}>#</Text>
+        )}
       </View>
       <View style={[communityStyles.rowBody, styles.channelBody, !last && communityStyles.rowBorder]}>
-        <Text style={styles.channelName} numberOfLines={1}>
-          {channel.name}
-        </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.channelName} numberOfLines={1}>
+            {channel.name}
+          </Text>
+          {(!!channel.topic || channel.announcement) && (
+            <Text style={styles.rowSub} numberOfLines={1}>
+              {channel.topic || 'Seule l’équipe écrit ici'}
+            </Text>
+          )}
+        </View>
         <Icon name="chevron-forward" size={18} color={Colors.faint} />
       </View>
     </Pressable>
@@ -83,7 +127,9 @@ export default function CommunityScreen() {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [showAllMembers, setShowAllMembers] = useState(false);
-  const [sheet, setSheet] = useState<null | 'invite' | 'edit' | 'channel' | 'member' | 'requests'>(null);
+  const [sheet, setSheet] = useState<null | 'invite' | 'edit' | 'channel' | 'member' | 'requests' | 'reports' | 'links' | 'bans'>(null);
+  const [editingChannel, setEditingChannel] = useState<Channel | null>(null);
+  const [report, setReport] = useState<null | { target: ReportTargetRef; followUp?: { label: string; run: () => Promise<void> } }>(null);
   const [settings, setSettings] = useState<InviteSettings | null>(null);
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [selected, setSelected] = useState<Member | null>(null);
@@ -100,9 +146,8 @@ export default function CommunityScreen() {
       setError('');
       const s = await api<InviteSettings>(`/communities/${id}/invite-settings`).catch(() => null);
       setSettings(s);
-      const minApprove = s?.permissions.approveRequests ?? 'MODERATOR';
       setRequests(
-        RANK[detail.myRole] >= RANK[minApprove]
+        can(detail, 'approveRequests')
           ? await api<JoinRequest[]>(`/communities/${id}/join-requests`).catch(() => [])
           : [],
       );
@@ -131,10 +176,14 @@ export default function CommunityScreen() {
   if (!community) return <Loading />;
 
   const myRole = community.myRole;
-  const allowed = (action: keyof InviteSettings['permissions'], fallback: CommunityRole) =>
-    RANK[myRole] >= RANK[settings?.permissions[action] ?? fallback];
-  const canCreateLink = allowed('createLink', 'MODERATOR');
-  const canApprove = allowed('approveRequests', 'MODERATOR');
+  const canCreateLink = can(community, 'createLink');
+  const canApprove = can(community, 'approveRequests');
+  const canChannels = can(community, 'manageChannels');
+  const canReports = can(community, 'reviewReports');
+  const isStaff = myRole !== 'MEMBER';
+  const me = community.members.find((m) => m.user.id === myId);
+  const rules = (community.rules ?? '').split('\n').map((r) => r.trim()).filter(Boolean);
+  const textCount = [...community.channels, ...community.categories.flatMap((c) => c.channels)].filter((c) => c.type === 'TEXT').length;
   const approval = settings?.joinPolicy === 'APPROVAL';
 
   const toggleApproval = async (on: boolean) => {
@@ -195,9 +244,26 @@ export default function CommunityScreen() {
     confirm(`Supprimer « ${channel.name} » ?`, 'Le salon et ses messages seront supprimés pour tout le monde.', 'Supprimer', async () => {
       setCommunity(await api<CommunityDetail>(`/communities/${id}/channels/${channel.id}`, { method: 'DELETE' }));
     });
+  const editChannel = (channel: Channel | null) => {
+    setEditingChannel(channel);
+    setSheet('channel');
+  };
+  const reportCommunity = () =>
+    setReport({
+      target: { type: 'COMMUNITY', label: 'cette communauté', communityId: community.id },
+      followUp:
+        myRole !== 'OWNER'
+          ? {
+              label: 'Quitter la communauté',
+              run: async () => {
+                await api(`/communities/${id}/leave`, { method: 'POST' });
+                router.back();
+              },
+            }
+          : undefined,
+    });
 
   const openMember = (m: Member) => {
-    if (m.user.id === myId) return;
     setSelected(m);
     setSheet('member');
   };
@@ -229,16 +295,69 @@ export default function CommunityScreen() {
             <View style={styles.onlineDot} />
             <Text style={styles.meta}>{onlineCount} en ligne</Text>
           </View>
+          <View style={styles.myRole}>
+            <Icon name={myRole === 'OWNER' ? 'crown-outline' : isStaff ? 'shield-checkmark-outline' : 'person-outline'} size={14} color={Colors.primary} />
+            <Text style={styles.myRoleText}>{ROLE_LABELS[myRole]}</Text>
+          </View>
         </View>
 
         <View style={styles.actions}>
-          {(allowed('invite', 'MEMBER') || canCreateLink) && (
-            <PillAction icon="person-add-outline" label="Inviter" onPress={() => setSheet('invite')} />
+          {(can(community, 'invite') || canCreateLink) && (
+            <PillAction icon="person-add-outline" label="Inviter" primary onPress={() => setSheet('invite')} />
           )}
           {canAdmin(myRole) && <PillAction icon="pencil" label="Modifier" onPress={() => setSheet('edit')} />}
         </View>
 
-        {sections.length === 0 && !canManage(myRole) && (
+        {isMuted(me) && (
+          <View style={styles.notice}>
+            <Icon name="notifications-off-outline" size={18} color="#B45309" />
+            <Text style={styles.noticeText}>L’équipe t’a rendu muet jusqu’à {shortDate(me!.mutedUntil!)}. Tu peux lire, mais pas écrire.</Text>
+          </View>
+        )}
+
+        {isStaff && ((community.pendingRequests ?? 0) > 0 || (community.openReports ?? 0) > 0) && (
+          <View style={styles.section}>
+            <GroupTitle>À traiter</GroupTitle>
+            <View style={communityStyles.card}>
+              {(community.pendingRequests ?? 0) > 0 && canApprove && (
+                <ToolRow icon="person-add-outline" label="Demandes d’adhésion" count={community.pendingRequests} onPress={() => setSheet('requests')} last={!(community.openReports ?? 0)} />
+              )}
+              {(community.openReports ?? 0) > 0 && canReports && (
+                <ToolRow icon="flag-outline" label="Signalements à examiner" count={community.openReports} danger onPress={() => setSheet('reports')} last />
+              )}
+            </View>
+          </View>
+        )}
+
+        <View style={styles.stats}>
+          <Stat value={String(community.members.length)} label="Membres" />
+          <Stat value={String(textCount)} label="Salons" />
+          <Stat value={community.createdAt ? String(new Date(community.createdAt).getFullYear()) : '—'} label="Depuis" />
+        </View>
+
+        {(rules.length > 0 || canAdmin(myRole)) && (
+          <View style={styles.section}>
+            <GroupTitle>Règles</GroupTitle>
+            {rules.length > 0 ? (
+              <View style={communityStyles.card}>
+                {rules.map((r, i) => (
+                  <View key={i} style={[styles.rule, i < rules.length - 1 && communityStyles.rowBorder]}>
+                    <View style={styles.ruleNum}>
+                      <Text style={styles.ruleNumText}>{i + 1}</Text>
+                    </View>
+                    <Text style={styles.ruleText}>{r}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Pressable onPress={() => setSheet('edit')} style={styles.emptyRules}>
+                <Text style={styles.rowSub}>Pas encore de règles. Touche ici pour en ajouter.</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
+
+        {sections.length === 0 && !canChannels && (
           <Text style={styles.emptyNote}>Aucun salon écrit pour l&apos;instant.</Text>
         )}
 
@@ -250,24 +369,25 @@ export default function CommunityScreen() {
                 <ChannelRow
                   key={c.id}
                   channel={c}
-                  last={i === section.channels.length - 1 && !(si === 0 && canManage(myRole))}
-                  onLongPress={canManage(myRole) ? () => deleteChannel(c) : undefined}
+                  last={i === section.channels.length - 1 && !(si === 0 && canChannels)}
+                  onLongPress={canChannels ? () => editChannel(c) : undefined}
+                  extra={{ role: myRole, communityId: community.id, ...(isMuted(me) ? { mutedUntil: me!.mutedUntil! } : {}) }}
                 />
               ))}
-              {si === 0 && canManage(myRole) && <NewChannelRow onPress={() => setSheet('channel')} />}
+              {si === 0 && canChannels && <NewChannelRow onPress={() => editChannel(null)} />}
             </View>
           </View>
         ))}
-        {sections.length === 0 && canManage(myRole) && (
+        {sections.length === 0 && canChannels && (
           <View style={styles.section}>
             <GroupTitle>Salons</GroupTitle>
             <View style={communityStyles.card}>
-              <NewChannelRow onPress={() => setSheet('channel')} />
+              <NewChannelRow onPress={() => editChannel(null)} />
             </View>
           </View>
         )}
-        {canManage(myRole) && sections.length > 0 && (
-          <Text style={styles.hint}>Appuie longtemps sur un salon pour le supprimer.</Text>
+        {canChannels && sections.length > 0 && (
+          <Text style={styles.hint}>Appuie longtemps sur un salon pour le modifier.</Text>
         )}
 
         <View style={styles.section}>
@@ -280,7 +400,6 @@ export default function CommunityScreen() {
                 <Pressable
                   key={m.id}
                   onPress={() => openMember(m)}
-                  disabled={me}
                   style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]}
                 >
                   <Avatar user={m.user} size={40} online={isOnline(m.user.id)} />
@@ -289,6 +408,7 @@ export default function CommunityScreen() {
                       {displayName(m.user)}
                       {me && <Text style={{ color: Colors.faint }}> (toi)</Text>}
                     </Text>
+                    {isMuted(m) && <Icon name="notifications-off-outline" size={16} color="#F59E0B" />}
                     {m.role !== 'MEMBER' && (
                       <View style={styles.roleTag}>
                         <Text style={styles.roleText}>{ROLE_LABELS[m.role]}</Text>
@@ -311,6 +431,19 @@ export default function CommunityScreen() {
             )}
           </View>
         </View>
+
+        {(canCreateLink || canReports || can(community, 'ban')) && (
+          <View style={styles.section}>
+            <GroupTitle>Gestion</GroupTitle>
+            <View style={communityStyles.card}>
+              {canCreateLink && <ToolRow icon="key-outline" label="Codes d’invitation" onPress={() => setSheet('links')} last={!canReports && !can(community, 'ban')} />}
+              {canReports && (
+                <ToolRow icon="flag-outline" label="Signalements" count={community.openReports} danger onPress={() => setSheet('reports')} last={!can(community, 'ban')} />
+              )}
+              {can(community, 'ban') && <ToolRow icon="ban-outline" label="Membres bannis" onPress={() => setSheet('bans')} last />}
+            </View>
+          </View>
+        )}
 
         {(canAdmin(myRole) || (canApprove && (approval || requests.length > 0))) && (
           <View style={styles.section}>
@@ -353,6 +486,7 @@ export default function CommunityScreen() {
         )}
 
         <SettingsCard>
+          <SettingsRow icon="flag-outline" label="Signaler la communauté" danger onPress={reportCommunity} />
           {myRole === 'OWNER' ? (
             <SettingsRow icon="trash-outline" label="Supprimer la communauté" danger onPress={remove} last />
           ) : (
@@ -383,27 +517,52 @@ export default function CommunityScreen() {
           setSheet(null);
         }}
       />
-      <NewChannelSheet
+      <ChannelSheet
         visible={sheet === 'channel'}
         communityId={community.id}
+        channel={editingChannel}
         onClose={() => setSheet(null)}
-        onCreated={(d) => {
+        onSaved={(d) => {
           setCommunity(d);
           setSheet(null);
+        }}
+        onDelete={(c) => {
+          setSheet(null);
+          deleteChannel(c);
         }}
       />
       <MemberSheet
         visible={sheet === 'member'}
         member={selected}
-        myRole={myRole}
-        communityId={community.id}
+        community={community}
+        myId={myId}
         onClose={() => setSheet(null)}
         onChanged={async () => {
           setSheet(null);
           await load();
         }}
+        onReport={(m) => {
+          setSheet(null);
+          setReport({ target: { type: 'USER', label: displayName(m.user), userId: m.user.id, communityId: community.id } });
+        }}
         confirm={confirm}
       />
+      <ReportsSheet
+        visible={sheet === 'reports'}
+        community={community}
+        onClose={() => setSheet(null)}
+        onChanged={load}
+        onOpenMember={(userId) => {
+          const m = community.members.find((x) => x.user.id === userId);
+          if (m) {
+            setSelected(m);
+            setSheet('member');
+          }
+        }}
+      />
+      <LinksSheet visible={sheet === 'links'} community={community} onClose={() => setSheet(null)} />
+      <BansSheet visible={sheet === 'bans'} communityId={community.id} onClose={() => setSheet(null)} />
+      <ReportSheet target={report?.target ?? null} followUp={report?.followUp} onClose={() => setReport(null)} />
     </>
   );
 }
@@ -532,7 +691,7 @@ const USES: { label: string; value: number | null }[] = [
 function LinkCreator({ communityId, communityName }: { communityId: string; communityName: string }) {
   const [hours, setHours] = useState<number | null>(24 * 7);
   const [uses, setUses] = useState<number | null>(null);
-  const [link, setLink] = useState<{ token: string } | null>(null);
+  const [link, setLink] = useState<{ token: string; code?: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
@@ -541,7 +700,7 @@ function LinkCreator({ communityId, communityName }: { communityId: string; comm
     setBusy(true);
     setError('');
     try {
-      const created = await api<{ token: string }>(`/communities/${communityId}/invite-links`, {
+      const created = await api<{ token: string; code?: string | null }>(`/communities/${communityId}/invite-links`, {
         body: { expiresInHours: hours, maxUses: uses },
       });
       setLink(created);
@@ -558,14 +717,14 @@ function LinkCreator({ communityId, communityName }: { communityId: string; comm
       <View style={styles.linkBox}>
         <Text style={styles.linkLabel}>Code d&apos;invitation</Text>
         <Text style={styles.linkCode} selectable>
-          {link.token}
+          {formatInviteCode(link.code) || link.token}
         </Text>
         <View style={styles.linkActions}>
           <PillAction
             icon={copied ? 'checkmark' : 'copy-outline'}
             label={copied ? 'Copié' : 'Copier'}
             onPress={async () => {
-              await Clipboard.setStringAsync(link.token);
+              await Clipboard.setStringAsync(formatInviteCode(link.code) || link.token);
               setCopied(true);
             }}
           />
@@ -696,10 +855,13 @@ function EditSheet({
 }) {
   const [name, setName] = useState(community.name);
   const [description, setDescription] = useState(community.description ?? '');
+  const [rules, setRules] = useState(community.rules ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const changed = name.trim() !== community.name || description.trim() !== (community.description ?? '');
+  const cleanRules = rules.split('\n').map((r) => r.trim()).filter(Boolean).join('\n');
+  const changed =
+    name.trim() !== community.name || description.trim() !== (community.description ?? '') || cleanRules !== (community.rules ?? '');
 
   const save = async () => {
     if (!name.trim()) {
@@ -711,7 +873,7 @@ function EditSheet({
     try {
       await api(`/communities/${community.id}`, {
         method: 'PATCH',
-        body: { name: name.trim(), description: description.trim() || null },
+        body: { name: name.trim(), description: description.trim(), rules: cleanRules },
       });
       onSaved(await api<CommunityDetail>(`/communities/${community.id}`));
     } catch (e) {
@@ -729,6 +891,7 @@ function EditSheet({
       onShow={() => {
         setName(community.name);
         setDescription(community.description ?? '');
+        setRules(community.rules ?? '');
         setError('');
       }}
     >
@@ -742,28 +905,44 @@ function EditSheet({
         multiline
         style={{ minHeight: 80, paddingTop: 12, textAlignVertical: 'top' }}
       />
+      <TextField
+        label="Règles (une par ligne)"
+        value={rules}
+        onChangeText={setRules}
+        placeholder={'Sois bienveillant\nPas de pub'}
+        maxLength={3000}
+        multiline
+        style={{ minHeight: 110, paddingTop: 12, textAlignVertical: 'top' }}
+      />
       <ErrorText>{error}</ErrorText>
       <Button title="Mettre à jour" loading={saving} disabled={!changed} onPress={save} />
     </Sheet>
   );
 }
 
-function NewChannelSheet({
+/** Créer ou modifier un salon écrit : nom, sujet, mode annonces. */
+function ChannelSheet({
   visible,
   communityId,
+  channel,
   onClose,
-  onCreated,
+  onSaved,
+  onDelete,
 }: {
   visible: boolean;
   communityId: string;
+  channel: Channel | null;
   onClose: () => void;
-  onCreated: (d: CommunityDetail) => void;
+  onSaved: (d: CommunityDetail) => void;
+  onDelete: (c: Channel) => void;
 }) {
   const [name, setName] = useState('');
+  const [topic, setTopic] = useState('');
+  const [announcement, setAnnouncement] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const create = async () => {
+  const save = async () => {
     if (!name.trim()) {
       setError('Donne un nom au salon.');
       return;
@@ -771,7 +950,16 @@ function NewChannelSheet({
     setSaving(true);
     setError('');
     try {
-      onCreated(await api<CommunityDetail>(`/communities/${communityId}/channels`, { body: { name: name.trim(), type: 'TEXT' } }));
+      onSaved(
+        channel
+          ? await api<CommunityDetail>(`/communities/${communityId}/channels/${channel.id}`, {
+              method: 'PATCH',
+              body: { name: name.trim(), topic: topic.trim() || null, announcement },
+            })
+          : await api<CommunityDetail>(`/communities/${communityId}/channels`, {
+              body: { name: name.trim(), type: 'TEXT', topic: topic.trim() || undefined, announcement },
+            }),
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -783,50 +971,78 @@ function NewChannelSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Nouveau salon"
-      subtitle="Un salon écrit, visible par tous les membres."
+      title={channel ? `Modifier #${channel.name}` : 'Nouveau salon'}
+      subtitle={channel ? undefined : 'Un salon écrit, visible par tous les membres.'}
       onShow={() => {
-        setName('');
+        setName(channel?.name ?? '');
+        setTopic(channel?.topic ?? '');
+        setAnnouncement(!!channel?.announcement);
         setError('');
       }}
     >
-      <TextField
-        label="Nom du salon"
-        value={name}
-        onChangeText={setName}
-        placeholder="ex. annonces"
-        autoCapitalize="none"
-        autoFocus
-        maxLength={100}
-        onSubmitEditing={create}
-      />
+      <TextField label="Nom du salon" value={name} onChangeText={setName} placeholder="ex. entraide" autoCapitalize="none" maxLength={100} />
+      <TextField label="Sujet (facultatif)" value={topic} onChangeText={setTopic} placeholder="À quoi sert ce salon ?" maxLength={200} />
+      <View style={[communityStyles.card, communityStyles.row]}>
+        <Icon name="megaphone-outline" size={22} color={Colors.primary} />
+        <View style={[communityStyles.rowBody, styles.switchBody]}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowLabel}>Salon d’annonces</Text>
+            <Text style={styles.rowSub}>Seule l’équipe y écrit, tout le monde lit.</Text>
+          </View>
+          <Switch value={announcement} onValueChange={setAnnouncement} trackColor={{ true: Colors.primary, false: Colors.border2 }} thumbColor={Colors.white} />
+        </View>
+      </View>
       <ErrorText>{error}</ErrorText>
-      <Button title="Créer le salon" loading={saving} onPress={create} />
+      <Button title={channel ? 'Enregistrer' : 'Créer le salon'} loading={saving} onPress={save} />
+      {channel && <Button title="Supprimer le salon" variant="danger" icon="trash-outline" onPress={() => onDelete(channel)} />}
     </Sheet>
   );
 }
 
-/** Actions sur un membre : message privé, rôle, exclusion (selon ses droits). */
+const MUTE_OPTIONS = [
+  { label: '10 min', minutes: 10 },
+  { label: '1 h', minutes: 60 },
+  { label: '24 h', minutes: 24 * 60 },
+  { label: '7 jours', minutes: 7 * 24 * 60 },
+];
+
+/** Fiche d'un membre : message, rôle, sourdine, exclusion, bannissement, signalement. */
 function MemberSheet({
   visible,
   member,
-  myRole,
-  communityId,
+  community,
+  myId,
   onClose,
   onChanged,
+  onReport,
   confirm,
 }: {
   visible: boolean;
   member: Member | null;
-  myRole: CommunityRole;
-  communityId: string;
+  community: CommunityDetail;
+  myId?: string;
   onClose: () => void;
   onChanged: () => Promise<void>;
+  onReport: (m: Member) => void;
   confirm: (title: string, message: string, label: string, action: () => Promise<void>) => void;
 }) {
+  const [showMute, setShowMute] = useState(false);
   if (!member) return null;
-  const above = RANK[myRole] > RANK[member.role];
+  const myRole = community.myRole;
+  const communityId = community.id;
+  const isMe = member.user.id === myId;
+  const above = !isMe && RANK[myRole] > RANK[member.role];
   const name = displayName(member.user);
+  const muted = isMuted(member);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    try {
+      await fn();
+      await onChanged();
+    } catch (e) {
+      Alert.alert('Oups', (e as Error).message);
+    }
+  };
 
   const message = async () => {
     try {
@@ -838,15 +1054,12 @@ function MemberSheet({
     }
   };
 
-  const setRole = async (role: CommunityRole) => {
-    if (role === member.role) return;
-    try {
-      await api(`/communities/${communityId}/members/${member.user.id}/role`, { method: 'PATCH', body: { role } });
-      await onChanged();
-    } catch (e) {
-      Alert.alert('Oups', (e as Error).message);
-    }
-  };
+  const setRole = (role: CommunityRole) =>
+    role === member.role
+      ? undefined
+      : run(() => api(`/communities/${communityId}/members/${member.user.id}/role`, { method: 'PATCH', body: { role } }));
+  const mute = (minutes: number) =>
+    run(() => api(`/communities/${communityId}/members/${member.user.id}/mute`, { body: { minutes } }));
 
   const kick = () => {
     onClose();
@@ -855,40 +1068,365 @@ function MemberSheet({
       await onChanged();
     });
   };
+  const ban = () => {
+    onClose();
+    confirm(`Bannir ${name} ?`, 'Ce membre est exclu et ne pourra plus revenir, même avec un lien ou un code.', 'Bannir', async () => {
+      await api(`/communities/${communityId}/bans`, { body: { userId: member.user.id } });
+      await onChanged();
+    });
+  };
+  const transfer = () => {
+    onClose();
+    confirm(`Confier la communauté à ${name} ?`, 'Cette personne devient propriétaire et tu deviens admin.', 'Transférer', async () => {
+      await api(`/communities/${communityId}/transfer`, { body: { userId: member.user.id } });
+      await onChanged();
+    });
+  };
 
   const roleActions: SheetAction[] =
-    above && canAdmin(myRole)
+    above && can(community, 'promote')
       ? (['ADMIN', 'MODERATOR', 'MEMBER'] as CommunityRole[])
           .filter((r) => myRole === 'OWNER' || RANK[r] < RANK[myRole])
           .map((r) => ({
             icon: r === 'ADMIN' ? 'shield-checkmark-outline' : r === 'MODERATOR' ? 'shield-half-outline' : 'person-outline',
             label: ROLE_LABELS[r],
             checked: member.role === r,
-            onPress: () => setRole(r),
+            onPress: () => void setRole(r),
           }))
       : [];
 
+  const modActions: SheetAction[] = [];
+  if (above && can(community, 'mute')) {
+    modActions.push(
+      muted
+        ? { icon: 'notifications-outline', label: 'Lever la sourdine', onPress: () => void mute(0) }
+        : { icon: 'notifications-off-outline', label: 'Rendre muet…', onPress: () => setShowMute((v) => !v) },
+    );
+  }
+  if (!isMe && myRole === 'OWNER') modActions.push({ icon: 'crown-outline', label: 'Transférer la propriété', onPress: transfer });
+  if (above && can(community, 'kick')) modActions.push({ icon: 'person-remove-outline', label: 'Exclure', danger: true, onPress: kick });
+  if (above && can(community, 'ban')) modActions.push({ icon: 'ban-outline', label: 'Bannir', danger: true, onPress: ban });
+
   return (
-    <Sheet visible={visible} onClose={onClose}>
-      <View style={styles.memberHead}>
-        <Avatar user={member.user} size={56} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.memberHeadName} numberOfLines={1}>
-            {name}
-          </Text>
-          <Text style={styles.memberHeadRole}>{ROLE_LABELS[member.role]}</Text>
+    <Sheet visible={visible} onClose={onClose} onShow={() => setShowMute(false)}>
+      <ScrollView contentContainerStyle={{ gap: 14 }}>
+        <View style={styles.memberHead}>
+          <Avatar user={member.user} size={60} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.memberHeadName} numberOfLines={1}>
+              {name}
+              {isMe && <Text style={{ color: Colors.faint }}> (toi)</Text>}
+            </Text>
+            <Text style={styles.memberHeadRole}>
+              {ROLE_LABELS[member.role]}
+              {member.joinedAt ? ` · depuis le ${new Date(member.joinedAt).toLocaleDateString('fr-FR')}` : ''}
+            </Text>
+            {muted && <Text style={[styles.rowSub, { color: '#B45309' }]}>Muet jusqu’à {shortDate(member.mutedUntil!)}</Text>}
+          </View>
         </View>
+        {!isMe && (
+          <View style={styles.actions}>
+            <PillAction icon="chatbubble-outline" label="Message" primary onPress={message} />
+            <PillAction icon="flag-outline" label="Signaler" onPress={() => onReport(member)} />
+          </View>
+        )}
+        {roleActions.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <GroupTitle>Rôle</GroupTitle>
+            <ActionList actions={roleActions} />
+          </View>
+        )}
+        {modActions.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <GroupTitle>Modération</GroupTitle>
+            <ActionList actions={modActions} />
+            {showMute && (
+              <View style={styles.chips}>
+                {MUTE_OPTIONS.map((o) => (
+                  <Pressable key={o.minutes} onPress={() => void mute(o.minutes)} style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}>
+                    <Text style={styles.chipText}>{o.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+      </ScrollView>
+    </Sheet>
+  );
+}
+
+function ToolRow({
+  icon,
+  label,
+  count,
+  danger,
+  last,
+  onPress,
+}: {
+  icon: React.ComponentProps<typeof Icon>['name'];
+  label: string;
+  count?: number;
+  danger?: boolean;
+  last?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]} accessibilityRole="button">
+      <Icon name={icon} size={22} color={danger ? Colors.error : Colors.text} />
+      <View style={[communityStyles.rowBody, styles.switchBody, !last && communityStyles.rowBorder]}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {!!count && <Badge count={count} />}
+        <Icon name="chevron-forward" size={18} color={Colors.faint} />
       </View>
-      <ActionList actions={[{ icon: 'chatbubble-outline', label: 'Envoyer un message', onPress: message }]} />
-      {roleActions.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <GroupTitle>Rôle</GroupTitle>
-          <ActionList actions={roleActions} />
-        </View>
+    </Pressable>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue} numberOfLines={1}>
+        {value}
+      </Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+/** File des signalements de la communauté. */
+function ReportsSheet({
+  visible,
+  community,
+  onClose,
+  onChanged,
+  onOpenMember,
+}: {
+  visible: boolean;
+  community: CommunityDetail;
+  onClose: () => void;
+  onChanged: () => Promise<void>;
+  onOpenMember: (userId: string) => void;
+}) {
+  const [rows, setRows] = useState<ReportRow[] | null>(null);
+  const [error, setError] = useState('');
+  const load = () =>
+    api<ReportRow[]>(`/communities/${community.id}/reports`)
+      .then(setRows)
+      .catch((e) => {
+        setRows([]);
+        setError((e as Error).message);
+      });
+  const resolve = async (r: ReportRow, status: 'RESOLVED' | 'DISMISSED', deleteMessage?: boolean) => {
+    try {
+      await api(`/communities/${community.id}/reports/${r.id}`, { method: 'PATCH', body: { status, deleteMessage } });
+      await load();
+      await onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const memberIds = new Set(community.members.map((m) => m.user.id));
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      onShow={() => {
+        setRows(null);
+        setError('');
+        void load();
+      }}
+      title="Signalements"
+      subtitle="Celui qui signale reste anonyme pour la personne visée."
+    >
+      {rows === null ? (
+        <Loading />
+      ) : rows.length === 0 ? (
+        <Text style={styles.emptyNote}>Rien à examiner pour le moment.</Text>
+      ) : (
+        <ScrollView style={{ maxHeight: 480 }} contentContainerStyle={{ gap: 12 }}>
+          {rows.map((r) => (
+            <View key={r.id} style={styles.reportCard}>
+              <View style={styles.chips}>
+                <View style={styles.reasonTag}>
+                  <Text style={styles.reasonTagText}>{REASON_LABEL[r.reason] ?? r.reason}</Text>
+                </View>
+                {(r.sameTargetCount ?? 1) > 1 && <Text style={styles.rowSub}>{r.sameTargetCount} signalements sur cette personne</Text>}
+              </View>
+              {r.targetUser && (
+                <View style={styles.requestHead}>
+                  <Avatar user={r.targetUser as ChatUser} size={36} />
+                  <Text style={styles.memberName} numberOfLines={1}>
+                    {displayName(r.targetUser as ChatUser)}
+                  </Text>
+                </View>
+              )}
+              {r.targetType === 'MESSAGE' && (
+                <Text style={styles.quote}>{r.snapshot?.content || r.snapshot?.fileName || 'Message sans texte'}</Text>
+              )}
+              {!!r.details && <Text style={styles.rowSub}>Précisions : {r.details}</Text>}
+              <View style={styles.reportActions}>
+                {r.targetType === 'MESSAGE' && !!r.messageId && (
+                  <Button title="Supprimer le message" small variant="danger" onPress={() => resolve(r, 'RESOLVED', true)} />
+                )}
+                {!!r.targetUser && memberIds.has(r.targetUser.id) && (
+                  <Button title="Sanctionner…" small variant="secondary" onPress={() => onOpenMember(r.targetUser!.id)} />
+                )}
+                <Button title="Traité" small onPress={() => resolve(r, 'RESOLVED')} />
+                <Button title="Sans suite" small variant="ghost" onPress={() => resolve(r, 'DISMISSED')} />
+              </View>
+            </View>
+          ))}
+        </ScrollView>
       )}
-      {above && canManage(myRole) && (
-        <ActionList actions={[{ icon: 'person-remove-outline', label: 'Exclure de la communauté', danger: true, onPress: kick }]} />
+      <ErrorText>{error}</ErrorText>
+    </Sheet>
+  );
+}
+
+interface LinkRow {
+  id: string;
+  token: string;
+  code?: string | null;
+  label?: string | null;
+  state: string;
+  uses: number;
+  maxUses?: number | null;
+  expiresAt?: string | null;
+}
+const LINK_STATE: Record<string, string> = { active: 'Actif', expired: 'Expiré', disabled: 'Désactivé', exhausted: 'Épuisé' };
+
+/** Codes d'invitation : copier, partager, désactiver, supprimer. */
+function LinksSheet({ visible, community, onClose }: { visible: boolean; community: CommunityDetail; onClose: () => void }) {
+  const [rows, setRows] = useState<LinkRow[] | null>(null);
+  const [error, setError] = useState('');
+  const canManageLinks = can(community, 'manageLinks');
+  const load = () =>
+    api<LinkRow[]>(`/communities/${community.id}/invite-links`)
+      .then(setRows)
+      .catch((e) => {
+        setRows([]);
+        setError((e as Error).message);
+      });
+  const act = async (l: LinkRow, action: 'disable' | 'enable' | 'delete') => {
+    try {
+      if (action === 'delete') await api(`/communities/${community.id}/invite-links/${l.id}`, { method: 'DELETE' });
+      else await api(`/communities/${community.id}/invite-links/${l.id}`, { method: 'PATCH', body: { action } });
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      onShow={() => {
+        setRows(null);
+        setError('');
+        void load();
+      }}
+      title="Codes d’invitation"
+      subtitle="Un code se tape dans « Rejoindre » ; le lien s’ouvre directement."
+    >
+      {rows === null ? (
+        <Loading />
+      ) : rows.length === 0 ? (
+        <Text style={styles.emptyNote}>Aucun code. Crée-en un depuis « Inviter ».</Text>
+      ) : (
+        <ScrollView style={{ maxHeight: 480 }} contentContainerStyle={{ gap: 12 }}>
+          {rows.map((l) => (
+            <View key={l.id} style={[styles.reportCard, l.state !== 'active' && { opacity: 0.7 }]}>
+              <View style={styles.requestHead}>
+                <Text style={[styles.linkCode, { flex: 1, textAlign: 'left' }]} selectable>
+                  {formatInviteCode(l.code) || l.token}
+                </Text>
+                <Text style={styles.rowSub}>{LINK_STATE[l.state] ?? l.state}</Text>
+              </View>
+              <Text style={styles.rowSub}>
+                {l.label ? `${l.label} · ` : ''}
+                {l.uses}
+                {l.maxUses ? `/${l.maxUses}` : ''} utilisation{l.uses > 1 ? 's' : ''}
+                {l.expiresAt ? ` · expire le ${new Date(l.expiresAt).toLocaleDateString('fr-FR')}` : ' · sans expiration'}
+              </Text>
+              <View style={styles.reportActions}>
+                <Button title="Copier" small variant="secondary" icon="copy-outline" onPress={() => Clipboard.setStringAsync(formatInviteCode(l.code) || l.token)} />
+                <Button title="Partager" small variant="secondary" icon="share-outline" onPress={() => Share.share({ message: inviteMessage(community.name, l.token) })} />
+                {canManageLinks && (
+                  <>
+                    <Button title={l.state === 'disabled' ? 'Réactiver' : 'Désactiver'} small variant="ghost" onPress={() => act(l, l.state === 'disabled' ? 'enable' : 'disable')} />
+                    <Button title="Supprimer" small variant="danger" onPress={() => act(l, 'delete')} />
+                  </>
+                )}
+              </View>
+            </View>
+          ))}
+        </ScrollView>
       )}
+      <ErrorText>{error}</ErrorText>
+    </Sheet>
+  );
+}
+
+/** Membres bannis : lever le bannissement. */
+function BansSheet({ visible, communityId, onClose }: { visible: boolean; communityId: string; onClose: () => void }) {
+  const [rows, setRows] = useState<{ id: string; reason?: string | null; createdAt: string; user: ChatUser }[] | null>(null);
+  const [error, setError] = useState('');
+  const load = () =>
+    api<{ id: string; reason?: string | null; createdAt: string; user: ChatUser }[]>(`/communities/${communityId}/bans`)
+      .then(setRows)
+      .catch((e) => {
+        setRows([]);
+        setError((e as Error).message);
+      });
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      onShow={() => {
+        setRows(null);
+        setError('');
+        void load();
+      }}
+      title="Membres bannis"
+    >
+      {rows === null ? (
+        <Loading />
+      ) : rows.length === 0 ? (
+        <Text style={styles.emptyNote}>Personne n’est banni.</Text>
+      ) : (
+        <ScrollView style={{ maxHeight: 420 }}>
+          <View style={communityStyles.card}>
+            {rows.map((b, i) => (
+              <View key={b.id} style={communityStyles.row}>
+                <Avatar user={b.user} size={40} />
+                <View style={[communityStyles.rowBody, i < rows.length - 1 && communityStyles.rowBorder]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.memberName} numberOfLines={1}>
+                      {displayName(b.user)}
+                    </Text>
+                    {!!b.reason && <Text style={styles.rowSub}>{b.reason}</Text>}
+                  </View>
+                  <Button
+                    title="Lever"
+                    small
+                    variant="secondary"
+                    onPress={async () => {
+                      try {
+                        await api(`/communities/${communityId}/bans/${b.user.id}`, { method: 'DELETE' });
+                        await load();
+                      } catch (e) {
+                        setError((e as Error).message);
+                      }
+                    }}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      )}
+      <ErrorText>{error}</ErrorText>
     </Sheet>
   );
 }
@@ -959,4 +1497,38 @@ const styles = themedStyles(() => ({
   requestMessage: { fontSize: 15, fontFamily: Fonts.italic, color: Colors.text },
   memberHeadName: { fontSize: 20, fontFamily: Fonts.headingBold, color: Colors.text },
   memberHeadRole: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
+  myRole: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.full, backgroundColor: Colors.primarySoft },
+  myRoleText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: Radius.lg, backgroundColor: 'rgba(245,158,11,0.12)' },
+  noticeText: { flex: 1, fontSize: 14, fontFamily: Fonts.regular, color: Colors.text, lineHeight: 20 },
+  stats: { flexDirection: 'row', gap: 10 },
+  stat: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+    gap: 2,
+  },
+  statValue: { fontSize: 20, fontFamily: Fonts.headingBold, color: Colors.text },
+  statLabel: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
+  rule: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  ruleNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  ruleNumText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  ruleText: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text, lineHeight: 21, paddingTop: 2 },
+  emptyRules: { padding: 16, borderRadius: Radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.border2 },
+  reportCard: {
+    gap: 10,
+    padding: 16,
+    borderRadius: Radius.xl,
+    backgroundColor: Colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border2,
+  },
+  reasonTag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.full, backgroundColor: 'rgba(239,68,68,0.12)' },
+  reasonTagText: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.error },
+  quote: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.text, padding: 12, borderRadius: Radius.md, backgroundColor: Colors.hover, borderLeftWidth: 3, borderLeftColor: Colors.error },
+  reportActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 }));

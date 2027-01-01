@@ -15,9 +15,11 @@ import {
   CreateChannelDto,
   CreateCommunityDto,
   JoinCommunityDto,
+  MuteMemberDto,
   NameDto,
   SetCommunityRoleDto,
   TargetUserDto,
+  UpdateChannelDto,
   UpdateCommunityDto,
 } from './dto/community.dto';
 import type { Request } from 'express';
@@ -120,18 +122,20 @@ export class CommunitiesController {
       body.name,
       body.type || 'TEXT',
       body.categoryId,
+      { announcement: body.announcement, topic: body.topic },
     );
   }
 
+  /** Nom, sujet, mode annonces ou catégorie d'un salon. */
   @Patch(':id/channels/:channelId')
-  async renameChannel(
+  async updateChannel(
     @Req() req: Request,
     @Param('id') id: string,
     @Param('channelId') channelId: string,
-    @Body() { name }: NameDto,
+    @Body() body: UpdateChannelDto,
   ) {
     const user = await getSessionUser(req);
-    return this.communitiesService.renameChannel(id, user.id, channelId, name);
+    return this.communitiesService.updateChannel(id, user.id, channelId, body);
   }
 
   @Delete(':id/channels/:channelId')
@@ -179,5 +183,42 @@ export class CommunitiesController {
   ) {
     const user = await getSessionUser(req);
     return this.communitiesService.kickMember(id, user.id, targetUserId);
+  }
+
+  @Get(':id/members/:userId')
+  async memberProfile(
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Param('userId') targetUserId: string,
+  ) {
+    const user = await getSessionUser(req);
+    return this.communitiesService.getMemberProfile(id, user.id, targetUserId);
+  }
+
+  /** Sourdine temporaire (0 minute = la lever). */
+  @Post(':id/members/:userId/mute')
+  async mute(
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Param('userId') targetUserId: string,
+    @Body() { minutes }: MuteMemberDto,
+  ) {
+    const user = await getSessionUser(req);
+    return this.communitiesService.muteMember(
+      id,
+      user.id,
+      targetUserId,
+      minutes,
+    );
+  }
+
+  @Post(':id/transfer')
+  async transfer(
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() { userId }: TargetUserDto,
+  ) {
+    const user = await getSessionUser(req);
+    return this.communitiesService.transferOwnership(id, user.id, userId);
   }
 }

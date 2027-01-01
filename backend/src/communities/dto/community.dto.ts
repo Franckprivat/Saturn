@@ -2,6 +2,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNotEmpty,
@@ -37,6 +38,12 @@ export class UpdateCommunityDto {
   @MaxLength(100)
   name?: string;
 
+  /** Règles, une par ligne (null pour les effacer). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(3000)
+  rules?: string | null;
+
   @IsOptional()
   @IsString()
   @MaxLength(1000)
@@ -67,6 +74,44 @@ export class CreateChannelDto {
   @IsOptional()
   @IsString()
   categoryId?: string;
+
+  /** Salon d'annonces : seule l'équipe peut écrire. */
+  @IsOptional()
+  @IsBoolean()
+  announcement?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  topic?: string;
+}
+
+export class UpdateChannelDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  topic?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  announcement?: boolean;
+
+  @IsOptional()
+  @IsString()
+  categoryId?: string | null;
+}
+
+export class MuteMemberDto {
+  /** Durée en minutes ; 0 lève la sourdine. 28 jours maximum. */
+  @IsInt()
+  @Min(0)
+  @Max(28 * 24 * 60)
+  minutes: number;
 }
 
 export class TargetUserDto {
