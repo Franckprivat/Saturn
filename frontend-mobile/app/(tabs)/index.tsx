@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
@@ -15,6 +15,8 @@ import { useChatStore } from '@/store/chat';
 import { useConvPrefsStore } from '@/store/conv-prefs';
 import { useDraftStore } from '@/store/drafts';
 import { usePresenceStore } from '@/store/presence';
+import { useChatExtrasStore } from '@/store/chat-extras';
+import { ListPickerSheet, LockCodeSheet } from '@/components/chat/contact-sheets';
 
 function ConversationRow({ conv, myId, onLongPress }: { conv: Conversation; myId?: string; onLongPress: (c: Conversation) => void }) {
   const unread = useChatStore((s) => s.unread[conv.id] ?? 0);
@@ -87,13 +89,40 @@ export default function ConversationsScreen() {
   const [menuConv, setMenuConv] = useState<Conversation | null>(null);
   const [muteConv, setMuteConv] = useState<Conversation | null>(null);
 
-  const archivedCount = useMemo(() => conversations.filter((c) => c.mySettings?.archivedAt).length, [conversations]);
+  const unreadById = useChatStore((s) => s.unread);
+  const { lists, listsLoaded, loadLists, deleteList, unlocked, relock } = useChatExtrasStore();
+  /** Filtre actif : toutes, non lues, favoris, groupes ou une liste (`list:<id>`). */
+  const [filter, setFilter] = useState('all');
+  const [lockedOpen, setLockedOpen] = useState(false);
+  const [lockSheet, setLockSheet] = useState(false);
+  const [newList, setNewList] = useState(false);
+  useEffect(() => {
+    if (!listsLoaded) loadLists().catch(() => {});
+  }, [listsLoaded, loadLists]);
+  const activeList = filter.startsWith('list:') ? lists.find((l) => `list:${l.id}` === filter) : undefined;
+  const currentFilter = filter.startsWith('list:') && !activeList ? 'all' : filter;
+  // Discussions verrouillées : visibles seulement après le code secret
+  const showLocked = lockedOpen && unlocked;
+  const lockedCount = useMemo(() => conversations.filter((c) => c.mySettings?.lockedAt).length, [conversations]);
+
+  const archivedCount = useMemo(
+    () => conversations.filter((c) => c.mySettings?.archivedAt && !c.mySettings?.lockedAt).length,
+    [conversations],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    // Épinglées en haut ; archivées à part (sauf pendant une recherche)
+    const matches = (c: Conversation) => {
+      if (currentFilter === 'unread') return (unreadById[c.id] ?? 0) > 0;
+      if (currentFilter === 'favorites') return !!c.mySettings?.favoriteAt;
+      if (currentFilter === 'groups') return c.type === 'GROUP';
+      if (activeList) return activeList.conversationIds.includes(c.id);
+      return true;
+    };
+    // Verrouillées à part ; épinglées en haut ; archivées à part (sauf pendant une recherche)
     const base = conversations
-      .filter((c) => q || (showArchived ? !!c.mySettings?.archivedAt : !c.mySettings?.archivedAt))
+      .filter((c) => (showLocked ? !!c.mySettings?.lockedAt : !c.mySettings?.lockedAt))
+      .filter((c) => showLocked || q || (showArchived ? !!c.mySettings?.archivedAt : !c.mySettings?.archivedAt && matches(c)))
       .map((c, i) => ({ c, i, pin: c.mySettings?.pinnedAt && !c.mySettings?.archivedAt ? Date.parse(c.mySettings.pinnedAt) : 0 }))
       .sort((a, b) => (b.pin - a.pin) || (a.i - b.i))
       .map((x) => x.c);
@@ -103,7 +132,7 @@ export default function ConversationsScreen() {
       const alias = other ? aliases[other.id] : undefined;
       return [alias, conversationTitle(c, myId)].some((t) => t?.toLowerCase().includes(q));
     });
-  }, [conversations, query, myId, aliases, showArchived]);
+  }, [conversations, query, myId, aliases, showArchived, showLocked, currentFilter, activeList, unreadById]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -118,7 +147,36 @@ export default function ConversationsScreen() {
     else if (key === 'unmute') updateConversationSettings(c.id, { mute: 'off' });
     else if (key === 'mute') setTimeout(() => setMuteConv(c), 250);
     else if (key === 'archive') updateConversationSettings(c.id, { archived: !c.mySettings?.archivedAt });
+    else if (key === 'favorite') updateConversationSettings(c.id, { favorite: !c.mySettings?.favoriteAt });
   };
+
+  const filters = [
+    { key: 'all', label: 'Toutes' },
+    { key: 'unread', label: 'Non lues' },
+    { key: 'favorites', label: 'Favoris' },
+    { key: 'groups', label: 'Groupes' },
+    ...lists.map((l) => ({ key: `list:${l.id}`, label: l.name })),
+  ];
+
+  const confirmDeleteList = () =>
+    activeList &&
+    Alert.alert(`Supprimer la liste « ${activeList.name} » ?`, 'Les discussions restent dans Saturn.', [
+      { text: 'Annuler', style: 'cancel' },
+      {
+        text: 'Supprimer',
+        style: 'destructive',
+        onPress: () => void deleteList(activeList.id).then(() => setFilter('all')).catch(() => {}),
+      },
+    ]);
+
+  const emptyFilter =
+    currentFilter === 'unread'
+      ? { icon: 'checkmark-circle' as const, title: 'Tout est lu', text: undefined }
+      : currentFilter === 'favorites'
+        ? { icon: 'heart-outline' as const, title: 'Aucun favori', text: 'Ajoute une discussion aux favoris depuis la fiche du contact ou par un appui long.' }
+        : currentFilter === 'groups'
+          ? { icon: 'people-outline' as const, title: 'Aucun groupe', text: undefined }
+          : { icon: 'list-outline' as const, title: 'Liste vide', text: 'Ajoute des discussions depuis la fiche d’un contact.' };
 
   return (
     <View style={{ flex: 1 }}>
@@ -137,6 +195,16 @@ export default function ConversationsScreen() {
         onChoose={(k) => muteConv && updateConversationSettings(muteConv.id, { mute: k as '8h' | '1w' | 'always' })}
         onClose={() => setMuteConv(null)}
       />
+      <LockCodeSheet
+        visible={lockSheet}
+        mode="verify"
+        onClose={() => setLockSheet(false)}
+        onDone={() => {
+          setLockSheet(false);
+          setLockedOpen(true);
+        }}
+      />
+      <ListPickerSheet visible={newList} title="" onClose={() => setNewList(false)} />
       {!loaded ? (
         <Loading />
       ) : (
@@ -165,7 +233,55 @@ export default function ConversationsScreen() {
                 <Icon name="add" size={14} color={Colors.primary} style={{ marginLeft: -4 }} />
               </Pressable>
             </View>
-            {!query && (showArchived || archivedCount > 0) && (
+            {!query && !showArchived && !showLocked && conversations.length > 0 && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chips}
+                accessibilityRole="tablist"
+              >
+                {filters.map((f) => {
+                  const on = currentFilter === f.key;
+                  return (
+                    <Pressable
+                      key={f.key}
+                      onPress={() => setFilter(f.key)}
+                      onLongPress={f.key === filter && activeList ? confirmDeleteList : undefined}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
+                      style={[styles.chip, on && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, on && styles.chipTextOn]}>{f.label}</Text>
+                    </Pressable>
+                  );
+                })}
+                <Pressable onPress={() => setNewList(true)} style={styles.chipAdd} accessibilityLabel="Nouvelle liste">
+                  <Icon name="add" size={18} color={Colors.muted} />
+                </Pressable>
+              </ScrollView>
+            )}
+            {!query && showLocked && (
+              <View style={styles.lockedHead}>
+                <Pressable onPress={() => setLockedOpen(false)} style={styles.lockedBack} hitSlop={6}>
+                  <Icon name="chevron-back" size={20} color={Colors.muted} />
+                  <Text style={styles.archivedText}>Discussions verrouillées</Text>
+                </Pressable>
+                <Pressable onPress={() => { relock(); setLockedOpen(false); }} hitSlop={8}>
+                  <Text style={styles.relock}>Reverrouiller</Text>
+                </Pressable>
+              </View>
+            )}
+            {!query && !showLocked && !showArchived && currentFilter === 'all' && lockedCount > 0 && (
+              <Pressable
+                onPress={() => (unlocked ? setLockedOpen(true) : setLockSheet(true))}
+                style={({ pressed }) => [styles.archivedRow, pressed && { backgroundColor: Colors.hover }]}
+              >
+                <Icon name="lock-closed-outline" size={20} color={Colors.muted} />
+                <Text style={styles.archivedText}>Discussions verrouillées</Text>
+                <Text style={styles.archivedCount}>{lockedCount}</Text>
+              </Pressable>
+            )}
+            {!query && !showLocked && (currentFilter === 'all' || showArchived) && (showArchived || archivedCount > 0) && (
               <Pressable
                 onPress={() => setShowArchived((v) => !v)}
                 style={({ pressed }) => [styles.archivedRow, pressed && { backgroundColor: Colors.hover }]}
@@ -182,6 +298,10 @@ export default function ConversationsScreen() {
               <EmptyState icon="search" title="Aucun résultat" />
             ) : showArchived ? (
               <EmptyState icon="archive-outline" title="Aucune discussion archivée" />
+            ) : showLocked ? (
+              <EmptyState icon="lock-closed-outline" title="Aucune discussion verrouillée" />
+            ) : currentFilter !== 'all' && conversations.length > 0 ? (
+              <EmptyState icon={emptyFilter.icon} title={emptyFilter.title} text={emptyFilter.text} />
             ) : (
               <EmptyState
                 icon="chatbubbles-outline"
@@ -234,4 +354,13 @@ const styles = themedStyles(() => ({
   archivedText: { flex: 1, fontSize: 15, fontFamily: Fonts.semibold, color: Colors.text },
   archivedCount: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.primary },
   typing: { color: Colors.primary, fontFamily: Fonts.italic },
+  chips: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 4, paddingBottom: 8 },
+  chip: { paddingHorizontal: 14, height: 32, borderRadius: 16, backgroundColor: Colors.sidebar, justifyContent: 'center' },
+  chipOn: { backgroundColor: Colors.primarySoft },
+  chipText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.muted },
+  chipTextOn: { color: Colors.primary },
+  chipAdd: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.sidebar, alignItems: 'center', justifyContent: 'center' },
+  lockedHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12 },
+  lockedBack: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  relock: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primary },
 }));

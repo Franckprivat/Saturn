@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Switch, Text } from 'react-native';
 import { ChoiceSheet } from '@/components/choice-sheet';
+import { LockCodeSheet } from '@/components/chat/contact-sheets';
+import { Colors, Fonts, themedStyles } from '@/constants/theme';
+import { useChatExtrasStore } from '@/store/chat-extras';
 import { Card, Row } from '@/components/info';
 import {
   DISAPPEARING_CHOICES,
@@ -11,11 +15,22 @@ import {
 import { isMuted } from '@/lib/types';
 import { useChatStore } from '@/store/chat';
 
-/** Fiche contact / infos du groupe : notifications et messages éphémères. */
+/** Fiche contact / infos du groupe : notifications, messages éphémères et verrouillage. */
 export function ConversationSettingsCard({ conversationId }: { conversationId: string }) {
   const conv = useChatStore((s) => s.conversations.find((c) => c.id === conversationId));
   const [sheet, setSheet] = useState<'mute' | 'disappearing' | null>(null);
+  const [lockSheet, setLockSheet] = useState<'create' | 'verify' | null>(null);
+  const { lockEnabled, loadLock } = useChatExtrasStore();
+  useEffect(() => {
+    if (lockEnabled === null) loadLock().catch(() => {});
+  }, [lockEnabled, loadLock]);
   if (!conv) return null;
+  const locked = !!conv.mySettings?.lockedAt;
+  const toggleLock = () => {
+    if (locked) setLockSheet('verify');
+    else if (!lockEnabled) setLockSheet('create');
+    else void updateConversationSettings(conv.id, { locked: true });
+  };
   const muted = isMuted(conv.mySettings);
   const mutedForever = muted && new Date(conv.mySettings!.mutedUntil!).getFullYear() > 9000;
   const mutedLabel = !muted
@@ -38,9 +53,37 @@ export function ConversationSettingsCard({ conversationId }: { conversationId: s
           label="Messages éphémères"
           value={disappearingLabel(conv.disappearingSeconds)}
           onPress={() => setSheet('disappearing')}
+        />
+        <Row
+          icon="lock-closed-outline"
+          label="Verrouiller la discussion"
+          onPress={toggleLock}
+          trailing={
+            <Switch
+              value={locked}
+              onValueChange={toggleLock}
+              trackColor={{ true: Colors.primary, false: Colors.border2 }}
+              thumbColor="#fff"
+              accessibilityLabel="Verrouiller la discussion"
+            />
+          }
           last
         />
       </Card>
+      <Text style={styles.hint}>
+        {locked
+          ? 'Rangée dans « Discussions verrouillées », elle s’ouvre avec ton code secret.'
+          : 'Verrouillée, elle quitte la liste et s’ouvre seulement avec ton code secret.'}
+      </Text>
+      <LockCodeSheet
+        visible={!!lockSheet}
+        mode={lockSheet ?? 'verify'}
+        onClose={() => setLockSheet(null)}
+        onDone={(code) => {
+          setLockSheet(null);
+          void updateConversationSettings(conv.id, locked ? { locked: false, lockCode: code } : { locked: true });
+        }}
+      />
       <ChoiceSheet
         visible={sheet === 'mute'}
         title="Mettre en sourdine"
@@ -64,3 +107,7 @@ export function ConversationSettingsCard({ conversationId }: { conversationId: s
     </>
   );
 }
+
+const styles = themedStyles(() => ({
+  hint: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint, paddingHorizontal: 6, marginTop: -10, lineHeight: 16 },
+}));

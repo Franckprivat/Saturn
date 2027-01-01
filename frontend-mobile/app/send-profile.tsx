@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Search, Send, Users } from 'lucide-react-native';
 import { Avatar } from '@/components/avatar';
@@ -10,9 +10,13 @@ import { conversationTitle, otherParticipant } from '@/lib/format';
 import type { Conversation } from '@/lib/types';
 import { useSessionStore } from '@/store/session';
 
-/** Envoyer sa carte de contact dans une ou plusieurs discussions. */
+/**
+ * Envoyer une carte de contact dans une ou plusieurs discussions : la sienne,
+ * ou celle d'un ami (`userId`, depuis « Partager le contact » de sa fiche).
+ */
 export default function SendProfileScreen() {
   const insets = useSafeAreaInsets();
+  const { userId, name } = useLocalSearchParams<{ userId?: string; name?: string }>();
   const myId = useSessionStore((s) => s.profile?.id);
   const [conversations, setConversations] = useState<Conversation[] | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
@@ -21,9 +25,18 @@ export default function SendProfileScreen() {
 
   useEffect(() => {
     api<Conversation[]>('/conversations')
-      .then((list) => setConversations(list.filter((c) => c.type === 'DM' || c.type === 'GROUP')))
+      .then((list) =>
+        setConversations(
+          list.filter(
+            (c) =>
+              (c.type === 'DM' || c.type === 'GROUP') &&
+              // Inutile d'envoyer sa carte à la personne elle-même
+              !(userId && c.type === 'DM' && c.participants.some((p) => p.user.id === userId)),
+          ),
+        ),
+      )
       .catch(() => setConversations([]));
-  }, []);
+  }, [userId]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -37,7 +50,7 @@ export default function SendProfileScreen() {
   const send = async () => {
     setSending(true);
     try {
-      await api('/profile-share/send', { body: { conversationIds: picked } });
+      await api('/profile-share/send', { body: { conversationIds: picked, userId } });
       router.back();
     } catch (e) {
       Alert.alert('Envoi impossible', (e as Error).message);
@@ -47,7 +60,7 @@ export default function SendProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Envoyer mon profil' }} />
+      <Stack.Screen options={{ title: userId ? `Partager ${name || 'le contact'}` : 'Envoyer mon profil' }} />
       <View style={styles.search}>
         <Search size={16} color={Colors.muted} />
         <TextInput

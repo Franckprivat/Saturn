@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/info';
 import { ConversationSettingsCard } from '@/components/chat/conversation-settings-card';
+import { AddToGroupSheet, ListPickerSheet } from '@/components/chat/contact-sheets';
+import { clearConversation, exportConversation, updateConversationSettings } from '@/lib/conversation-settings';
 import { EmptyState } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
@@ -22,6 +24,13 @@ interface PublicProfile {
   bio?: string | null;
   lastSeenAt?: string | null;
   socialLinks?: Record<string, string> | null;
+}
+
+interface CommonGroup {
+  id: string;
+  name?: string | null;
+  image?: string | null;
+  participants: { user: ChatUser }[];
 }
 
 const SOCIAL_LABELS: Record<string, string> = {
@@ -56,6 +65,8 @@ export default function ContactScreen() {
   const [fileCount, setFileCount] = useState<number | null>(null);
   const [isFriend, setIsFriend] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<'list' | 'group' | null>(null);
+  const [serverGroups, setServerGroups] = useState<CommonGroup[] | null>(null);
 
   // La conversation détaillée joint aussi ses fichiers partagés
   useEffect(() => {
@@ -81,15 +92,21 @@ export default function ContactScreen() {
       .catch(() => setPinnedCount(null));
   }, [id]);
 
-  // Groupes où se trouvent les deux personnes
-  const commonGroups = useMemo(
+  // Groupes où se trouvent les deux personnes : demandés au serveur (même ceux
+  // qui ne sont pas encore chargés dans la liste), sinon déduits de la liste
+  useEffect(() => {
+    if (!contact?.id) return;
+    api<CommonGroup[]>(`/conversations/common/${contact.id}`).then(setServerGroups).catch(() => setServerGroups(null));
+  }, [contact?.id, conversations.length]);
+  const commonGroups: CommonGroup[] = useMemo(
     () =>
-      contact
+      serverGroups ??
+      (contact
         ? conversations.filter(
             (c) => c.type === 'GROUP' && c.participants.some((p) => p.user.id === contact.id),
           )
-        : [],
-    [conversations, contact],
+        : []),
+    [serverGroups, conversations, contact],
   );
 
   if (!conv) {
@@ -108,6 +125,27 @@ export default function ContactScreen() {
   const status = online ? 'En ligne' : formatLastSeen(lastSeen ?? profile?.lastSeenAt ?? contact.lastSeenAt) || 'Hors ligne';
   const socials = Object.entries(profile?.socialLinks ?? {}).filter(([, url]) => url?.trim());
   const editHref = { pathname: '/contact/edit', params: { id } } as const;
+
+  const favorite = !!conv.mySettings?.favoriteAt;
+
+  const shareExport = async () => {
+    try {
+      const text = await exportConversation(id);
+      await Share.share({ title: `Discussion avec ${name}`, message: text });
+    } catch (e) {
+      Alert.alert('Export impossible', (e as Error).message);
+    }
+  };
+
+  const confirmClear = () =>
+    Alert.alert(
+      'Effacer la discussion ?',
+      `Les messages disparaissent de ton côté seulement : ${name} garde toute la discussion.`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Effacer', style: 'destructive', onPress: () => void clearConversation(id) },
+      ],
+    );
 
   const leaveTo = () => {
     router.dismissAll();
@@ -284,6 +322,15 @@ export default function ContactScreen() {
               }
               title={`Créer un groupe avec ${firstName}`}
               onPress={() => router.push({ pathname: '/new-group', params: { with: contact.id } })}
+            />
+            <GroupRow
+              leading={
+                <View style={[styles.groupIcon, { backgroundColor: Colors.hover }]}>
+                  <Icon name="person-add-outline" size={22} color={Colors.text} />
+                </View>
+              }
+              title="Ajouter au groupe"
+              onPress={() => setSheet('group')}
               last={commonGroups.length === 0}
             />
             {commonGroups.map((g, i) => (
@@ -303,12 +350,37 @@ export default function ContactScreen() {
           </Card>
         </View>
 
+        {/* Partager, favoris, listes, export */}
+        <Card>
+          <TextRow
+            label="Partager le contact"
+            accent
+            onPress={() => router.push({ pathname: '/send-profile', params: { userId: contact.id, name } })}
+          />
+          <TextRow
+            label={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            accent
+            onPress={() => void updateConversationSettings(id, { favorite: !favorite })}
+          />
+          <TextRow label="Ajouter à une liste" accent onPress={() => setSheet('list')} />
+          <TextRow label="Exporter la discussion" accent onPress={shareExport} />
+          <TextRow label="Effacer la discussion" danger onPress={confirmClear} last />
+        </Card>
+
         {/* Actions sensibles */}
         <Card>
           {isFriend && <TextRow label={`Retirer ${firstName} des amis`} danger onPress={confirmUnfriend} disabled={busy} />}
           <TextRow label={`Bloquer ${name}`} danger onPress={confirmBlock} disabled={busy} last />
         </Card>
       </ScrollView>
+      <ListPickerSheet visible={sheet === 'list'} conversationId={id} title={name} onClose={() => setSheet(null)} />
+      <AddToGroupSheet
+        visible={sheet === 'group'}
+        contactId={contact.id}
+        contactName={firstName}
+        myId={myId}
+        onClose={() => setSheet(null)}
+      />
     </>
   );
 }

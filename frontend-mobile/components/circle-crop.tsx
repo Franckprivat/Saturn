@@ -32,8 +32,16 @@ export function useCirclePhotoPicker() {
     setSource(null);
   }, []);
 
-  const pick = useCallback(async (): Promise<CroppedPhoto | null> => {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+  /** `camera` : prendre une photo ; sinon choisir dans la photothèque. */
+  const pick = useCallback(async (from: 'library' | 'camera' = 'library'): Promise<CroppedPhoto | null> => {
+    if (from === 'camera') {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) throw new Error('Autorise l’accès à l’appareil photo dans les réglages du téléphone.');
+    }
+    const res =
+      from === 'camera'
+        ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1, cameraType: ImagePicker.CameraType.front })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
     const asset = !res.canceled ? res.assets[0] : undefined;
     if (!asset || !asset.width || !asset.height) return null;
     return new Promise((resolve) => {

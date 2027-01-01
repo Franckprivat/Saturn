@@ -7,6 +7,7 @@ import {
   SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Star, Tag, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
   Video, Volume1, X,
   ChartColumn, Minus, BellOff, Archive, ArchiveRestore, Timer, PinOff,
+  Lock, LockOpen, HeartOff, ListPlus, Download, Eraser, Share2,
   type LucideIcon,
 } from 'lucide-react-native';
 
@@ -111,6 +112,14 @@ const ICONS = {
   'unarchive-outline': ArchiveRestore,
   'timer-outline': Timer,
   'pin-off-outline': PinOff,
+  // Fiche contact : verrouillage, favoris, listes, export, effacement, partage
+  'lock-closed-outline': Lock,
+  'lock-open-outline': LockOpen,
+  'heart-dislike-outline': HeartOff,
+  'list-outline': ListPlus,
+  'download-outline': Download,
+  'eraser-outline': Eraser,
+  'share-social-outline': Share2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
