@@ -75,6 +75,8 @@ cd backend && cp .env.example .env && npm install && npx prisma migrate deploy &
 cd frontend-web && npm install && npm run dev      # dans un second terminal
 ```
 
+`npm run dev` est le mode développement : le code n'est pas minifié et chaque page se compile à la première visite, donc le site paraît plus lent qu'en vrai. Pour juger de la fluidité, lance la version de production : `npm run prod` dans `frontend-web` (construit le site puis le sert sur http://localhost:3000).
+
 **Application mobile** (backend lancé sur le port 3001) :
 
 ```bash

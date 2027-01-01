@@ -35,7 +35,7 @@ export default async function HelpTopicPage({ params }: Props) {
         </div>
 
         <header className="mt-6 flex items-center gap-5">
-          <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#FBF1E2] to-[#F2D3A8] text-[#C17629] flex items-center justify-center shrink-0">
+          <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#F4F1EA] text-[#C17629] flex items-center justify-center shrink-0">
             <HelpIcon name={topic.icon} size={40} />
           </span>
           <div>

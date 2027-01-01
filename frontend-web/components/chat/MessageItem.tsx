@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { ChatMessage, Conversation, MessageReaction } from '@/store/chatStore';
 import { ProfileCard } from '@/components/chat/ProfileCard';
 import { Avatar } from '@/components/Avatar';
@@ -56,8 +56,9 @@ function MenuItem({ icon, label, onClick, danger }: { icon: React.ReactNode; lab
   );
 }
 
-// Un message de la conversation : bulle, actions au survol, réactions, accusés
-export function MessageItem({
+// Un message de la conversation : bulle, actions au survol, réactions, accusés.
+// Mémoïsé : seul le message qui change se redessine (pas toute la liste).
+export const MessageItem = memo(function MessageItem({
   msg, prevMsg, nextMsg, currentUserId, currentConv, aliasMap, convPrefs,
   isEditing, editContent, setEditContent, setEditingId, submitEdit,
   reactionPicker, setReactionPicker, toggleReaction, onReply, setDeleteTarget,
@@ -319,4 +320,4 @@ return (
   </div>
 );
 
-}
+});

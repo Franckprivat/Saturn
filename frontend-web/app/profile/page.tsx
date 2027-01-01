@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDraftStore } from '@/store/draftStore';
 import { useRouter } from 'next/navigation';
-import { authClient } from '@/lib/auth-client';
+import { authClient, getSession } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { compressImage, mediaUrl } from '@/lib/media';
 import { ShareProfilePanel } from '@/components/profile/ShareProfilePanel';
@@ -161,7 +161,7 @@ export default function ProfilePage() {
   const { theme, accent, setTheme, setAccent } = useThemeStore();
 
   useEffect(() => {
-    authClient.getSession().then(({ data }) => {
+    getSession().then(({ data }) => {
       if (!data?.user) return router.push('/');
       setCurrentToken(data.session?.token ?? null);
       // Fetch full profile from our API (includes bio, socialLinks, etc.)
@@ -237,6 +237,8 @@ export default function ProfilePage() {
     try {
       await api.patch('/users/me', { nickname, bio, avatarColor, image });
       setUser((u) => (u ? { ...u, nickname, bio } : u));
+      // La barre de navigation recharge l'avatar et le pseudo
+      window.dispatchEvent(new Event('saturn:profile-updated'));
       setMessage('Profil mis à jour !');
     } catch (err) {
       // Pseudo déjà pris ou invalide : le serveur dit pourquoi
