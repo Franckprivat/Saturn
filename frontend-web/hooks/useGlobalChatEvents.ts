@@ -113,6 +113,18 @@ export function useGlobalChatEvents(socket: Socket | null) {
     const onDelivered = ({ conversationId, userId, deliveredAt }: { conversationId: string; userId: string; deliveredAt: string }) =>
       store().markConversationDelivered(conversationId, userId, deliveredAt);
 
+    // Sondage : nouveaux votes
+    const onPoll = ({ conversationId, messageId, votes }: { conversationId: string; messageId: string; votes: ChatMessage['pollVotes'] }) =>
+      store().updateMessage(conversationId, messageId, { pollVotes: votes });
+
+    // Messages éphémères arrivés à échéance : effacés partout
+    const onExpired = ({ conversationId, messageIds }: { conversationId: string; messageIds: string[] }) =>
+      store().removeMessages(conversationId, messageIds);
+
+    // Réglage commun changé (messages éphémères)
+    const onConvUpdated = ({ conversationId, ...patch }: { conversationId: string } & Partial<Conversation>) =>
+      store().patchConversation(conversationId, patch);
+
     // Badges temps réel : demandes d'amis
     const onFriendRequest = () => useBadgeStore.getState().incrementFriendRequests();
     const onFriendUpdate = () => {
@@ -126,6 +138,9 @@ export function useGlobalChatEvents(socket: Socket | null) {
     socket.on('reaction_updated', onReaction);
     socket.on('messages_read', onRead);
     socket.on('messages_delivered', onDelivered);
+    socket.on('poll_updated', onPoll);
+    socket.on('messages_expired', onExpired);
+    socket.on('conversation_updated', onConvUpdated);
     socket.on('friend_request', onFriendRequest);
     socket.on('friend_request_update', onFriendUpdate);
 
@@ -144,6 +159,9 @@ export function useGlobalChatEvents(socket: Socket | null) {
       socket.off('reaction_updated', onReaction);
       socket.off('messages_read', onRead);
       socket.off('messages_delivered', onDelivered);
+      socket.off('poll_updated', onPoll);
+      socket.off('messages_expired', onExpired);
+      socket.off('conversation_updated', onConvUpdated);
       socket.off('friend_request', onFriendRequest);
       socket.off('friend_request_update', onFriendUpdate);
       socket.off('connect', onReconnect);

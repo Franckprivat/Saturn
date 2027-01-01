@@ -8,6 +8,8 @@ import { FilePreview } from '@/components/media/FilePreview';
 import { CopyIcon, EditIcon, EyeOffIcon, ForwardIcon, MoreIcon, ReadReceipt, ReplyIcon, SmileyIcon, StarIcon, TrashIcon } from '@/components/Icons';
 import { bubbleGradient, type ConvPrefs } from '@/lib/convPrefs';
 import { CommunityInviteCard } from './CommunityInviteCard';
+import { PollCard } from './PollCard';
+import type { Socket } from 'socket.io-client';
 import { cx } from './utils';
 import { EmojiText } from '@/components/emoji/FluentEmoji';
 import { emojiOnlyCount } from '@/lib/emoji/fluent';
@@ -36,6 +38,8 @@ interface Props {
   starred?: boolean;
   onToggleStar?: (msg: ChatMessage) => void;
   onForward?: (msg: ChatMessage) => void;
+  /** Pour voter aux sondages. */
+  socket?: Socket | null;
 }
 
 const STAR_COLOR = '#F5B301';
@@ -57,7 +61,7 @@ export function MessageItem({
   msg, prevMsg, nextMsg, currentUserId, currentConv, aliasMap, convPrefs,
   isEditing, editContent, setEditContent, setEditingId, submitEdit,
   reactionPicker, setReactionPicker, toggleReaction, onReply, setDeleteTarget,
-  starred, onToggleStar, onForward,
+  starred, onToggleStar, onForward, socket,
 }: Props) {
 // Téléphone (pas de survol) : un appui sur la bulle affiche les actions
 const [showActions, setShowActions] = useState(false);
@@ -176,6 +180,12 @@ return (
           <CommunityInviteCard msg={msg} />
         ) : msg.type === 'PROFILE' ? (
           <ProfileCard msg={msg} mine={isMe} />
+        ) : msg.type === 'POLL' ? (
+          <PollCard msg={msg} socket={socket ?? null} currentUserId={currentUserId}
+            nameOf={(id) => {
+              const u = currentConv?.participants.find((p) => p.user.id === id)?.user;
+              return aliasMap[id] || u?.nickname || u?.email?.split('@')[0] || 'Quelqu\'un';
+            }} />
         ) : msg.fileUrl ? (
           <div className={cx('flex flex-col gap-1', isMe ? 'items-end' : 'items-start')}>
             <FilePreview url={msg.fileUrl} name={msg.fileName} type={msg.fileType} mine={isMe} />
@@ -270,7 +280,7 @@ return (
                       label={starred ? 'Retirer des importants' : 'Marquer comme important'}
                       onClick={() => onToggleStar(msg)} />
                   )}
-                  {isMe && !msg.fileUrl && msg.type !== 'INVITE' && msg.type !== 'PROFILE' && (
+                  {isMe && !msg.fileUrl && msg.type !== 'INVITE' && msg.type !== 'PROFILE' && msg.type !== 'POLL' && (
                     <MenuItem icon={<EditIcon size={14} />} label="Modifier"
                       onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }} />
                   )}

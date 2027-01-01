@@ -7,7 +7,9 @@ import { api } from '@/lib/api';
 import dynamic from 'next/dynamic';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
 import { AttachMenu } from '@/components/chat/AttachMenu';
-import { EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
+import { PollComposer } from '@/components/chat/PollComposer';
+import { ScheduleDialog, ScheduledBar, useScheduledMessages } from '@/components/chat/ScheduledMessages';
+import { ClockIcon, EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
 import { DotsLoader } from '@/components/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDraftStore } from '@/store/draftStore';
@@ -45,6 +47,20 @@ export function ChatComposer({
   const [whisperMode, setWhisperMode] = useState(false);
   const [whisperTargets, setWhisperTargets] = useState<string[]>([]);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
+  const [pollOpen, setPollOpen] = useState(false);
+  const [scheduleText, setScheduleText] = useState<string | null>(null);
+  const scheduled = useScheduledMessages(currentConversationId, socket);
+
+  // ── Sondage : envoyé par socket, l'erreur éventuelle revient dans l'accusé ──
+  const sendPoll = (poll: { question: string; options: string[]; multiple: boolean }) =>
+    new Promise<string | null>((resolve) => {
+      if (!socket) { resolve('Connexion perdue, réessaie'); return; }
+      socket.timeout(8000).emit('send_poll', { conversationId: currentConversationId, ...poll },
+        (err: Error | null, res?: { status: string; message?: string }) => {
+          if (err) resolve('Pas de réponse du serveur, réessaie');
+          else resolve(res?.status === 'ok' ? null : res?.message ?? 'Sondage impossible');
+        });
+    });
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
 
@@ -169,6 +185,9 @@ export function ChatComposer({
 
   return (
     <div className="px-2 md:px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pb-6 pt-0 flex-shrink-0">
+      {/* Messages programmés dans cette discussion */}
+      <ScheduledBar items={scheduled.items} onCancel={(id) => void scheduled.cancel(id)} />
+
       {/* Typing indicator */}
       {Object.keys(typingUsers).length > 0 && (
         <div className="flex items-center gap-1.5 px-1 mb-1">
@@ -258,7 +277,7 @@ export function ChatComposer({
         style={{ background: 'var(--sat-surface)', border: whisperMode ? '1px solid rgba(160,22,217,0.4)' : '1px solid var(--sat-border-2)' }}>
 
         {/* Pièce jointe : menu « Photos et vidéos » / « Document » */}
-        <AttachMenu onFile={handleFile} disabled={!socket} />
+        <AttachMenu onFile={handleFile} onPoll={() => setPollOpen(true)} disabled={!socket} />
 
         {/* Emoji — à gauche */}
         <div className="relative flex-shrink-0">
@@ -321,6 +340,17 @@ export function ChatComposer({
             </button>
           )}
 
+          {/* Programmer l'envoi (pas pour un chuchotement) */}
+          {newMessage.trim() && !whisperMode && (
+            <button onClick={() => setScheduleText(newMessage.trim())} title="Programmer l'envoi" aria-label="Programmer l'envoi"
+              className="w-8 h-8 flex items-center justify-center rounded transition"
+              style={{ color: 'var(--sat-muted)' }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--sat-text)')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--sat-muted)')}>
+              <ClockIcon size={16} />
+            </button>
+          )}
+
           {/* Envoyer */}
           {newMessage.trim() && (
             <button onClick={() => handleSend()} title="Envoyer"
@@ -333,6 +363,18 @@ export function ChatComposer({
           )}
         </div>
       </div>
+      )}
+
+      {pollOpen && <PollComposer onSend={sendPoll} onClose={() => setPollOpen(false)} />}
+
+      {scheduleText !== null && (
+        <ScheduleDialog
+          conversationId={currentConversationId}
+          content={scheduleText}
+          replyToId={replyTo?.id}
+          onScheduled={(m) => { scheduled.add(m); setNewMessage(''); setReplyTo(null); }}
+          onClose={() => setScheduleText(null)}
+        />
       )}
 
       {/* ── Prévisualisation d'image avant envoi ── */}

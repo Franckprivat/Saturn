@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsIn,
   IsInt,
@@ -73,4 +74,27 @@ export class AddMembersDto {
 export class SetGroupRoleDto {
   @IsIn(['ADMIN', 'MEMBER'])
   role: 'ADMIN' | 'MEMBER';
+}
+
+/** PATCH /conversations/:id/settings : réglages personnels (façon WhatsApp). */
+export class UpdateConversationSettingsDto {
+  @IsOptional()
+  @IsBoolean()
+  pinned?: boolean;
+
+  /** off = réactiver, sinon durée de la sourdine */
+  @IsOptional()
+  @IsIn(['off', '8h', '1w', 'always'])
+  mute?: 'off' | '8h' | '1w' | 'always';
+
+  @IsOptional()
+  @IsBoolean()
+  archived?: boolean;
+}
+
+/** PATCH /conversations/:id/disappearing : 0 = désactivé. */
+export class SetDisappearingDto {
+  @Type(() => Number)
+  @IsIn([0, 86_400, 604_800, 7_776_000])
+  seconds: number;
 }

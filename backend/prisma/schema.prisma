@@ -37,18 +37,21 @@ model User {
   deliveryReceipts         DeliveryReceipt[]
   conversations            ConversationParticipant[]
   communityMemberships     CommunityMember[]
-  friendRequestsSent       Friendship[]              @relation("FriendshipRequester")
-  friendRequestsReceived   Friendship[]              @relation("FriendshipAddressee")
+  friendRequestsSent       Friendship[]                @relation("FriendshipRequester")
+  friendRequestsReceived   Friendship[]                @relation("FriendshipAddressee")
   callLogs                 CallLog[]
-  sentCommunityInvites     CommunityInvite[]         @relation("SentCommunityInvites")
-  receivedCommunityInvites CommunityInvite[]         @relation("ReceivedCommunityInvites")
-  createdInviteLinks       CommunityInviteLink[]     @relation("CreatedInviteLinks")
-  communityJoins           CommunityJoinLog[]        @relation("CommunityJoins")
-  communityJoinRequests    CommunityJoinRequest[]    @relation("CommunityJoinRequests")
-  communityBans            CommunityBan[]            @relation("CommunityBans")
+  sentCommunityInvites     CommunityInvite[]           @relation("SentCommunityInvites")
+  receivedCommunityInvites CommunityInvite[]           @relation("ReceivedCommunityInvites")
+  createdInviteLinks       CommunityInviteLink[]       @relation("CreatedInviteLinks")
+  communityJoins           CommunityJoinLog[]          @relation("CommunityJoins")
+  communityJoinRequests    CommunityJoinRequest[]      @relation("CommunityJoinRequests")
+  communityBans            CommunityBan[]              @relation("CommunityBans")
   pushSubscriptions        PushSubscription[]
   dismissedSuggestions     FriendSuggestionDismissal[] @relation("SuggestionDismisser")
   dismissedBy              FriendSuggestionDismissal[] @relation("SuggestionDismissed")
+  pollVotes                PollVote[]
+  conversationSettings     ConversationSetting[]
+  scheduledMessages        ScheduledMessage[]
 
   @@map("user")
 }
@@ -98,22 +101,26 @@ model Verification {
 }
 
 model Conversation {
-  id             String                    @id @default(uuid())
-  createdAt      DateTime                  @default(now())
-  type           ConversationType          @default(DM)
-  name           String?
-  description    String?
-  image          String?
-  creatorId      String?
+  id                  String                    @id @default(uuid())
+  createdAt           DateTime                  @default(now())
+  type                ConversationType          @default(DM)
+  name                String?
+  description         String?
+  image               String?
+  creatorId           String?
   /// Date du dernier message (tenue à jour par un trigger SQL) : tri de la liste
-  lastMessageAt  DateTime                  @default(now())
-  inviteToken    String?                   @unique
-  communityId    String?
-  community      Community?                @relation(fields: [communityId], references: [id], onDelete: Cascade)
-  participants   ConversationParticipant[]
-  messages       Message[]
-  pinnedMessages PinnedMessage[]
-  channel        Channel?
+  lastMessageAt       DateTime                  @default(now())
+  inviteToken         String?                   @unique
+  communityId         String?
+  community           Community?                @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  participants        ConversationParticipant[]
+  messages            Message[]
+  pinnedMessages      PinnedMessage[]
+  channel             Channel?
+  /// Messages éphémères : durée de vie des nouveaux messages, en secondes (null = désactivé)
+  disappearingSeconds Int?
+  settings            ConversationSetting[]
+  scheduledMessages   ScheduledMessage[]
 
   @@index([lastMessageAt])
 }
@@ -155,8 +162,57 @@ model Message {
   deliveredTo    DeliveryReceipt[]
   pinnedIn       PinnedMessage[]
   starredBy      StarredMessage[]
+  pollVotes      PollVote[]
+  /// Message éphémère : effacé pour tout le monde après cette date
+  expiresAt      DateTime?
 
   @@index([conversationId, createdAt])
+  @@index([expiresAt])
+}
+
+/// Vote à un sondage (message de type POLL) : une ligne par option choisie.
+model PollVote {
+  id        String   @id @default(uuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  optionId  String
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, userId, optionId])
+  @@index([messageId])
+}
+
+/// Réglages personnels d'une discussion (comme WhatsApp) : épinglée en haut,
+/// en sourdine, archivée. Visibles seulement par leur propriétaire.
+model ConversationSetting {
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  pinnedAt       DateTime?
+  /// Notifications coupées jusqu'à cette date (année 9999 = toujours)
+  mutedUntil     DateTime?
+  archivedAt     DateTime?
+
+  @@id([userId, conversationId])
+}
+
+/// Message programmé : envoyé automatiquement à `sendAt` (comme Telegram).
+model ScheduledMessage {
+  id             String       @id @default(uuid())
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  content        String
+  replyToId      String?
+  sendAt         DateTime
+  createdAt      DateTime     @default(now())
+
+  @@index([sendAt])
+  @@index([conversationId, senderId])
 }
 
 model MessageReaction {
@@ -190,6 +246,8 @@ enum MessageType {
   INVITE
   /// Carte de contact : un utilisateur partage son profil dans une discussion
   PROFILE
+  /// Sondage : question et options dans metadata.poll, votes dans PollVote
+  POLL
 }
 
 model Friendship {

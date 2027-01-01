@@ -5,6 +5,7 @@ import { Icon } from '@/components/icon';
 
 import { Avatar } from '@/components/avatar';
 import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/info';
+import { ConversationSettingsCard } from '@/components/chat/conversation-settings-card';
 import { EmptyState } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
@@ -242,6 +243,8 @@ export default function GroupScreen() {
             last
           />
         </Card>
+
+        <ConversationSettingsCard conversationId={id} />
 
         <Card>
           <Row

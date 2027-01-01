@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
-import { AttachIcon, FileIcon, ImageIcon } from '@/components/Icons';
+import { AttachIcon, FileIcon, ImageIcon, PollIcon } from '@/components/Icons';
 
 /**
  * Types acceptés par le serveur (backend/src/upload/file-types.ts) : le
@@ -14,10 +14,12 @@ export const DOCUMENT_ACCEPT = '.pdf,.txt,application/pdf,text/plain,audio/mpeg,
 interface Props {
   disabled?: boolean;
   onFile: (file: File) => void;
+  /** Ouvre la création d'un sondage (absent = pas d'option Sondage). */
+  onPoll?: () => void;
 }
 
 interface Option {
-  key: 'media' | 'document';
+  key: 'media' | 'document' | 'poll';
   label: string;
   hint: string;
   Icon: ComponentType<{ size?: number; style?: CSSProperties }>;
@@ -29,12 +31,14 @@ const OPTIONS: Option[] = [
   { key: 'media', label: 'Photos', hint: 'Photos et vidéos de la galerie', Icon: ImageIcon, color: 'var(--sat-accent)', accept: MEDIA_ACCEPT },
   { key: 'document', label: 'Document', hint: 'PDF, texte ou audio', Icon: FileIcon, color: 'var(--sat-accent2)', accept: DOCUMENT_ACCEPT },
 ];
+const POLL_OPTION: Option = { key: 'poll', label: 'Sondage', hint: 'Poser une question avec des choix', Icon: PollIcon, color: '#16A34A', accept: '' };
 
 /**
  * Bouton « + » de la zone de saisie : il pivote en « × » et déplie un petit
  * menu (façon WhatsApp) pour choisir entre la galerie et un document.
  */
-export function AttachMenu({ disabled, onFile }: Props) {
+export function AttachMenu({ disabled, onFile, onPoll }: Props) {
+  const options = onPoll ? [...OPTIONS, POLL_OPTION] : OPTIONS;
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -56,6 +60,7 @@ export function AttachMenu({ disabled, onFile }: Props) {
 
   const choose = (opt: Option) => {
     setOpen(false);
+    if (opt.key === 'poll') { onPoll?.(); return; }
     const input = inputRef.current;
     if (!input) return;
     input.accept = opt.accept;
@@ -89,7 +94,7 @@ export function AttachMenu({ disabled, onFile }: Props) {
           className="flex gap-1 p-3 rounded-3xl"
           style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)', boxShadow: '0 12px 32px rgba(43, 42, 39, 0.14)' }}
         >
-          {OPTIONS.map((opt, i) => (
+          {options.map((opt, i) => (
             <button
               key={opt.key}
               type="button"

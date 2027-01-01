@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { DisappearingSetting } from '@/components/chat/DisappearingSetting';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
@@ -265,6 +266,8 @@ export function ContactPanel({
               style={{ background: 'var(--sat-accent)' }}>OK</button>
           </div>
         </div>
+
+        <DisappearingSetting conversationId={conversationId} />
 
         {/* Apparence : aperçu + couleur + fond */}
         <div className="space-y-4">

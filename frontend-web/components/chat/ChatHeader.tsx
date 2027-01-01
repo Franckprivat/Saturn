@@ -5,7 +5,8 @@ import { formatLastSeen } from '@/store/presenceStore';
 import { useCallStore } from '@/store/callStore';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { PhoneIcon, SearchIcon, StarIcon, VideoIcon } from '@/components/Icons';
+import { PhoneIcon, SearchIcon, StarIcon, TimerIcon, VideoIcon } from '@/components/Icons';
+import { disappearingShort } from './DisappearingSetting';
 import { useEffect } from 'react';
 import { useChatSocket } from '@/hooks/useChatSocket';
 import { authClient } from '@/lib/auth-client';
@@ -71,6 +72,12 @@ export function ChatHeader({
               title={currentConv.type === 'DM' ? 'Infos du contact' : 'Infos du groupe'}>
               {getTitle(currentConv)}
             </button>
+            {disappearingShort(currentConv.disappearingSeconds) && (
+              <span title="Messages éphémères activés" className="flex items-center gap-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}>
+                <TimerIcon size={11} /> {disappearingShort(currentConv.disappearingSeconds)}
+              </span>
+            )}
             <span className="text-xs truncate min-w-0" style={{ color: online ? 'var(--sat-online)' : 'var(--sat-faint)' }}>
               {currentConv.type === 'GROUP'
                 ? `— ${currentConv.participants.length} membres`

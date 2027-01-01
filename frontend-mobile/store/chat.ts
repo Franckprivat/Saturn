@@ -24,6 +24,10 @@ interface ChatState {
   addMessage: (message: ChatMessage) => void;
   updateMessage: (conversationId: string, messageId: string, patch: Partial<ChatMessage>) => void;
   setReactions: (conversationId: string, messageId: string, reactions: MessageReaction[]) => void;
+  /** Retire des messages (messages éphémères expirés). */
+  removeMessages: (conversationId: string, messageIds: string[]) => void;
+  /** Met à jour une discussion de la liste (réglages, messages éphémères…). */
+  patchConversation: (conversationId: string, patch: Partial<Conversation>) => void;
   markRead: (conversationId: string, userId: string, readAt: string) => void;
   markDelivered: (conversationId: string, userId: string, deliveredAt: string) => void;
   incrementUnread: (conversationId: string) => void;
@@ -109,6 +113,25 @@ export const useChatStore = create<ChatState>((set) => ({
         },
       };
     }),
+
+  removeMessages: (conversationId, messageIds) =>
+    set((s) => {
+      const ids = new Set(messageIds);
+      const list = s.messages[conversationId];
+      return {
+        messages: list ? { ...s.messages, [conversationId]: list.filter((m) => !ids.has(m.id)) } : s.messages,
+        conversations: s.conversations.map((c) =>
+          c.id === conversationId && c.messages?.some((m) => ids.has(m.id))
+            ? { ...c, messages: (list ?? []).filter((m) => !ids.has(m.id)).slice(-1) }
+            : c,
+        ),
+      };
+    }),
+
+  patchConversation: (conversationId, patch) =>
+    set((s) => ({
+      conversations: s.conversations.map((c) => (c.id === conversationId ? { ...c, ...patch } : c)),
+    })),
 
   setReactions: (conversationId, messageId, reactions) =>
     set((s) => {

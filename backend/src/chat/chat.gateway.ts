@@ -12,6 +12,8 @@ import { MessagesService, canSeeMessage } from '../messages/messages.service';
 import {
   ForbiddenException,
   Logger,
+  OnModuleDestroy,
+  OnModuleInit,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -63,11 +65,19 @@ function socketUserId(s: { data: unknown }): string | undefined {
     credentials: true,
   },
 })
-export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class ChatGateway
+  implements
+    OnGatewayConnection,
+    OnGatewayDisconnect,
+    OnModuleInit,
+    OnModuleDestroy
+{
   @WebSocketServer()
   server: Server;
 
   private readonly logger = new Logger(ChatGateway.name);
+  private jobsTimer: ReturnType<typeof setInterval> | null = null;
+  private jobsRunning = false;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -458,6 +468,135 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     return message;
   }
 
+  // ── Tâches de fond : messages éphémères et messages programmés ────────────
+
+  onModuleInit() {
+    // Toutes les 20 s : assez précis pour des messages programmés à la minute
+    if (process.env.NODE_ENV === 'test') return;
+    this.jobsTimer = setInterval(() => void this.runJobs(), 20_000);
+  }
+
+  onModuleDestroy() {
+    if (this.jobsTimer) clearInterval(this.jobsTimer);
+  }
+
+  async runJobs() {
+    if (this.jobsRunning) return;
+    this.jobsRunning = true;
+    try {
+      await this.purgeExpiredMessages();
+      await this.sendDueScheduledMessages();
+    } catch (e) {
+      this.logger.error(
+        `Tâches de fond : ${e instanceof Error ? e.message : String(e)}`,
+      );
+    } finally {
+      this.jobsRunning = false;
+    }
+  }
+
+  private async purgeExpiredMessages() {
+    const byConv = await this.messagesService.purgeExpired();
+    for (const [conversationId, messageIds] of byConv) {
+      this.server
+        .to(conversationId)
+        .emit('messages_expired', { conversationId, messageIds });
+    }
+  }
+
+  private async sendDueScheduledMessages() {
+    const due = await this.messagesService.takeDueScheduled();
+    for (const d of due) {
+      try {
+        const message = await this.messagesService.createMessage(
+          d.senderId,
+          d.conversationId,
+          d.content,
+          undefined,
+          undefined,
+          d.replyToId ?? undefined,
+        );
+        await this.emitToMessageAudience(message, 'new_message', message);
+        this.server.to(`user:${d.senderId}`).emit('scheduled_sent', {
+          id: d.id,
+          conversationId: d.conversationId,
+        });
+        await this.notifyNewMessage(message, { id: d.senderId });
+      } catch (e) {
+        // Plus membre, bloqué, message cité effacé… : l'envoi est abandonné
+        this.logger.warn(
+          `Message programmé ${d.id} non envoyé : ${e instanceof Error ? e.message : String(e)}`,
+        );
+        this.server.to(`user:${d.senderId}`).emit('scheduled_failed', {
+          id: d.id,
+          conversationId: d.conversationId,
+        });
+      }
+    }
+  }
+
+  /** Changement d'un réglage commun de la discussion (messages éphémères…). */
+  emitConversationUpdate(
+    conversationId: string,
+    patch: Record<string, unknown>,
+  ) {
+    this.server
+      .to(conversationId)
+      .emit('conversation_updated', { conversationId, ...patch });
+  }
+
+  // ── Sondages ──────────────────────────────────────────────────────────────
+
+  @SubscribeMessage('send_poll')
+  async handleSendPoll(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody()
+    data: {
+      conversationId: string;
+      question?: string;
+      options?: string[];
+      multiple?: boolean;
+    },
+  ) {
+    if (!client.user) throw new UnauthorizedException();
+    let message: Awaited<ReturnType<MessagesService['createPoll']>>;
+    try {
+      message = await this.messagesService.createPoll(
+        client.user.id,
+        data?.conversationId,
+        data ?? {},
+      );
+    } catch (e) {
+      return {
+        status: 'error',
+        message: e instanceof Error ? e.message : 'Sondage impossible',
+      };
+    }
+    await this.emitToMessageAudience(message, 'new_message', message);
+    await this.notifyNewMessage(message, client.user);
+    return { status: 'ok', message };
+  }
+
+  @SubscribeMessage('vote_poll')
+  async handleVotePoll(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() data: { messageId: string; optionIds: string[] },
+  ) {
+    if (!client.user) throw new UnauthorizedException();
+    const { message, votes } = await this.messagesService.votePoll(
+      data?.messageId,
+      client.user.id,
+      data?.optionIds,
+    );
+    const payload = {
+      conversationId: message.conversationId,
+      messageId: message.id,
+      votes,
+    };
+    await this.emitToMessageAudience(message, 'poll_updated', payload);
+    return payload;
+  }
+
   /** Notification (in-app et push) d'un nouveau message aux participants absents. */
   private async notifyNewMessage(
     message: Awaited<ReturnType<MessagesService['createMessage']>>,
@@ -466,13 +605,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     // Notification push aux participants absents de la salle
     const senderName =
       message.sender?.nickname || sender.email?.split('@')[0] || "Quelqu'un";
-    const preview = message.content
-      ? message.content.substring(0, 80)
-      : message.fileType?.startsWith('audio/')
-        ? 'Message vocal'
-        : message.fileType?.startsWith('image/')
-          ? 'Photo'
-          : 'Fichier';
+    const preview =
+      message.type === 'POLL'
+        ? `📊 Sondage : ${message.content.substring(0, 70)}`
+        : message.content
+          ? message.content.substring(0, 80)
+          : message.fileType?.startsWith('audio/')
+            ? 'Message vocal'
+            : message.fileType?.startsWith('image/')
+              ? 'Photo'
+              : 'Fichier';
     // Destinataires : participants (salons exclus : trop de membres), filtrés
     // sur l'audience du chuchotement. Une seule émission, sans fetchSockets :
     // `except` écarte les sockets qui ont déjà la conversation ouverte.
@@ -480,8 +622,21 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       where: { conversationId: message.conversationId },
       select: { userId: true },
     });
+    // Discussions en sourdine : pas de notification (le compteur reste)
+    const muted = new Set(
+      (
+        await this.prisma.conversationSetting.findMany({
+          where: {
+            conversationId: message.conversationId,
+            mutedUntil: { gt: new Date() },
+          },
+          select: { userId: true },
+        })
+      ).map((m) => m.userId),
+    );
     const recipients = participants
       .map((p) => p.userId)
+      .filter((id) => !muted.has(id))
       .filter(
         (id) =>
           id !== sender.id &&

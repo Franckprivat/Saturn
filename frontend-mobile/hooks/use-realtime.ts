@@ -99,6 +99,12 @@ export function useRealtime(userId: string | undefined) {
         reaction_updated: (p: { messageId: string; conversationId?: string; reactions: MessageReaction[] }) => {
           if (p.conversationId) chat().setReactions(p.conversationId, p.messageId, p.reactions);
         },
+        poll_updated: (p: { conversationId: string; messageId: string; votes: ChatMessage['pollVotes'] }) =>
+          chat().updateMessage(p.conversationId, p.messageId, { pollVotes: p.votes }),
+        messages_expired: (p: { conversationId: string; messageIds: string[] }) =>
+          chat().removeMessages(p.conversationId, p.messageIds),
+        conversation_updated: ({ conversationId, ...patch }: { conversationId: string } & Partial<Conversation>) =>
+          chat().patchConversation(conversationId, patch),
         messages_read: (p: { conversationId: string; userId: string; readAt: string }) =>
           chat().markRead(p.conversationId, p.userId, p.readAt),
         messages_delivered: (p: { conversationId: string; userId: string; deliveredAt: string }) =>

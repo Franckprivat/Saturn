@@ -30,6 +30,8 @@ import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/c
 import { MessageActions, type MessageAction } from '@/components/chat/message-actions';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { ChatSearch } from '@/components/chat/chat-search';
+import { PollComposer } from '@/components/chat/poll-composer';
+import { ScheduleSheet, ScheduledBar, formatSendAt, useScheduled } from '@/components/chat/scheduled';
 import { formatDuration } from '@/components/chat/voice-message';
 import { EmojiSheet } from '@/components/emoji/emoji-picker';
 import { EmptyState } from '@/components/ui';
@@ -141,6 +143,8 @@ export default function ChatScreen() {
   const myIdRef = useRef(myId);
   useEffect(() => { myIdRef.current = myId; }, [myId]);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [pollOpen, setPollOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   // Barre « Messages non lus » : repérée avant que la discussion soit marquée lue
   const [unreadMarker, setUnreadMarker] = useState(() =>
@@ -431,6 +435,24 @@ export default function ChatScreen() {
 
   // ── Pièces jointes ──
   const [attachOpen, setAttachOpen] = useState(false);
+  const scheduled = useScheduled(id, !isChannel);
+
+  const sendPoll = async (poll: { question: string; options: string[]; multiple: boolean }) => {
+    try {
+      const res = await emitWithAck<{ message?: ChatMessage }>('send_poll', { conversationId: id, ...poll });
+      if (res?.message?.id) useChatStore.getState().addMessage(res.message);
+      return null;
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+
+  const scheduleCurrent = async (date: Date) => {
+    const m = await scheduled.schedule(text.trim(), date, replyTo?.id);
+    setText('');
+    setReplyTo(null);
+    Alert.alert('Message programmé', `Il sera envoyé ${formatSendAt(m.sendAt)}.`);
+  };
   const [emojiOpen, setEmojiOpen] = useState(false);
 
   /** Envoie un fichier local déjà choisi (galerie, appareil photo ou document). */
@@ -483,6 +505,10 @@ export default function ChatScreen() {
 
   const onAttach = async (choice: AttachChoice) => {
     setAttachOpen(false);
+    if (choice === 'poll') {
+      setPollOpen(true);
+      return;
+    }
     if (choice === 'whisper') {
       setEditing(null);
       setWhisperMode(true);
@@ -803,6 +829,8 @@ export default function ChatScreen() {
             </Pressable>
           </View>
         ) : (
+          <>
+          <ScheduledBar items={scheduled.items} onCancel={(sid) => void scheduled.cancel(sid).catch(() => {})} />
           <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
             {!editing && (
               <Pressable
@@ -861,6 +889,11 @@ export default function ChatScreen() {
             ) : (
               <Pressable
                 onPress={send}
+                // Appui long : programmer l'envoi (comme Telegram)
+                onLongPress={() => {
+                  if (text.trim() && !editing && !whisperMode && !isChannel) setScheduleOpen(true);
+                }}
+                delayLongPress={350}
                 disabled={!text.trim() || sending}
                 style={[styles.send, { backgroundColor: theme.accent }, (!text.trim() || sending) && { opacity: 0.45 }]}
                 accessibilityLabel="Envoyer"
@@ -873,6 +906,7 @@ export default function ChatScreen() {
               </Pressable>
             )}
           </View>
+          </>
         )}
       </KeyboardAvoidingView>
 
@@ -903,9 +937,14 @@ export default function ChatScreen() {
             <Avatar name={title} image={conv.image} size={34} />
           ) : null}
           <View style={{ flexShrink: 1 }}>
-            <Text style={styles.headerName} numberOfLines={1}>
-              {title}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <Text style={[styles.headerName, { flexShrink: 1 }]} numberOfLines={1}>
+                {title}
+              </Text>
+              {!!conv?.disappearingSeconds && (
+                <Icon name="timer-outline" size={15} color={Colors.muted} />
+              )}
+            </View>
             {!!subtitle && (
               <Text style={[styles.headerSub, (typingLabel || online) && { color: theme.accent }]} numberOfLines={1}>
                 {subtitle}
@@ -983,6 +1022,15 @@ export default function ChatScreen() {
           onClose={() => setSearchOpen(false)}
         />
       )}
+
+      <PollComposer visible={pollOpen} onClose={() => setPollOpen(false)} onSend={sendPoll} />
+
+      <ScheduleSheet
+        visible={scheduleOpen}
+        content={text.trim()}
+        onClose={() => setScheduleOpen(false)}
+        onSchedule={scheduleCurrent}
+      />
 
       <AttachSheet
         visible={attachOpen}
