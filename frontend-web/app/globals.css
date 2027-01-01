@@ -375,3 +375,17 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
   .landing-typing-dot { animation: none; }
   .landing-no-scrollbar { scroll-behavior: auto; }
 }
+
+/* ─── Centre d'aide (/aide) ─── */
+@keyframes help-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes help-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes help-slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+.help-pop { animation: help-pop 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.help-fade-in { animation: help-fade-in 160ms ease-out both; }
+.help-slide-in { animation: help-slide-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .help-pop, .help-fade-in, .help-slide-in { animation: none; }
+}
