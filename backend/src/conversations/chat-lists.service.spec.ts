@@ -5,13 +5,21 @@ function makePrisma() {
   return {
     chatList: {
       count: jest.fn().mockResolvedValue(0),
-      create: jest.fn(({ data }) =>
-        Promise.resolve({
-          id: 'l1',
-          name: data.name,
-          createdAt: new Date(),
-          items: data.items.create,
-        }),
+      create: jest.fn(
+        ({
+          data,
+        }: {
+          data: {
+            name: string;
+            items: { create: { conversationId: string }[] };
+          };
+        }) =>
+          Promise.resolve({
+            id: 'l1',
+            name: data.name,
+            createdAt: new Date(),
+            items: data.items.create,
+          }),
       ),
       findUnique: jest.fn(),
     },
