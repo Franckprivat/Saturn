@@ -8,13 +8,53 @@ import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { displayName, formatLastSeen } from '@/lib/format';
-import type { ChatUser, Conversation, Friendship } from '@/lib/types';
+import type { ChatUser, Conversation, FriendSuggestion, Friendship } from '@/lib/types';
 import { loadConversations, refreshFriendRequests } from '@/hooks/use-realtime';
 import { usePresenceStore } from '@/store/presence';
 
 type Tab = 'friends' | 'requests' | 'add';
 
-function UserRow({ user, subtitle, right, onPress }: { user: ChatUser; subtitle?: string; right?: React.ReactNode; onPress?: () => void }) {
+/** Pourquoi cette personne est proposée : deux raisons au plus, la plus forte d'abord. */
+function suggestionReason(s: FriendSuggestion) {
+  const parts: string[] = [];
+  const m = s.mutualFriends;
+  if (m.count === 1) parts.push(`Ami en commun : ${m.preview[0] ? displayName(m.preview[0]) : '1 personne'}`);
+  else if (m.count > 1) parts.push(`${m.count} amis en commun`);
+  if (s.sharedGroups.count > 0)
+    parts.push(`${s.sharedGroups.count} groupe${s.sharedGroups.count > 1 ? 's' : ''} en commun`);
+  const c = s.sharedCommunities;
+  if (c.count === 1) parts.push(`Membre de ${c.names[0]}`);
+  else if (c.count > 1) parts.push(`${c.count} communautés en commun`);
+  return parts.slice(0, 2).join(' · ');
+}
+
+/** Avatars superposés des amis en commun. */
+function MutualAvatars({ users }: { users: ChatUser[] }) {
+  if (!users.length) return null;
+  return (
+    <View style={styles.mutual}>
+      {users.map((u, i) => (
+        <View key={u.id} style={[styles.mutualItem, i > 0 && { marginLeft: -6 }]}>
+          <Avatar user={u} size={16} ring="none" />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function UserRow({
+  user,
+  subtitle,
+  subtitlePrefix,
+  right,
+  onPress,
+}: {
+  user: ChatUser;
+  subtitle?: string;
+  subtitlePrefix?: React.ReactNode;
+  right?: React.ReactNode;
+  onPress?: () => void;
+}) {
   const online = usePresenceStore((s) => !!s.online[user.id]);
   return (
     <Pressable
@@ -28,9 +68,12 @@ function UserRow({ user, subtitle, right, onPress }: { user: ChatUser; subtitle?
           {displayName(user)}
         </Text>
         {!!subtitle && (
-          <Text style={styles.sub} numberOfLines={1}>
-            {subtitle}
-          </Text>
+          <View style={styles.subRow}>
+            {subtitlePrefix}
+            <Text style={[styles.sub, { flexShrink: 1 }]} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          </View>
         )}
       </View>
       {right}
@@ -51,6 +94,7 @@ export default function FriendsScreen() {
   const [results, setResults] = useState<ChatUser[]>([]);
   const [searching, setSearching] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<FriendSuggestion[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -61,7 +105,16 @@ export default function FriendsScreen() {
     } catch {
       /* hors ligne */
     }
+    // Les suggestions sont un bonus : une erreur ici ne bloque pas le reste
+    api<FriendSuggestion[]>('/friends/suggestions')
+      .then(setSuggestions)
+      .catch(() => {});
   }, [myId]);
+
+  const dismissSuggestion = (user: ChatUser) => {
+    setSuggestions((prev) => prev.filter((s) => s.user.id !== user.id));
+    api(`/friends/suggestions/${user.id}/dismiss`, { method: 'POST' }).catch(() => {});
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -119,7 +172,9 @@ export default function FriendsScreen() {
 
   const openDm = (user: ChatUser) =>
     run(`dm-${user.id}`, async () => {
-      const conv = await api<Conversation>('/conversations/dm', { body: { userId: user.id } });
+      const conv = await api<Conversation>('/conversations/dm', {
+        body: { userId: user.id },
+      });
       await loadConversations().catch(() => {});
       router.push({ pathname: '/chat/[id]', params: { id: conv.id } });
     });
@@ -172,7 +227,6 @@ export default function FriendsScreen() {
             style={styles.searchInput}
             autoCapitalize="none"
             autoCorrect={false}
-            autoFocus
           />
         </View>
       )}
@@ -236,12 +290,24 @@ export default function FriendsScreen() {
                     title="Accepter"
                     small
                     loading={busy === `acc-${r.id}`}
-                    onPress={() => run(`acc-${r.id}`, () => api(`/friends/requests/${r.id}/accept`, { method: 'POST' }))}
+                    onPress={() =>
+                      run(`acc-${r.id}`, () =>
+                        api(`/friends/requests/${r.id}/accept`, {
+                          method: 'POST',
+                        }),
+                      )
+                    }
                   />
                   <Pressable
                     hitSlop={8}
                     style={styles.decline}
-                    onPress={() => run(`dec-${r.id}`, () => api(`/friends/requests/${r.id}/decline`, { method: 'POST' }))}
+                    onPress={() =>
+                      run(`dec-${r.id}`, () =>
+                        api(`/friends/requests/${r.id}/decline`, {
+                          method: 'POST',
+                        }),
+                      )
+                    }
                   >
                     <Icon name="close" size={18} color={Colors.muted} />
                   </Pressable>
@@ -257,39 +323,75 @@ export default function FriendsScreen() {
     );
   }
 
+  const addButton = (user: ChatUser, withIcon = true) => {
+    const rel = relation(user.id);
+    return rel === 'friend' ? (
+      <Button title="Message" small variant="secondary" onPress={() => openDm(user)} />
+    ) : rel === 'sent' ? (
+      <Text style={styles.pending}>Envoyée</Text>
+    ) : (
+      <Button
+        title={rel === 'received' ? 'Accepter' : 'Ajouter'}
+        icon={withIcon ? 'person-add-outline' : undefined}
+        small
+        loading={busy === `add-${user.id}`}
+        onPress={() => run(`add-${user.id}`, () => api('/friends/requests', { body: { addresseeId: user.id } }))}
+      />
+    );
+  };
+
+  // Sans recherche en cours : suggestions (amis en commun, groupes, communautés)
+  if (!query.trim() && suggestions.length > 0) {
+    return (
+      <FlatList
+        data={suggestions}
+        keyExtractor={(s) => s.user.id}
+        ListHeaderComponent={
+          <>
+            {header}
+            <View style={styles.sectionHead}>
+              <Text style={styles.sectionTitle}>Tu les connais peut-être</Text>
+              <Text style={styles.sectionText}>D&apos;après tes amis, tes groupes et tes communautés.</Text>
+            </View>
+          </>
+        }
+        keyboardShouldPersistTaps="handled"
+        refreshControl={refreshControl}
+        contentContainerStyle={{ flexGrow: 1 }}
+        renderItem={({ item }) => (
+          <UserRow
+            user={item.user}
+            subtitle={suggestionReason(item)}
+            subtitlePrefix={<MutualAvatars users={item.mutualFriends.preview} />}
+            right={
+              <View style={styles.actions}>
+                {addButton(item.user, false)}
+                {relation(item.user.id) === null && (
+                  <Pressable
+                    hitSlop={8}
+                    style={styles.decline}
+                    accessibilityLabel={`Ne plus suggérer ${displayName(item.user)}`}
+                    onPress={() => dismissSuggestion(item.user)}
+                  >
+                    <Icon name="close" size={18} color={Colors.muted} />
+                  </Pressable>
+                )}
+              </View>
+            }
+          />
+        )}
+      />
+    );
+  }
+
   return (
     <FlatList
-      data={results}
+      data={query.trim() ? results : []}
       keyExtractor={(u) => u.id}
       ListHeaderComponent={header}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ flexGrow: 1 }}
-      renderItem={({ item }) => {
-        const rel = relation(item.id);
-        return (
-          <UserRow
-            user={item}
-            subtitle={item.bio || undefined}
-            right={
-              rel === 'friend' ? (
-                <Button title="Message" small variant="secondary" onPress={() => openDm(item)} />
-              ) : rel === 'sent' ? (
-                <Text style={styles.pending}>Envoyée</Text>
-              ) : (
-                <Button
-                  title={rel === 'received' ? 'Accepter' : 'Ajouter'}
-                  icon="person-add-outline"
-                  small
-                  loading={busy === `add-${item.id}`}
-                  onPress={() =>
-                    run(`add-${item.id}`, () => api('/friends/requests', { body: { addresseeId: item.id } }))
-                  }
-                />
-              )
-            }
-          />
-        );
-      }}
+      renderItem={({ item }) => <UserRow user={item} subtitle={item.bio || undefined} right={addButton(item)} />}
       ListEmptyComponent={
         query.trim() && !searching ? (
           <EmptyState icon="search" title="Aucun utilisateur trouvé" text="Vérifie l'orthographe du pseudo." />
@@ -314,10 +416,38 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 12,
     height: 46,
   },
-  searchInput: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: Fonts.regular,
+    color: Colors.text,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
   name: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.text },
-  sub: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted, marginTop: 1 },
+  sub: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 },
+  mutual: { flexDirection: 'row' },
+  mutualItem: { borderRadius: 10, borderWidth: 2, borderColor: Colors.bg },
+  sectionHead: { paddingHorizontal: 16, paddingBottom: 4 },
+  sectionTitle: {
+    fontSize: 12,
+    fontFamily: Fonts.bold,
+    color: Colors.faint,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  sectionText: {
+    fontSize: 12,
+    fontFamily: Fonts.regular,
+    color: Colors.faint,
+    marginTop: 2,
+  },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   decline: {
     width: 36,
