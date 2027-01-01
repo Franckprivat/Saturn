@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useDraftStore } from '@/store/draftStore';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
@@ -284,6 +285,8 @@ export default function ProfilePage() {
     // Ce navigateur ne doit plus recevoir les notifications de ce compte
     await disablePush();
     await authClient.signOut();
+    // Les brouillons de ce compte ne restent pas dans le navigateur
+    useDraftStore.getState().reset();
     router.push('/');
   };
 

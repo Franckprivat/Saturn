@@ -389,3 +389,10 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
 @media (prefers-reduced-motion: reduce) {
   .help-pop, .help-fade-in, .help-slide-in { animation: none; }
 }
+
+/* Message retrouvé par la recherche : bref surlignage */
+@keyframes sat-flash {
+  0%, 30% { background: color-mix(in srgb, var(--sat-accent) 22%, transparent); }
+  100% { background: transparent; }
+}
+.sat-flash { animation: sat-flash 1.8s ease-out; }
