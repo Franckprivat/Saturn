@@ -96,7 +96,7 @@ export const MessageBubble = memo(function MessageBubble({
   const subtle = mine ? 'rgba(255,255,255,0.75)' : Colors.faint;
 
   return (
-    <View style={[styles.line, mine ? styles.lineMine : styles.lineOther, firstOfGroup && { marginTop: 8 }]}>
+    <View style={[styles.line, mine ? styles.lineMine : styles.lineOther, firstOfGroup && { marginTop: 12 }]}>
       {showSender && !mine && (
         <View style={styles.avatarSlot}>{firstOfGroup && <Avatar user={m.sender} size={30} />}</View>
       )}
@@ -171,7 +171,7 @@ export const MessageBubble = memo(function MessageBubble({
                 style={[styles.reaction, reacted && { borderColor: theme.accent, backgroundColor: theme.soft }]}
               >
                 {/* Rebond quand la réaction arrive ou que son compte change */}
-                <Animated.View key={count} entering={ZoomIn.springify().damping(9)}>
+                <Animated.View key={count} entering={ZoomIn.duration(180)}>
                   <FluentEmoji emoji={emoji} size={17} />
                 </Animated.View>
                 {count > 1 && <Text style={styles.reactionCount}>{count}</Text>}
@@ -185,11 +185,11 @@ export const MessageBubble = memo(function MessageBubble({
 });
 
 const styles = themedStyles(() => ({
-  line: { flexDirection: 'row', paddingHorizontal: 10, marginTop: 2, alignItems: 'flex-end' },
+  line: { flexDirection: 'row', paddingHorizontal: 12, marginTop: 4, alignItems: 'flex-end' },
   lineMine: { justifyContent: 'flex-end' },
   lineOther: { justifyContent: 'flex-start' },
   avatarSlot: { width: 30, marginRight: 6 },
-  bubble: { borderRadius: Radius.lg, paddingHorizontal: 12, paddingVertical: 7 },
+  bubble: { borderRadius: Radius.lg, paddingHorizontal: 13, paddingVertical: 8 },
   bubbleMine: { backgroundColor: Colors.bubbleMine, borderBottomRightRadius: 4 },
   bubbleOther: {
     backgroundColor: Colors.bubbleOther,
@@ -230,7 +230,7 @@ const styles = themedStyles(() => ({
   replyText: { fontSize: 13, fontFamily: Fonts.regular },
   image: { width: 230, height: 230, borderRadius: Radius.md, backgroundColor: Colors.active },
   file: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: -4, paddingHorizontal: 6 },
+  reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: -4, paddingHorizontal: 6 },
   reaction: {
     flexDirection: 'row',
     alignItems: 'center',

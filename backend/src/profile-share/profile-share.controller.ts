@@ -48,9 +48,16 @@ export class ProfileShareController {
   /** Carte de contact envoyée dans des discussions. */
   @Post('send')
   @Throttle({ global: { ttl: 60_000, limit: 10 } })
-  async send(@Req() req: Request, @Body() { conversationIds }: SendProfileDto) {
+  async send(
+    @Req() req: Request,
+    @Body() { conversationIds, userId }: SendProfileDto,
+  ) {
     const user = await getSessionUser(req);
-    const messages = await this.share.sendCard(user.id, conversationIds);
+    const messages = await this.share.sendCard(
+      user.id,
+      conversationIds,
+      userId,
+    );
     for (const msg of messages) {
       await this.chatGateway.emitToMessageAudience(msg, 'new_message', msg);
     }

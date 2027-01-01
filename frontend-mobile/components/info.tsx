@@ -31,6 +31,7 @@ export function Row({
   value,
   swatch,
   onPress,
+  trailing,
   last,
 }: {
   icon: IconName;
@@ -39,6 +40,8 @@ export function Row({
   /** Pastille de couleur à côté de la valeur */
   swatch?: string;
   onPress: () => void;
+  /** Élément à droite à la place du chevron (interrupteur…) */
+  trailing?: ReactNode;
   last?: boolean;
 }) {
   return (
@@ -52,7 +55,7 @@ export function Row({
         <Text style={styles.rowLabel}>{label}</Text>
         {swatch && <View style={[styles.swatch, { backgroundImage: swatch }]} />}
         {value ? <Text style={styles.rowValue} numberOfLines={1}>{value}</Text> : null}
-        <Icon name="chevron-forward" size={18} color={Colors.faint} />
+        {trailing ?? <Icon name="chevron-forward" size={18} color={Colors.faint} />}
       </View>
     </Pressable>
   );
@@ -107,12 +110,15 @@ export function GroupRow({
 export function TextRow({
   label,
   danger,
+  accent,
   onPress,
   disabled,
   last,
 }: {
   label: string;
   danger?: boolean;
+  /** Action mise en avant, dans la couleur de Saturn */
+  accent?: boolean;
   onPress: () => void;
   disabled?: boolean;
   last?: boolean;
@@ -125,7 +131,7 @@ export function TextRow({
       style={({ pressed }) => [styles.textRow, pressed && { backgroundColor: Colors.hover }, disabled && { opacity: 0.5 }]}
     >
       <View style={[styles.textRowBody, !last && styles.rowBorder]}>
-        <Text style={[styles.rowLabel, danger && { color: Colors.error }]} numberOfLines={1}>
+        <Text style={[styles.rowLabel, accent && { color: Colors.primary }, danger && { color: Colors.error }]} numberOfLines={1}>
           {label}
         </Text>
       </View>

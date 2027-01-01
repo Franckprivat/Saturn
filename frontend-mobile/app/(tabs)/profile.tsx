@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
@@ -7,7 +7,9 @@ import { Avatar } from '@/components/avatar';
 import { SettingsCard, SettingsRow } from '@/components/settings';
 import { Loading } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
-import { api } from '@/lib/api';
+import { api, uploadFile } from '@/lib/api';
+import { ChoiceSheet } from '@/components/choice-sheet';
+import { useCirclePhotoPicker } from '@/components/circle-crop';
 import { SERVER_URL } from '@/lib/config';
 import { useDeviceSessions } from '@/lib/devices';
 import { memberSince } from '@/lib/profile-options';
@@ -33,6 +35,31 @@ function plural(n: number, one: string, many: string) {
 
 function ProfileHome({ profile }: { profile: Profile }) {
   const insets = useSafeAreaInsets();
+  const setProfile = useSessionStore((s) => s.setProfile);
+  const photoPicker = useCirclePhotoPicker();
+  const [photoMenu, setPhotoMenu] = useState(false);
+  const [savingPhoto, setSavingPhoto] = useState(false);
+
+  /** Prendre, choisir ou supprimer la photo : appliqué tout de suite, comme sur les messageries mobiles. */
+  const changePhoto = async (key: string) => {
+    try {
+      let image: string | null = null;
+      if (key !== 'remove') {
+        const photo = await photoPicker.pick(key === 'camera' ? 'camera' : 'library');
+        if (!photo) return;
+        setSavingPhoto(true);
+        image = (await uploadFile(photo)).url;
+      } else {
+        setSavingPhoto(true);
+      }
+      const updated = await api<Profile>('/users/me', { method: 'PATCH', body: { image } });
+      setProfile({ ...profile, ...updated, image });
+    } catch (e) {
+      Alert.alert('Photo non modifiée', (e as Error).message);
+    } finally {
+      setSavingPhoto(false);
+    }
+  };
   const { sessions } = useDeviceSessions();
   const [friends, setFriends] = useState<number | null>(null);
 
@@ -78,7 +105,18 @@ function ProfileHome({ profile }: { profile: Profile }) {
             </Text>
             <View style={styles.bubbleTail} />
           </Pressable>
-          <Avatar user={profile} size={104} />
+          <Pressable
+            onPress={() => setPhotoMenu(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Modifier la photo de profil"
+            style={({ pressed }) => [pressed && { opacity: 0.8 }, savingPhoto && { opacity: 0.5 }]}
+            disabled={savingPhoto}
+          >
+            <Avatar user={profile} size={104} />
+            <View style={styles.cameraBadge}>
+              <Icon name="camera-outline" size={16} color="#fff" />
+            </View>
+          </Pressable>
         </View>
         <View style={styles.identity}>
           <Text style={styles.name} numberOfLines={2}>
@@ -150,33 +188,59 @@ function ProfileHome({ profile }: { profile: Profile }) {
         <Text style={{ fontFamily: Fonts.bold }}>Paramètres</Text> (compte, notifications, confidentialité, questions
         fréquentes, déconnexion) se trouve en haut de cet écran.
       </Text>
+      <ChoiceSheet
+        visible={photoMenu}
+        title="Modifier la photo de profil"
+        choices={[
+          { key: 'camera', label: 'Prendre une photo', icon: 'camera-outline' },
+          { key: 'library', label: 'Choisir une photo', icon: 'image-outline' },
+          ...(profile.image ? [{ key: 'remove', label: 'Supprimer la photo', icon: 'trash-outline' as const, danger: true }] : []),
+        ]}
+        onChoose={(k) => setTimeout(() => void changePhoto(k), 300)}
+        onClose={() => setPhotoMenu(false)}
+      />
+      {photoPicker.element}
     </ScrollView>
   );
 }
 
 const styles = themedStyles(() => ({
-  container: { paddingHorizontal: 16, paddingBottom: 32, gap: 18 },
+  container: { paddingHorizontal: 20, paddingBottom: 40, gap: 20 },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
   pill: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.full,
-    paddingHorizontal: 18,
-    paddingVertical: 9,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
   pillText: { fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text },
-  hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 16, paddingTop: 48 },
+  hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 20, paddingTop: 64 },
+  cameraBadge: {
+    position: 'absolute',
+    right: 2,
+    bottom: 2,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Colors.primary,
+    borderWidth: 3,
+    borderColor: Colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   bubble: {
     position: 'absolute',
-    bottom: 96,
-    left: 56,
+    // Au-dessus de la photo, avec un vrai écart : la pointe ne la touche pas
+    bottom: 118,
+    left: 40,
     zIndex: 1,
     width: 170,
     backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
@@ -193,12 +257,12 @@ const styles = themedStyles(() => ({
     borderColor: Colors.border2,
     transform: [{ rotate: '45deg' }],
   },
-  identity: { flex: 1, paddingBottom: 14, gap: 4 },
+  identity: { flex: 1, paddingBottom: 12, gap: 6 },
   name: { fontSize: 26, fontFamily: Fonts.headingBold, color: Colors.text },
   fullName: { fontSize: 16, fontFamily: Fonts.semibold, color: Colors.text },
   since: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint },
   email: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.muted },
-  actions: { flexDirection: 'row', gap: 12 },
+  actions: { flexDirection: 'row', gap: 14 },
   action: {
     flex: 1,
     flexDirection: 'row',
@@ -207,7 +271,7 @@ const styles = themedStyles(() => ({
     gap: 8,
     backgroundColor: Colors.surface,
     borderRadius: Radius.full,
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },

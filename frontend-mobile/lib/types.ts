@@ -63,6 +63,12 @@ export interface ConversationSettings {
   pinnedAt: string | null;
   mutedUntil: string | null;
   archivedAt: string | null;
+  /** Discussion favorite (filtre « Favoris ») */
+  favoriteAt?: string | null;
+  /** Discussion verrouillée : rangée à part, ouverte avec le code secret */
+  lockedAt?: string | null;
+  /** Discussion effacée pour soi à cette date */
+  clearedAt?: string | null;
 }
 
 export function isMuted(s: ConversationSettings | null | undefined) {

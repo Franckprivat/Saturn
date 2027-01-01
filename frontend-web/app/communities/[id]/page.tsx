@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { useChatSocket } from '@/hooks/useChatSocket';
 import { useVoiceChannel } from '@/hooks/useVoiceChannel';
 import {
@@ -91,7 +91,7 @@ export default function CommunityPage() {
 
   // ── Chargement ──
   useEffect(() => {
-    authClient.getSession().then(({ data }) => { if (data?.user) setCurrentUser(data.user); }).catch(() => {});
+    getSession().then(({ data }) => { if (data?.user) setCurrentUser(data.user); }).catch(() => {});
     api.get('/communities').then((r) => setCommunities(r.data))
       .catch((err) => toast(apiErrorMessage(err, 'Chargement des communautés impossible'), 'error'));
     api.get('/friends').then((r) => setFriends(r.data))

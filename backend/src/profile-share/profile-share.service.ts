@@ -235,10 +235,20 @@ export class ProfileShareService {
   }
 
   /** Envoie sa carte de contact dans une ou plusieurs discussions. */
-  async sendCard(userId: string, conversationIds: string[]) {
-    const token = await this.ensureLinkToken(userId);
+  /**
+   * Envoie une carte de contact : la sienne, ou celle d'un ami (`subjectId`)
+   * pour le présenter à d'autres personnes, comme « Partager le contact ».
+   */
+  async sendCard(
+    userId: string,
+    conversationIds: string[],
+    subjectId: string = userId,
+  ) {
+    if (subjectId !== userId)
+      await this.friends.ensureAreFriends(userId, subjectId);
+    const token = await this.ensureLinkToken(subjectId);
     const me = await this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
+      where: { id: subjectId },
       select: {
         nickname: true,
         name: true,
@@ -249,7 +259,7 @@ export class ProfileShareService {
       },
     });
     const meta = {
-      userId,
+      userId: subjectId,
       nickname: displayName(me),
       image: me.image,
       avatarColor: me.avatarColor,

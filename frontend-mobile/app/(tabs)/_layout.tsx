@@ -1,10 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, Text, View, type ColorValue } from 'react-native';
+import { Pressable, Text, View, type ColorValue } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/icon';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
-import { HapticTab } from '@/components/haptic-tab';
+import { FloatingTabBar } from '@/components/tab-bar';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { usePendingCount } from '@/store/activity';
 import { totalUnread, useChatStore } from '@/store/chat';
@@ -25,7 +24,7 @@ function ProfileTabIcon({ focused }: { focused: boolean }) {
   const profile = useSessionStore((s) => s.profile);
   return (
     <View style={[styles.avatarRing, focused && { borderColor: Colors.primary }]}>
-      <Avatar user={profile} size={24} />
+      <Avatar user={profile} size={22} />
     </View>
   );
 }
@@ -54,36 +53,12 @@ function ActivityBell() {
 export default function TabLayout() {
   const unread = useChatStore((s) => totalUnread(s.unread));
   const requests = usePresenceStore((s) => s.friendRequests);
-  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
+      // Barre maison : pastille active à distance des bords, qui glisse entre les onglets
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.faint,
-        // Barre flottante arrondie, posée au-dessus du bas de l'écran
-        tabBarStyle: {
-          backgroundColor: Colors.surface,
-          marginHorizontal: 12,
-          marginBottom: Math.max(insets.bottom, 12),
-          height: 64,
-          paddingTop: 6,
-          paddingBottom: 6,
-          borderRadius: 32,
-          borderTopWidth: 0,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: Colors.border2,
-          shadowColor: '#3C3428',
-          shadowOpacity: 0.1,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 6,
-        },
-        tabBarLabelStyle: { fontSize: 10, fontFamily: Fonts.semibold },
-        tabBarItemStyle: tabItem,
-        tabBarActiveBackgroundColor: Colors.primarySoft,
-        tabBarButton: HapticTab,
-        tabBarBadgeStyle: { backgroundColor: Colors.primary, fontSize: 11, fontFamily: Fonts.regular },
         headerStyle: { backgroundColor: Colors.surface },
         headerShadowVisible: false,
         headerTitleStyle: { color: Colors.text, fontFamily: Fonts.headingBold, fontSize: 22 },
@@ -95,7 +70,6 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Discussions',
-          tabBarItemStyle: [tabItem, { flex: 1.2 }],
           tabBarIcon: icon('chatbubbles', 'chatbubbles-outline'),
           tabBarBadge: unread ? (unread > 99 ? '99+' : unread) : undefined,
           headerRight: () => <ActivityBell />,
@@ -105,7 +79,6 @@ export default function TabLayout() {
         name="friends"
         options={{
           title: 'Amis',
-          tabBarItemStyle: [tabItem, { flex: 0.9 }],
           tabBarIcon: icon('people', 'people-outline'),
           tabBarBadge: requests || undefined,
         }}
@@ -115,8 +88,6 @@ export default function TabLayout() {
         options={{
           title: 'Communautés',
           tabBarIcon: icon('planet', 'planet-outline'),
-          // Largeurs d'onglet selon la longueur du libellé, pour qu'aucun ne soit coupé
-          tabBarItemStyle: [tabItem, { flex: 1.3 }],
         }}
       />
       <Tabs.Screen
@@ -129,14 +100,11 @@ export default function TabLayout() {
           title: 'Profil',
           headerShown: false,
           tabBarIcon: ProfileTabIcon,
-          tabBarItemStyle: [tabItem, { flex: 0.9 }],
         }}
       />
     </Tabs>
   );
 }
-
-const tabItem = { borderRadius: 26, overflow: 'hidden' as const };
 
 const styles = themedStyles(() => ({
   bell: { marginRight: 16, padding: 4 },
@@ -155,5 +123,5 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   bellBadgeText: { color: '#fff', fontSize: 9, fontFamily: Fonts.bold },
-  avatarRing: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', padding: 1 },
+  avatarRing: { borderRadius: 14, borderWidth: 2, borderColor: 'transparent', margin: -1 },
 }));

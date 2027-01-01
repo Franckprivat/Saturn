@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { authClient } from '@/lib/auth-client';
+import { getSession } from '@/lib/auth-client';
 import { useChatStore, type ChatMessage, type ChatUser, type Conversation } from '@/store/chatStore';
 import { usePresenceStore } from '@/store/presenceStore';
 import { useChatSocket } from '@/hooks/useChatSocket';
@@ -12,6 +12,8 @@ import { PageLoader } from '@/components/Spinner';
 import { MessagesSkeleton } from '@/components/Skeletons';
 import { wallpaperStyle } from '@/lib/wallpapers';
 import { ContactPanel } from '@/components/ContactPanel';
+import { useChatExtrasStore } from '@/store/chatExtrasStore';
+import { LockedConversation } from '@/components/chat/LockedConversation';
 import { SidePanelFrame } from '@/components/SidePanelFrame';
 import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
 import { convAccentStyle, getConvPrefs, type ConvPrefs } from '@/lib/convPrefs';
@@ -21,6 +23,8 @@ import { apiErrorMessage } from '@/lib/errors';
 import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatHeader } from '@/components/chat/ChatHeader';
 import { MessageItem } from '@/components/chat/MessageItem';
+import { useStableCallback } from '@/hooks/useStableCallback';
+import { useShallow } from 'zustand/react/shallow';
 import { ChatComposer } from '@/components/chat/ChatComposer';
 import { ChatSearch } from '@/components/chat/ChatSearch';
 import { UnreadDivider, ScrollToBottomButton, isUnreadFor } from '@/components/chat/UnreadMarkers';
@@ -50,7 +54,17 @@ function ChatPageContent() {
   const {
     conversations, messagesByConversationId, paginationByConversationId, currentConversationId, unreadCounts,
     setConversations, setCurrentConversationId, setMessages, prependMessages,
-  } = useChatStore();
+  } = useChatStore(useShallow((s) => ({
+    conversations: s.conversations,
+    messagesByConversationId: s.messagesByConversationId,
+    paginationByConversationId: s.paginationByConversationId,
+    currentConversationId: s.currentConversationId,
+    unreadCounts: s.unreadCounts,
+    setConversations: s.setConversations,
+    setCurrentConversationId: s.setCurrentConversationId,
+    setMessages: s.setMessages,
+    prependMessages: s.prependMessages,
+  })));
   // Abonnement aux DONNÉES de présence (pas aux getters) → re-render garanti
   const onlineUserIds = usePresenceStore((s) => s.onlineUserIds);
   const lastSeenById = usePresenceStore((s) => s.lastSeenById);
@@ -95,7 +109,7 @@ function ChatPageContent() {
 
   // ── Init ──
   useEffect(() => {
-    authClient.getSession().then(({ data }) => {
+    getSession().then(({ data }) => {
       if (data?.user) setCurrentUser(data.user);
     }).catch(() => {});
     api.get('/friends').then((r) => setFriends(r.data))
@@ -279,6 +293,9 @@ function ChatPageContent() {
     [currentConversationId, messagesByConversationId],
   );
   const currentConv = conversations.find((c) => c.id === currentConversationId);
+  // Discussion verrouillée : rien n'est affiché tant que le code n'a pas été saisi
+  const chatUnlocked = useChatExtrasStore((s) => s.unlocked);
+  const lockedOut = !!currentConv?.mySettings?.lockedAt && !chatUnlocked;
 
   const getOtherUser = useCallback(
     (conv: Conversation) => conv.type === 'GROUP' ? null : conv.participants.find((p) => p.user.id !== currentUser?.id)?.user || null,
@@ -295,17 +312,17 @@ function ChatPageContent() {
   );
 
   // ── Éditer un message ──
-  const submitEdit = () => {
+  const submitEdit = useStableCallback(() => {
     if (!socket || !editingId || !editContent.trim()) return;
     socket.emit('edit_message', { messageId: editingId, content: editContent.trim() });
     setEditingId(null);
-  };
+  });
 
   // ── Réagir ──
-  const toggleReaction = (messageId: string, emoji: string) => {
+  const toggleReaction = useStableCallback((messageId: string, emoji: string) => {
     socket?.emit('add_reaction', { messageId, emoji });
     setReactionPicker(null);
-  };
+  });
 
   // ── Charger l'historique plus ancien ──
   const loadOlderMessages = async () => {
@@ -458,7 +475,11 @@ function ChatPageContent() {
   const convPlaceholder = currentConv?.type === 'GROUP'
     ? `Envoyer un message dans ${getTitle(currentConv)}`
     : currentConv ? `Message à ${getTitle(currentConv)}` : 'Écrire un message...';
-  const visibleMessages = currentMessages.filter((m) => !hiddenIds.has(m.id));
+  const visibleMessages = useMemo(() => currentMessages.filter((m) => !hiddenIds.has(m.id)), [currentMessages, hiddenIds]);
+  // Callbacks stables : les messages (mémoïsés) ne se redessinent pas à chaque
+  // frappe, indicateur « écrit… » ou changement de présence.
+  const onReplyMessage = useStableCallback((m: ChatMessage) => { setReplyTo(m); inputRef.current?.focus(); });
+  const onToggleStarMessage = useStableCallback((m: ChatMessage) => setStar(m.id, !starredIds.has(m.id)));
 
   return (
     <div className="flex w-full h-full overflow-hidden" style={{ color: 'var(--sat-text)' }}>
@@ -494,6 +515,8 @@ function ChatPageContent() {
               </div>
             </div>
           </div>
+        ) : lockedOut ? (
+          <LockedConversation onBack={() => setMobileShowChat(false)} />
         ) : (
           <>
             {/* ── Header conversation ── */}
@@ -569,17 +592,17 @@ function ChatPageContent() {
                   aliasMap={aliasMap}
                   convPrefs={convPrefs}
                   isEditing={editingId === msg.id}
-                  editContent={editContent}
+                  editContent={editingId === msg.id ? editContent : ''}
                   setEditContent={setEditContent}
                   setEditingId={setEditingId}
                   submitEdit={submitEdit}
-                  reactionPicker={reactionPicker}
+                  reactionPicker={reactionPicker === msg.id ? reactionPicker : null}
                   setReactionPicker={setReactionPicker}
                   toggleReaction={toggleReaction}
-                  onReply={(m) => { setReplyTo(m); inputRef.current?.focus(); }}
+                  onReply={onReplyMessage}
                   setDeleteTarget={setDeleteTarget}
                   starred={starredIds.has(msg.id)}
-                  onToggleStar={(m) => setStar(m.id, !starredIds.has(m.id))}
+                  onToggleStar={onToggleStarMessage}
                   onForward={setForwardTarget}
                   socket={socket}
                 />
@@ -643,7 +666,7 @@ function ChatPageContent() {
       )}
 
       {/* ── Panneau contact (DM, façon WhatsApp) ── */}
-      {showContactPanel && currentConv?.type === 'DM' && currentUser && (() => {
+      {showContactPanel && !lockedOut && currentConv?.type === 'DM' && currentUser && (() => {
         const other = getOtherUser(currentConv);
         if (!other) return null;
         return (
@@ -659,6 +682,7 @@ function ChatPageContent() {
             onClose={() => setShowContactPanel(false)}
             onSearch={openSearchFromPanel}
             onShowStarred={() => setShowStarred(true)}
+            friends={friends}
           />
           </SidePanelFrame>
         );
