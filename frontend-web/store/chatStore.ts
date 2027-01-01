@@ -28,7 +28,7 @@ export interface ChatMessage {
   fileType?: string | null;
   isWhisper?: boolean;
   whisperTo?: string[];
-  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE' | 'PROFILE';
+  type?: 'MESSAGE' | 'SYSTEM' | 'INVITE' | 'PROFILE' | 'POLL';
   metadata?: Record<string, unknown> | null;
   deletedAt?: string | null;
   replyToId?: string | null;
@@ -37,6 +37,27 @@ export interface ChatMessage {
   readBy?: { userId: string; readAt: string }[];
   deliveredTo?: { userId: string; deliveredAt: string }[];
   pending?: boolean;
+  /** Sondage : un vote par option choisie */
+  pollVotes?: { userId: string; optionId: string }[];
+  /** Message éphémère : disparaît à cette date */
+  expiresAt?: string | null;
+}
+
+export interface PollData {
+  question: string;
+  options: { id: string; text: string }[];
+  multiple: boolean;
+}
+
+/** Réglages personnels d'une discussion (visibles par soi seul). */
+export interface ConversationSettings {
+  pinnedAt: string | null;
+  mutedUntil: string | null;
+  archivedAt: string | null;
+}
+
+export function isMuted(s: ConversationSettings | null | undefined) {
+  return !!s?.mutedUntil && new Date(s.mutedUntil).getTime() > Date.now();
 }
 
 export interface ConversationParticipant {
@@ -52,6 +73,9 @@ export interface Conversation {
   image?: string | null;
   participants: ConversationParticipant[];
   messages?: ChatMessage[];
+  mySettings?: ConversationSettings | null;
+  /** Messages éphémères : durée de vie des nouveaux messages (secondes) */
+  disappearingSeconds?: number | null;
 }
 
 export interface PaginationState {
@@ -72,6 +96,10 @@ interface ChatState {
   addMessage: (conversationId: string, message: ChatMessage) => void;
   updateMessage: (conversationId: string, messageId: string, patch: Partial<ChatMessage>) => void;
   replaceMessage: (conversationId: string, oldId: string, newMsg: ChatMessage) => void;
+  /** Retire des messages (messages éphémères expirés). */
+  removeMessages: (conversationId: string, messageIds: string[]) => void;
+  /** Met à jour une discussion de la liste (réglages, messages éphémères…). */
+  patchConversation: (conversationId: string, patch: Partial<Conversation>) => void;
   /** Marque tous les messages de la conversation comme lus par `readerId` (reçus ✓✓). */
   markConversationRead: (conversationId: string, readerId: string, readAt: string) => void;
   /** Marque tous les messages comme distribués chez `userId` (✓✓ gris). */
@@ -140,6 +168,27 @@ export const useChatStore = create<ChatState>((set, get) => ({
       }
       return { messagesByConversationId, conversations };
     }),
+
+  removeMessages: (conversationId, messageIds) =>
+    set((state) => {
+      const ids = new Set(messageIds);
+      const msgs = state.messagesByConversationId[conversationId];
+      return {
+        messagesByConversationId: msgs
+          ? { ...state.messagesByConversationId, [conversationId]: msgs.filter((m) => !ids.has(m.id)) }
+          : state.messagesByConversationId,
+        conversations: state.conversations.map((c) =>
+          c.id === conversationId && c.messages?.some((m) => ids.has(m.id))
+            ? { ...c, messages: (msgs ?? []).filter((m) => !ids.has(m.id)).slice(-1) }
+            : c,
+        ),
+      };
+    }),
+
+  patchConversation: (conversationId, patch) =>
+    set((state) => ({
+      conversations: state.conversations.map((c) => (c.id === conversationId ? { ...c, ...patch } : c)),
+    })),
 
   updateMessage: (conversationId, messageId, patch) =>
     set((state) => {

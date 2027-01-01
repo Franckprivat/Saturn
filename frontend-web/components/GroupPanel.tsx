@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { DisappearingSetting } from '@/components/chat/DisappearingSetting';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from './Avatar';
@@ -348,6 +349,8 @@ export function GroupPanel({
                 onBlur={(e) => (e.currentTarget.style.borderColor = 'var(--sat-border-2)')}
               />
             </div>
+
+            <DisappearingSetting conversationId={conversationId} />
 
             {/* Description */}
             <div className="space-y-1.5">

@@ -5,6 +5,7 @@ import {
   Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, House, Image as ImageLucide, MessageCircle, Mic, MicOff,
   Ellipsis, Forward, Star, Paperclip, Pencil, Phone, PhoneOff, Pin, Plus, Reply, Search, SendHorizontal, Smile,
   SquarePen, Trash2, Users, Video, VideoOff, Volume2, X,
+  ChartColumn, Clock, BellOff, Archive, ArchiveRestore, Timer, PinOff, EllipsisVertical,
   type LucideProps,
 } from 'lucide-react';
 
@@ -61,6 +62,14 @@ export const CopyIcon = make(Copy, 18);
 export const PinIcon = make(Pin, 18);
 export const ForwardIcon = make(Forward, 18);
 export const StarIcon = make(Star, 18);
+export const PollIcon = make(ChartColumn, 18);
+export const ClockIcon = make(Clock, 18);
+export const BellOffIcon = make(BellOff, 18);
+export const ArchiveIcon = make(Archive, 18);
+export const UnarchiveIcon = make(ArchiveRestore, 18);
+export const TimerIcon = make(Timer, 18);
+export const PinOffIcon = make(PinOff, 18);
+export const MoreVerticalIcon = make(EllipsisVertical, 18);
 export const MoreIcon = make(Ellipsis, 18);
 
 // ── Divers ──

@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { useChatStore, type ChatUser, type Conversation } from '@/store/chatStore';
+import { isMuted, useChatStore, type ChatUser, type Conversation } from '@/store/chatStore';
+import { ConversationMenu } from './ConversationMenu';
 import { useDraftStore } from '@/store/draftStore';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
 import { ListSkeleton } from '@/components/Skeletons';
-import { CheckIcon, NewChatIcon } from '@/components/Icons';
+import { ArchiveIcon, BellOffIcon, CheckIcon, MoreVerticalIcon, NewChatIcon, PinIcon } from '@/components/Icons';
 import { toast } from '@/components/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { cx } from './utils';
@@ -33,6 +34,16 @@ export function ConversationList({
 }: Props) {
   const { setConversations, setCurrentConversationId } = useChatStore();
   const drafts = useDraftStore((s) => s.drafts);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
+  // Épinglées en haut, archivées à part (comme WhatsApp)
+  const archived = conversations.filter((c) => c.mySettings?.archivedAt);
+  const active = conversations.filter((c) => !c.mySettings?.archivedAt);
+  const pinned = active
+    .filter((c) => c.mySettings?.pinnedAt)
+    .sort((a, b) => (b.mySettings!.pinnedAt! > a.mySettings!.pinnedAt! ? 1 : -1));
+  const shown = showArchived ? archived : [...pinned, ...active.filter((c) => !c.mySettings?.pinnedAt)];
+  const archivedUnread = archived.reduce((n, c) => n + (unreadCounts[c.id] ?? 0), 0);
   const [sidebarGroupOpen, setSidebarGroupOpen] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
@@ -116,8 +127,27 @@ export function ConversationList({
           <p className="text-xs" style={{ color: 'var(--sat-faint)' }}>Aucune conversation.<br/>Ajoute des amis pour commencer.</p>
         </div>
       )}
-      {conversations.map((conv) => {
+      {showArchived ? (
+        <button onClick={() => setShowArchived(false)}
+          className="w-full flex items-center gap-2 px-2 py-2 mb-1 rounded-md text-[13px] font-bold transition hover:bg-[var(--sat-hover)]"
+          style={{ color: 'var(--sat-text)' }}>
+          <span aria-hidden>←</span> Discussions archivées
+        </button>
+      ) : archived.length > 0 && (
+        <button onClick={() => setShowArchived(true)}
+          className="w-full flex items-center gap-3 md:gap-2.5 px-2 py-2 mb-1 rounded-md text-[13px] font-semibold transition hover:bg-[var(--sat-hover)]"
+          style={{ color: 'var(--sat-muted)' }}>
+          <span className="w-11 md:w-8 flex justify-center"><ArchiveIcon size={17} /></span>
+          <span className="flex-1 text-left">Archivées</span>
+          <span className="text-[11px]" style={{ color: archivedUnread ? 'var(--sat-accent)' : 'var(--sat-faint)' }}>
+            {archivedUnread || archived.length}
+          </span>
+        </button>
+      )}
+      {shown.map((conv) => {
         const unread = unreadCounts[conv.id] ?? 0;
+        const muted = isMuted(conv.mySettings);
+        const isPinned = !!conv.mySettings?.pinnedAt && !conv.mySettings?.archivedAt;
         const isActive = conv.id === currentConversationId;
         const otherUser = getOtherUser(conv);
         const lastMsg = conv.messages?.[0];
@@ -127,12 +157,15 @@ export function ConversationList({
           ? (lastMsg.fileType?.startsWith('audio/') ? 'Message vocal' : lastMsg.fileType?.startsWith('image/') ? 'Photo' : `${lastMsg.fileName || 'Fichier'}`)
           : null;
         const draft = !isActive ? drafts[conv.id] : undefined;
+        const text = lastMsg?.type === 'POLL' ? `📊 ${lastMsg.content}` : lastMsg?.content;
         const preview = lastMsg
-          ? (filePreview ?? (lastMsg.sender.id === currentUserId ? `Vous : ${lastMsg.content}` : lastMsg.content))
+          ? (filePreview ?? (lastMsg.sender.id === currentUserId ? `Vous : ${text}` : text))
           : '';
 
         return (
-          <button key={conv.id} onClick={() => onSelect(conv.id)}
+          <div key={conv.id} className="relative group/conv"
+            onContextMenu={(e) => { e.preventDefault(); setMenuFor(conv.id); }}>
+          <button onClick={() => onSelect(conv.id)}
             className="w-full text-left flex items-center gap-3 md:gap-2.5 px-2 py-2.5 md:py-1.5 rounded-md transition mb-0.5"
             style={{ background: isActive ? 'var(--sat-active)' : 'transparent', color: isActive ? 'var(--sat-text)' : unread > 0 ? 'var(--sat-text)' : 'var(--sat-muted)' }}
             onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = 'var(--sat-hover)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--sat-text)'; }}
@@ -159,22 +192,39 @@ export function ConversationList({
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1">
                 <span className={cx('text-[15px] md:text-[13px] truncate', unread > 0 ? 'font-bold' : 'font-medium')}>{title}</span>
-                {unread > 0 && (
-                  <span className="flex-shrink-0 min-w-[18px] h-[18px] rounded-full text-[9px] font-black flex items-center justify-center text-white px-1"
-                    style={{ background: 'var(--sat-dnd)' }}>
-                    {unread > 99 ? '99+' : unread}
-                  </span>
-                )}
+                <span className="flex items-center gap-1 flex-shrink-0 md:group-hover/conv:opacity-0 transition-opacity">
+                  {muted && <span title="En sourdine" style={{ color: 'var(--sat-faint)' }}><BellOffIcon size={13} /></span>}
+                  {isPinned && <span title="Épinglée" style={{ color: 'var(--sat-faint)' }}><PinIcon size={13} /></span>}
+                  {unread > 0 && (
+                    <span className="min-w-[18px] h-[18px] rounded-full text-[9px] font-black flex items-center justify-center text-white px-1"
+                      // En sourdine : pastille grise, comme WhatsApp
+                      style={{ background: muted ? 'var(--sat-faint)' : 'var(--sat-dnd)' }}>
+                      {unread > 99 ? '99+' : unread}
+                    </span>
+                  )}
+                </span>
               </div>
               {draft ? (
-                <p className="text-[13px] md:text-[11px] truncate" style={{ color: 'var(--sat-faint)' }}>
+                <p className="text-[13px] md:text-[11px] truncate pr-7 md:pr-0" style={{ color: 'var(--sat-faint)' }}>
                   <span className="font-semibold" style={{ color: 'var(--sat-dnd)' }}>Brouillon :</span> {draft}
                 </p>
               ) : preview && (
-                <p className="text-[13px] md:text-[11px] truncate" style={{ color: 'var(--sat-faint)' }}>{preview}</p>
+                <p className="text-[13px] md:text-[11px] truncate pr-7 md:pr-0" style={{ color: 'var(--sat-faint)' }}>{preview}</p>
               )}
             </div>
           </button>
+          {/* Bouton « ⋮ » (au survol sur ordinateur) : épingler, sourdine, archiver */}
+          <button onClick={(e) => { e.stopPropagation(); setMenuFor((id) => (id === conv.id ? null : conv.id)); }}
+            aria-label={`Options de la discussion ${title}`} title="Options"
+            className={cx('absolute right-1 bottom-2 md:bottom-auto md:top-1.5 w-7 h-7 rounded-full flex items-center justify-center transition',
+              menuFor === conv.id ? 'opacity-100' : 'opacity-70 md:opacity-0 md:group-hover/conv:opacity-100 focus:opacity-100')}
+            style={{ color: 'var(--sat-muted)', background: 'var(--sat-panel)' }}>
+            <MoreVerticalIcon size={16} />
+          </button>
+          {menuFor === conv.id && (
+            <ConversationMenu conv={conv} onClose={() => setMenuFor(null)} style={{ right: 4, top: 38 }} />
+          )}
+          </div>
         );
       })}
     </div>

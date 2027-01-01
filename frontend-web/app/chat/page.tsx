@@ -573,6 +573,7 @@ function ChatPageContent() {
                   starred={starredIds.has(msg.id)}
                   onToggleStar={(m) => setStar(m.id, !starredIds.has(m.id))}
                   onForward={setForwardTarget}
+                  socket={socket}
                 />
                 </div>
               ))}
