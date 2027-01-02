@@ -24,6 +24,7 @@ import {
 } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { auth } from '../auth/better-auth.instance';
+import { sessionEvents } from '../auth/session-events';
 import { getLiveKitConfig, removeFromVoiceRoom } from '../voice/livekit';
 import { PushService } from '../push/push.service';
 
@@ -39,6 +40,8 @@ export interface AppNotificationPayload {
 
 interface AuthedSocket extends Socket {
   user?: { id: string; email: string };
+  /** Session better-auth du socket : fermé quand elle prend fin */
+  sessionId?: string;
 }
 
 interface SocketData {
@@ -294,6 +297,11 @@ export class ChatGateway
    * évènement ne peut passer avant (ni être traité sans utilisateur connu).
    */
   afterInit(server: Server) {
+    // Déconnexion ou révocation : les sockets de la session sont fermés (sur
+    // toutes les instances grâce à l'adaptateur Redis)
+    sessionEvents.on('ended', (sessionId: string) => {
+      server.in(`session:${sessionId}`).disconnectSockets(true);
+    });
     server.use((socket, next) => {
       const client = socket as AuthedSocket;
       auth.api
@@ -305,6 +313,7 @@ export class ChatGateway
         .then((session) => {
           if (!session?.user) return next(new Error('unauthorized'));
           client.user = { id: session.user.id, email: session.user.email };
+          client.sessionId = session.session.id;
           this.limitEvents(client);
           next();
         })
@@ -348,6 +357,7 @@ export class ChatGateway
       const wasOnline = await this.isUserOnline(session.user.id);
       // Salle personnelle pour les notifications ciblées
       await client.join(`user:${session.user.id}`);
+      if (client.sessionId) await client.join(`session:${client.sessionId}`);
       // Présence partagée uniquement avec les contacts (amis, conversations,
       // communautés communes), pas avec tous les comptes connectés.
       const audience = await this.presenceAudience(session.user.id);

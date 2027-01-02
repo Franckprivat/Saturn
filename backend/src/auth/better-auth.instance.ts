@@ -19,6 +19,7 @@ import {
   passwordProblems,
   PASSWORD_MAX_LENGTH,
 } from './credential-rules';
+import { sessionEvents } from './session-events';
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
@@ -128,7 +129,10 @@ export const auth = betterAuth({
     modelName: 'session',
     expiresIn: 60 * 60 * 24 * 7, // 7 jours
     updateAge: 60 * 60 * 24, // renouvelle si > 1 jour restant
-    cookieCache: { enabled: true, maxAge: 60 * 5 },
+    // Pas de cache de session dans un cookie : chaque requête vérifie la
+    // session en base, donc une déconnexion ou une révocation est immédiate
+    // (avec le cache, un cookie restait valable jusqu'à 5 minutes).
+    cookieCache: { enabled: false },
   },
   emailAndPassword: {
     enabled: true,
@@ -208,6 +212,16 @@ export const auth = betterAuth({
   },
   account: { modelName: 'account' },
   databaseHooks: {
+    // Session supprimée (déconnexion, révocation, reset du mot de passe) :
+    // ses sockets temps réel sont fermés (chat.gateway.ts)
+    session: {
+      delete: {
+        after: (session) => {
+          sessionEvents.emit('ended', session.id);
+          return Promise.resolve();
+        },
+      },
+    },
     user: {
       create: {
         // Le pseudo sert de nom affiché partout (l'e-mail n'est plus exposé

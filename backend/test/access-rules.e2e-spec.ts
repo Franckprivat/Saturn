@@ -326,4 +326,83 @@ describe('Règles d’accès (intégration)', () => {
       socket.disconnect();
     }
   });
+
+  it('coupe immédiatement une session déconnectée ou révoquée (API et socket)', async () => {
+    // Carol, déjà inscrite (l'inscription est limitée à 3 par 10 s)
+    const dave = carol;
+    const signIn = async (): Promise<Agent> => {
+      const res = await request(http)
+        .post('/api/auth/sign-in/email')
+        .set('Origin', ORIGIN)
+        .send({
+          email: `carol-${run}@test.local`,
+          password: 'Motdepasse-solide-123',
+        })
+        .expect(200);
+      const cookies = res.headers['set-cookie'] as unknown as string[];
+      return {
+        id: dave.id,
+        cookie: cookies.map((c) => c.split(';')[0]).join('; '),
+      };
+    };
+    const phone = await signIn();
+    const laptop = await signIn();
+
+    const sockets: Socket[] = [];
+    const connect = async (a: Agent) => {
+      const socket = io(BASE, {
+        transports: ['websocket'],
+        reconnection: false,
+        extraHeaders: { Cookie: a.cookie, Origin: ORIGIN },
+      });
+      sockets.push(socket);
+      await new Promise<void>((resolve, reject) => {
+        socket.once('connect', () => resolve());
+        socket.once('connect_error', reject);
+      });
+      return socket;
+    };
+    const disconnected = (socket: Socket) =>
+      new Promise<boolean>((resolve) => {
+        if (!socket.connected) return resolve(true);
+        socket.once('disconnect', () => resolve(true));
+        setTimeout(() => resolve(false), 3000);
+      });
+    try {
+      const [sDave, sPhone, sLaptop, sBob] = await Promise.all(
+        [dave, phone, laptop, bob].map(connect),
+      );
+
+      // Déconnexion du téléphone : son cookie (cache de session compris) ne
+      // vaut plus rien, tout de suite, et son socket est fermé.
+      await request(http)
+        .post('/api/auth/sign-out')
+        .set('Cookie', phone.cookie)
+        .set('Origin', ORIGIN)
+        .send({})
+        .expect(200);
+      await as(phone).get('/users/me').expect(401);
+      expect(await disconnected(sPhone)).toBe(true);
+      await as(laptop).get('/users/me').expect(200);
+      expect(sLaptop.connected).toBe(true);
+
+      // « Déconnecter les autres appareils » : l'ordinateur est coupé
+      await request(http)
+        .post('/api/auth/revoke-other-sessions')
+        .set('Cookie', dave.cookie)
+        .set('Origin', ORIGIN)
+        .send({})
+        .expect(200);
+      await as(laptop).get('/users/me').expect(401);
+      expect(await disconnected(sLaptop)).toBe(true);
+
+      // La session qui a révoqué et celles des autres restent valides
+      await as(dave).get('/users/me').expect(200);
+      await as(bob).get('/users/me').expect(200);
+      expect(sDave.connected).toBe(true);
+      expect(sBob.connected).toBe(true);
+    } finally {
+      sockets.forEach((so) => so.disconnect());
+    }
+  });
 });
