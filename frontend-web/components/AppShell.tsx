@@ -1,6 +1,6 @@
 'use client';
 
-import { BellIcon, ChatIcon, HomeIcon, PhoneIcon, UsersIcon } from '@/components/Icons';
+import { BellIcon, ChatIcon, CommunityIcon, PhoneIcon, UsersIcon } from '@/components/Icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -25,6 +25,40 @@ import { cx } from '@/components/chat/utils';
 // Pages affichées sans la barre de navigation de l'app (pages du site + authentification)
 const AUTH_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/fonctionnalites', '/nouveautes', '/blog'];
 
+// Entrée de la barre latérale (ordinateur) : icône dans une pastille douce,
+// nom en dessous, comme la barre du bas sur téléphone. Le badge est collé
+// au coin de l'icône, pas au coin de la pastille.
+function RailItem({
+  label,
+  active,
+  badge,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  badge?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <span className={cx('sat-rail-pill', active && 'is-active')}>
+        <span className="relative inline-flex">
+          {children}
+          {badge && badge > 0 ? (
+            <span
+              className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full text-[9px] font-black flex items-center justify-center text-white"
+              style={{ background: 'var(--sat-dnd)', border: '2px solid var(--sat-sidebar)' }}
+            >
+              {badge > 99 ? '99+' : badge}
+            </span>
+          ) : null}
+        </span>
+      </span>
+      <span className="sat-rail-label">{label}</span>
+    </>
+  );
+}
+
 function NavIcon({
   href,
   label,
@@ -39,56 +73,13 @@ function NavIcon({
   children: React.ReactNode;
 }) {
   return (
-    <Link href={href} title={label} className="group relative flex justify-center">
-      <div
-        className="relative w-12 h-12 flex items-center justify-center transition-all duration-200"
-        style={{
-          borderRadius: active ? '30%' : '50%',
-          background: active ? 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent3))' : 'var(--sat-hover)',
-          color: active ? '#fff' : 'var(--sat-muted)',
-          boxShadow: active ? '0 4px 18px var(--sat-accent-glow)' : 'none',
-        }}
-        onMouseEnter={(e) => {
-          if (!active) {
-            (e.currentTarget as HTMLDivElement).style.borderRadius = '30%';
-            (e.currentTarget as HTMLDivElement).style.color = '#fff';
-            (e.currentTarget as HTMLDivElement).style.background = 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent3))';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!active) {
-            (e.currentTarget as HTMLDivElement).style.borderRadius = '50%';
-            (e.currentTarget as HTMLDivElement).style.color = 'var(--sat-muted)';
-            (e.currentTarget as HTMLDivElement).style.background = 'var(--sat-hover)';
-          }
-        }}
-      >
-        {children}
-        {badge && badge > 0 ? (
-          <span
-            className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black flex items-center justify-center text-white"
-            style={{ background: 'var(--sat-dnd)', border: '2px solid var(--sat-sidebar)' }}
-          >
-            {badge > 99 ? '99+' : badge}
-          </span>
-        ) : null}
-      </div>
-      {/* Tooltip */}
-      <div
-        className="pointer-events-none absolute left-16 z-50 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150"
-        style={{ top: '50%', transform: 'translateY(-50%)' }}
-      >
-        <div
-          className="absolute -left-1 w-2 h-2 rotate-45"
-          style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
-        />
-        <span
-          className="relative px-3 py-1.5 text-xs font-bold whitespace-nowrap rounded-lg"
-          style={{ background: 'var(--sat-surface)', color: 'var(--sat-text)', border: '1px solid var(--sat-border-2)' }}
-        >
-          {label}
-        </span>
-      </div>
+    <Link
+      href={href}
+      aria-current={active ? 'page' : undefined}
+      className="sat-rail-item"
+      style={{ color: active ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
+    >
+      <RailItem label={label} active={active} badge={badge}>{children}</RailItem>
     </Link>
   );
 }
@@ -224,92 +215,82 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col md:flex-row h-dvh overflow-hidden">
 
-      {/* ── Colonne 1 : Nav latérale (72px) ── */}
+      {/* ── Colonne 1 : Nav latérale (80px) ── */}
       <aside
-        className="hidden md:flex flex-col items-center py-3 gap-1.5 flex-shrink-0 overflow-y-auto scrollbar-none"
-        style={{ width: 72, background: 'var(--sat-sidebar)', borderRight: '1px solid var(--sat-border)' }}
+        className="hidden md:flex flex-col items-center pt-3 pb-4 gap-1 flex-shrink-0 overflow-y-auto scrollbar-none"
+        style={{ width: 80, background: 'var(--sat-sidebar)', borderRight: '1px solid var(--sat-border)' }}
       >
         {/* Logo Saturn */}
-        <Link href="/chat" title="Saturn" className="group flex items-center justify-center mb-1">
-          <SaturnLogo size={64} tone="auto" glow />
+        <Link href="/chat" title="Saturn" className="flex items-center justify-center mb-2">
+          <SaturnLogo size={56} tone="auto" glow />
         </Link>
 
-        {/* Séparateur */}
-        <div className="w-8 h-px my-1" style={{ background: 'var(--sat-border-2)' }} />
-
-        {/* Navigation */}
-        <NavIcon href="/communities" label="Communautés" active={pathname.startsWith('/communities')}>
-          <HomeIcon size={22} />
-        </NavIcon>
-
-        <div className="w-8 h-px my-0.5" style={{ background: 'var(--sat-border-2)' }} />
-
-        <NavIcon href="/chat" label="Messages" active={pathname.startsWith('/chat')} badge={totalUnread}>
+        {/* Navigation : la messagerie d'abord */}
+        <NavIcon href="/chat" label="Discussions" active={pathname.startsWith('/chat')} badge={totalUnread}>
           <ChatIcon size={22} />
-        </NavIcon>
-
-        <NavIcon href="/friends" label="Amis" active={pathname.startsWith('/friends')} badge={friendRequestsBadge}>
-          <UsersIcon size={22} />
         </NavIcon>
 
         <NavIcon href="/calls" label="Appels" active={pathname.startsWith('/calls')} badge={missedCallsBadge}>
           <PhoneIcon size={22} />
         </NavIcon>
 
+        <NavIcon href="/communities" label="Communautés" active={pathname.startsWith('/communities')}>
+          <CommunityIcon size={22} />
+        </NavIcon>
+
+        <NavIcon href="/friends" label="Amis" active={pathname.startsWith('/friends')} badge={friendRequestsBadge}>
+          <UsersIcon size={22} />
+        </NavIcon>
+
         {/* Spacer */}
         <div className="flex-1" />
 
-        {/* Bell notifications */}
-        <div ref={notifRef} className="relative flex justify-center">
+        {/* Activité */}
+        <div ref={notifRef} className="relative flex justify-center w-full">
           <button
             onClick={() => setNotifOpen((v) => !v)}
-            title="Activité"
-            className="relative w-12 h-12 flex items-center justify-center transition-all duration-200"
-            style={{
-              borderRadius: notifOpen ? '30%' : '50%',
-              background: notifOpen ? 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent3))' : 'var(--sat-hover)',
-              color: notifOpen ? '#fff' : 'var(--sat-muted)',
-            }}
-            onMouseEnter={(e) => { if (!notifOpen) { (e.currentTarget).style.borderRadius = '30%'; (e.currentTarget).style.color = '#fff'; (e.currentTarget).style.background = 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent3))'; } }}
-            onMouseLeave={(e) => { if (!notifOpen) { (e.currentTarget).style.borderRadius = '50%'; (e.currentTarget).style.color = 'var(--sat-muted)'; (e.currentTarget).style.background = 'var(--sat-hover)'; } }}
+            aria-expanded={notifOpen}
+            className="sat-rail-item"
+            style={{ color: notifOpen ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
           >
-            <BellIcon size={22} />
-            {unreadCount > 0 && (
-              <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black flex items-center justify-center text-white"
-                style={{ background: '#EF4444', border: '2px solid var(--sat-sidebar)' }}>
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </span>
-            )}
+            <RailItem label="Activité" active={notifOpen} badge={unreadCount}>
+              <BellIcon size={22} />
+            </RailItem>
           </button>
           {notifOpen && <ActivityPanel onClose={() => setNotifOpen(false)} />}
         </div>
 
-        <div className="w-8 h-px mb-1 mt-1" style={{ background: 'var(--sat-border-2)' }} />
-
         {/* Avatar utilisateur */}
-        <Link href="/profile" title="Profil" className="group relative flex justify-center">
-          <div
-            className="relative w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-sm font-black transition-all duration-200"
-            style={{
-              boxShadow: pathname.startsWith('/profile')
-                ? '0 0 0 2px var(--sat-accent), 0 0 0 4px var(--sat-sidebar)'
-                : '0 0 0 2px var(--sat-border-2)',
-              background: !profile?.image ? undefined : undefined,
-            }}
-          >
-            {profile?.image ? (
-              <img src={mediaUrl(profile.image)} alt="avatar" className="w-full h-full object-cover sat-avatar-bg" />
-            ) : (
-              <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${avatarGradient}`}>
-                {initial}
-              </div>
-            )}
-          </div>
-          {/* Status online indicator */}
-          <span
-            className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full"
-            style={{ background: 'var(--sat-online)', border: '2px solid var(--sat-sidebar)' }}
-          />
+        <Link
+          href="/profile"
+          aria-current={pathname.startsWith('/profile') ? 'page' : undefined}
+          className="sat-rail-item mt-1"
+          style={{ color: pathname.startsWith('/profile') ? 'var(--sat-accent)' : 'var(--sat-muted)' }}
+        >
+          <span className="relative">
+            <span
+              className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-sm font-black"
+              style={{
+                boxShadow: pathname.startsWith('/profile')
+                  ? '0 0 0 2px var(--sat-accent), 0 0 0 4px var(--sat-sidebar)'
+                  : '0 0 0 2px var(--sat-border-2)',
+              }}
+            >
+              {profile?.image ? (
+                <img src={mediaUrl(profile.image)} alt="" className="w-full h-full object-cover sat-avatar-bg" />
+              ) : (
+                <span className={`w-full h-full flex items-center justify-center text-white bg-gradient-to-br ${avatarGradient}`}>
+                  {initial}
+                </span>
+              )}
+            </span>
+            {/* En ligne */}
+            <span
+              className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full"
+              style={{ background: 'var(--sat-online)', border: '2px solid var(--sat-sidebar)' }}
+            />
+          </span>
+          <span className="sat-rail-label">Profil</span>
         </Link>
       </aside>
 
@@ -328,17 +309,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             paddingBottom: 'env(safe-area-inset-bottom)',
           }}
         >
-          <MobileTab href="/communities" label="Communautés" active={pathname.startsWith('/communities')}>
-            <HomeIcon size={22} />
-          </MobileTab>
-          <MobileTab href="/chat" label="Messages" active={pathname.startsWith('/chat')} badge={totalUnread}>
+          <MobileTab href="/chat" label="Discussions" active={pathname.startsWith('/chat')} badge={totalUnread}>
             <ChatIcon size={22} />
-          </MobileTab>
-          <MobileTab href="/friends" label="Amis" active={pathname.startsWith('/friends')} badge={friendRequestsBadge}>
-            <UsersIcon size={22} />
           </MobileTab>
           <MobileTab href="/calls" label="Appels" active={pathname.startsWith('/calls')} badge={missedCallsBadge}>
             <PhoneIcon size={22} />
+          </MobileTab>
+          <MobileTab href="/communities" label="Communautés" active={pathname.startsWith('/communities')}>
+            <CommunityIcon size={22} />
+          </MobileTab>
+          <MobileTab href="/friends" label="Amis" active={pathname.startsWith('/friends')} badge={friendRequestsBadge}>
+            <UsersIcon size={22} />
           </MobileTab>
           <div ref={notifRefMobile} className="flex-[1_1_auto] flex">
             <button

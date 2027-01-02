@@ -137,7 +137,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
       className={mobile
         ? 'fixed left-2 right-2 z-50 rounded-2xl shadow-2xl overflow-hidden'
         // fixed : la barre latérale défile (overflow), un panneau absolu y serait coupé
-        : 'fixed left-[84px] bottom-3 z-50 w-[340px] rounded-2xl shadow-2xl overflow-hidden'}
+        : 'fixed left-[92px] bottom-3 z-50 w-[340px] rounded-2xl shadow-2xl overflow-hidden'}
       style={{
         ...(mobile ? { bottom: 'calc(64px + env(safe-area-inset-bottom))' } : {}),
         background: 'var(--sat-surface)',
