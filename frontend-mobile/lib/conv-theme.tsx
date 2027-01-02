@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
+import Svg, { Circle, Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 import { Colors } from '@/constants/theme';
 import { mediaUrl } from '@/lib/media';
 import { readable } from '@/lib/color';
@@ -107,9 +108,8 @@ export function colorLabel(value: string | null | undefined) {
 }
 
 /**
- * Fonds de discussion : mêmes noms et mêmes tons que sur le site. Les petits
- * motifs dessinés du site (cœurs, vagues, pois, feuilles) ne sont pas repris :
- * on garde leurs dégradés. `dark` : même fond pour les thèmes sombres, la teinte du preset posée en
+ * Fonds de discussion : mêmes noms, mêmes tons et mêmes petits motifs
+ * (cœurs, vagues, pois, feuilles, voir PresetMotif) que sur le site. `dark` : même fond pour les thèmes sombres, la teinte du preset posée en
  * voile léger sur le fond du thème (comme sur le site).
  */
 export const WALLPAPER_PRESETS: { id: string; label: string; color: string; image: string; dark: string }[] = [
@@ -303,7 +303,57 @@ export function Wallpaper({ value, style }: { value: string | null | undefined; 
           : { backgroundColor: preset.color, backgroundImage: preset.image },
         style,
       ]}
-    />
+    >
+      <PresetMotif id={preset.id} />
+    </View>
+  );
+}
+
+/**
+ * Petits motifs dessinés des fonds, mêmes formes et mêmes teintes que sur le
+ * site (frontend-web/lib/wallpapers.ts) : cœurs et étoiles, vagues, pois, feuilles.
+ */
+const MOTIFS: Record<string, { w: number; h: number; light: [string, number]; dark: [string, number] }> = {
+  cocoon: { w: 96, h: 96, light: ['#C2410C', 0.07], dark: ['#F4B183', 0.06] },
+  dunes: { w: 120, h: 60, light: ['#B45309', 0.08], dark: ['#E8B57A', 0.07] },
+  linen: { w: 22, h: 22, light: ['#92400E', 0.1], dark: ['#E8C9A8', 0.1] },
+  garden: { w: 96, h: 96, light: ['#15803D', 0.07], dark: ['#86C79A', 0.07] },
+};
+
+function PresetMotif({ id }: { id: string }) {
+  const motif = MOTIFS[id];
+  if (!motif) return null;
+  const [color, op] = Colors.isDark ? motif.dark : motif.light;
+  const shapes =
+    id === 'cocoon' ? (
+      <G fill={color} fillOpacity={op}>
+        <Path d="M24 34c-6-5-11-8-11-13a5 5 0 0 1 11-2 5 5 0 0 1 11 2c0 5-5 8-11 13z" />
+        <Path d="M72 62l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />
+        <Circle cx={78} cy={20} r={2.5} />
+        <Circle cx={20} cy={80} r={2} />
+      </G>
+    ) : id === 'dunes' ? (
+      <G fill="none" stroke={color} strokeOpacity={op} strokeWidth={1.6} strokeLinecap="round">
+        <Path d="M0 20c20-10 40-10 60 0s40 10 60 0" />
+        <Path d="M0 50c20-10 40-10 60 0s40 10 60 0" />
+      </G>
+    ) : id === 'linen' ? (
+      <Circle cx={11} cy={11} r={1.3} fill={color} fillOpacity={op} />
+    ) : (
+      <G fill={color} fillOpacity={op}>
+        <Path d="M18 34c0-14 10-22 22-22 0 14-10 22-22 22z" />
+        <Path d="M80 84c0-12-8-19-18-19 0 12 8 19 18 19z" />
+      </G>
+    );
+  return (
+    <Svg style={StyleSheet.absoluteFill}>
+      <Defs>
+        <Pattern id={`wp-${id}`} width={motif.w} height={motif.h} patternUnits="userSpaceOnUse">
+          {shapes}
+        </Pattern>
+      </Defs>
+      <Rect width="100%" height="100%" fill={`url(#wp-${id})`} />
+    </Svg>
   );
 }
 

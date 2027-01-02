@@ -1,6 +1,6 @@
 import { ProfileCard } from '@/components/chat/profile-card';
 import { PollCard } from '@/components/chat/poll-card';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/ui/icon';
@@ -93,6 +93,8 @@ export const MessageBubble = memo(function MessageBubble({
   const fg = mine ? Colors.white : Colors.text;
   // Un à trois émojis seuls : affichés en grand, sans bulle
   const bigEmoji = !deleted && !m.fileUrl && !m.replyTo && emojiOnlyCount(m.content) > 0;
+  // Photo seule : affichée telle quelle, sans bulle colorée autour (comme sur le site)
+  const photoOnly = !!image && !m.content && !m.replyTo && !m.isWhisper && !m.metadata?.forwarded && !(showSender && !mine && firstOfGroup);
   const subtle = mine ? 'rgba(255,255,255,0.75)' : Colors.faint;
 
   return (
@@ -106,11 +108,13 @@ export const MessageBubble = memo(function MessageBubble({
           delayLongPress={300}
           style={[
             styles.bubble,
-            mine
-              ? [styles.bubbleMine, { backgroundColor: theme.accent, backgroundImage: theme.bubbleImage }]
-              : styles.bubbleOther,
+            photoOnly
+              ? styles.bubblePhoto
+              : mine
+                ? [styles.bubbleMine, { backgroundColor: theme.accent, backgroundImage: theme.bubbleImage }]
+                : styles.bubbleOther,
             m.isWhisper && styles.whisper,
-            image && !m.content && { padding: 4 },
+            image && !m.content && !photoOnly && { padding: 4 },
             bigEmoji && styles.bubbleEmoji,
           ]}
         >
@@ -138,7 +142,7 @@ export const MessageBubble = memo(function MessageBubble({
           )}
           {image && (
             <Pressable onPress={() => onOpenImage(image)} onLongPress={() => onLongPress(m)}>
-              <Image source={{ uri: image }} style={styles.image} contentFit="cover" transition={150} />
+              <ChatPhoto uri={image} bare={photoOnly} />
             </Pressable>
           )}
           {voice && <VoiceMessage url={voice} mine={mine} fileType={m.fileType} tint={theme.accent} />}
@@ -184,6 +188,27 @@ export const MessageBubble = memo(function MessageBubble({
   );
 });
 
+/** Largeur des photos ; la hauteur suit leur format, dans des limites raisonnables. */
+const PHOTO_W = 240;
+
+/** Photo d'un message, à son format réel (portrait, paysage) une fois chargée. */
+function ChatPhoto({ uri, bare }: { uri: string; bare: boolean }) {
+  const [ratio, setRatio] = useState(1);
+  const height = Math.min(320, Math.max(150, PHOTO_W / ratio));
+  return (
+    <Image
+      source={{ uri }}
+      style={[styles.image, { width: PHOTO_W, height }, bare && styles.imageBare]}
+      contentFit="cover"
+      transition={150}
+      onLoad={(e) => {
+        const { width, height: h } = e.source;
+        if (width && h) setRatio(width / h);
+      }}
+    />
+  );
+}
+
 const styles = themedStyles(() => ({
   line: { flexDirection: 'row', paddingHorizontal: 12, marginTop: 4, alignItems: 'flex-end' },
   lineMine: { justifyContent: 'flex-end' },
@@ -198,6 +223,7 @@ const styles = themedStyles(() => ({
     borderColor: Colors.border2,
   },
   bubbleEmoji: { backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 2 },
+  bubblePhoto: { backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 0, paddingVertical: 0 },
   whisper: { borderStyle: 'dashed', borderWidth: 1, borderColor: Colors.secondary },
   sender: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primaryText, marginBottom: 2 },
   text: { fontSize: 16, fontFamily: Fonts.regular, lineHeight: 21 },
@@ -228,7 +254,8 @@ const styles = themedStyles(() => ({
   },
   replyName: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.primaryText },
   replyText: { fontSize: 13, fontFamily: Fonts.regular },
-  image: { width: 230, height: 230, borderRadius: Radius.md, backgroundColor: Colors.active },
+  image: { borderRadius: Radius.md, backgroundColor: Colors.active },
+  imageBare: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border2 },
   file: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: -4, paddingHorizontal: 6 },
   reaction: {

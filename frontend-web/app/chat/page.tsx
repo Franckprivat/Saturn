@@ -251,9 +251,29 @@ function ChatPageContent() {
     const el = scrollRef.current;
     if (!el) return;
     const near = el.scrollHeight - el.scrollTop - el.clientHeight < 240;
+    stickToBottomRef.current = near;
     setNearBottom(near);
     if (near) setNewWhileAway(0);
   };
+
+  // Les photos et vidéos se chargent après le premier défilement et
+  // allongent la liste : tant qu'on est en bas, on y reste.
+  const stickToBottomRef = useRef(true);
+  useEffect(() => {
+    stickToBottomRef.current = true;
+    const el = scrollRef.current;
+    if (!el) return;
+    const keepBottom = () => {
+      if (stickToBottomRef.current) el.scrollTop = el.scrollHeight;
+    };
+    // On surveille la taille de chaque message, y compris ceux qui arrivent ensuite
+    const sizes = new ResizeObserver(keepBottom);
+    const watchAll = () => Array.from(el.children).forEach((child) => sizes.observe(child));
+    watchAll();
+    const added = new MutationObserver(watchAll);
+    added.observe(el, { childList: true });
+    return () => { sizes.disconnect(); added.disconnect(); };
+  }, [currentConversationId, messagesLoaded]);
 
   useEffect(() => {
     if (!currentUser || !conversations.length) return;

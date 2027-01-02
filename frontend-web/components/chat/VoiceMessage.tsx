@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Download, Mic, Pause, Play } from 'lucide-react';
 
 // Motif de barres déterministe (stable pour une même URL) — évite de décoder l'audio.
 // Même calcul que l'appli mobile (frontend-mobile/components/chat/voice-message.tsx).
@@ -135,11 +136,9 @@ export function VoiceMessage({ url, mine }: { url: string; mine?: boolean }) {
       <button onClick={toggle} aria-label={playing ? 'Pause' : 'Écouter le vocal'}
         className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition active:scale-95"
         style={{ background: mine ? 'rgba(255,255,255,0.22)' : accent, color: '#fff' }}>
-        {playing ? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style={{ marginLeft: 2 }}><path d="M8 5v14l11-7z" /></svg>
-        )}
+        {playing
+          ? <Pause size={18} fill="currentColor" strokeWidth={0} />
+          : <Play size={18} fill="currentColor" strokeWidth={2.5} strokeLinejoin="round" style={{ marginLeft: 2 }} />}
       </button>
 
       {/* Barres + temps */}
@@ -156,7 +155,7 @@ export function VoiceMessage({ url, mine }: { url: string; mine?: boolean }) {
         </div>
         <div className="flex items-center justify-between mt-0.5">
           <span className="text-[11px] tabular-nums flex items-center gap-1" style={{ color: sub }}>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" /></svg>
+            <Mic size={12} strokeWidth={2.25} />
             {timeLabel}
           </span>
           <span className="flex items-center gap-1">
@@ -168,9 +167,7 @@ export function VoiceMessage({ url, mine }: { url: string; mine?: boolean }) {
             <a href={url} download title="Télécharger le vocal" aria-label="Télécharger le vocal"
               className="w-5 h-5 rounded-full flex items-center justify-center transition hover:opacity-80"
               style={{ background: chip, color: mine ? '#fff' : 'var(--sat-muted)' }}>
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
+              <Download size={11} strokeWidth={2.5} />
             </a>
           </span>
         </div>

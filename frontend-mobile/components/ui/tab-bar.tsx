@@ -9,9 +9,11 @@ import { Colors, Fonts, themedStyles } from '@/constants/theme';
 const WEIGHTS: Record<string, number> = { index: 1.2, friends: 1, communities: 1.3, calls: 1, profile: 1 };
 
 /** Pastille de l'onglet actif, posée derrière l'icône. */
-const PILL_W = 58;
-const PILL_H = 32;
-const ICON_TOP = 12;
+const PILL_W = 62;
+const PILL_H = 38;
+const ICON_TOP = 11;
+/** Taille des icônes de la barre. */
+const ICON = 28;
 
 /**
  * Barre d'onglets flottante. L'icône de l'onglet actif est posée sur une
@@ -73,7 +75,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
             >
               <View style={styles.icon}>
-                {TabIcon && <TabIcon focused={focused} color={color} size={24} />}
+                {TabIcon && <TabIcon focused={focused} color={color} size={ICON} />}
                 {badge != null && (
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>{badge}</Text>
@@ -95,10 +97,10 @@ const styles = themedStyles(() => ({
   wrap: { backgroundColor: Colors.bg, paddingHorizontal: 14, paddingTop: 6 },
   bar: {
     flexDirection: 'row',
-    height: 68,
+    height: 72,
     paddingHorizontal: 4,
     backgroundColor: Colors.surface,
-    borderRadius: 34,
+    borderRadius: 36,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
     shadowColor: '#3C3428',
@@ -110,14 +112,14 @@ const styles = themedStyles(() => ({
   pill: {
     position: 'absolute',
     left: 0,
-    top: ICON_TOP + 12 - PILL_H / 2,
+    top: ICON_TOP + ICON / 2 - PILL_H / 2,
     width: PILL_W,
     height: PILL_H,
     borderRadius: PILL_H / 2,
     backgroundColor: Colors.primarySoft,
   },
-  item: { alignItems: 'center', paddingTop: ICON_TOP, gap: 6, paddingHorizontal: 2 },
-  icon: { height: 24, minWidth: 24, alignItems: 'center', justifyContent: 'center' },
+  item: { alignItems: 'center', paddingTop: ICON_TOP, gap: 5, paddingHorizontal: 2 },
+  icon: { height: ICON, minWidth: ICON, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 10.5, lineHeight: 14, fontFamily: Fonts.semibold },
   labelActive: { fontFamily: Fonts.bold },
   badge: {
