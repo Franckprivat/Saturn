@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';

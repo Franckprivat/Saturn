@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
 /** Briques des fiches contact et groupe (cartes arrondies, lignes, raccourcis). */

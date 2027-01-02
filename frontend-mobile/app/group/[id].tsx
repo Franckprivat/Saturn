@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ReportSheet } from '@/components/report-sheet';
+import { ReportSheet } from '@/components/community/report-sheet';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 
-import { Avatar } from '@/components/avatar';
-import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/info';
+import { Avatar } from '@/components/ui/avatar';
+import { ActionButton, Card, GroupRow, Row, TextRow } from '@/components/ui/info';
 import { ConversationSettingsCard } from '@/components/chat/conversation-settings-card';
 import { EmptyState } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';

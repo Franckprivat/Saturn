@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Icon } from '@/components/icon';
-import { Avatar } from '@/components/avatar';
+import { Icon } from '@/components/ui/icon';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge, Button, EmptyState, Loading } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 import { conversationTitle, formatListDate, messagePreview, otherParticipant } from '@/lib/format';
 import { isMuted, type Conversation } from '@/lib/types';
-import { ChoiceSheet } from '@/components/choice-sheet';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { conversationChoices, MUTE_CHOICES, updateConversationSettings } from '@/lib/conversation-settings';
 import { loadConversations } from '@/hooks/use-realtime';
 import { useChatStore } from '@/store/chat';

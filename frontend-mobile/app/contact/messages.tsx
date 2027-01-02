@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 
 import { EmptyState } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';

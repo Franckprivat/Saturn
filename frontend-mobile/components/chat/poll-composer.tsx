@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { useConvTheme } from '@/lib/conv-theme';
 

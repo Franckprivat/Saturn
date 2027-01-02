@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { Loading } from '@/components/ui';
 import {
   ACCENTS,

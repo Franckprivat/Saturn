@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { Button, ErrorText, TextField } from '@/components/ui';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { SERVER_URL } from '@/lib/config';

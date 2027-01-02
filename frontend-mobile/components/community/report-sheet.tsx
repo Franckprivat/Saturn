@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { Icon } from '@/components/icon';
-import { Sheet } from '@/components/community-ui';
+import { Icon } from '@/components/ui/icon';
+import { Sheet } from '@/components/community/community-ui';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';

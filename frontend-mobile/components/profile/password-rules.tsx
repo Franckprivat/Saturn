@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { passwordRules } from '@/lib/credential-rules';
 

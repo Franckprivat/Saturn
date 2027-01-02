@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Switch, Text } from 'react-native';
-import { ChoiceSheet } from '@/components/choice-sheet';
+import { ChoiceSheet } from '@/components/ui/choice-sheet';
 import { LockCodeSheet } from '@/components/chat/contact-sheets';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { useChatExtrasStore } from '@/store/chat-extras';
-import { Card, Row } from '@/components/info';
+import { Card, Row } from '@/components/ui/info';
 import {
   DISAPPEARING_CHOICES,
   MUTE_CHOICES,

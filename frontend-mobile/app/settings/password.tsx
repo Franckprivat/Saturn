@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
-import { PasswordRules } from '@/components/password-rules';
+import { PasswordRules } from '@/components/profile/password-rules';
 import { passwordProblem } from '@/lib/credential-rules';
 
 /** Changer de mot de passe, connecté, avec l'ancien (route better-auth /change-password). */

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { displayName, formatListDate } from '@/lib/format';

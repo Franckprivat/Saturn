@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Image } from 'expo-image';
-import { Avatar, AVATAR_BACKDROP } from '@/components/avatar';
-import { Icon } from '@/components/icon';
-import { useCirclePhotoPicker } from '@/components/circle-crop';
+import { Avatar, AVATAR_BACKDROP } from '@/components/ui/avatar';
+import { Icon } from '@/components/ui/icon';
+import { useCirclePhotoPicker } from '@/components/profile/circle-crop';
 import { Button, Loading, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';

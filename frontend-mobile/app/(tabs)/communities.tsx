@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Icon } from '@/components/icon';
-import { Avatar } from '@/components/avatar';
-import { GroupTitle, PillAction, Sheet, communityStyles } from '@/components/community-ui';
+import { Icon } from '@/components/ui/icon';
+import { Avatar } from '@/components/ui/avatar';
+import { GroupTitle, PillAction, Sheet, communityStyles } from '@/components/community/community-ui';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';

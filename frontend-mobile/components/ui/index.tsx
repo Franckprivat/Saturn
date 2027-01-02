@@ -11,7 +11,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 
 type ButtonProps = Omit<PressableProps, 'style'> & {

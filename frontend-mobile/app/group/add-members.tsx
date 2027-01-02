@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 
-import { Avatar } from '@/components/avatar';
+import { Avatar } from '@/components/ui/avatar';
 import { Button, EmptyState, ErrorText, Loading } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';

@@ -9,8 +9,8 @@ import {
   Check, Copy, Download, RefreshCw, RotateCcw, ScanLine, Send, Share2,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Avatar } from '@/components/avatar';
-import { QrCode } from '@/components/qr-code';
+import { Avatar } from '@/components/ui/avatar';
+import { QrCode } from '@/components/profile/qr-code';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type { ShareLink, ShareQr } from '@/lib/profile-share';

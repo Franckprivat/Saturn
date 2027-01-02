@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View, type TextInputInstance } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
-import { PasswordRules } from '@/components/password-rules';
+import { PasswordRules } from '@/components/profile/password-rules';
 import { passwordProblem } from '@/lib/credential-rules';
 
 /**

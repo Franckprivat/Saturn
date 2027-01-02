@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { Bullet, Paragraph, Section, SettingsPage } from '@/components/settings';
+import { Bullet, Paragraph, Section, SettingsPage } from '@/components/ui/settings';
 
 /**
  * L'appli mobile n'envoie pas encore de notifications push : le serveur ne gère

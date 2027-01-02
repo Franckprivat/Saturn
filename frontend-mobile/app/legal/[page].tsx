@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Linking, Text } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Bullet, Paragraph, Section, SettingsPage } from '@/components/settings';
+import { Bullet, Paragraph, Section, SettingsPage } from '@/components/ui/settings';
 import { EmptyState } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 

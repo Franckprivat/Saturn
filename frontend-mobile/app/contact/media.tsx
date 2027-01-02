@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 
 import { VoiceMessage } from '@/components/chat/voice-message';
 import { EmptyState, Segmented } from '@/components/ui';
