@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import {
-  Bell, ChevronRight, Flag, Menu, MessageCircle, Orbit, Palette, Phone, ShieldCheck, Users, X, type LucideIcon,
+  Bell, ChevronRight, Flag, Menu, MessageCircle, Palette, Phone, ShieldCheck, Tent, Users, X, type LucideIcon,
 } from 'lucide-react';
 import { SaturnLogo } from '@/components/SaturnLogo';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -15,7 +15,7 @@ const ICONS: Record<HelpIconName, LucideIcon> = {
   flag: Flag,
   message: MessageCircle,
   users: Users,
-  planet: Orbit,
+  planet: Tent,
   phone: Phone,
   bell: Bell,
   palette: Palette,
