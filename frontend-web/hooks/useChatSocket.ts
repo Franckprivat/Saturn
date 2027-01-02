@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { getSession } from '@/lib/auth-client';
+import { api } from '@/lib/api';
 import { usePresenceStore } from '@/store/presenceStore';
 import { useNotificationStore, type AppNotification } from '@/store/notificationStore';
 import { useActivityStore } from '@/store/activityStore';
@@ -32,6 +33,12 @@ export function useChatSocket() {
       if (!socketSingleton) {
         const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
         socketSingleton = io(socketUrl, { withCredentials: true });
+
+        // Session révoquée (depuis un autre appareil) : le serveur ferme le
+        // socket. L'API répond alors 401 et lib/api.ts ramène à l'accueil.
+        socketSingleton.on('disconnect', (reason) => {
+          if (reason === 'io server disconnect') api.get('/users/me').catch(() => {});
+        });
 
         socketSingleton.on('online_users', ({ userIds }: { userIds: string[] }) => {
           setOnlineUsers(userIds);

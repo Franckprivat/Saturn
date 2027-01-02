@@ -15,14 +15,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MessagesService, canSeeMessage } from '../messages/messages.service';
 import {
   ForbiddenException,
+  HttpException,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { Server, Socket } from 'socket.io';
 import { auth } from '../auth/better-auth.instance';
+import { sessionEvents } from '../auth/session-events';
 import { getLiveKitConfig, removeFromVoiceRoom } from '../voice/livekit';
 import { PushService } from '../push/push.service';
 
@@ -38,6 +41,8 @@ export interface AppNotificationPayload {
 
 interface AuthedSocket extends Socket {
   user?: { id: string; email: string };
+  /** Session better-auth du socket : fermé quand elle prend fin */
+  sessionId?: string;
 }
 
 interface SocketData {
@@ -293,6 +298,11 @@ export class ChatGateway
    * évènement ne peut passer avant (ni être traité sans utilisateur connu).
    */
   afterInit(server: Server) {
+    // Déconnexion ou révocation : les sockets de la session sont fermés (sur
+    // toutes les instances grâce à l'adaptateur Redis)
+    sessionEvents.on('ended', (sessionId: string) => {
+      server.in(`session:${sessionId}`).disconnectSockets(true);
+    });
     server.use((socket, next) => {
       const client = socket as AuthedSocket;
       auth.api
@@ -304,6 +314,7 @@ export class ChatGateway
         .then((session) => {
           if (!session?.user) return next(new Error('unauthorized'));
           client.user = { id: session.user.id, email: session.user.email };
+          client.sessionId = session.session.id;
           this.limitEvents(client);
           next();
         })
@@ -347,6 +358,7 @@ export class ChatGateway
       const wasOnline = await this.isUserOnline(session.user.id);
       // Salle personnelle pour les notifications ciblées
       await client.join(`user:${session.user.id}`);
+      if (client.sessionId) await client.join(`session:${client.sessionId}`);
       // Présence partagée uniquement avec les contacts (amis, conversations,
       // communautés communes), pas avec tous les comptes connectés.
       const audience = await this.presenceAudience(session.user.id);
@@ -494,21 +506,39 @@ export class ChatGateway
       fileType?: string;
       whisperTo?: string[];
       replyToId?: string;
+      /** Clé tirée par l'appli pour ce message, réutilisée à chaque nouvel essai */
+      clientId?: string;
     },
   ) {
-    if (!client.user) throw new UnauthorizedException();
-
-    const file = data.fileUrl
-      ? {
-          fileUrl: data.fileUrl,
-          fileName: data.fileName || 'fichier',
-          fileType: data.fileType || 'application/octet-stream',
-        }
-      : undefined;
+    const clientId =
+      typeof data?.clientId === 'string' &&
+      data.clientId.length > 0 &&
+      data.clientId.length <= 64
+        ? data.clientId
+        : undefined;
 
     // Validation (longueur, pièce jointe, destinataires) faite dans le service
     let message: Awaited<ReturnType<MessagesService['createMessage']>>;
     try {
+      if (!client.user) throw new UnauthorizedException();
+      // Nouvel essai d'un envoi déjà enregistré (réponse arrivée trop tard) :
+      // on renvoie le même message, sans le recréer ni le rediffuser.
+      if (clientId) {
+        const already = await this.messagesService.findByClientId(
+          client.user.id,
+          clientId,
+        );
+        if (already) return already;
+      }
+
+      const file = data.fileUrl
+        ? {
+            fileUrl: data.fileUrl,
+            fileName: data.fileName || 'fichier',
+            fileType: data.fileType || 'application/octet-stream',
+          }
+        : undefined;
+
       message = await this.messagesService.createMessage(
         client.user.id,
         data.conversationId,
@@ -516,21 +546,51 @@ export class ChatGateway
         file,
         data.whisperTo,
         data.replyToId,
+        clientId,
       );
     } catch (e) {
-      // Refus lisible (sourdine, salon d'annonces, blocage) : l'appli l'affiche
-      if (e instanceof ForbiddenException) {
-        client.emit('send_error', {
-          conversationId: data.conversationId,
-          message: e.message,
-        });
+      // Deux essais simultanés de la même clé : le second renvoie le premier
+      if (
+        clientId &&
+        client.user &&
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002'
+      ) {
+        const already = await this.messagesService.findByClientId(
+          client.user.id,
+          clientId,
+        );
+        if (already) return already;
       }
-      throw e;
+      // Refus (trop long, sourdine, salon d'annonces, blocage…) renvoyé dans
+      // l'accusé : l'appli affiche la raison et garde le texte. Une exception
+      // levée ici ne produisait aucune réponse, et le message disparaissait.
+      // `send_error` reste émis pour les pages du site déjà ouvertes (ancienne version).
+      const message =
+        e instanceof HttpException ? e.message : 'Message non envoyé, réessaie';
+      if (!(e instanceof HttpException)) {
+        this.logger.error(
+          `send_message : ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
+      client.emit('send_error', {
+        conversationId: data?.conversationId,
+        message,
+      });
+      return { status: 'error', message };
     }
 
-    await this.emitToMessageAudience(message, 'new_message', message);
-
-    await this.notifyNewMessage(message, client.user);
+    // Le message est enregistré : l'accusé doit le confirmer même si la
+    // diffusion ou la notification échoue (sinon l'appli croit à un échec et
+    // un nouvel essai crée un doublon).
+    try {
+      await this.emitToMessageAudience(message, 'new_message', message);
+      await this.notifyNewMessage(message, client.user);
+    } catch (e) {
+      this.logger.error(
+        `send_message (diffusion) : ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
 
     return message;
   }

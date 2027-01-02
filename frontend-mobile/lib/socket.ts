@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { io, type Socket } from 'socket.io-client';
 import { SERVER_URL } from './config';
 import { sessionCookie } from './auth-client';
+import { api } from './api';
 
 let socket: Socket | null = null;
 let connecting: Promise<Socket | null> | null = null;
@@ -25,6 +26,11 @@ export function connectSocket(): Promise<Socket | null> {
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 10000,
+    });
+    // Session révoquée (depuis un autre appareil) : le serveur ferme le socket.
+    // L'API répond alors 401 et l'app renvoie au login (setUnauthorizedHandler).
+    socket.on('disconnect', (reason) => {
+      if (reason === 'io server disconnect') api('/users/me').catch(() => {});
     });
     return socket;
   })().finally(() => {

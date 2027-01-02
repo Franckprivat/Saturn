@@ -348,6 +348,7 @@ export class MessagesService {
     file?: { fileUrl: string; fileName: string; fileType: string },
     whisperTo?: string[],
     replyToId?: string,
+    clientId?: string,
   ) {
     await this.ensureParticipant(userId, conversationId);
     await this.ensureNotBlocked(userId, conversationId);
@@ -408,7 +409,16 @@ export class MessagesService {
         replyToId: replyToId ?? null,
         type: 'MESSAGE',
         expiresAt: await this.expiryFor(conversationId),
+        clientId: clientId ?? null,
       },
+      include: MESSAGE_INCLUDE,
+    });
+  }
+
+  /** Message déjà créé par cet envoi (même clé tirée par l'appli), s'il existe. */
+  findByClientId(senderId: string, clientId: string) {
+    return this.prisma.message.findUnique({
+      where: { senderId_clientId: { senderId, clientId } },
       include: MESSAGE_INCLUDE,
     });
   }
