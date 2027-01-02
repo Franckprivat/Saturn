@@ -11,6 +11,7 @@ import { PollComposer } from '@/components/chat/PollComposer';
 import { ScheduleDialog, ScheduledBar, useScheduledMessages } from '@/components/chat/ScheduledMessages';
 import { ClockIcon, EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/ui/Icons';
 import { DotsLoader } from '@/components/ui/Spinner';
+import { toast } from '@/components/ui/Toast';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDraftStore } from '@/store/draftStore';
 
@@ -78,14 +79,26 @@ export function ChatComposer({
   // Le texte en cours (saisie, émojis, mentions) est gardé comme brouillon
   useEffect(() => { setDraft(currentConversationId, newMessage); }, [setDraft, currentConversationId, newMessage]);
 
-  const sendFileMessage = (file: { url: string; name: string; type: string }, content = '') => {
-    socket?.emit('send_message', {
-      conversationId: currentConversationId,
-      content,
-      fileUrl: file.url,
-      fileName: file.name,
-      fileType: file.type,
+  // ── Envoi d'un message : le serveur répond dans l'accusé (refus : { status: 'error', message }) ──
+  // Renvoie null si le message est parti, sinon la raison du refus.
+  const emitMessage = (payload: Record<string, unknown>) =>
+    new Promise<string | null>((resolve) => {
+      if (!socket?.connected) { resolve('Connexion perdue, réessaie dans un instant'); return; }
+      socket.timeout(8000).emit('send_message', { conversationId: currentConversationId, ...payload },
+        (err: Error | null, res?: { status?: string; message?: string }) => {
+          if (err) resolve('Pas de réponse du serveur, réessaie');
+          else resolve(res?.status === 'error' ? res.message || 'Message non envoyé' : null);
+        });
     });
+
+  // Discussion affichée, lue à la réponse du serveur (on a pu en changer entre-temps)
+  const convRef = useRef(currentConversationId);
+  useEffect(() => { convRef.current = currentConversationId; }, [currentConversationId]);
+  const sendingRef = useRef(false);
+
+  const sendFileMessage = async (file: { url: string; name: string; type: string }, content = '') => {
+    const refused = await emitMessage({ content, fileUrl: file.url, fileName: file.name, fileType: file.type });
+    if (refused) toast(refused, 'error');
   };
 
   const { recording, recordSeconds, startRecording, finishRecording } = useVoiceRecorder({
@@ -98,7 +111,7 @@ export function ChatComposer({
         const res = await api.post('/upload', fd);
         // Pas de texte : le lecteur audio EST le message (l'aperçu de la
         // sidebar dérive « Message vocal » du type de fichier)
-        sendFileMessage(res.data);
+        await sendFileMessage(res.data);
       } catch { setError('Erreur lors de l\'envoi du vocal'); }
     },
   });
@@ -130,18 +143,27 @@ export function ChatComposer({
   };
 
   // ── Envoyer ──
-  const handleSend = () => {
-    const text = newMessage;
-    if (!socket || !text.trim()) return;
-    socket.emit('send_message', {
-      conversationId: currentConversationId,
-      content: text.trim(),
+  const handleSend = async () => {
+    const text = newMessage.trim();
+    if (!socket || !text || sendingRef.current) return;
+    const convId = currentConversationId;
+    sendingRef.current = true;
+    const refused = await emitMessage({
+      content: text,
       ...(whisperMode && whisperTargets.length > 0 ? { whisperTo: whisperTargets } : {}),
       ...(replyTo ? { replyToId: replyTo.id } : {}),
     });
-    setNewMessage('');
-    setReplyTo(null);
-    socket.emit('typing_stop', { conversationId: currentConversationId });
+    sendingRef.current = false;
+    // Refusé : le texte reste dans le champ et la raison s'affiche
+    if (refused) { toast(refused, 'error'); return; }
+    if (convRef.current === convId) {
+      // Vider seulement si le champ contient encore ce message (on a pu retaper entre-temps)
+      setNewMessage((current) => (current.trim() === text ? '' : current));
+      setReplyTo(null);
+    } else if (useDraftStore.getState().drafts[convId]?.trim() === text) {
+      setDraft(convId, '');
+    }
+    socket.emit('typing_stop', { conversationId: convId });
     isTypingRef.current = false;
   };
 
@@ -166,20 +188,20 @@ export function ChatComposer({
       const fd = new FormData();
       fd.append('file', file);
       const res = await api.post('/upload', fd);
-      sendFileMessage(res.data);
+      await sendFileMessage(res.data);
     } catch { setError('Erreur lors de l\'envoi du fichier'); }
   };
 
-  const sendUploadedImage = (up: UploadedFileInfo, caption: string) => {
+  const sendUploadedImage = async (up: UploadedFileInfo, caption: string) => {
     if (!socket) return;
-    socket.emit('send_message', {
-      conversationId: currentConversationId,
+    const refused = await emitMessage({
       content: caption,
       fileUrl: up.url,
       fileName: up.name,
       fileType: up.type,
       ...(replyTo ? { replyToId: replyTo.id } : {}),
     });
+    if (refused) { toast(refused, 'error'); return; }
     setReplyTo(null);
   };
 
@@ -296,7 +318,7 @@ export function ChatComposer({
         {/* Input text */}
         <input ref={inputRef} type="text" value={newMessage}
           onChange={(e) => handleTyping(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { handleSend(); setShowEmoji(false); } }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { void handleSend(); setShowEmoji(false); } }}
           placeholder={whisperMode ? 'Message chuchoté…' : convPlaceholder}
           className="flex-1 py-3 text-sm bg-transparent focus:outline-none"
           style={{ color: 'var(--sat-text)', minWidth: 0 }} />
@@ -353,7 +375,7 @@ export function ChatComposer({
 
           {/* Envoyer */}
           {newMessage.trim() && (
-            <button onClick={() => handleSend()} title="Envoyer"
+            <button onClick={() => void handleSend()} title="Envoyer"
               className="w-8 h-8 rounded flex items-center justify-center transition ml-0.5"
               style={{ background: 'var(--sat-accent)', color: '#fff' }}
               onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--sat-accent2)')}

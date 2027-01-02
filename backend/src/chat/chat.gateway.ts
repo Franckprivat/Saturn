@@ -15,6 +15,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MessagesService, canSeeMessage } from '../messages/messages.service';
 import {
   ForbiddenException,
+  HttpException,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
@@ -518,14 +519,22 @@ export class ChatGateway
         data.replyToId,
       );
     } catch (e) {
-      // Refus lisible (sourdine, salon d'annonces, blocage) : l'appli l'affiche
-      if (e instanceof ForbiddenException) {
-        client.emit('send_error', {
-          conversationId: data.conversationId,
-          message: e.message,
-        });
+      // Refus (trop long, sourdine, salon d'annonces, blocage…) renvoyé dans
+      // l'accusé : l'appli affiche la raison et garde le texte. Une exception
+      // levée ici ne produisait aucune réponse, et le message disparaissait.
+      // `send_error` reste émis pour les salons de communauté du site.
+      const message =
+        e instanceof HttpException ? e.message : 'Message non envoyé, réessaie';
+      if (!(e instanceof HttpException)) {
+        this.logger.error(
+          `send_message : ${e instanceof Error ? e.message : String(e)}`,
+        );
       }
-      throw e;
+      client.emit('send_error', {
+        conversationId: data.conversationId,
+        message,
+      });
+      return { status: 'error', message };
     }
 
     await this.emitToMessageAudience(message, 'new_message', message);

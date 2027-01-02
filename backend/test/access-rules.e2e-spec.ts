@@ -10,6 +10,7 @@ import { join } from 'path';
 import { randomUUID } from 'crypto';
 import * as request from 'supertest';
 import { Pool } from 'pg';
+import { io, type Socket } from 'socket.io-client';
 
 jest.setTimeout(60_000);
 
@@ -277,5 +278,52 @@ describe('Règles d’accès (intégration)', () => {
     await as(alice).delete(`/starred/${messageId}`).expect(200);
     const after = await as(alice).get('/starred').expect(200);
     expect(after.body).toEqual([]);
+  });
+
+  it('renvoie une erreur lisible quand un message est refusé (socket)', async () => {
+    const socket: Socket = io(BASE, {
+      transports: ['websocket'],
+      extraHeaders: { Cookie: alice.cookie, Origin: ORIGIN },
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        socket.once('connect', () => resolve());
+        socket.once('connect_error', reject);
+      });
+      const send = (payload: object) =>
+        socket.timeout(5000).emitWithAck('send_message', payload) as Promise<{
+          status?: string;
+          message?: string;
+          id?: string;
+        }>;
+
+      // Message normal dans un groupe : l'accusé renvoie le message créé
+      const ok = await send({ conversationId: groupId, content: 'Bonjour' });
+      expect(ok.id).toBeDefined();
+
+      // Trop long : refus explicite dans l'accusé (avant : aucune réponse)
+      const tooLong = await send({
+        conversationId: groupId,
+        content: 'x'.repeat(4001),
+      });
+      expect(tooLong.status).toBe('error');
+      expect(tooLong.message).toContain('trop long');
+
+      // Discussion privée avec quelqu'un qui nous a bloqués
+      const dm = await as(alice)
+        .post('/conversations/dm', { userId: carol.id })
+        .expect(201);
+      await as(carol).post(`/friends/block/${alice.id}`).expect(201);
+      const blocked = await send({
+        conversationId: (dm.body as { id: string }).id,
+        content: 'Tu es là ?',
+      });
+      expect(blocked).toEqual({
+        status: 'error',
+        message: 'Vous ne pouvez pas envoyer de message à cet utilisateur',
+      });
+    } finally {
+      socket.disconnect();
+    }
   });
 });
