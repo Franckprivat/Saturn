@@ -6,6 +6,10 @@ import { HelpShell } from '@/components/help/HelpShell';
 import { ArticleList } from '@/components/help/HelpBlocks';
 import { ArticleFeedback, ArticleSteps, CopyLinkButton } from '@/components/help/HelpArticleParts';
 import { HELP_ARTICLES, articlesOf, findArticle, topicOf } from '@/lib/help';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+import { plainText } from '@/components/landing/RichText';
+import { absoluteUrl } from '@/lib/seo/site';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? {
         title: `${article.title} · Saturn Help Center`,
         description: article.summary,
+        alternates: { canonical: `/aide/${article.slug}` },
         openGraph: { title: article.title, description: article.summary, siteName: 'Saturn', type: 'article' },
         twitter: { card: 'summary_large_image', title: article.title, description: article.summary },
       }
@@ -35,6 +40,20 @@ export default async function HelpArticlePage({ params }: Props) {
 
   return (
     <HelpShell>
+      <JsonLd
+        data={[
+          breadcrumbSchema([['Help Center', '/aide'], [topic.title, `/aide/rubrique/${topic.id}`], [article.title, `/aide/${article.slug}`]]),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'HowTo',
+            name: article.title,
+            description: article.summary,
+            inLanguage: 'fr-FR',
+            url: absoluteUrl(`/aide/${article.slug}`),
+            step: article.web.map((t, i) => ({ '@type': 'HowToStep', position: i + 1, text: plainText(t) })),
+          },
+        ]}
+      />
       <article className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
         <div className="breadcrumbs text-[14px] text-[#6B655C] p-0">
           <ul>

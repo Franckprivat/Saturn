@@ -165,7 +165,7 @@ export default function SignupPage() {
 
   if (checkEmail) {
     return (
-      <AuthLayout tagline={['Rejoins la communauté,', "c'est gratuit."]}>
+      <AuthLayout tagline={['Toutes vos conversations,', 'une seule application.']}>
         <h1 className="text-3xl font-semibold tracking-tight text-[#2B2A27] mb-3">Vérifie ta boîte mail</h1>
         <p className="text-sm text-[#6B655C]">
           Ton compte est créé. Clique sur le lien envoyé à <strong>{email}</strong> pour confirmer ton adresse,
@@ -176,7 +176,7 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthLayout tagline={['Rejoins la communauté,', "c'est gratuit."]}>
+    <AuthLayout tagline={['Toutes vos conversations,', 'une seule application.']}>
       <div className="mb-6">
         <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#2B2A27] mb-1">Créer un compte</h1>
         <p className="text-sm text-[#6B655C]">Rejoins Saturn et commence à discuter</p>

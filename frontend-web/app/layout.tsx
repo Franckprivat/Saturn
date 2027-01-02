@@ -38,8 +38,8 @@ function siteUrl() {
 // image d'aperçu (opengraph-image.tsx dans le dossier de la page).
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: 'Saturn · Messagerie en temps réel',
-  description: 'Discussions, groupes, communautés et appels : Saturn réunit tes proches sur ordinateur et sur téléphone.',
+  title: 'Saturn · Messagerie, groupes, communautés et appels vidéo',
+  description: 'Saturn réunit discussions privées, groupes, communautés et appels audio et vidéo dans une seule application, sur le web et sur mobile.',
   applicationName: 'Saturn',
   openGraph: { siteName: 'Saturn', locale: 'fr_FR', type: 'website' },
   twitter: { card: 'summary_large_image' },
