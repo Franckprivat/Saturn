@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ComponentType } from 'react';
 import {
-  Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, House, Orbit, Image as ImageLucide, MessageCircle, Mic, MicOff,
+  Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, House, Image as ImageLucide, MessageCircle, Mic, MicOff,
   Ellipsis, Forward, Star, Paperclip, Pencil, Phone, PhoneOff, Pin, Plus, Reply, Search, SendHorizontal, Smile,
   SquarePen, Trash2, Users, Video, VideoOff, Volume2, X,
   ChartColumn, Clock, BellOff, Archive, ArchiveRestore, Timer, PinOff, EllipsisVertical,
@@ -31,7 +31,23 @@ const make = (Icon: ComponentType<LucideProps>, defaultSize = 20, defaultStroke 
 
 // ── Navigation ──
 export const HomeIcon = make(House, 22);
-export const CommunityIcon = make(Orbit, 22);
+// Communautés : un groupe dans un cadre arrondi, pour se distinguer de l'icône
+// Amis (deux personnes seules). Dessinée au même trait que les icônes Lucide.
+export function CommunityIcon({ size = 22, className, style, strokeWidth = 2 }: IconProps) {
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
+      className={className} style={style} aria-hidden
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <circle cx="12" cy="9.5" r="2.5" />
+      <path d="M7.5 17.5a4.5 4.5 0 0 1 9 0" />
+      <circle cx="6.5" cy="11" r="1.5" />
+      <circle cx="17.5" cy="11" r="1.5" />
+    </svg>
+  );
+}
 export const ChatIcon = make(MessageCircle, 22);
 export const BellIcon = make(Bell, 22);
 
