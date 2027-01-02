@@ -78,7 +78,7 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
         </div>
 
         {tab === 'create' ? (
-          <div className="p-5 space-y-4">
+          <div key="create" className="p-5 space-y-4">
             <div className="flex flex-col items-center gap-3">
               <button aria-label="Choisir l'image de la communauté" onClick={() => fileRef.current?.click()}
                 className="w-20 h-20 rounded-full flex items-center justify-center overflow-hidden transition"
@@ -113,7 +113,7 @@ export function CreateCommunityModal({ onClose, onCreated }: CreateCommunityModa
             </button>
           </div>
         ) : (
-          <div className="p-5 space-y-4">
+          <div key="join" className="p-5 space-y-4">
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--sat-muted)' }}>Lien ou code d&apos;invitation</label>
               <input autoFocus type="text" value={token} onChange={(e) => setToken(e.target.value)}

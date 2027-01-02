@@ -74,7 +74,7 @@ export function RealtimeIllustration() {
 
 /** S'exprimer : réactions, émojis et message vocal */
 export function ExpressIllustration() {
-  const bars = [6, 14, 22, 12, 28, 18, 9, 24, 16, 30, 12, 20, 8, 18, 26, 10, 16, 6];
+  const bars = [8, 14, 22, 12, 26, 18, 10, 24, 16, 28, 12, 20, 9, 18, 26, 11, 16, 22, 8, 14, 24, 12, 19, 27, 10, 17, 13, 21, 9, 6];
   return (
     <div className={`${panel} bg-[#E9E4F2] p-5 sm:p-8 flex flex-col justify-center gap-4`} aria-hidden>
       <div className="self-start">
@@ -88,15 +88,20 @@ export function ExpressIllustration() {
         </div>
       </div>
       <div className="self-end flex items-center gap-3 bg-[#9D5A14] text-white rounded-2xl rounded-br-md px-4 py-3 shadow-sm w-[80%]">
-        <span className="w-9 h-9 shrink-0 rounded-full bg-white/20 flex items-center justify-center">
-          <Play size={16} fill="currentColor" />
+        <span className="w-10 h-10 shrink-0 rounded-full bg-white/20 flex items-center justify-center">
+          <Play size={18} fill="currentColor" strokeWidth={2.5} strokeLinejoin="round" className="ml-0.5" />
         </span>
-        <div className="flex-1 flex items-center gap-[3px] h-8">
-          {bars.map((h, i) => (
-            <span key={i} className="flex-1 rounded-full bg-white/80" style={{ height: `${h}px` }} />
-          ))}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between h-8">
+            {bars.map((h, i) => (
+              <span key={i} className="w-[3px] rounded-full" style={{ height: `${h}px`, background: i < 11 ? '#fff' : 'rgba(255,255,255,0.45)' }} />
+            ))}
+          </div>
+          <div className="flex items-center justify-between mt-0.5 text-[11px] text-white/80">
+            <span className="flex items-center gap-1 tabular-nums"><Mic size={12} strokeWidth={2.25} />0:14</span>
+            <span className="font-bold px-1.5 py-px rounded-full bg-white/20 text-white">1×</span>
+          </div>
         </div>
-        <span className="text-sm tabular-nums text-white">0:14</span>
       </div>
     </div>
   );
