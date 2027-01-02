@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/og/pages';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -23,10 +24,7 @@ import {
 } from '@/components/landing/Illustrations';
 import shotGroup from '@/public/landing/groupe.jpg';
 
-export const metadata: Metadata = {
-  title: 'Fonctionnalités · Saturn',
-  description: 'Discussions en temps réel, groupes, communautés, appels audio et vidéo, thèmes : tout ce que Saturn sait faire.',
-};
+export const metadata: Metadata = pageMetadata('features');
 
 // Les grandes fonctionnalités, une par bloc
 const MAIN: { id: string; title: string; text: string; points: string[]; visual: ReactNode }[] = [
@@ -60,7 +58,7 @@ const MAIN: { id: string; title: string; text: string; points: string[]; visual:
   },
   {
     id: 'communautes',
-    title: 'Des communautés pour les plus grands groupes',
+    title: 'Des communautés pour voir grand',
     text: 'Réunis tes amis, ta promo ou tes passions dans un espace rangé, avec ses salons et ses règles.',
     points: [
       'Salons textuels et vocaux rangés par catégorie',
@@ -111,7 +109,7 @@ export default function FeaturesPage() {
     <SitePage>
       <PageHero
         eyebrow="Fonctionnalités"
-        title="Tout ce qu’il faut pour rester en contact"
+        title="Tout pour rester en contact"
         text="Discussions, groupes, communautés, appels : voici ce que tu peux faire avec Saturn, sur le web et sur ton téléphone."
       />
 
@@ -142,14 +140,14 @@ export default function FeaturesPage() {
             }`}
           >
             <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
-              <h2 id={`${m.id}-titre`} className="font-display text-4xl sm:text-5xl font-semibold leading-[1.05] tracking-tight">
+              <h2 id={`${m.id}-titre`} className="font-display text-[1.75rem] sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.08] tracking-tight">
                 {m.title}
               </h2>
               <p className="mt-5 text-lg text-[#6B655C] leading-relaxed max-w-lg">{m.text}</p>
               <ul className="mt-7 space-y-3">
                 {m.points.map((p) => (
                   <li key={p} className="flex items-start gap-3 text-[17px]">
-                    <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-[#C17629]/12 text-[#C17629] flex items-center justify-center">
+                    <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-[#9D5A14]/12 text-[#9D5A14] flex items-center justify-center">
                       <Check size={15} strokeWidth={3} aria-hidden />
                     </span>
                     {p}
@@ -164,7 +162,7 @@ export default function FeaturesPage() {
 
       {/* Et aussi */}
       <section aria-labelledby="et-aussi" className="max-w-7xl mx-auto px-5 sm:px-8 py-20 lg:py-24">
-        <h2 id="et-aussi" className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">
+        <h2 id="et-aussi" className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
           Et aussi
         </h2>
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -181,7 +179,7 @@ export default function FeaturesPage() {
       </section>
 
       <section className="max-w-3xl mx-auto px-5 sm:px-8 pb-20 lg:pb-28 text-center">
-        <h2 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">Envie d’essayer ?</h2>
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">Envie d’essayer ?</h2>
         <p className="mt-4 text-lg text-[#6B655C]">L’inscription est gratuite et prend moins d’une minute.</p>
         <Link href="/signup" className="landing-pill landing-pill-primary landing-pill-lg mt-8">
           Créer un compte <ArrowRight size={20} aria-hidden />

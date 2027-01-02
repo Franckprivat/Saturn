@@ -31,7 +31,7 @@ export default function EditContactScreen() {
   if (!ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={Colors.primary} />
+        <ActivityIndicator color={Colors.primaryText} />
       </View>
     );
   }

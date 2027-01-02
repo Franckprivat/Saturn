@@ -73,7 +73,7 @@ export default function SendProfileScreen() {
       </View>
 
       {conversations === null ? (
-        <ActivityIndicator color={Colors.primary} style={{ marginTop: 40 }} />
+        <ActivityIndicator color={Colors.primaryText} style={{ marginTop: 40 }} />
       ) : (
         <FlatList
           data={rows}
@@ -86,7 +86,7 @@ export default function SendProfileScreen() {
               <Pressable onPress={() => toggle(c.id)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.hover }]}>
                 {c.type === 'GROUP' ? (
                   <View style={styles.groupIcon}>
-                    <Users size={20} color={Colors.primary} />
+                    <Users size={20} color={Colors.primaryText} />
                   </View>
                 ) : (
                   <Avatar user={otherParticipant(c, myId)} size={44} />

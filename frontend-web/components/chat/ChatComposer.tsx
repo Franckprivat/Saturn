@@ -237,13 +237,13 @@ export function ChatComposer({
           {/* Annuler */}
           <button onClick={() => finishRecording(true)} title="Annuler"
             className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition"
-            style={{ color: '#EF4444', background: 'rgba(239,68,68,0.1)' }}>
+            style={{ color: '#B3261E', background: 'rgba(239,68,68,0.1)' }}>
             <TrashIcon size={17} />
           </button>
 
           {/* Indicateur + timer */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full animate-pulse flex-shrink-0" style={{ background: '#EF4444' }} />
+            <span className="w-2.5 h-2.5 rounded-full animate-pulse flex-shrink-0" style={{ background: '#B3261E' }} />
             <span className="text-sm font-bold tabular-nums" style={{ color: 'var(--sat-text)' }}>
               {String(Math.floor(recordSeconds / 60)).padStart(2, '0')}:{String(recordSeconds % 60).padStart(2, '0')}
             </span>

@@ -37,5 +37,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   // Exclut aussi les fichiers statiques de /public (logo.png, icônes…)
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api|.*\\.[a-zA-Z0-9]+$).*)'],
+  // Les images d'aperçu (…/opengraph-image) restent publiques : les messageries
+  // qui affichent l'aperçu d'un lien n'ont pas de session.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api|.*opengraph-image|.*\\.[a-zA-Z0-9]+$).*)'],
 };

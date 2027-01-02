@@ -141,7 +141,7 @@ export function QrScanner({ onClose }: { onClose: () => void }) {
         </div>
         <canvas ref={canvasRef} className="hidden" />
 
-        {error && <p className="text-sm text-[#EF4444] text-center">{error}</p>}
+        {error && <p className="text-sm text-[#B3261E] text-center">{error}</p>}
 
         <button
           onClick={() => fileRef.current?.click()}

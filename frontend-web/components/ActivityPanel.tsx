@@ -79,7 +79,7 @@ function Btn({ kind, onClick, disabled, children }: {
 }) {
   const style =
     kind === 'yes' ? { background: 'var(--sat-accent)', color: '#fff' }
-      : kind === 'no' ? { background: 'rgba(239,68,68,0.1)', color: '#EF4444', border: '1px solid rgba(239,68,68,0.25)' }
+      : kind === 'no' ? { background: 'rgba(239,68,68,0.1)', color: '#B3261E', border: '1px solid rgba(239,68,68,0.25)' }
         : { background: 'var(--sat-hover)', color: 'var(--sat-accent)' };
   return (
     <button onClick={onClick} disabled={disabled}
@@ -240,7 +240,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
             {missedCalls.map((c) => (
               <Row key={`c-${c.id}`}
                 left={<Avatar user={{ nickname: c.withNickname, email: c.withName, image: c.withImage }} size="md" />}
-                title={<span style={{ color: '#EF4444' }}>{c.withNickname || c.withName}</span>}
+                title={<span style={{ color: '#B3261E' }}>{c.withNickname || c.withName}</span>}
                 body={<span className="inline-flex items-center gap-1">
                   {c.type === 'video' ? <VideoIcon size={11} /> : <PhoneIcon size={11} />}
                   {c.type === 'video' ? 'Appel vidéo manqué' : 'Appel vocal manqué'}

@@ -201,7 +201,7 @@ export default function ActivityScreen() {
                     {c.type === 'video' ? 'Appel vidéo manqué' : 'Appel manqué'} · {relative(c.createdAt, now)}
                   </Text>
                 </View>
-                <Icon name={c.type === 'video' ? 'videocam-outline' : 'call-outline'} size={20} color={Colors.primary} />
+                <Icon name={c.type === 'video' ? 'videocam-outline' : 'call-outline'} size={20} color={Colors.primaryText} />
               </Pressable>
             );
           })}
@@ -294,7 +294,7 @@ const styles = themedStyles(() => ({
   time: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint, marginTop: 3 },
   buttons: { flexDirection: 'row', gap: 8 },
   btn: { flex: 1, borderRadius: Radius.md, paddingVertical: 9, alignItems: 'center' },
-  btnNo: { backgroundColor: 'rgba(239, 68, 68, 0.08)', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.25)' },
+  btnNo: { backgroundColor: 'rgba(179, 38, 30, 0.08)', borderWidth: 1, borderColor: 'rgba(179, 38, 30, 0.25)' },
   btnText: { fontSize: 14, fontFamily: Fonts.bold },
   done: { textAlign: 'center', fontSize: 13, fontFamily: Fonts.semibold, color: Colors.success, paddingVertical: 6 },
 }));

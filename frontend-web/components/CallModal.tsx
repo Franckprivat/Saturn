@@ -47,7 +47,7 @@ async function measureQuality(pc: RTCPeerConnection): Promise<Quality | null> {
 function QualityBars({ quality }: { quality: Quality | null }) {
   if (!quality) return null;
   const levels = { poor: 1, medium: 2, good: 3 } as const;
-  const colors = { poor: '#EF4444', medium: '#F59E0B', good: '#10B981' } as const;
+  const colors = { poor: '#B3261E', medium: 'var(--sat-accent)', good: '#0F7A4E' } as const;
   const active = levels[quality];
   const label = quality === 'good' ? 'Bonne connexion' : quality === 'medium' ? 'Connexion moyenne' : 'Connexion faible';
   return (
@@ -495,7 +495,7 @@ function CallControls({
         <div className="flex gap-8">
           <div className="flex flex-col items-center gap-2">
             <button aria-label="Refuser l'appel" onClick={onReject} className="w-16 h-16 rounded-full flex items-center justify-center text-white transition"
-              style={{ background: '#EF4444', boxShadow: '0 6px 20px rgba(239,68,68,0.4)' }}>
+              style={{ background: '#B3261E', boxShadow: '0 6px 20px rgba(239,68,68,0.4)' }}>
               <PhoneOffIcon size={26} />
             </button>
             <span className="text-[11px] font-medium" style={{ color: 'var(--sat-muted)' }}>Refuser</span>
@@ -517,7 +517,7 @@ function CallControls({
           <div className="flex flex-col items-center gap-1.5">
             <button aria-label={muted ? 'Réactiver le micro' : 'Couper le micro'} onClick={onToggleMute} className="w-12 h-12 rounded-full flex items-center justify-center transition"
               style={{
-                background: muted ? '#EF4444' : 'var(--sat-hover)',
+                background: muted ? '#B3261E' : 'var(--sat-hover)',
                 color: muted ? '#fff' : 'var(--sat-text)',
                 border: muted ? 'none' : '1px solid var(--sat-border-2)',
               }}>
@@ -529,7 +529,7 @@ function CallControls({
             <div className="flex flex-col items-center gap-1.5">
               <button aria-label={cameraOff ? 'Activer la caméra' : 'Couper la caméra'} onClick={onToggleCamera} className="w-12 h-12 rounded-full flex items-center justify-center transition"
                 style={{
-                  background: cameraOff ? '#EF4444' : 'var(--sat-hover)',
+                  background: cameraOff ? '#B3261E' : 'var(--sat-hover)',
                   color: cameraOff ? '#fff' : 'var(--sat-text)',
                   border: cameraOff ? 'none' : '1px solid var(--sat-border-2)',
                 }}>
@@ -540,7 +540,7 @@ function CallControls({
           )}
           <div className="flex flex-col items-center gap-1.5">
             <button aria-label="Raccrocher" onClick={onEnd} className="w-14 h-14 rounded-full flex items-center justify-center text-white transition"
-              style={{ background: '#EF4444', boxShadow: '0 6px 20px rgba(239,68,68,0.4)' }}>
+              style={{ background: '#B3261E', boxShadow: '0 6px 20px rgba(239,68,68,0.4)' }}>
               <PhoneOffIcon size={24} />
             </button>
             <span className="text-[10px]" style={{ color: 'var(--sat-faint)' }}>Raccrocher</span>

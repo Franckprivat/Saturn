@@ -251,7 +251,7 @@ export function GroupPanel({
             <>
               <button
                 onClick={() => fileRef.current?.click()}
-                className="absolute inset-0 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
+                className="absolute inset-0 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                 style={{ background: 'rgba(0,0,0,0.45)' }}
                 title="Changer la photo"
               >
@@ -434,7 +434,7 @@ export function GroupPanel({
               {/* Signaler */}
               <button onClick={() => setShowReport(true)}
                 className="w-full py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 hover:bg-[var(--sat-hover)]"
-                style={{ color: '#EF4444' }}>
+                style={{ color: '#B3261E' }}>
                 <Flag size={13} strokeWidth={2.4} /> Signaler le groupe
               </button>
 
@@ -443,7 +443,7 @@ export function GroupPanel({
                 <button
                   onClick={() => setConfirmLeave(true)}
                   className="w-full py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2"
-                  style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#EF4444' }}
+                  style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#B3261E' }}
                   onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.15)')}
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.08)')}
                 >
@@ -454,14 +454,14 @@ export function GroupPanel({
                 </button>
               ) : (
                 <div className="rounded-xl p-3 space-y-2" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
-                  <p className="text-[11px] font-semibold text-center" style={{ color: '#EF4444' }}>
+                  <p className="text-[11px] font-semibold text-center" style={{ color: '#B3261E' }}>
                     Confirmer ? Tu ne pourras plus voir ce groupe.
                   </p>
                   <div className="flex gap-2">
                     <button onClick={() => setConfirmLeave(false)} className="flex-1 py-1.5 rounded-lg text-xs font-semibold transition" style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}>
                       Annuler
                     </button>
-                    <button onClick={handleLeave} disabled={busy} className="flex-1 py-1.5 rounded-lg text-xs font-bold text-white transition" style={{ background: '#EF4444' }}>
+                    <button onClick={handleLeave} disabled={busy} className="flex-1 py-1.5 rounded-lg text-xs font-bold text-white transition" style={{ background: '#B3261E' }}>
                       {busy ? '...' : 'Quitter'}
                     </button>
                   </div>
@@ -473,7 +473,7 @@ export function GroupPanel({
                 <button
                   onClick={() => setConfirmDelete(true)}
                   className="w-full py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2"
-                  style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#EF4444' }}
+                  style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#B3261E' }}
                   onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.22)')}
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.12)')}
                 >
@@ -485,14 +485,14 @@ export function GroupPanel({
               )}
               {canDeleteGroup && confirmDelete && (
                 <div className="rounded-xl p-3 space-y-2" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)' }}>
-                  <p className="text-[11px] font-semibold text-center" style={{ color: '#EF4444' }}>
+                  <p className="text-[11px] font-semibold text-center" style={{ color: '#B3261E' }}>
                     Supprimer définitivement ? Tous les messages seront perdus.
                   </p>
                   <div className="flex gap-2">
                     <button onClick={() => setConfirmDelete(false)} className="flex-1 py-1.5 rounded-lg text-xs font-semibold transition" style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}>
                       Annuler
                     </button>
-                    <button onClick={handleDelete} disabled={busy} className="flex-1 py-1.5 rounded-lg text-xs font-bold text-white transition" style={{ background: '#EF4444' }}>
+                    <button onClick={handleDelete} disabled={busy} className="flex-1 py-1.5 rounded-lg text-xs font-bold text-white transition" style={{ background: '#B3261E' }}>
                       {busy ? '...' : 'Supprimer'}
                     </button>
                   </div>
@@ -548,7 +548,7 @@ export function GroupPanel({
                                 onMouseLeave={(e) => { if (!sel) e.currentTarget.style.background = 'var(--sat-surface)'; }}
                               >
                                 <span
-                                  className="w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all"
+                                  className="w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition"
                                   style={{
                                     background: sel ? 'var(--sat-accent)' : 'transparent',
                                     borderColor: sel ? 'var(--sat-accent)' : 'var(--sat-faint)',
@@ -648,7 +648,7 @@ export function GroupPanel({
                         title="Exclure du groupe"
                         aria-label={`Exclure ${p.user.nickname} du groupe`}
                         className="w-7 h-7 rounded-lg flex items-center justify-center transition text-xs"
-                        style={{ background: 'rgba(239,68,68,0.08)', color: '#EF4444' }}
+                        style={{ background: 'rgba(239,68,68,0.08)', color: '#B3261E' }}
                         onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.2)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.08)')}
                       >

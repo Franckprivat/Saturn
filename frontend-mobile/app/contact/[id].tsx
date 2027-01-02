@@ -114,7 +114,7 @@ export default function ContactScreen() {
   if (!conv) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={Colors.primary} />
+        <ActivityIndicator color={Colors.primaryText} />
       </View>
     );
   }

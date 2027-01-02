@@ -62,7 +62,7 @@ function contrastWithWhite(rgb: [number, number, number]) {
  * Assombrit une couleur juste assez pour que du texte blanc dessus (et la couleur
  * elle-même sur le fond clair de l'appli) atteigne le contraste voulu.
  */
-function readable(hex: string, minContrast: number): string {
+export function readable(hex: string, minContrast: number): string {
   const rgb = hexToRgb(hex);
   if (!rgb) return hex;
   let [r, g, b] = rgb;
@@ -72,12 +72,18 @@ function readable(hex: string, minContrast: number): string {
   return '#' + [r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('');
 }
 
-/** Paire de couleurs lisibles pour une valeur "hex1|hex2" (null = couleur du thème). */
+/**
+ * Paire de couleurs lisibles pour une valeur "hex1|hex2" (null = couleur du thème).
+ * La seconde couleur enregistrée n'est plus utilisée : mélanger deux teintes
+ * (rouge → orange, rose → framboise…) donnait des dégradés criards.
+ */
 export function convAccent(value: string | undefined): { accent: string; accent2: string } | null {
   if (!value) return null;
   const [c1, c2] = value.split('|');
   if (!c1 || !c2) return null;
-  return { accent: readable(c1, 4.5), accent2: readable(c2, 2.5) };
+  // Dégradé d'une seule teinte : la couleur choisie, puis une nuance plus
+  // foncée de la même couleur. Le texte blanc reste lisible sur toute la bulle.
+  return { accent: readable(c1, 4.5), accent2: readable(c1, 7) };
 }
 
 /**

@@ -170,7 +170,7 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
             <div className="space-y-3">
               {sentSummary && (
                 <div className="px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2"
-                  style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#10B981' }}>
+                  style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#0F7A4E' }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round"><polyline points="20 6 9 17 4 12" /></svg>
                   {sentSummary}
                 </div>
@@ -280,7 +280,7 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
                       ))}
                     </div>
                   </div>
-                  {linkError && <p className="text-xs" style={{ color: '#EF4444' }}>{linkError}</p>}
+                  {linkError && <p className="text-xs" style={{ color: '#B3261E' }}>{linkError}</p>}
                   <button onClick={createLink} disabled={creatingLink}
                     className="w-full py-3 rounded-xl text-sm font-bold text-white transition disabled:opacity-40 hover:opacity-90"
                     style={{ background: 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' }}>
@@ -301,8 +301,8 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
                         className="px-4 rounded-xl text-xs font-bold transition flex-shrink-0"
                         style={{
                           background: copied === 'url' ? 'rgba(16,185,129,0.12)' : 'rgba(37,99,235,0.1)',
-                          color: copied === 'url' ? '#10B981' : 'var(--sat-accent)',
-                          border: `1.5px solid ${copied === 'url' ? '#10B981' : 'var(--sat-accent)'}`,
+                          color: copied === 'url' ? '#0F7A4E' : 'var(--sat-accent)',
+                          border: `1.5px solid ${copied === 'url' ? '#0F7A4E' : 'var(--sat-accent)'}`,
                         }}>
                         {copied === 'url' ? 'Copié' : 'Copier'}
                       </button>
@@ -327,8 +327,8 @@ export function InvitePeopleModal({ communityId, communityName, friends, existin
                     <button onClick={() => copy('code')} title="Copier le code"
                       className="w-full py-2.5 rounded-xl font-mono text-sm font-bold tracking-widest transition hover:opacity-80"
                       style={{
-                        background: 'var(--sat-void)', color: copied === 'code' ? '#10B981' : 'var(--sat-text)',
-                        border: `1px dashed ${copied === 'code' ? '#10B981' : 'var(--sat-border-2)'}`,
+                        background: 'var(--sat-void)', color: copied === 'code' ? '#0F7A4E' : 'var(--sat-text)',
+                        border: `1px dashed ${copied === 'code' ? '#0F7A4E' : 'var(--sat-border-2)'}`,
                       }}>
                       {copied === 'code' ? 'Code copié' : (formatInviteCode(link.code) || link.token)}
                     </button>

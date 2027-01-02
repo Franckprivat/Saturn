@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/og/pages';
 import { HelpShell } from '@/components/help/HelpShell';
 import { HelpSearch } from '@/components/help/HelpSearch';
 import { ArticleList, ContactCard, TopicCard } from '@/components/help/HelpBlocks';
 import { MessageCircleQuestion, UserRound } from 'lucide-react';
 import { POPULAR_ARTICLES, POPULAR_TOPICS, findArticle, topicOf } from '@/lib/help';
 
-export const metadata: Metadata = {
-  title: 'Saturn Help Center',
-  description: 'Réponses aux questions fréquentes sur Saturn : discussions, amis, communautés, appels et compte.',
-};
+export const metadata: Metadata = pageMetadata('help');
 
 /** Avatar rond d'une bulle : une simple icône */
 function BubbleAvatar({ children, tone }: { children: React.ReactNode; tone: 'light' | 'amber' }) {
@@ -16,7 +14,7 @@ function BubbleAvatar({ children, tone }: { children: React.ReactNode; tone: 'li
     <div className="chat-image avatar">
       <div
         className={`w-9 rounded-full flex! items-center justify-center shadow-sm ${
-          tone === 'amber' ? 'bg-[#C17629] text-white' : 'bg-white text-[#8A5A26]'
+          tone === 'amber' ? 'bg-[#9D5A14] text-white' : 'bg-white text-[#8A5A26]'
         }`}
       >
         {children}

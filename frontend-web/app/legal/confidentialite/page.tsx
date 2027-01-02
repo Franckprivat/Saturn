@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/og/pages';
 import Link from 'next/link';
 import { LegalPage, ISSUES_URL } from '@/components/LegalPage';
 
-export const metadata: Metadata = { title: 'Politique de confidentialité · Saturn' };
+export const metadata: Metadata = pageMetadata('privacy');
 
 export default function ConfidentialitePage() {
   return (

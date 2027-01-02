@@ -103,7 +103,7 @@ export function ChatHeader({
                   {canJoin && (
                     <button onClick={() => launch(ongoing.callType)} title="Rejoindre l'appel en cours"
                       className="h-8 px-3.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white transition hover:brightness-110"
-                      style={{ background: '#22A06B' }}>
+                      style={{ background: '#0F7A4E' }}>
                       {ongoing.callType === 'video' ? <VideoIcon size={14} /> : <PhoneIcon size={14} />}
                       Rejoindre
                       <span className="opacity-80">· {ongoing.participantIds.length}</span>

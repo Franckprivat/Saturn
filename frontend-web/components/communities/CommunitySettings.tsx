@@ -70,7 +70,7 @@ const ROLE_STEPS: { value: CommunityRole; label: string }[] = [
 const LINK_STATE: Record<string, { label: string; cls: string }> = {
   active: { label: 'Actif', cls: 'bg-[rgba(16,185,129,0.12)] text-[#059669]' },
   expired: { label: 'Expiré', cls: 'bg-[var(--sat-hover)] text-[var(--sat-muted)]' },
-  disabled: { label: 'Désactivé', cls: 'bg-[rgba(239,68,68,0.10)] text-[#DC2626]' },
+  disabled: { label: 'Désactivé', cls: 'bg-[rgba(239,68,68,0.10)] text-[#B3261E]' },
   exhausted: { label: 'Épuisé', cls: 'bg-[rgba(245,158,11,0.14)] text-[#B45309]' },
 };
 const INVITE_STATUS: Record<string, string> = { PENDING: 'En attente', ACCEPTED: 'Acceptée', DECLINED: 'Refusée', CANCELLED: 'Annulée', EXPIRED: 'Expirée' };
@@ -155,10 +155,10 @@ export function CommunitySettings({ detail, initialSection, currentUserId, onClo
                     <button key={n.key} onClick={() => { setSection(n.key); setMobileOpen(true); }}
                       className={cn('sat-c-press w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-xl text-left text-[15px] md:text-sm font-medium transition',
                         active ? 'md:bg-[var(--sat-active)] md:text-[var(--sat-text)] text-[var(--sat-text)]' : 'text-[var(--sat-muted)] hover:bg-[var(--sat-hover)] hover:text-[var(--sat-text)]',
-                        n.key === 'danger' && 'text-[#EF4444] hover:text-[#EF4444]')}>
+                        n.key === 'danger' && 'text-[#B3261E] hover:text-[#B3261E]')}>
                       <n.icon size={18} strokeWidth={1.9} />
                       <span className="flex-1">{n.label}</span>
-                      {count > 0 && <span className="min-w-6 h-6 px-2 rounded-full text-xs font-bold flex items-center justify-center bg-[#EF4444] text-white">{count}</span>}
+                      {count > 0 && <span className="min-w-6 h-6 px-2 rounded-full text-xs font-bold flex items-center justify-center bg-[#B3261E] text-white">{count}</span>}
                       <ChevronRight size={16} className="md:hidden text-[var(--sat-faint)]" />
                     </button>
                   );
@@ -257,8 +257,8 @@ function Btn({ children, onClick, tone = 'neutral', disabled, icon: Icon, small 
         small ? 'px-4 py-2 text-[13px]' : 'px-5 py-3 text-sm',
         tone === 'primary' && 'bg-[var(--sat-accent)] text-white hover:opacity-90',
         tone === 'neutral' && 'bg-[var(--sat-hover)] text-[var(--sat-text)] hover:bg-[var(--sat-active)]',
-        tone === 'danger' && 'bg-[rgba(239,68,68,0.10)] text-[#DC2626] hover:bg-[rgba(239,68,68,0.16)]',
-        tone === 'success' && 'bg-[#10B981] text-white hover:opacity-90',
+        tone === 'danger' && 'bg-[rgba(239,68,68,0.10)] text-[#B3261E] hover:bg-[rgba(239,68,68,0.16)]',
+        tone === 'success' && 'bg-[#0F7A4E] text-white hover:opacity-90',
         tone === 'ghost' && 'text-[var(--sat-muted)] hover:bg-[var(--sat-hover)] hover:text-[var(--sat-text)]')}>
       {Icon && <Icon size={small ? 15 : 17} strokeWidth={2.1} />}
       {children}
@@ -354,7 +354,7 @@ function GeneralSection({ detail, onChanged }: { detail: CommunityDetail; onChan
                   onChange={(e) => setRules((rs) => rs.map((r, j) => (j === i ? e.target.value : r)))}
                   className={INPUT_CLASS} />
                 <button onClick={() => setRules((rs) => (rs.length > 1 ? rs.filter((_, j) => j !== i) : ['']))} aria-label="Retirer la règle"
-                  className="sat-c-press w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-[var(--sat-faint)] hover:text-[#EF4444] hover:bg-[var(--sat-hover)]">
+                  className="sat-c-press w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-[var(--sat-faint)] hover:text-[#B3261E] hover:bg-[var(--sat-hover)]">
                   <X size={17} />
                 </button>
               </div>
@@ -728,7 +728,7 @@ export function ReportCard({ r, onResolve, onOpenMember, busy, canDeleteMessage 
   return (
     <Card className="p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[rgba(239,68,68,0.10)] text-[#DC2626]">{REASON_LABEL[r.reason] ?? r.reason}</span>
+        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[rgba(239,68,68,0.10)] text-[#B3261E]">{REASON_LABEL[r.reason] ?? r.reason}</span>
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--sat-hover)] text-[var(--sat-muted)]">{TARGET_LABEL[r.targetType]}</span>
         {(r.sameTargetCount ?? 1) > 1 && (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-[rgba(245,158,11,0.14)] text-[#B45309]">{r.sameTargetCount} signalements sur cette personne</span>
@@ -747,7 +747,7 @@ export function ReportCard({ r, onResolve, onOpenMember, busy, canDeleteMessage 
         </button>
       )}
       {r.targetType === 'MESSAGE' && (
-        <blockquote className="mt-3 px-4 py-3 rounded-2xl text-[15px] leading-relaxed bg-[var(--sat-hover)] text-[var(--sat-text)] border-l-4 border-[#EF4444] whitespace-pre-wrap break-words">
+        <blockquote className="mt-3 px-4 py-3 rounded-2xl text-[15px] leading-relaxed bg-[var(--sat-hover)] text-[var(--sat-text)] border-l-4 border-[#B3261E] whitespace-pre-wrap break-words">
           {s.content || (s.fileName ? `📎 ${s.fileName}` : <i className="text-[var(--sat-muted)]">Message sans texte</i>)}
         </blockquote>
       )}
@@ -906,7 +906,7 @@ function DangerSection({ detail, onLeave, onDelete, onOpenMembers }: { detail: C
         {isOwner && (
           <Card className="p-5 md:p-6 flex flex-col sm:flex-row sm:items-center gap-4 border-[rgba(239,68,68,0.35)]">
             <div className="flex-1">
-              <p className="font-bold text-[#DC2626]">Supprimer la communauté</p>
+              <p className="font-bold text-[#B3261E]">Supprimer la communauté</p>
               <p className="text-sm text-[var(--sat-muted)] mt-1">Les salons et tous leurs messages disparaissent pour tout le monde.</p>
             </div>
             <Btn tone="danger" icon={Trash2} onClick={onDelete}>Supprimer</Btn>

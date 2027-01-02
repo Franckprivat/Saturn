@@ -80,7 +80,7 @@ export default function EditGroupScreen() {
         }}
       />
       {!loaded && !error ? (
-        <ActivityIndicator style={{ marginTop: 32 }} color={Colors.primary} />
+        <ActivityIndicator style={{ marginTop: 32 }} color={Colors.primaryText} />
       ) : (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
@@ -119,7 +119,7 @@ export default function EditGroupScreen() {
 
 const styles = themedStyles(() => ({
   page: { padding: 20, gap: 16 },
-  cancel: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.primary },
+  cancel: { fontSize: 16, fontFamily: Fonts.regular, color: Colors.primaryText },
   photo: { alignSelf: 'center' },
   photoBadge: {
     position: 'absolute',

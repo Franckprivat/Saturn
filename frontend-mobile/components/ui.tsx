@@ -33,6 +33,8 @@ export function Button({ title, variant = 'primary', loading, icon, style, small
         styles.button,
         small && styles.buttonSmall,
         { backgroundColor: v.bg, borderColor: v.border },
+        // Bouton principal : dégradé d'une seule teinte (accent → accent plus foncé)
+        variant === 'primary' && { backgroundImage: `linear-gradient(135deg, ${Colors.primary}, ${Colors.secondary})` },
         (disabled || loading) && { opacity: 0.55 },
         pressed && { opacity: 0.8 },
         style,
@@ -44,7 +46,8 @@ export function Button({ title, variant = 'primary', loading, icon, style, small
       ) : (
         <>
           {icon && <Icon name={icon} size={small ? 16 : 18} color={v.fg} />}
-          <Text style={[styles.buttonText, small && { fontSize: 14, fontFamily: Fonts.regular }, { color: v.fg }]}>{title}</Text>
+          {/* Texte d'un bouton : toujours sur une seule ligne */}
+          <Text numberOfLines={1} style={[styles.buttonText, small && { fontSize: 14, fontFamily: Fonts.regular }, { color: v.fg }]}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -54,9 +57,9 @@ export function Button({ title, variant = 'primary', loading, icon, style, small
 // Fonction : les couleurs suivent le thème en cours
 const buttonVariants = () => ({
   primary: { bg: Colors.primary, fg: Colors.white, border: Colors.primary },
-  secondary: { bg: Colors.surface, fg: Colors.primary, border: 'rgba(201,100,66,0.3)' },
+  secondary: { bg: Colors.surface, fg: Colors.primaryText, border: Colors.border2 },
   ghost: { bg: 'transparent', fg: Colors.muted, border: 'transparent' },
-  danger: { bg: Colors.surface, fg: Colors.error, border: 'rgba(239,68,68,0.3)' },
+  danger: { bg: Colors.surface, fg: Colors.error, border: Colors.border2 },
 });
 
 type FieldProps = TextInputProps & { label?: string; error?: string | null };
@@ -66,13 +69,16 @@ export const TextField = forwardRef<TextInputInstance, FieldProps>(function Text
   const [visible, setVisible] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && <Text style={styles.label} numberOfLines={1}>{label}</Text>}
       <View style={{ justifyContent: 'center' }}>
         <TextInput
           ref={ref}
           placeholderTextColor={Colors.faint}
           secureTextEntry={secureTextEntry && !visible}
-          style={[styles.input, secureTextEntry ? { paddingRight: 48 } : null, error ? { borderColor: Colors.error } : null, style]}
+          accessibilityLabel={rest.accessibilityLabel ?? label}
+          // Le lecteur d'écran annonce aussi ce qui ne va pas dans le champ
+          accessibilityHint={error || rest.accessibilityHint}
+          style={[styles.input, secureTextEntry ? { paddingRight: 48 } : null, error ? { borderColor: Colors.error, borderWidth: 1.5 } : null, style]}
           {...rest}
         />
         {secureTextEntry ? (
@@ -87,7 +93,13 @@ export const TextField = forwardRef<TextInputInstance, FieldProps>(function Text
           </Pressable>
         ) : null}
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {/* Ce qui ne va pas, et comment le corriger, juste sous le champ */}
+      {error ? (
+        <View style={styles.fieldError} accessibilityLiveRegion="polite">
+          <Icon name="alert-circle-outline" size={15} color={Colors.error} style={{ marginTop: 1 }} />
+          <Text style={[styles.error, { flex: 1 }]}>{error}</Text>
+        </View>
+      ) : null}
     </View>
   );
 });
@@ -111,7 +123,7 @@ export function EmptyState({
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Icon name={icon} size={30} color={Colors.primary} />
+        <Icon name={icon} size={30} color={Colors.primaryText} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       {text && <Text style={styles.emptyText}>{text}</Text>}
@@ -123,7 +135,7 @@ export function EmptyState({
 export function Loading() {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator color={Colors.primary} size="large" />
+      <ActivityIndicator color={Colors.primaryText} size="large" />
     </View>
   );
 }
@@ -178,7 +190,8 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   buttonSmall: { minHeight: 40, paddingHorizontal: 16, borderRadius: Radius.md },
-  buttonText: { fontSize: 16, fontFamily: Fonts.bold },
+  buttonText: { fontSize: 16, fontFamily: Fonts.bold, flexShrink: 1 },
+  fieldError: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   label: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   input: {
     minHeight: 50,

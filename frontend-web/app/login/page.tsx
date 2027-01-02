@@ -19,18 +19,24 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const loginError = submitted && !login.trim() ? 'Indique ton adresse e-mail ou ton pseudo.' : '';
+  const passwordError = submitted && !password ? 'Indique ton mot de passe.' : '';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSubmitted(true);
+    if (!login.trim()) { document.getElementById('login-id')?.focus(); return; }
+    if (!password) { document.getElementById('login-password')?.focus(); return; }
     setLoading(true);
     const { error: authError } = await authClient.signIn.email({ email: login.trim(), password });
     if (authError) {
       setError(authError.code === 'EMAIL_NOT_VERIFIED'
         ? 'Confirme d\'abord ton adresse : un nouveau lien vient de t\'être envoyé par e-mail.'
         : authError.code === 'INVALID_EMAIL_OR_PASSWORD'
-          ? 'Identifiant ou mot de passe incorrect.'
-          : authError.message || 'Erreur lors de la connexion');
+          ? 'Cet identifiant et ce mot de passe ne vont pas ensemble. Vérifie l’orthographe et les majuscules, ou clique sur « Oublié ? ».'
+          : authError.message || 'La connexion a échoué. Vérifie ta connexion à Internet, puis réessaie.');
       setLoading(false);
       return;
     }
@@ -46,15 +52,15 @@ export default function LoginPage() {
         <p className="text-sm text-[#6B655C]">Connecte-toi pour reprendre la discussion</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <AuthInput
-          label="Email ou pseudo" value={login} onChange={setLogin}
-          placeholder="jean@exemple.com ou jean_dupont" autoComplete="username"
+          id="login-id" label="E-mail ou pseudo" value={login} onChange={setLogin}
+          placeholder="jean@exemple.com ou jean_dupont" autoComplete="username" error={loginError}
         />
         <AuthInput
-          label="Mot de passe" type="password" value={password} onChange={setPassword}
-          placeholder="••••••••" autoComplete="current-password"
-          action={<a href="/forgot-password" className="text-xs font-medium text-[#C17629] hover:text-[#D48E45] transition-colors">Oublié ?</a>}
+          id="login-password" label="Mot de passe" type="password" value={password} onChange={setPassword}
+          placeholder="Ton mot de passe" autoComplete="current-password" error={passwordError}
+          action={<a href="/forgot-password" className="text-xs font-medium text-[#9D5A14] hover:text-[#7A4410] transition-colors">Oublié ?</a>}
         />
 
         <AuthError message={error} />
@@ -65,7 +71,7 @@ export default function LoginPage() {
 
       <p className="text-center text-sm mt-7 text-[#6B655C]">
         Pas encore de compte ?{' '}
-        <a href="/signup" className="font-semibold text-[#C17629] hover:text-[#D48E45] transition-colors">Créer un compte</a>
+        <a href="/signup" className="font-semibold text-[#9D5A14] hover:text-[#7A4410] transition-colors">Créer un compte</a>
       </p>
     </AuthLayout>
   );

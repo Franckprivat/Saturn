@@ -135,7 +135,7 @@ export function ImageSendModal({ file, onSend, onClose }: ImageSendModalProps) {
         {/* Erreur + retry */}
         {status === 'error' && (
           <div className="mx-4 mt-2 px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs"
-            style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#EF4444' }}>
+            style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#B3261E' }}>
             <span>⚠ Échec de l&apos;envoi — vérifie ta connexion.</span>
             <button onClick={upload} className="font-bold underline flex-shrink-0">Réessayer</button>
           </div>

@@ -89,7 +89,7 @@ export function ChannelDialog({ channel, categoryId, categories, onClose, onSubm
       <div className="flex items-center gap-3 mt-6">
         {onDelete && (
           <button onClick={onDelete} aria-label="Supprimer le salon" title="Supprimer le salon"
-            className="sat-c-press w-12 h-12 rounded-full flex items-center justify-center bg-[rgba(239,68,68,0.10)] text-[#DC2626] hover:bg-[rgba(239,68,68,0.16)]">
+            className="sat-c-press w-12 h-12 rounded-full flex items-center justify-center bg-[rgba(239,68,68,0.10)] text-[#B3261E] hover:bg-[rgba(239,68,68,0.16)]">
             <Trash2 size={18} />
           </button>
         )}

@@ -338,7 +338,7 @@ export default function CommunityPage() {
           const active = c.id === communityId;
           return (
             <button key={c.id} onClick={() => router.push(`/communities/${c.id}`)} title={c.name}
-              className="relative w-11 h-11 rounded-2xl flex items-center justify-center text-sm font-bold overflow-hidden transition-all text-white flex-shrink-0"
+              className="relative w-11 h-11 rounded-2xl flex items-center justify-center text-sm font-bold overflow-hidden transition text-white flex-shrink-0"
               style={{ background: c.image ? 'transparent' : 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))', borderRadius: active ? '32%' : '50%', boxShadow: active ? '0 0 0 2px var(--sat-accent)' : 'none' }}>
               {c.image ? <img src={mediaUrl(c.image)} className="w-full h-full object-cover" alt="" /> : c.name.charAt(0).toUpperCase()}
             </button>
@@ -398,7 +398,7 @@ export default function CommunityPage() {
             <BookOpen size={17} />
             <span className="flex-1 text-left">Vue d’ensemble</span>
             {isStaff && todoCount > 0 && (
-              <span className="min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center text-white" style={{ background: '#EF4444' }}>{todoCount}</span>
+              <span className="min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center text-white" style={{ background: '#B3261E' }}>{todoCount}</span>
             )}
           </button>
           {detail.categories.map((cat) => (
@@ -447,16 +447,16 @@ export default function CommunityPage() {
             </div>
             <button onClick={voice.toggleMute} title={voice.selfMuted ? 'Activer le micro' : 'Couper le micro'}
               className="w-8 h-8 rounded-lg flex items-center justify-center transition"
-              style={{ background: voice.selfMuted ? 'rgba(239,68,68,0.12)' : 'var(--sat-hover)', color: voice.selfMuted ? '#EF4444' : 'var(--sat-text)' }}>
+              style={{ background: voice.selfMuted ? 'rgba(239,68,68,0.12)' : 'var(--sat-hover)', color: voice.selfMuted ? '#B3261E' : 'var(--sat-text)' }}>
               <IconSwap active={voice.selfMuted} on={<MicOffIcon size={16} />} off={<MicIcon size={16} />} />
             </button>
             <button onClick={voice.toggleDeafen} title={voice.deafened ? 'Réactiver le son' : 'Se rendre sourd'}
               className="w-8 h-8 rounded-lg flex items-center justify-center transition"
-              style={{ background: voice.deafened ? 'rgba(239,68,68,0.12)' : 'var(--sat-hover)', color: voice.deafened ? '#EF4444' : 'var(--sat-text)' }}>
+              style={{ background: voice.deafened ? 'rgba(239,68,68,0.12)' : 'var(--sat-hover)', color: voice.deafened ? '#B3261E' : 'var(--sat-text)' }}>
               <IconSwap active={voice.deafened} on={<HeadphoneOff size={16} />} off={<Headphones size={16} />} />
             </button>
             <button onClick={voice.leave} title="Se déconnecter"
-              className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.12)', color: '#EF4444' }}>
+              className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.12)', color: '#B3261E' }}>
               <PhoneOffIcon size={16} />
             </button>
           </div>
@@ -527,7 +527,7 @@ export default function CommunityPage() {
                       <span className="flex-1 min-w-0 text-sm font-medium truncate" style={{ color: 'var(--sat-text)' }}>
                         {dn(mem.user)}{isMe && <span style={{ color: 'var(--sat-faint)' }}> (toi)</span>}
                       </span>
-                      {muted && <BellOff size={13} style={{ color: '#F59E0B' }} aria-label="En sourdine" />}
+                      {muted && <BellOff size={13} style={{ color: 'var(--sat-accent)' }} aria-label="En sourdine" />}
                       <RoleIcon role={mem.role} />
                     </button>
                   );
@@ -603,7 +603,7 @@ function MenuItem({ icon: Icon, label, onClick, accent, danger }: {
   return (
     <button onClick={onClick}
       className="w-full text-left px-3 py-2 text-sm font-medium flex items-center gap-2.5 transition hover:bg-[var(--sat-hover)]"
-      style={{ color: danger ? '#EF4444' : accent ? 'var(--sat-accent)' : 'var(--sat-text)' }}>
+      style={{ color: danger ? '#B3261E' : accent ? 'var(--sat-accent)' : 'var(--sat-text)' }}>
       <Icon size={17} strokeWidth={2} />
       {label}
     </button>
@@ -690,14 +690,14 @@ function VoiceStage({ channel, voice, userById, currentUserId, onBack }: {
                 const u: Partial<MemberUser> | undefined = t.self ? (userById[currentUserId ?? ""] ?? { id: currentUserId }) : userById[t.userId];
                 return (
                   <div key={t.userId} className="flex flex-col items-center gap-2">
-                    <div className="relative w-24 h-24 rounded-2xl flex items-center justify-center transition-all duration-150"
+                    <div className="relative w-24 h-24 rounded-2xl flex items-center justify-center transition duration-150"
                       style={{
                         background: 'var(--sat-surface)',
                         border: `3px solid ${t.speaking ? 'var(--sat-online)' : 'transparent'}`,
                         boxShadow: t.speaking ? '0 0 0 3px rgba(34,197,94,0.25)' : 'none',
                       }}>
                       <Avatar user={u || { id: t.userId }} size="lg" className="w-16 h-16" />
-                      {t.muted && <span className="absolute bottom-1 right-1 w-6 h-6 rounded-full flex items-center justify-center text-white" style={{ background: '#EF4444' }}><MicOffIcon size={13} /></span>}
+                      {t.muted && <span className="absolute bottom-1 right-1 w-6 h-6 rounded-full flex items-center justify-center text-white" style={{ background: '#B3261E' }}><MicOffIcon size={13} /></span>}
                     </div>
                     <span className="text-sm font-medium" style={{ color: 'var(--sat-text)' }}>
                       {t.self ? 'Toi' : dn(u)}
@@ -710,10 +710,10 @@ function VoiceStage({ channel, voice, userById, currentUserId, onBack }: {
             <div className="flex gap-3">
               <button aria-label={voice.selfMuted ? 'Réactiver le micro' : 'Couper le micro'} onClick={voice.toggleMute}
                 className="w-14 h-14 rounded-full flex items-center justify-center transition"
-                style={{ background: voice.selfMuted ? '#EF4444' : 'var(--sat-surface)', color: voice.selfMuted ? '#fff' : 'var(--sat-text)' }}>
+                style={{ background: voice.selfMuted ? '#B3261E' : 'var(--sat-surface)', color: voice.selfMuted ? '#fff' : 'var(--sat-text)' }}>
                 <IconSwap active={voice.selfMuted} on={<MicOffIcon size={22} />} off={<MicIcon size={22} />} />
               </button>
-              <button aria-label="Quitter le salon vocal" onClick={voice.leave} className="w-14 h-14 rounded-full flex items-center justify-center text-white" style={{ background: '#EF4444' }}><PhoneOffIcon size={24} /></button>
+              <button aria-label="Quitter le salon vocal" onClick={voice.leave} className="w-14 h-14 rounded-full flex items-center justify-center text-white" style={{ background: '#B3261E' }}><PhoneOffIcon size={24} /></button>
             </div>
           </>
         )}

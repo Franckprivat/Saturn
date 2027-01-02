@@ -72,8 +72,8 @@ export function setCallTab(state: CallTabState, peerName?: string) {
     state === 'active'
       ? themeColor('--sat-online', '#22C55E')
       : state === 'reconnecting'
-        ? '#F59E0B'
-        : themeColor('--sat-accent', '#C17629');
+        ? themeColor('--sat-accent', '#9D5A14')
+        : themeColor('--sat-accent', '#9D5A14');
   const icon = drawPhoneFavicon(color);
   if (icon) link.href = icon;
 }

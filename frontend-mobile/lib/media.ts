@@ -1,3 +1,4 @@
+import { readable } from '@/lib/color';
 import { SERVER_URL } from './config';
 
 const LEGACY_HOSTS = new Set(['localhost', '127.0.0.1']);
@@ -22,7 +23,8 @@ export function mediaUrl(url: string | null | undefined): string | undefined {
  */
 export function avatarColors(avatarColor: string | null | undefined): [string, string] {
   const hexes = avatarColor?.match(/#[0-9a-fA-F]{3,8}/g);
-  if (hexes && hexes.length >= 2) return [hexes[0], hexes[1]];
-  if (hexes && hexes.length === 1) return [hexes[0], hexes[0]];
-  return ['#2563EB', '#60A5FA'];
+  // Une seule teinte : la première couleur puis une nuance plus foncée,
+  // assez sombres pour l'initiale blanche (même rendu que sur le site)
+  const base = hexes?.[0]?.length === 7 ? hexes[0] : '#9D5A14';
+  return [readable(base, 4.5), readable(base, 7)];
 }

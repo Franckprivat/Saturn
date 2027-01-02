@@ -8,16 +8,18 @@ import { apiErrorMessage } from '@/lib/errors';
 import { prepareAvatarImage } from '@/lib/media';
 import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
 import { PasswordRules } from '@/components/PasswordRules';
-import { isStrongPassword, isValidEmailFormat, nicknameProblem } from '@/lib/credential-rules';
+import { emailProblem, nameProblem, nicknameProblem, passwordProblem } from '@/lib/credential-rules';
 
 // Format Tailwind attendu par <Avatar /> (bg-gradient-to-br ${color})
+// Chaque couleur va d'une teinte à une nuance plus foncée de la même teinte,
+// assez sombre pour que l'initiale blanche reste lisible.
 const AVATAR_COLORS = [
-  'from-[#C17629] to-[#D48E45]',
-  'from-[#0EA5E9] to-[#38BDF8]',
-  'from-[#10B981] to-[#34D399]',
-  'from-[#F59E0B] to-[#FBBF24]',
-  'from-[#EF4444] to-[#F97316]',
-  'from-[#EC4899] to-[#F43F5E]',
+  'from-[#9D5A14] to-[#7A4410]',
+  'from-[#AB4F31] to-[#843E26]',
+  'from-[#8A6A3B] to-[#6B512C]',
+  'from-[#0B7A55] to-[#085E42]',
+  'from-[#2060EB] to-[#1148BF]',
+  'from-[#5B5550] to-[#3F3A36]',
 ];
 
 export default function SignupPage() {
@@ -44,6 +46,27 @@ export default function SignupPage() {
   const [preparing, setPreparing] = useState(false);
   // Compte déjà créé mais photo pas encore envoyée : le bouton ne fait plus que l'envoi
   const [accountCreated, setAccountCreated] = useState(false);
+  // Champs déjà quittés une fois : on n'affiche pas d'erreur pendant la première saisie
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const touch = (field: string) => setTouched((t) => ({ ...t, [field]: true }));
+
+  // Ce qui ne va pas dans chaque champ, en phrase complète
+  const problems = {
+    firstName: nameProblem(firstName, 'prénom'),
+    lastName: nameProblem(lastName, 'nom'),
+    nickname: (() => { const p = nicknameProblem(nickname); return p ? `${p}.` : null; })(),
+    email: emailProblem(email),
+    password: passwordProblem(password),
+  };
+  // Refus du serveur rattaché au champ concerné (pseudo déjà pris, domaine sans e-mail…),
+  // effacé dès qu'on modifie ce champ
+  const [serverErrors, setServerErrors] = useState<Partial<Record<keyof typeof problems, string>>>({});
+  const edit = (field: keyof typeof problems, set: (v: string) => void) => (v: string) => {
+    set(v);
+    if (serverErrors[field]) setServerErrors((e) => ({ ...e, [field]: undefined }));
+  };
+  const shown = (field: keyof typeof problems) =>
+    (touched[field] ? problems[field] ?? '' : '') || serverErrors[field] || '';
 
   const initial = (nickname || firstName || '?').charAt(0).toUpperCase();
 
@@ -84,17 +107,38 @@ export default function SignupPage() {
     setPhotoError('');
     setLoading(true);
     if (!accountCreated) {
-      // Mêmes règles que le serveur, vérifiées avant l'envoi
-      const pseudoError = nicknameProblem(nickname);
-      const localError = pseudoError ? `Pseudo : ${pseudoError.charAt(0).toLowerCase()}${pseudoError.slice(1)}.`
-        : !isValidEmailFormat(email) ? 'Adresse e-mail invalide (exemple : jean@exemple.com).'
-        : !isStrongPassword(password) ? 'Le mot de passe ne respecte pas toutes les règles ci-dessus.'
-        : '';
-      if (localError) { setError(localError); setLoading(false); return; }
+      // Mêmes règles que le serveur, vérifiées avant l'envoi. Chaque champ
+      // fautif affiche sous lui ce qui ne va pas, et le premier reçoit le focus.
+      setTouched({ firstName: true, lastName: true, nickname: true, email: true, password: true });
+      const firstBad = (Object.keys(problems) as (keyof typeof problems)[]).find((k) => problems[k]);
+      if (firstBad) {
+        document.getElementById(`signup-${firstBad}`)?.focus();
+        setLoading(false);
+        return;
+      }
       const { data, error: authError } = await authClient.signUp.email({
         email, password, name: nickname, firstName, lastName, nickname,
       } as Parameters<typeof authClient.signUp.email>[0]); // champs additionnels déclarés côté serveur
-      if (authError) { setError(authError.message || "Erreur lors de l'inscription"); setLoading(false); return; }
+      if (authError) {
+        const msg = authError.message || '';
+        const field: keyof typeof problems | null = /pseudo/i.test(msg) ? 'nickname'
+          : authError.code === 'USER_ALREADY_EXISTS' || authError.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' ? 'email'
+          : /e-?mail|domaine|adresse/i.test(msg) ? 'email'
+          : /mot de passe/i.test(msg) ? 'password'
+          : null;
+        if (field) {
+          const text = field === 'email' && authError.code?.startsWith('USER_ALREADY_EXISTS')
+            ? 'Un compte existe déjà avec cette adresse. Connecte-toi, ou utilise une autre adresse.'
+            : msg;
+          setServerErrors({ [field]: text });
+          document.getElementById(`signup-${field}`)?.focus();
+          setLoading(false);
+          return;
+        }
+        setError(authError.message || 'Le compte n’a pas pu être créé. Vérifie ta connexion à Internet, puis réessaie.');
+        setLoading(false);
+        return;
+      }
       // Vérification d'e-mail activée : pas de session tant que l'adresse n'est pas confirmée
       if (!data?.token) { setCheckEmail(true); setLoading(false); return; }
       setAccountCreated(true);
@@ -138,20 +182,20 @@ export default function SignupPage() {
         <p className="text-sm text-[#6B655C]">Rejoins Saturn et commence à discuter</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
         {/* Sélecteur d'avatar */}
         <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F5F4EE] border border-[rgba(60,52,40,0.10)]">
           <div className="relative flex-shrink-0">
             <button
-              type="button" onClick={() => fileRef.current?.click()}
+              type="button" onClick={() => fileRef.current?.click()} aria-label="Choisir une photo de profil"
               className={`w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-xl font-black text-white ${image ? '' : `bg-gradient-to-br ${color}`}`}
             >
               {image ? <img src={image} alt="avatar" className="w-full h-full object-cover" /> : <span className="select-none">{initial}</span>}
             </button>
             <button
               type="button" onClick={() => fileRef.current?.click()}
-              className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center shadow-md bg-gradient-to-br from-[#C17629] to-[#D48E45]"
-              title="Ajouter une photo"
+              className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center shadow-md bg-gradient-to-br from-[#9D5A14] to-[#7A4410]"
+              title="Ajouter une photo" aria-label="Ajouter une photo"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" />
@@ -163,25 +207,26 @@ export default function SignupPage() {
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-[#6B655C] mb-1.5">Photo de profil</p>
             <div className="flex items-center gap-2 text-xs flex-wrap">
-              <button type="button" onClick={() => fileRef.current?.click()} className="font-semibold text-[#C17629] hover:text-[#D48E45] transition-colors">
+              <button type="button" onClick={() => fileRef.current?.click()} className="font-semibold text-[#9D5A14] hover:text-[#7A4410] transition-colors">
                 {image ? 'Changer' : 'Ajouter'}
               </button>
               {image ? (
-                <><span className="text-[#CBD5E1]">·</span>
-                <button type="button" onClick={removePhoto} className="font-medium text-[#6B655C] hover:text-[#EF4444] transition-colors">Supprimer</button></>
+                <><span className="text-[#716B62]" aria-hidden="true">·</span>
+                <button type="button" onClick={removePhoto} className="font-medium text-[#6B655C] hover:text-[#B3261E] transition-colors">Supprimer</button></>
               ) : (
-                <><span className="text-[#CBD5E1]">·</span>
-                <button type="button" onClick={() => setShowColors((v) => !v)} className="font-medium text-[#6B655C] hover:text-[#C17629] transition-colors">Couleur</button></>
+                <><span className="text-[#716B62]" aria-hidden="true">·</span>
+                <button type="button" onClick={() => setShowColors((v) => !v)} className="font-medium text-[#6B655C] hover:text-[#9D5A14] transition-colors">Couleur</button></>
               )}
             </div>
             {preparing && <p className="text-xs text-[#6B655C] mt-1.5">Préparation de la photo…</p>}
-            {photoError && <p role="alert" className="text-xs text-[#EF4444] mt-1.5">{photoError}</p>}
+            {photoError && <p role="alert" className="text-xs text-[#B3261E] mt-1.5">{photoError}</p>}
             {showColors && !image && (
               <div className="flex gap-1.5 mt-2">
                 {AVATAR_COLORS.map((c) => (
                   <button
                     key={c} type="button" onClick={() => setColor(c)}
-                    className={`w-5 h-5 rounded-lg bg-gradient-to-br ${c} ring-2 transition-all ${color === c ? 'ring-[#C17629]' : 'ring-transparent'}`}
+                    aria-label={`Couleur ${AVATAR_COLORS.indexOf(c) + 1}`} aria-pressed={color === c}
+                    className={`w-6 h-6 rounded-lg bg-gradient-to-br ${c} ring-2 transition ${color === c ? 'ring-[#9D5A14]' : 'ring-transparent'}`}
                   />
                 ))}
               </div>
@@ -189,17 +234,22 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <AuthInput label="Prénom" value={firstName} onChange={setFirstName} placeholder="Jean" minLength={2} autoComplete="given-name" />
-          <AuthInput label="Nom" value={lastName} onChange={setLastName} placeholder="Dupont" minLength={2} autoComplete="family-name" />
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
+          <AuthInput id="signup-firstName" label="Prénom" value={firstName} onChange={edit('firstName', setFirstName)} onBlur={() => firstName && touch('firstName')}
+            placeholder="Jean" autoComplete="given-name" error={shown('firstName')} />
+          <AuthInput id="signup-lastName" label="Nom" value={lastName} onChange={edit('lastName', setLastName)} onBlur={() => lastName && touch('lastName')}
+            placeholder="Dupont" autoComplete="family-name" error={shown('lastName')} />
         </div>
         <AuthInput
-          label="Pseudo" value={nickname} onChange={setNickname} placeholder="jean_dupont" minLength={3} autoComplete="username"
-          hint={nickname && nicknameProblem(nickname) ? nicknameProblem(nickname)! : 'Unique, il sert aussi à te connecter. Sans espace.'}
+          id="signup-nickname" label="Pseudo" value={nickname} onChange={edit('nickname', setNickname)} onBlur={() => nickname && touch('nickname')}
+          placeholder="jean_dupont" autoComplete="username" error={shown('nickname')}
+          hint="Unique, il sert aussi à te connecter. Sans espace."
         />
-        <AuthInput label="Email" type="email" value={email} onChange={setEmail} placeholder="jean@exemple.com" autoComplete="email" />
+        <AuthInput id="signup-email" label="E-mail" type="email" inputMode="email" value={email} onChange={edit('email', setEmail)} onBlur={() => email && touch('email')}
+          placeholder="jean@exemple.com" autoComplete="email" error={shown('email')} />
         <div className="flex flex-col gap-2">
-          <AuthInput label="Mot de passe" type="password" value={password} onChange={setPassword} placeholder="••••••••••" minLength={10} autoComplete="new-password" />
+          <AuthInput id="signup-password" label="Mot de passe" type="password" value={password} onChange={edit('password', setPassword)} onBlur={() => password && touch('password')}
+            placeholder="10 caractères minimum" autoComplete="new-password" error={shown('password')} />
           <PasswordRules password={password} />
         </div>
 
@@ -212,7 +262,7 @@ export default function SignupPage() {
 
       <p className="text-center text-sm mt-6 text-[#6B655C]">
         Déjà un compte ?{' '}
-        <a href="/login" className="font-semibold text-[#C17629] hover:text-[#D48E45] transition-colors">Se connecter</a>
+        <a href="/login" className="font-semibold text-[#9D5A14] hover:text-[#7A4410] transition-colors">Se connecter</a>
       </p>
     </AuthLayout>
   );

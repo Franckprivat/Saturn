@@ -31,7 +31,7 @@ export function BottomSheet({ visible, icon, title, subtitle, onClose, children 
             <View style={styles.head}>
               {icon && (
                 <View style={styles.headIcon}>
-                  <Icon name={icon} size={20} color={Colors.primary} />
+                  <Icon name={icon} size={20} color={Colors.primaryText} />
                 </View>
               )}
               <View style={{ flex: 1 }}>
@@ -181,7 +181,7 @@ export function ListPickerSheet({ visible, conversationId, title, onClose }: {
       </View>
       {conversationId && (
         <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ paddingBottom: 4 }}>
-          {!listsLoaded && <ActivityIndicator color={Colors.primary} style={{ marginVertical: 16 }} />}
+          {!listsLoaded && <ActivityIndicator color={Colors.primaryText} style={{ marginVertical: 16 }} />}
           {lists.map((l) => {
             const on = l.conversationIds.includes(conversationId);
             return (
@@ -250,7 +250,7 @@ export function AddToGroupSheet({ visible, contactId, contactName, myId, onClose
                 <Text style={styles.itemText} numberOfLines={1}>{g.name || 'Groupe'}</Text>
                 <Text style={styles.itemSub}>{g.participants.length} membres</Text>
               </View>
-              {adding === g.id ? <ActivityIndicator color={Colors.primary} /> : <Icon name="add" size={22} color={Colors.primary} />}
+              {adding === g.id ? <ActivityIndicator color={Colors.primaryText} /> : <Icon name="add" size={22} color={Colors.primaryText} />}
             </Pressable>
           ))}
         </ScrollView>

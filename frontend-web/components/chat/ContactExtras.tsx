@@ -30,7 +30,7 @@ function Row({ icon, label, value, onClick, danger, accent, trailing, last }: {
   icon?: React.ReactNode; label: string; value?: string; onClick?: () => void;
   danger?: boolean; accent?: boolean; trailing?: React.ReactNode; last?: boolean;
 }) {
-  const color = danger ? 'var(--sat-danger, #EF4444)' : accent ? 'var(--sat-accent)' : 'var(--sat-text)';
+  const color = danger ? 'var(--sat-danger, #B3261E)' : accent ? 'var(--sat-accent)' : 'var(--sat-text)';
   return (
     <button type="button" onClick={onClick}
       className="w-full flex items-center gap-3 pl-3.5 text-left transition hover:bg-[var(--sat-hover)] focus-visible:bg-[var(--sat-hover)] focus-visible:outline-none">

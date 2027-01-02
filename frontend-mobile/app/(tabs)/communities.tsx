@@ -202,7 +202,7 @@ export default function CommunitiesScreen() {
                       <Text style={styles.meta}>
                         {item.memberCount} membre{item.memberCount > 1 ? 's' : ''}
                         {item.myRole !== 'MEMBER' && (
-                          <Text style={{ color: Colors.primary, fontFamily: Fonts.bold }}> · {ROLE_LABELS[item.myRole]}</Text>
+                          <Text style={{ color: Colors.primaryText, fontFamily: Fonts.bold }}> · {ROLE_LABELS[item.myRole]}</Text>
                         )}
                       </Text>
                     </View>

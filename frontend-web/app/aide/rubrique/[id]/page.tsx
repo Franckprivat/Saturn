@@ -27,7 +27,7 @@ export default async function HelpTopicPage({ params }: Props) {
   return (
     <HelpShell>
       <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-        <div className="breadcrumbs text-[14px] text-[#8A8378] p-0">
+        <div className="breadcrumbs text-[14px] text-[#6B655C] p-0">
           <ul>
             <li><Link href="/aide">Help Center</Link></li>
             <li className="text-[#2B2A27] font-semibold">{topic.title}</li>
@@ -35,7 +35,7 @@ export default async function HelpTopicPage({ params }: Props) {
         </div>
 
         <header className="mt-6 flex items-center gap-5">
-          <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#F4F1EA] text-[#C17629] flex items-center justify-center shrink-0">
+          <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#F4F1EA] text-[#9D5A14] flex items-center justify-center shrink-0">
             <HelpIcon name={topic.icon} size={40} />
           </span>
           <div>

@@ -5,7 +5,7 @@ import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 import { PasswordRules } from '@/components/password-rules';
-import { isStrongPassword } from '@/lib/credential-rules';
+import { passwordProblem } from '@/lib/credential-rules';
 
 /** Changer de mot de passe, connecté, avec l'ancien (route better-auth /change-password). */
 export default function ChangePasswordScreen() {
@@ -17,12 +17,22 @@ export default function ChangePasswordScreen() {
   const [error, setError] = useState('');
   const nextRef = useRef<TextInputInstance>(null);
   const confirmRef = useRef<TextInputInstance>(null);
+  const currentRef = useRef<TextInputInstance>(null);
+  // Messages sous chaque champ, après un premier essai
+  const [submitted, setSubmitted] = useState(false);
+  const [currentServerError, setCurrentServerError] = useState<string | undefined>();
+  const currentError = (submitted && !current ? 'Indique ton mot de passe actuel.' : undefined) || currentServerError;
+  const nextError = submitted ? passwordProblem(next) ?? undefined : undefined;
+  const confirmError = !confirm
+    ? (submitted ? 'Retape ton nouveau mot de passe pour le confirmer.' : undefined)
+    : confirm !== next ? 'Les deux mots de passe sont différents : vérifie les majuscules et les symboles.' : undefined;
 
   const submit = async () => {
     setError('');
-    if (!current) return setError('Renseigne ton mot de passe actuel.');
-    if (!isStrongPassword(next)) return setError('Le nouveau mot de passe ne respecte pas toutes les règles.');
-    if (next !== confirm) return setError('Les mots de passe ne correspondent pas.');
+    setSubmitted(true);
+    if (!current) return currentRef.current?.focus();
+    if (passwordProblem(next)) return nextRef.current?.focus();
+    if (!confirm || next !== confirm) return confirmRef.current?.focus();
     setLoading(true);
     try {
       const { error: authError } = await authClient.changePassword({
@@ -31,17 +41,18 @@ export default function ChangePasswordScreen() {
         revokeOtherSessions: revokeOthers,
       });
       if (authError) {
-        setError(
-          authError.status === 400 || authError.code === 'INVALID_PASSWORD'
-            ? 'Mot de passe actuel incorrect.'
-            : authError.message || 'Changement impossible.',
-        );
+        if (authError.status === 400 || authError.code === 'INVALID_PASSWORD') {
+          setCurrentServerError('Ce n’est pas ton mot de passe actuel. Vérifie les majuscules, ou déconnecte-toi et utilise « Mot de passe oublié ».');
+          currentRef.current?.focus();
+        } else {
+          setError(authError.message || 'Le mot de passe n’a pas pu être changé. Réessaie dans un instant.');
+        }
         return;
       }
       Alert.alert('Mot de passe changé', revokeOthers ? 'Tes autres appareils ont été déconnectés.' : undefined);
       router.back();
     } catch {
-      setError('Serveur injoignable. Vérifie ta connexion.');
+      setError('Impossible de joindre Saturn. Vérifie ta connexion à Internet, puis réessaie.');
     } finally {
       setLoading(false);
     }
@@ -53,9 +64,11 @@ export default function ChangePasswordScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           <TextField
+            ref={currentRef}
             label="Mot de passe actuel"
             value={current}
-            onChangeText={setCurrent}
+            onChangeText={(v) => { setCurrent(v); setCurrentServerError(undefined); }}
+            error={currentError}
             secureTextEntry
             autoComplete="current-password"
             textContentType="password"
@@ -67,6 +80,7 @@ export default function ChangePasswordScreen() {
             label="Nouveau mot de passe"
             value={next}
             onChangeText={setNext}
+            error={nextError}
             placeholder="10 caractères minimum"
             secureTextEntry
             autoComplete="new-password"
@@ -78,6 +92,7 @@ export default function ChangePasswordScreen() {
           <TextField
             ref={confirmRef}
             label="Confirmer le nouveau mot de passe"
+            error={confirmError}
             value={confirm}
             onChangeText={setConfirm}
             secureTextEntry

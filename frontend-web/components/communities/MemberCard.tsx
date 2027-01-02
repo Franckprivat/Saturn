@@ -210,9 +210,9 @@ function ListAction({ icon: Icon, label, hint, danger, onClick }: { icon: Lucide
   return (
     <button onClick={onClick}
       className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-[var(--sat-hover)] border-b border-[var(--sat-border)] last:border-b-0">
-      <Icon size={19} strokeWidth={1.9} className={danger ? 'text-[#EF4444]' : 'text-[var(--sat-text)]'} />
+      <Icon size={19} strokeWidth={1.9} className={danger ? 'text-[#B3261E]' : 'text-[var(--sat-text)]'} />
       <span className="flex-1 min-w-0">
-        <span className={cn('block text-[15px] font-medium', danger ? 'text-[#EF4444]' : 'text-[var(--sat-text)]')}>{label}</span>
+        <span className={cn('block text-[15px] font-medium', danger ? 'text-[#B3261E]' : 'text-[var(--sat-text)]')}>{label}</span>
         {hint && <span className="block text-xs text-[var(--sat-muted)]">{hint}</span>}
       </span>
     </button>

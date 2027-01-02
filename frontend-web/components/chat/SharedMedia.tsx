@@ -99,7 +99,7 @@ export function SharedFilesList({ items, loading }: { items: SharedAttachment[];
 export function PanelTab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" role="tab" aria-selected={active} onClick={onClick}
-      className="flex-1 py-2.5 text-[11px] font-semibold transition-all duration-150 relative"
+      className="flex-1 py-2.5 text-[11px] font-semibold transition duration-150 relative"
       style={{ color: active ? 'var(--sat-accent)' : 'var(--sat-muted)' }}>
       {children}
       {active && <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full" style={{ background: 'var(--sat-accent)' }} />}

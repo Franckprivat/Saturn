@@ -69,7 +69,7 @@ export function MessageActions({ message, myId, mine, canDeleteForAll, starred, 
               {canDeleteForAll && (
                 <Pressable
                   onPress={() => onAction('deleteForAll')}
-                  style={({ pressed }) => [styles.confirmButton, { backgroundColor: Colors.error }, pressed && { opacity: 0.85 }]}
+                  style={({ pressed }) => [styles.confirmButton, { backgroundColor: Colors.danger }, pressed && { opacity: 0.85 }]}
                   accessibilityRole="button"
                 >
                   <Text style={[styles.confirmButtonText, { color: '#fff' }]}>Supprimer pour tout le monde</Text>

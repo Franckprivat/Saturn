@@ -83,7 +83,7 @@ export default function AppearanceScreen() {
                 <Text style={styles.rowLabel}>{c.label}</Text>
                 {c.hint ? <Text style={styles.rowHint}>{c.hint}</Text> : null}
               </View>
-              {active && <Icon name="checkmark" size={20} color={Colors.primary} strokeWidth={2.5} />}
+              {active && <Icon name="checkmark" size={20} color={Colors.primaryText} strokeWidth={2.5} />}
             </Pressable>
           );
         })}

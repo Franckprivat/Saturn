@@ -29,7 +29,8 @@ function dn(u: { nickname?: string | null; email?: string | null } | null | unde
 }
 function cx(...cs: (string | false | null | undefined)[]) { return cs.filter(Boolean).join(' '); }
 
-const MEMBER_COLORS = ['#2563EB', '#7C3AED', '#DB2777', '#DC2626', '#D97706', '#059669', '#0891B2', '#C2410C'];
+// Noms des membres : nuances d'ambre et de brun, toutes lisibles sur le fond clair
+const MEMBER_COLORS = ['#9D5A14', '#7A4410', '#AB4F31', '#8A6A3B', '#6B512C', '#843E26'];
 function colorFor(id: string) {
   let h = 0;
   for (const ch of id || '') h = ((h << 5) - h) + ch.charCodeAt(0);
@@ -322,7 +323,7 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
                       <Flag size={13} strokeWidth={2.4} />
                     </button>
                   )}
-                  <button onClick={() => setDeleteTarget(msg)} className="w-7 h-7 rounded flex items-center justify-center" style={{ color: isMe || canModerate ? '#EF4444' : 'var(--sat-muted)' }} title="Supprimer">
+                  <button onClick={() => setDeleteTarget(msg)} className="w-7 h-7 rounded flex items-center justify-center" style={{ color: isMe || canModerate ? '#B3261E' : 'var(--sat-muted)' }} title="Supprimer">
                     <TrashIcon size={13} strokeWidth={2.5} />
                   </button>
                 </div>

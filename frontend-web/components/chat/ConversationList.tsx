@@ -166,7 +166,7 @@ export function ConversationList({
               className="px-3 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap transition flex-shrink-0"
               style={{
                 background: on ? 'color-mix(in srgb, var(--sat-accent) 16%, transparent)' : 'var(--sat-hover)',
-                color: on ? 'var(--sat-accent)' : 'var(--sat-muted)',
+                color: on ? 'var(--sat-accent-on-tint)' : 'var(--sat-muted)',
               }}>
               {f.label}
             </button>
@@ -302,7 +302,7 @@ export function ConversationList({
                 </span>
               </div>
               {draft ? (
-                <p className="text-[13px] md:text-[12px] mt-0.5 truncate pr-9 md:pr-0" style={{ color: 'var(--sat-faint)' }}>
+                <p className="text-[13px] md:text-[12px] mt-0.5 truncate pr-9 md:pr-0" style={{ color: 'var(--sat-muted)' }}>
                   <span className="font-semibold" style={{ color: 'var(--sat-dnd)' }}>Brouillon :</span> {draft}
                 </p>
               ) : preview && (

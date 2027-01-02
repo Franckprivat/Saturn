@@ -34,7 +34,7 @@ const LIGHT_THEME = {
   '--color-base-200': '#F5F4EE',
   '--color-base-300': '#E4E1D6',
   '--color-base-content': '#2B2A27',
-  '--color-primary': '#C17629',
+  '--color-primary': '#9D5A14',
   '--color-primary-content': '#FFFFFF',
   colorScheme: 'light',
 } as CSSProperties;
@@ -64,7 +64,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 <summary className={`py-2.5 font-semibold rounded-xl ${active ? 'text-[#2B2A27]' : 'text-[#4A453E]'}`}>
                   <span
                     className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                      active ? 'bg-[#C17629] text-white' : 'bg-[#F1ECE1] text-[#8A5A26]'
+                      active ? 'bg-[#9D5A14] text-white' : 'bg-[#F1ECE1] text-[#8A5A26]'
                     }`}
                   >
                     <HelpIcon name={t.icon} size={16} />
@@ -76,7 +76,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     <Link
                       href={`/aide/rubrique/${t.id}`}
                       onClick={onNavigate}
-                      className={`rounded-lg text-[14px] whitespace-normal ${active && !current.slug ? 'bg-[#C17629]/12 text-[#8A5A26] font-semibold' : 'text-[#6B655C]'}`}
+                      className={`rounded-lg text-[14px] whitespace-normal ${active && !current.slug ? 'bg-[#9D5A14]/12 text-[#8A5A26] font-semibold' : 'text-[#6B655C]'}`}
                     >
                       Tout sur cette rubrique
                     </Link>
@@ -88,7 +88,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                         onClick={onNavigate}
                         aria-current={current.slug === a.slug ? 'page' : undefined}
                         className={`rounded-lg text-[14px] leading-snug whitespace-normal ${
-                          current.slug === a.slug ? 'bg-[#C17629]/12 text-[#8A5A26] font-semibold' : 'text-[#4A453E]'
+                          current.slug === a.slug ? 'bg-[#9D5A14]/12 text-[#8A5A26] font-semibold' : 'text-[#4A453E]'
                         }`}
                       >
                         {a.title}
@@ -144,7 +144,7 @@ export function HelpShell({ children, headerSearch = true }: { children: ReactNo
             <Link
               href="/aide"
               title="Accueil du Help Center"
-              className="font-display font-semibold text-lg tracking-tight text-[#C17629] rounded-full px-3 py-1.5 hover:bg-[#FBF1E2] transition-colors whitespace-nowrap"
+              className="font-display font-semibold text-lg tracking-tight text-[#9D5A14] rounded-full px-3 py-1.5 hover:bg-[#FBF1E2] transition-colors whitespace-nowrap"
             >
               Help Center
             </Link>
@@ -169,7 +169,7 @@ export function HelpShell({ children, headerSearch = true }: { children: ReactNo
           </div>
         </aside>
 
-        <main className="flex-1 min-w-0">{children}</main>
+        <main id="contenu" tabIndex={-1} className="flex-1 min-w-0 outline-none">{children}</main>
       </div>
 
       {/* Tiroir des rubriques sur téléphone et tablette */}

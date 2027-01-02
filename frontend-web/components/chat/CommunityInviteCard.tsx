@@ -55,7 +55,7 @@ export function CommunityInviteCard({ msg }: { msg: ChatMessage }) {
           <div className="flex gap-2">
             <button onClick={() => setStatus('refused')}
               className="flex-1 py-1.5 rounded-xl text-xs font-bold transition hover:opacity-80"
-              style={{ background: 'rgba(239,68,68,0.1)', color: '#EF4444', border: '1px solid rgba(239,68,68,0.2)' }}>
+              style={{ background: 'rgba(239,68,68,0.1)', color: '#B3261E', border: '1px solid rgba(239,68,68,0.2)' }}>
               Refuser
             </button>
             <button onClick={handleJoin} disabled={status === 'joining'}

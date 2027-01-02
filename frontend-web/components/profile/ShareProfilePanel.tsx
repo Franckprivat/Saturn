@@ -226,12 +226,12 @@ export function ShareProfilePanel({ user }: Props) {
           {confirmReset ? (
             <div className="flex items-center gap-2">
               <button onClick={() => setConfirmReset(false)} className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--sat-hover)] hover:bg-[var(--sat-active)] transition">Annuler</button>
-              <button onClick={reset} disabled={busy === 'reset'} className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#EF4444] hover:opacity-90 transition disabled:opacity-50">
+              <button onClick={reset} disabled={busy === 'reset'} className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#B3261E] hover:opacity-90 transition disabled:opacity-50">
                 {busy === 'reset' ? '…' : 'Confirmer'}
               </button>
             </div>
           ) : (
-            <button onClick={() => setConfirmReset(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#EF4444] bg-red-500/10 hover:bg-red-500/20 transition">
+            <button onClick={() => setConfirmReset(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#B3261E] bg-red-500/10 hover:bg-red-500/20 transition">
               <RotateCcw size={13} /> Réinitialiser le lien
             </button>
           )}

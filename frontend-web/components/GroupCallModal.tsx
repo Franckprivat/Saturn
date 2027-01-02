@@ -16,16 +16,15 @@ import type { GroupCall } from '@/store/callStore';
 
 const PANEL = '#2B2A27';
 const SELF_BG = 'linear-gradient(135deg,#4A463F,#35322D)';
-/** Fonds des vignettes : chaque personne garde la même couleur d'un appel à l'autre */
+/** Fonds des vignettes : chaque personne garde la même couleur d'un appel à l'autre.
+ *  Tons chauds seulement, chaque dégradé reste dans une seule teinte. */
 export const TILE_GRADIENTS = [
-  ['#D48E45', '#8A4F17'], // ambre
-  ['#C8674A', '#7A3322'], // terre cuite
-  ['#7FA07A', '#3F5E3C'], // sauge
-  ['#8E7AB5', '#4B3C70'], // prune
-  ['#5F8FB0', '#2E5370'], // bleu ardoise
-  ['#C9A24A', '#7D5F1C'], // ocre
-  ['#B0697F', '#6A2F42'], // vieux rose
-  ['#5FA39A', '#2C5F59'], // sarcelle
+  ['#A8692A', '#6E4214'], // ambre
+  ['#B0603F', '#6E3522'], // terre cuite
+  ['#9C7B3E', '#5F4A20'], // ocre
+  ['#8A6F5A', '#4F3E31'], // brun
+  ['#7D746A', '#48423C'], // taupe
+  ['#A0674F', '#5E3A2B'], // cuivre
 ] as const;
 
 export function tileGradient(key: string) {
@@ -173,7 +172,7 @@ export function GroupCallModal({ socket, call, myId, myName, myImage, onClose }:
                 </CtrlButton>
               )}
               <button aria-label="Quitter l’appel" title="Quitter l’appel" onClick={s.hangUp}
-                className="w-12 h-12 rounded-full bg-[#EF4444] text-white flex items-center justify-center transition hover:brightness-110">
+                className="w-12 h-12 rounded-full bg-[#B3261E] text-white flex items-center justify-center transition hover:brightness-110">
                 <PhoneIcon size={20} className="rotate-[135deg]" />
               </button>
             </>
@@ -265,7 +264,7 @@ function RoundButton({ label, danger, accept, onClick, children }: { label: stri
     <div className="flex flex-col items-center gap-2">
       <button aria-label={label} onClick={onClick}
         className="w-16 h-16 rounded-full flex items-center justify-center text-white transition hover:brightness-110"
-        style={{ background: danger ? '#EF4444' : accept ? '#22A06B' : 'rgba(255,255,255,0.1)' }}>
+        style={{ background: danger ? '#B3261E' : accept ? '#0F7A4E' : 'rgba(255,255,255,0.1)' }}>
         {children}
       </button>
       <span className="text-xs font-medium text-white/70">{label}</span>

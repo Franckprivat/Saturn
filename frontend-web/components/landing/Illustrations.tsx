@@ -13,7 +13,7 @@ function Bubble({ mine = false, children }: { mine?: boolean; children: React.Re
   return (
     <div
       className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-[15px] leading-snug shadow-sm ${
-        mine ? 'self-end bg-[#C17629] text-white rounded-br-md' : 'self-start bg-white text-[#2B2A27] rounded-bl-md'
+        mine ? 'self-end bg-[#9D5A14] text-white rounded-br-md' : 'self-start bg-white text-[#2B2A27] rounded-bl-md'
       }`}
     >
       {children}
@@ -29,7 +29,7 @@ export function CallIllustration() {
         <span>Léa Martin</span>
         <span className="tabular-nums">12:48</span>
       </div>
-      <div className="flex-1 mt-4 rounded-2xl bg-gradient-to-br from-[#D48E45] to-[#8A4F17] flex items-center justify-center relative">
+      <div className="flex-1 mt-4 rounded-2xl bg-gradient-to-br from-[#7A4410] to-[#8A4F17] flex items-center justify-center relative">
         <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/20 ring-8 ring-white/10 flex items-center justify-center font-display text-4xl font-semibold text-white">
           L
         </div>
@@ -43,7 +43,7 @@ export function CallIllustration() {
             <Icon size={20} />
           </span>
         ))}
-        <span className="w-12 h-12 rounded-full bg-[#EF4444] text-white flex items-center justify-center">
+        <span className="w-12 h-12 rounded-full bg-[#B3261E] text-white flex items-center justify-center">
           <Phone size={20} className="rotate-[135deg]" />
         </span>
       </div>
@@ -64,7 +64,7 @@ export function RealtimeIllustration() {
       </Bubble>
       <div className="self-start bg-white rounded-2xl rounded-bl-md px-4 py-3 shadow-sm flex gap-1.5">
         {[0, 1, 2].map((i) => (
-          <span key={i} className="landing-typing-dot w-2 h-2 rounded-full bg-[#9C968B]" style={{ animationDelay: `${i * 150}ms` }} />
+          <span key={i} className="landing-typing-dot w-2 h-2 rounded-full bg-[#716B62]" style={{ animationDelay: `${i * 150}ms` }} />
         ))}
       </div>
       <p className="text-sm font-semibold text-[#8A4F17]">Léa est en train d’écrire…</p>
@@ -87,7 +87,7 @@ export function ExpressIllustration() {
           ))}
         </div>
       </div>
-      <div className="self-end flex items-center gap-3 bg-[#C17629] text-white rounded-2xl rounded-br-md px-4 py-3 shadow-sm w-[80%]">
+      <div className="self-end flex items-center gap-3 bg-[#9D5A14] text-white rounded-2xl rounded-br-md px-4 py-3 shadow-sm w-[80%]">
         <span className="w-9 h-9 shrink-0 rounded-full bg-white/20 flex items-center justify-center">
           <Play size={16} fill="currentColor" />
         </span>
@@ -96,7 +96,7 @@ export function ExpressIllustration() {
             <span key={i} className="flex-1 rounded-full bg-white/80" style={{ height: `${h}px` }} />
           ))}
         </div>
-        <span className="text-sm tabular-nums text-white/85">0:14</span>
+        <span className="text-sm tabular-nums text-white">0:14</span>
       </div>
     </div>
   );
@@ -105,7 +105,7 @@ export function ExpressIllustration() {
 /** Thèmes : les palettes proposées dans Apparence */
 export function ThemesIllustration() {
   const themes = [
-    { name: 'Amber', bg: '#F5F4EE', side: '#EFEDE4', accent: '#C17629', text: '#2B2A27' },
+    { name: 'Amber', bg: '#F5F4EE', side: '#EFEDE4', accent: '#9D5A14', text: '#2B2A27' },
     { name: 'Dark', bg: '#0B0F19', side: '#131C2B', accent: '#60A5FA', text: '#E8EDF5' },
     { name: 'Midnight', bg: '#0B0A1A', side: '#161334', accent: '#A78BFA', text: '#EAE6FF' },
     { name: 'Forest', bg: '#0A1A0A', side: '#142114', accent: '#34D399', text: '#E8F5E8' },
@@ -137,10 +137,10 @@ export function CommunityIllustration() {
     { name: 'Salons vocaux', items: ['Café', 'Pair programming'], voice: true },
   ];
   const members = [
-    { n: 'Sofia', role: 'Propriétaire', c: '#C17629', crown: true },
+    { n: 'Sofia', role: 'Propriétaire', c: '#9D5A14', crown: true },
     { n: 'Karim', role: 'Admin', c: '#2563EB' },
     { n: 'Léa', role: 'Membre', c: '#C96442' },
-    { n: 'Thomas', role: 'Membre', c: '#10B981' },
+    { n: 'Thomas', role: 'Membre', c: '#0F7A4E' },
   ];
   return (
     <div className={`${panel} bg-[#DCE7F2] p-5 sm:p-7 grid grid-cols-[1.1fr_1fr] gap-3 sm:gap-4`} aria-hidden>
@@ -148,7 +148,7 @@ export function CommunityIllustration() {
         <p className="font-display font-semibold text-[#2B2A27]">Dev &amp; Café ☕</p>
         {groups.map((g) => (
           <div key={g.name}>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#9C968B]">{g.name}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#716B62]">{g.name}</p>
             <ul className="mt-2 space-y-1">
               {g.items.map((it, i) => (
                 <li
@@ -166,7 +166,7 @@ export function CommunityIllustration() {
         ))}
       </div>
       <div className="rounded-2xl bg-white p-4 shadow-sm">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#9C968B]">Membres</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#716B62]">Membres</p>
         <ul className="mt-3 space-y-3">
           {members.map((m) => (
             <li key={m.n} className="flex items-center gap-2.5">
@@ -175,9 +175,9 @@ export function CommunityIllustration() {
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1 text-sm font-semibold text-[#2B2A27]">
-                  {m.n} {m.crown && <Crown size={12} className="text-[#C17629]" />}
+                  {m.n} {m.crown && <Crown size={12} className="text-[#9D5A14]" />}
                 </span>
-                <span className="block text-xs text-[#9C968B]">{m.role}</span>
+                <span className="block text-xs text-[#716B62]">{m.role}</span>
               </span>
             </li>
           ))}

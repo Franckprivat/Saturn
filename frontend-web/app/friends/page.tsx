@@ -260,7 +260,7 @@ export default function FriendsPage() {
         </div>
 
         {error && (
-          <div className="mx-3 md:mx-6 mt-3 flex gap-2 bg-red-50 border border-red-200 text-[#EF4444] px-4 py-2.5 rounded-xl text-xs">
+          <div className="mx-3 md:mx-6 mt-3 flex gap-2 bg-red-50 border border-red-200 text-[#B3261E] px-4 py-2.5 rounded-xl text-xs">
             {error}
           </div>
         )}
@@ -287,7 +287,7 @@ export default function FriendsPage() {
                   right={
                     <div className="flex items-center gap-2">
                       <button onClick={() => handleOpenDm(f.id)}
-                        className="px-3 py-1.5 rounded-xl bg-[#C17629] hover:bg-[#D48E45] text-white text-xs font-semibold transition">
+                        className="px-3 py-1.5 rounded-xl bg-[#9D5A14] hover:bg-[#7A4410] text-white text-xs font-semibold transition">
                         Message
                       </button>
                       <button
@@ -295,7 +295,7 @@ export default function FriendsPage() {
                         title="Retirer l'ami"
                         className="w-8 h-8 rounded-xl flex items-center justify-center transition"
                         style={{ background: 'var(--sat-hover)', color: 'var(--sat-muted)' }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(239,68,68,0.12)'; e.currentTarget.style.color = '#EF4444'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(239,68,68,0.12)'; e.currentTarget.style.color = '#B3261E'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--sat-hover)'; e.currentTarget.style.color = 'var(--sat-muted)'; }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                           <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><line x1="18" y1="8" x2="23" y2="13" /><line x1="23" y1="8" x2="18" y2="13" />
@@ -305,7 +305,7 @@ export default function FriendsPage() {
                         onClick={() => handleBlock(f.id)}
                         title="Bloquer"
                         className="w-8 h-8 rounded-xl flex items-center justify-center transition"
-                        style={{ background: 'rgba(239,68,68,0.08)', color: '#EF4444' }}
+                        style={{ background: 'rgba(239,68,68,0.08)', color: '#B3261E' }}
                         onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.18)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.08)')}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -341,11 +341,11 @@ export default function FriendsPage() {
                       incoming ? (
                         <div className="flex gap-2">
                           <button onClick={() => handleRespond(r.id, true)}
-                            className="px-3 py-1.5 rounded-xl bg-green-600/80 hover:bg-green-500 text-xs font-semibold transition">
+                            className="px-3 py-1.5 rounded-xl bg-[var(--sat-accent)] hover:bg-[var(--sat-accent2)] text-white text-xs font-semibold transition">
                             Accepter
                           </button>
                           <button onClick={() => handleRespond(r.id, false)}
-                            className="px-3 py-1.5 rounded-xl bg-[var(--sat-hover)] hover:bg-red-500/10 hover:text-[#EF4444] text-[var(--sat-muted)] text-xs font-semibold transition">
+                            className="px-3 py-1.5 rounded-xl bg-[var(--sat-hover)] hover:bg-red-500/10 hover:text-[#B3261E] text-[var(--sat-muted)] text-xs font-semibold transition">
                             Refuser
                           </button>
                         </div>
@@ -409,7 +409,7 @@ export default function FriendsPage() {
                       right={
                         <div className="flex items-center gap-2">
                           {alreadyLinked(s.user.id) ? (
-                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#10B981] text-xs font-semibold">
+                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#0F7A4E] text-xs font-semibold">
                               <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M1 6l4 4 6-7" />
                               </svg>
@@ -418,7 +418,7 @@ export default function FriendsPage() {
                           ) : (
                             <>
                               <button onClick={() => handleSendRequest(s.user.id)}
-                                className="px-3 py-1.5 rounded-xl bg-[#C17629] hover:bg-[#D48E45] text-white text-xs font-semibold transition">
+                                className="px-3 py-1.5 rounded-xl bg-[#9D5A14] hover:bg-[#7A4410] text-white text-xs font-semibold transition">
                                 Ajouter
                               </button>
                               <button
@@ -446,7 +446,7 @@ export default function FriendsPage() {
                 <UserCard key={u.id} user={u}
                   right={
                     alreadyLinked(u.id) ? (
-                      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#10B981] text-xs font-semibold">
+                      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#0F7A4E] text-xs font-semibold">
                         <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M1 6l4 4 6-7" />
                         </svg>
@@ -454,7 +454,7 @@ export default function FriendsPage() {
                       </span>
                     ) : (
                       <button onClick={() => handleSendRequest(u.id)}
-                        className="px-3 py-1.5 rounded-xl bg-[#C17629] hover:bg-[#D48E45] text-white text-xs font-semibold transition">
+                        className="px-3 py-1.5 rounded-xl bg-[#9D5A14] hover:bg-[#7A4410] text-white text-xs font-semibold transition">
                         Ajouter
                       </button>
                     )

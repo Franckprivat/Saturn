@@ -66,7 +66,7 @@ export function ActionList({ actions }: { actions: SheetAction[] }) {
           <Icon name={a.icon} size={22} color={a.danger ? Colors.error : Colors.text} />
           <View style={[styles.rowBody, i < actions.length - 1 && styles.rowBorder]}>
             <Text style={[styles.rowLabel, a.danger && { color: Colors.error }]}>{a.label}</Text>
-            {a.checked && <Icon name="checkmark" size={20} color={Colors.primary} />}
+            {a.checked && <Icon name="checkmark" size={20} color={Colors.primaryText} />}
           </View>
         </Pressable>
       ))}

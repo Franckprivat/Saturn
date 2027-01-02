@@ -35,15 +35,15 @@ const VIEW_TITLES: Record<Exclude<View, 'accueil'>, string> = {
   compte: 'Compte',
 };
 
+// Chaque couleur va d'une teinte à une nuance plus foncée de la même teinte,
+// assez sombre pour que l'initiale blanche reste lisible (mêmes choix qu'à l'inscription).
 const AVATAR_COLORS = [
-  'from-[#C17629] to-[#D48E45]',
-  'from-[#2563EB] to-[#2563EB]',
-  'from-[#0EA5E9] to-[#6366F1]',
-  'from-[#10B981] to-[#0EA5E9]',
-  'from-[#F59E0B] to-[#EF4444]',
-  'from-[#EF4444] to-[#EC4899]',
-  'from-[#8B5CF6] to-[#06B6D4]',
-  'from-[#F97316] to-[#EAB308]',
+  'from-[#9D5A14] to-[#7A4410]',
+  'from-[#AB4F31] to-[#843E26]',
+  'from-[#8A6A3B] to-[#6B512C]',
+  'from-[#0B7A55] to-[#085E42]',
+  'from-[#2060EB] to-[#1148BF]',
+  'from-[#5B5550] to-[#3F3A36]',
 ];
 
 const DICEBEAR_STYLES = [
@@ -337,7 +337,7 @@ export default function ProfilePage() {
   const panel: Exclude<View, 'accueil'> = view === 'accueil' ? 'modifier' : view;
 
   const feedback = message && (
-    <p className={`text-xs text-center ${message.includes('Erreur') || message.includes('trop') ? 'text-[#EF4444]' : 'text-[#10B981]'}`}>
+    <p className={`text-xs text-center ${message.includes('Erreur') || message.includes('trop') ? 'text-[#B3261E]' : 'text-[#0F7A4E]'}`}>
       {message}
     </p>
   );
@@ -477,7 +477,7 @@ export default function ProfilePage() {
                     <div className="flex items-center justify-between gap-3">
                       <p className={LABEL}>Photo de profil</p>
                       {image && (
-                        <button onClick={() => setImage(null)} className="text-xs font-semibold text-[#EF4444] hover:opacity-80 transition">
+                        <button onClick={() => setImage(null)} className="text-xs font-semibold text-[#B3261E] hover:opacity-80 transition">
                           Retirer la photo
                         </button>
                       )}
@@ -608,7 +608,7 @@ export default function ProfilePage() {
                         {socialLinks[key] && (
                           <button aria-label="Effacer ce lien"
                             onClick={() => setSocialLinks((prev) => { const n = { ...prev }; delete n[key]; return n; })}
-                            className="text-[var(--sat-faint)] hover:text-[#EF4444] transition text-xs flex-shrink-0"
+                            className="text-[var(--sat-faint)] hover:text-[#B3261E] transition text-xs flex-shrink-0"
                           >
                             ✕
                           </button>
@@ -648,7 +648,7 @@ export default function ProfilePage() {
                               <button
                                 onClick={() => revokeSession(s.token)}
                                 disabled={revoking !== null}
-                                className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#EF4444] bg-red-500/10 hover:bg-red-500/20 transition disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#B3261E] bg-red-500/10 hover:bg-red-500/20 transition disabled:opacity-50"
                               >
                                 {revoking === s.token ? '…' : 'Déconnecter'}
                               </button>
@@ -662,7 +662,7 @@ export default function ProfilePage() {
                     <button
                       onClick={() => revokeSession('others')}
                       disabled={revoking !== null}
-                      className="w-full py-3 rounded-full bg-red-500/10 hover:bg-red-500/20 text-[#EF4444] text-sm font-semibold transition disabled:opacity-50"
+                      className="w-full py-3 rounded-full bg-red-500/10 hover:bg-red-500/20 text-[#B3261E] text-sm font-semibold transition disabled:opacity-50"
                     >
                       Déconnecter tous les autres appareils
                     </button>
@@ -741,7 +741,7 @@ export default function ProfilePage() {
                               : 'bg-[var(--sat-surface)] border-[var(--sat-border)] hover:bg-[var(--sat-hover)]',
                           )}
                         >
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#C17629] to-[#D48E45] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#9D5A14] to-[#7A4410] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
                             {(f.nickname || f.email).charAt(0).toUpperCase()}
                           </div>
                           <p className="flex-1 min-w-0 text-sm font-semibold truncate">{f.nickname || f.email}</p>
@@ -757,7 +757,7 @@ export default function ProfilePage() {
                     <p className="text-xs text-[var(--sat-muted)]">{selectedFriends.length} ami(s) sélectionné(s)</p>
                   )}
                   {groupMessage && (
-                    <p className={`text-xs ${groupMessage.includes('Erreur') || groupMessage.includes('nom') ? 'text-[#EF4444]' : 'text-[#10B981]'}`}>
+                    <p className={`text-xs ${groupMessage.includes('Erreur') || groupMessage.includes('nom') ? 'text-[#B3261E]' : 'text-[#0F7A4E]'}`}>
                       {groupMessage}
                     </p>
                   )}
@@ -822,9 +822,9 @@ function Row({ icon: Icon, label, value, active, danger, onClick }: {
         active ? 'bg-[var(--sat-active)]' : 'hover:bg-[var(--sat-hover)]',
       )}
     >
-      <Icon size={22} strokeWidth={1.8} className={danger ? 'text-[#EF4444]' : 'text-[var(--sat-text)]'} />
+      <Icon size={22} strokeWidth={1.8} className={danger ? 'text-[#B3261E]' : 'text-[var(--sat-text)]'} />
       <span className="flex-1 min-w-0 flex items-center gap-3 py-4 pr-4 border-b border-[var(--sat-border)] group-last/row:border-transparent">
-        <span className={classNames('flex-1 truncate text-[15px] font-medium', danger && 'text-[#EF4444]')}>{label}</span>
+        <span className={classNames('flex-1 truncate text-[15px] font-medium', danger && 'text-[#B3261E]')}>{label}</span>
         {value && <span className="text-sm text-[var(--sat-muted)] truncate">{value}</span>}
         {!danger && <ChevronRight size={18} className="text-[var(--sat-faint)] flex-shrink-0" />}
       </span>

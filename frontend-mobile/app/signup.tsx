@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, type TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
@@ -8,7 +8,7 @@ import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { Button, EmptyState, ErrorText, TextField } from '@/components/ui';
 import { PasswordRules } from '@/components/password-rules';
 import { api, uploadFile } from '@/lib/api';
-import { isStrongPassword, isValidEmailFormat, nicknameProblem } from '@/lib/credential-rules';
+import { emailProblem, nameProblem, nicknameProblem, passwordProblem } from '@/lib/credential-rules';
 import { authClient } from '@/lib/auth-client';
 import type { Profile } from '@/lib/types';
 import { useSessionStore } from '@/store/session';
@@ -44,6 +44,36 @@ export default function SignupScreen() {
   const [checkEmail, setCheckEmail] = useState(false);
   const [photo, setPhoto] = useState<CroppedPhoto | null>(null);
   const photoPicker = useCirclePhotoPicker();
+  // Erreurs affichées sous chaque champ : après un premier envoi, ou quand on quitte un champ rempli
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const touch = (f: string) => setTouched((t) => ({ ...t, [f]: true }));
+  // Refus du serveur rattaché à un champ (pseudo déjà pris…), effacé quand on modifie ce champ
+  const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({});
+  const firstNameRef = useRef<TextInputInstance>(null);
+  const lastNameRef = useRef<TextInputInstance>(null);
+  const nicknameRef = useRef<TextInputInstance>(null);
+  const emailRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
+  const confirmRef = useRef<TextInputInstance>(null);
+  const focusField = (f: string) => {
+    const map = { firstName: firstNameRef, lastName: lastNameRef, nickname: nicknameRef, email: emailRef, password: passwordRef, confirm: confirmRef };
+    map[f as keyof typeof map]?.current?.focus();
+  };
+  const problems = {
+    firstName: nameProblem(firstName, 'prénom'),
+    lastName: nameProblem(lastName, 'nom'),
+    nickname: (() => { const p = nicknameProblem(nickname); return p ? `${p}.` : null; })(),
+    email: emailProblem(email),
+    password: passwordProblem(password),
+    confirm: !confirm ? 'Retape ton mot de passe pour le confirmer.'
+      : confirm !== password ? 'Les deux mots de passe sont différents : vérifie les majuscules et les symboles.' : null,
+  };
+  type Field = keyof typeof problems;
+  const shown = (f: Field) => (touched[f] ? problems[f] ?? undefined : undefined) || serverErrors[f];
+  const edit = (f: Field, set: (v: string) => void) => (v: string) => {
+    set(v);
+    if (serverErrors[f]) setServerErrors((e) => ({ ...e, [f]: undefined }));
+  };
 
   // Même choix que l'onglet Profil : recadrage dans un cercle, JPEG compressé
   const pickPhoto = async () => {
@@ -53,26 +83,12 @@ export default function SignupScreen() {
 
   const submit = async () => {
     setError('');
-    if (!firstName.trim() || !lastName.trim() || !nickname.trim() || !email.trim() || !password) {
-      setError('Tous les champs sont obligatoires.');
-      return;
-    }
-    // Mêmes règles que le serveur, vérifiées avant l'envoi
-    const pseudoError = nicknameProblem(nickname);
-    if (pseudoError) {
-      setError(`Pseudo : ${pseudoError.charAt(0).toLowerCase()}${pseudoError.slice(1)}.`);
-      return;
-    }
-    if (!isValidEmailFormat(email)) {
-      setError('Adresse e-mail invalide (exemple : jean@exemple.com).');
-      return;
-    }
-    if (!isStrongPassword(password)) {
-      setError('Le mot de passe ne respecte pas toutes les règles.');
-      return;
-    }
-    if (password !== confirm) {
-      setError('Les mots de passe ne correspondent pas.');
+    // Mêmes règles que le serveur, vérifiées avant l'envoi : chaque champ fautif
+    // dit sous lui ce qui ne va pas, et le premier reçoit le curseur.
+    setTouched({ firstName: true, lastName: true, nickname: true, email: true, password: true, confirm: true });
+    const firstBad = (Object.keys(problems) as Field[]).find((f) => problems[f]);
+    if (firstBad) {
+      focusField(firstBad);
       return;
     }
     setLoading(true);
@@ -86,7 +102,21 @@ export default function SignupScreen() {
         lastName: lastName.trim(),
       });
       if (authError) {
-        setError(authError.message || "Erreur lors de l'inscription.");
+        const msg = authError.message || '';
+        const field: Field | null = /pseudo/i.test(msg) ? 'nickname'
+          : authError.code?.startsWith('USER_ALREADY_EXISTS') || /e-?mail|domaine|adresse/i.test(msg) ? 'email'
+          : /mot de passe/i.test(msg) ? 'password'
+          : null;
+        if (field) {
+          setServerErrors({
+            [field]: authError.code?.startsWith('USER_ALREADY_EXISTS')
+              ? 'Un compte existe déjà avec cette adresse. Connecte-toi, ou utilise une autre adresse.'
+              : msg,
+          });
+          focusField(field);
+          return;
+        }
+        setError(msg || 'Le compte n’a pas pu être créé. Vérifie ta connexion à Internet, puis réessaie.');
         return;
       }
       // Vérification d'e-mail activée côté serveur : pas de session tout de suite
@@ -96,7 +126,7 @@ export default function SignupScreen() {
       }
       if (photo) void uploadSignupPhoto(photo);
     } catch {
-      setError('Serveur injoignable. Vérifie ta connexion.');
+      setError('Impossible de joindre Saturn. Vérifie ta connexion à Internet, puis réessaie.');
     } finally {
       setLoading(false);
     }
@@ -117,7 +147,7 @@ export default function SignupScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Icon name="person-round-add-outline" size={48} color={Colors.primary} strokeWidth={1.6} />
+          <Icon name="person-round-add-outline" size={48} color={Colors.primaryText} strokeWidth={1.6} />
           <Text style={styles.title}>Rejoins Saturn</Text>
           <Text style={styles.subtitle}>Discute avec tes amis et tes communautés.</Text>
         </View>
@@ -146,39 +176,49 @@ export default function SignupScreen() {
             </View>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
           <View style={{ flex: 1 }}>
-            <TextField label="Prénom" value={firstName} onChangeText={setFirstName} placeholder="Jean" autoComplete="given-name" maxLength={50} />
+            <TextField ref={firstNameRef} label="Prénom" value={firstName} onChangeText={edit('firstName', setFirstName)} onBlur={() => firstName && touch('firstName')}
+              error={shown('firstName')} placeholder="Jean" autoComplete="given-name" maxLength={50} />
           </View>
           <View style={{ flex: 1 }}>
-            <TextField label="Nom" value={lastName} onChangeText={setLastName} placeholder="Dupont" autoComplete="family-name" maxLength={50} />
+            <TextField ref={lastNameRef} label="Nom" value={lastName} onChangeText={edit('lastName', setLastName)} onBlur={() => lastName && touch('lastName')}
+              error={shown('lastName')} placeholder="Dupont" autoComplete="family-name" maxLength={50} />
           </View>
         </View>
         <TextField
+          ref={nicknameRef}
           label="Pseudo"
           value={nickname}
-          onChangeText={setNickname}
+          onChangeText={edit('nickname', setNickname)}
+          onBlur={() => nickname && touch('nickname')}
           placeholder="jean_dupont"
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="username"
           maxLength={30}
-          error={nickname && nicknameProblem(nickname) ? nicknameProblem(nickname)! : undefined}
+          error={shown('nickname')}
         />
-        <Text style={styles.hint}>Unique, il sert aussi à te connecter. Sans espace.</Text>
+        {!shown('nickname') && <Text style={styles.hint}>Unique, il sert aussi à te connecter. Sans espace.</Text>}
         <TextField
+          ref={emailRef}
           label="E-mail"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={edit('email', setEmail)}
+          onBlur={() => email && touch('email')}
+          error={shown('email')}
           placeholder="toi@exemple.com"
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
         />
         <TextField
+          ref={passwordRef}
           label="Mot de passe"
           value={password}
-          onChangeText={setPassword}
+          onChangeText={edit('password', setPassword)}
+          onBlur={() => password && touch('password')}
+          error={shown('password')}
           placeholder="10 caractères minimum"
           secureTextEntry
           autoComplete="new-password"
@@ -186,10 +226,13 @@ export default function SignupScreen() {
         />
         <PasswordRules password={password} />
         <TextField
+          ref={confirmRef}
           label="Confirmer le mot de passe"
           value={confirm}
           onChangeText={setConfirm}
-          placeholder="••••••••"
+          onBlur={() => confirm && touch('confirm')}
+          error={shown('confirm')}
+          placeholder="Retape le mot de passe"
           secureTextEntry
           onSubmitEditing={submit}
         />
@@ -243,7 +286,7 @@ const styles = themedStyles(() => ({
   },
   photoLabel: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   terms: { textAlign: 'center', fontSize: 13, lineHeight: 19, fontFamily: Fonts.regular, color: Colors.muted },
-  termsLink: { color: Colors.primary, fontFamily: Fonts.semibold },
+  termsLink: { color: Colors.primaryText, fontFamily: Fonts.semibold },
   hint: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted, marginTop: -8 },
-  photoAction: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
+  photoAction: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primaryText },
 }));

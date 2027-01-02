@@ -100,7 +100,7 @@ export function CommunityOverview({ detail, currentUserId, onBack, onInvite, onO
 
           {mutedUntil && mutedUntil > new Date() && (
             <div className="rounded-2xl px-5 py-4 flex items-center gap-3 border border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.10)]">
-              <Bell size={18} className="text-[#F59E0B]" />
+              <Bell size={18} className="text-[var(--sat-accent)]" />
               <p className="text-sm text-[var(--sat-text)]">
                 L’équipe t’a rendu muet jusqu’à {mutedUntil.toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}. Tu peux lire, mais pas écrire.
               </p>
@@ -210,9 +210,9 @@ function rank(role: CommunityRole) {
 }
 
 export function RoleIcon({ role, size = 13 }: { role: CommunityRole; size?: number }) {
-  if (role === 'OWNER') return <Crown size={size} className="text-[#F59E0B]" />;
+  if (role === 'OWNER') return <Crown size={size} className="text-[var(--sat-accent)]" />;
   if (role === 'ADMIN') return <ShieldCheck size={size} className="text-[var(--sat-accent)]" />;
-  if (role === 'MODERATOR') return <Shield size={size} className="text-[#10B981]" />;
+  if (role === 'MODERATOR') return <Shield size={size} className="text-[#0F7A4E]" />;
   return null;
 }
 
@@ -239,7 +239,7 @@ function TodoCard({ icon: Icon, count, label, danger, onClick }: { icon: LucideI
   return (
     <button onClick={onClick}
       className="sat-c-lift sat-c-press flex items-center gap-4 px-5 py-4 rounded-2xl text-left border border-[var(--sat-border)] bg-[var(--sat-surface)]">
-      <span className={cn('w-11 h-11 rounded-2xl flex items-center justify-center', danger ? 'bg-[rgba(239,68,68,0.12)] text-[#EF4444]' : 'bg-[var(--sat-active)] text-[var(--sat-accent)]')}>
+      <span className={cn('w-11 h-11 rounded-2xl flex items-center justify-center', danger ? 'bg-[rgba(239,68,68,0.12)] text-[#B3261E]' : 'bg-[var(--sat-active)] text-[var(--sat-accent)]')}>
         <Icon size={20} />
       </span>
       <span className="text-sm text-[var(--sat-text)]"><b className="text-lg mr-1">{count}</b>{label}</span>
@@ -255,7 +255,7 @@ export function ActionButton({ icon: Icon, label, onClick, primary, danger, subt
       className={cn(
         'sat-c-press inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-bold transition',
         primary && 'bg-[var(--sat-accent)] text-white hover:opacity-90 shadow-sm',
-        danger && 'bg-[rgba(239,68,68,0.10)] text-[#EF4444] hover:bg-[rgba(239,68,68,0.16)]',
+        danger && 'bg-[rgba(239,68,68,0.10)] text-[#B3261E] hover:bg-[rgba(239,68,68,0.16)]',
         subtle && 'bg-transparent text-[var(--sat-muted)] hover:bg-[var(--sat-hover)] hover:text-[var(--sat-text)]',
         !primary && !danger && !subtle && 'bg-[var(--sat-hover)] text-[var(--sat-text)] hover:bg-[var(--sat-active)]',
       )}>

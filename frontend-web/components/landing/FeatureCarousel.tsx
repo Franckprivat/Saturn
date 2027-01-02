@@ -68,10 +68,9 @@ export function FeatureCarousel({ slides }: { slides: Slide[] }) {
           >
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center rounded-[2rem] bg-white border border-[rgba(60,52,40,0.08)] p-6 sm:p-10 lg:p-14 h-full">
               <div className="order-2 lg:order-1">
-                <h3 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] tracking-tight">
-                  {s.title[0]}
-                  <br />
-                  <span className="text-[#C17629]">{s.title[1]}</span>
+                <h3 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.1] tracking-tight">
+                  <span className="block">{s.title[0]}</span>
+                  <span className="block text-[#9D5A14]">{s.title[1]}</span>
                 </h3>
                 <p className="mt-6 text-lg text-[#6B655C] leading-relaxed max-w-lg">{s.text}</p>
                 {s.link && (
@@ -108,7 +107,7 @@ export function FeatureCarousel({ slides }: { slides: Slide[] }) {
               onClick={() => goTo(i)}
               aria-label={`Aller à la diapositive ${i + 1}`}
               aria-current={i === index}
-              className={`h-2.5 rounded-full transition-all ${i === index ? 'w-8 bg-[#C17629]' : 'w-2.5 bg-[#2B2A27]/20 hover:bg-[#2B2A27]/40'}`}
+              className={`h-2.5 rounded-full transition-all ${i === index ? 'w-8 bg-[#9D5A14]' : 'w-2.5 bg-[#2B2A27]/20 hover:bg-[#2B2A27]/40'}`}
             />
           ))}
         </div>

@@ -21,14 +21,12 @@ const INK = '#2B2A27';
 const SELF: [string, string] = ['#4A463F', '#35322D'];
 /** Mêmes fonds que sur le site (frontend-web/components/GroupCallModal.tsx) */
 const TILE_GRADIENTS: [string, string][] = [
-  ['#D48E45', '#8A4F17'],
-  ['#C8674A', '#7A3322'],
-  ['#7FA07A', '#3F5E3C'],
-  ['#8E7AB5', '#4B3C70'],
-  ['#5F8FB0', '#2E5370'],
-  ['#C9A24A', '#7D5F1C'],
-  ['#B0697F', '#6A2F42'],
-  ['#5FA39A', '#2C5F59'],
+  ['#A8692A', '#6E4214'],
+  ['#B0603F', '#6E3522'],
+  ['#9C7B3E', '#5F4A20'],
+  ['#8A6F5A', '#4F3E31'],
+  ['#7D746A', '#48423C'],
+  ['#A0674F', '#5E3A2B'],
 ];
 
 function tileColors(key: string): [string, string] {

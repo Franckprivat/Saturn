@@ -162,7 +162,7 @@ export default function JoinCommunityPage() {
             {step === 'requested' && (
               <>
                 <div className="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center" style={{ background: 'rgba(245,158,11,0.12)' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sat-accent)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
                   </svg>
                 </div>
@@ -179,7 +179,7 @@ export default function JoinCommunityPage() {
             {step === 'success' && (
               <>
                 <div className="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center" style={{ background: 'rgba(16,185,129,0.12)' }}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth={2.5} strokeLinecap="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F7A4E" strokeWidth={2.5} strokeLinecap="round"><polyline points="20 6 9 17 4 12" /></svg>
                 </div>
                 <h1 className="text-lg font-bold mb-1" style={{ color: 'var(--sat-text)' }}>Bienvenue !</h1>
                 <p className="text-sm" style={{ color: 'var(--sat-muted)' }}>Tu as rejoint <strong>{community?.name}</strong>. Redirection…</p>
@@ -189,11 +189,11 @@ export default function JoinCommunityPage() {
             {step === 'invalid' && (
               <>
                 <div className="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.1)' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth={2} strokeLinecap="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B3261E" strokeWidth={2} strokeLinecap="round">
                     <circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" />
                   </svg>
                 </div>
-                <h1 className="text-lg font-bold mb-1" style={{ color: '#EF4444' }}>Lien inutilisable</h1>
+                <h1 className="text-lg font-bold mb-1" style={{ color: '#B3261E' }}>Lien inutilisable</h1>
                 <p className="text-sm mb-5" style={{ color: 'var(--sat-muted)' }}>{error}</p>
                 <button onClick={() => router.push('/communities')} className="text-sm font-bold" style={{ color: 'var(--sat-accent)' }}>
                   Voir mes communautés →

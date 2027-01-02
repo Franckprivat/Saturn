@@ -1,5 +1,7 @@
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/og/pages';
 import { ArrowRight } from 'lucide-react';
 import { LandingActions } from '@/components/LandingActions';
 import { SitePage } from '@/components/landing/SitePage';
@@ -21,6 +23,8 @@ import shotCommunity from '@/public/landing/communaute.jpg';
  * un carrousel, les nouveautés et un pied de page en colonnes.
  * Tout est propre à Saturn : textes, captures, illustrations et couleurs (ambre).
  */
+
+export const metadata: Metadata = pageMetadata('home');
 
 // Vraies captures de l'application (compte démo), pas de maquettes.
 function Screenshot({ image, alt, priority = false }: { image: StaticImageData; alt: string; priority?: boolean }) {
@@ -65,7 +69,7 @@ export default function LandingPage() {
       {/* ── Grand titre ── */}
       <section className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-16 items-center px-5 sm:px-8 pt-12 sm:pt-20 pb-16 lg:pb-24">
         <div>
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight">
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold leading-[1.05] tracking-tight">
             Discutez avec ceux qui comptent
           </h1>
           <p className="mt-6 text-lg sm:text-xl text-[#6B655C] leading-relaxed max-w-xl">
@@ -75,7 +79,7 @@ export default function LandingPage() {
           <div className="mt-9">
             <LandingActions />
           </div>
-          <p className="mt-6 text-sm text-[#9C968B]">* Sans publicité et sans abonnement. Saturn est un projet personnel.</p>
+          <p className="mt-6 text-sm text-[#716B62]">* Sans publicité et sans abonnement. Saturn est un projet personnel.</p>
         </div>
 
         <div className="relative">
@@ -94,8 +98,8 @@ export default function LandingPage() {
       <section className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="rounded-[2rem] bg-[#F3E6D6] grid lg:grid-cols-2 gap-10 lg:gap-14 items-center p-6 sm:p-10 lg:p-16">
           <div>
-            <h2 className="font-display text-4xl sm:text-5xl font-semibold leading-[1.05] tracking-tight">
-              Ne manquez rien grâce aux appels audio et vidéo
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.05] tracking-tight">
+              Appelez en audio ou en vidéo
             </h2>
             <p className="mt-6 text-lg text-[#5C5247] leading-relaxed max-w-lg">
               Un coup de fil à un ami ou une réunion avec tout le groupe : appelle en audio ou en vidéo, directement
@@ -114,7 +118,7 @@ export default function LandingPage() {
         <div className="grid lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-16 items-center">
           <Screenshot image={shotCommunity} alt="Communauté « Dev & Café » ouverte dans le navigateur" />
           <div>
-            <h2 className="font-display text-4xl sm:text-5xl font-semibold leading-[1.05] tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.05] tracking-tight">
               Discutez sur un plus grand écran
             </h2>
             <p className="mt-6 text-lg text-[#6B655C] leading-relaxed max-w-lg">
@@ -145,7 +149,7 @@ export default function LandingPage() {
 
       {/* ── Dernier appel ── */}
       <section className="max-w-3xl mx-auto px-5 sm:px-8 py-20 lg:py-28 text-center">
-        <h2 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">Envie d’essayer ?</h2>
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">Envie d’essayer ?</h2>
         <p className="mt-4 text-lg text-[#6B655C]">L’inscription est gratuite et prend moins d’une minute.</p>
         <Link href="/signup" className="landing-pill landing-pill-primary landing-pill-lg mt-8">
           Créer un compte <ArrowRight size={20} aria-hidden />

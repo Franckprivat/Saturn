@@ -22,13 +22,13 @@ export type RecentPhoto = MediaLibrary.Asset;
 
 // Fonction : les couleurs suivent le thème en cours
 const baseOptions = (): { key: AttachChoice; label: string; icon: IconName; color: string }[] => [
-  { key: 'gallery', label: 'Photos', icon: 'images', color: Colors.primary },
+  { key: 'gallery', label: 'Photos', icon: 'images', color: Colors.primaryText },
   { key: 'camera', label: 'Caméra', icon: 'camera', color: Colors.text },
   { key: 'document', label: 'Document', icon: 'document-text', color: Colors.secondary },
-  { key: 'poll', label: 'Sondage', icon: 'stats-chart', color: '#16A34A' },
+  { key: 'poll', label: 'Sondage', icon: 'stats-chart', color: Colors.text },
 ];
 /** Groupes seulement : message visible par quelques membres choisis. */
-const WHISPER_OPTION = { key: 'whisper' as const, label: 'Chuchoter', icon: 'eye-off-outline' as IconName, color: '#7C3AED' };
+const WHISPER_OPTION = { key: 'whisper' as const, label: 'Chuchoter', icon: 'eye-off-outline' as IconName, color: Colors.primaryText };
 
 const COLUMNS = 4;
 const RECENT_COUNT = 24;
@@ -240,5 +240,5 @@ const styles = themedStyles(() => ({
   notice: { marginHorizontal: 16, padding: 14, borderRadius: Radius.lg, backgroundColor: Colors.bg, gap: 10, alignItems: 'flex-start' },
   noticeText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   noticeButton: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.primarySoft },
-  noticeButtonText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primary },
+  noticeButtonText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primaryText },
 }));

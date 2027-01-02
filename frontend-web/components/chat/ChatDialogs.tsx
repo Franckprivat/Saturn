@@ -62,7 +62,7 @@ const SECONDARY = 'w-full py-3 rounded-2xl text-sm font-bold transition hover:bg
 export function PrimaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { danger?: boolean }) {
   const { danger, className, style, ...rest } = props;
   return <button {...rest} className={`${PRIMARY} ${className ?? ''}`}
-    style={{ background: danger ? 'var(--sat-danger, #EF4444)' : 'var(--sat-accent)', ...style }} />;
+    style={{ background: danger ? 'var(--sat-danger, #B3261E)' : 'var(--sat-accent)', ...style }} />;
 }
 
 export function SecondaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -147,9 +147,9 @@ export function LockCodeDialog({ mode, onDone, onClose }: {
           <CodeInput value={confirm} onChange={setConfirm} label="Confirme le code" onEnter={submit} />
         )}
         {mode === 'create' && confirm.length >= 4 && confirm !== code && (
-          <p className="text-xs text-center" style={{ color: '#EF4444' }}>Les deux codes ne correspondent pas.</p>
+          <p className="text-xs text-center" style={{ color: '#B3261E' }}>Les deux codes ne correspondent pas.</p>
         )}
-        {error && <p className="text-xs text-center" style={{ color: '#EF4444' }}>{error}</p>}
+        {error && <p className="text-xs text-center" style={{ color: '#B3261E' }}>{error}</p>}
       </div>
     </Modal>
   );

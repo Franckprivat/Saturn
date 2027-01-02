@@ -48,7 +48,7 @@ export function DeleteMessageDialog({ canDeleteForAll, onDeleteForMe, onDeleteFo
           {canDeleteForAll && (
             <button onClick={() => { onDeleteForAll(); onClose(); }}
               className="w-full py-2.5 rounded-xl text-xs font-bold text-white transition hover:opacity-90"
-              style={{ background: '#EF4444' }}>
+              style={{ background: '#B3261E' }}>
               Supprimer pour tout le monde
             </button>
           )}

@@ -99,7 +99,7 @@ function ChannelRow({
     >
       <View style={[styles.hash, channel.announcement && { backgroundColor: Colors.primarySoft }]}>
         {channel.announcement ? (
-          <Icon name="megaphone-outline" size={18} color={Colors.primary} />
+          <Icon name="megaphone-outline" size={18} color={Colors.primaryText} />
         ) : (
           <Text style={styles.hashText}>#</Text>
         )}
@@ -296,7 +296,7 @@ export default function CommunityScreen() {
             <Text style={styles.meta}>{onlineCount} en ligne</Text>
           </View>
           <View style={styles.myRole}>
-            <Icon name={myRole === 'OWNER' ? 'crown-outline' : isStaff ? 'shield-checkmark-outline' : 'person-outline'} size={14} color={Colors.primary} />
+            <Icon name={myRole === 'OWNER' ? 'crown-outline' : isStaff ? 'shield-checkmark-outline' : 'person-outline'} size={14} color={Colors.primaryText} />
             <Text style={styles.myRoleText}>{ROLE_LABELS[myRole]}</Text>
           </View>
         </View>
@@ -426,7 +426,7 @@ export default function CommunityScreen() {
                 <Text style={styles.moreText}>
                   {showAllMembers ? 'Afficher moins' : `Voir les ${community.members.length} membres`}
                 </Text>
-                <Icon name={showAllMembers ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.primary} />
+                <Icon name={showAllMembers ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.primaryText} />
               </Pressable>
             )}
           </View>
@@ -571,10 +571,10 @@ function NewChannelRow({ onPress }: { onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [communityStyles.row, pressed && { backgroundColor: Colors.hover }]}>
       <View style={[styles.hash, { backgroundColor: Colors.primarySoft }]}>
-        <Icon name="add" size={20} color={Colors.primary} />
+        <Icon name="add" size={20} color={Colors.primaryText} />
       </View>
       <View style={[communityStyles.rowBody, styles.channelBody]}>
-        <Text style={[styles.channelName, { color: Colors.primary }]}>Nouveau salon</Text>
+        <Text style={[styles.channelName, { color: Colors.primaryText }]}>Nouveau salon</Text>
       </View>
     </Pressable>
   );
@@ -983,7 +983,7 @@ function ChannelSheet({
       <TextField label="Nom du salon" value={name} onChangeText={setName} placeholder="ex. entraide" autoCapitalize="none" maxLength={100} />
       <TextField label="Sujet (facultatif)" value={topic} onChangeText={setTopic} placeholder="À quoi sert ce salon ?" maxLength={200} />
       <View style={[communityStyles.card, communityStyles.row]}>
-        <Icon name="megaphone-outline" size={22} color={Colors.primary} />
+        <Icon name="megaphone-outline" size={22} color={Colors.primaryText} />
         <View style={[communityStyles.rowBody, styles.switchBody]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.rowLabel}>Salon d’annonces</Text>
@@ -1121,7 +1121,7 @@ function MemberSheet({
               {ROLE_LABELS[member.role]}
               {member.joinedAt ? ` · depuis le ${new Date(member.joinedAt).toLocaleDateString('fr-FR')}` : ''}
             </Text>
-            {muted && <Text style={[styles.rowSub, { color: '#B45309' }]}>Muet jusqu’à {shortDate(member.mutedUntil!)}</Text>}
+            {muted && <Text style={[styles.rowSub, { color: Colors.primaryText }]}>Muet jusqu’à {shortDate(member.mutedUntil!)}</Text>}
           </View>
         </View>
         {!isMe && (
@@ -1457,7 +1457,7 @@ const styles = themedStyles(() => ({
   emptyNote: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center', paddingVertical: 8 },
   memberName: { flex: 1, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text },
   roleTag: { backgroundColor: Colors.primarySoft, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 3 },
-  roleText: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.primary },
+  roleText: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.primaryText },
   moreRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1467,7 +1467,7 @@ const styles = themedStyles(() => ({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border2,
   },
-  moreText: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primary },
+  moreText: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.primaryText },
   sentTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sentText: { fontSize: 14, fontFamily: Fonts.bold, color: Colors.success },
   memberHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
@@ -1491,14 +1491,14 @@ const styles = themedStyles(() => ({
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.hover },
   chipActive: { backgroundColor: Colors.primarySoft },
   chipText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.muted },
-  chipTextActive: { color: Colors.primary },
+  chipTextActive: { color: Colors.primaryText },
   request: { padding: 14, gap: 10 },
   requestHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   requestMessage: { fontSize: 15, fontFamily: Fonts.italic, color: Colors.text },
   memberHeadName: { fontSize: 20, fontFamily: Fonts.headingBold, color: Colors.text },
   memberHeadRole: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.muted },
   myRole: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.full, backgroundColor: Colors.primarySoft },
-  myRoleText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  myRoleText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primaryText },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: Radius.lg, backgroundColor: 'rgba(245,158,11,0.12)' },
   noticeText: { flex: 1, fontSize: 14, fontFamily: Fonts.regular, color: Colors.text, lineHeight: 20 },
   stats: { flexDirection: 'row', gap: 10 },
@@ -1516,7 +1516,7 @@ const styles = themedStyles(() => ({
   statLabel: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
   rule: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   ruleNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  ruleNumText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  ruleNumText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primaryText },
   ruleText: { flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: Colors.text, lineHeight: 21, paddingTop: 2 },
   emptyRules: { padding: 16, borderRadius: Radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.border2 },
   reportCard: {
@@ -1527,7 +1527,7 @@ const styles = themedStyles(() => ({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border2,
   },
-  reasonTag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.full, backgroundColor: 'rgba(239,68,68,0.12)' },
+  reasonTag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.full, backgroundColor: 'rgba(179,38,30,0.12)' },
   reasonTagText: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.error },
   quote: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.text, padding: 12, borderRadius: Radius.md, backgroundColor: Colors.hover, borderLeftWidth: 3, borderLeftColor: Colors.error },
   reportActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

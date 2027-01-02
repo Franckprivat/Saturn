@@ -6,6 +6,7 @@ import { Icon } from '@/components/icon';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
+import { emailProblem } from '@/lib/credential-rules';
 
 /**
  * « Mot de passe oublié », comme sur le site (frontend-web/app/forgot-password).
@@ -18,13 +19,14 @@ export default function ForgotPasswordScreen() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [fieldError, setFieldError] = useState<string | undefined>();
 
   const submit = async () => {
     setError('');
-    if (!email.trim()) {
-      setError('Renseigne ton adresse e-mail.');
-      return;
-    }
+    // Ce qui ne va pas dans l'adresse, affiché sous le champ
+    const problem = emailProblem(email);
+    setFieldError(problem ?? undefined);
+    if (problem) return;
     setLoading(true);
     try {
       const { error: authError } = await authClient.requestPasswordReset({
@@ -36,13 +38,13 @@ export default function ForgotPasswordScreen() {
         setError(
           authError.status === 403 || authError.status === 429
             ? authError.message || 'Action impossible pour ce compte.'
-            : "Une erreur est survenue. Vérifie l'adresse e-mail.",
+            : 'Le lien n’a pas pu être envoyé. Vérifie ta connexion à Internet, puis réessaie.',
         );
         return;
       }
       setSent(true);
     } catch {
-      setError('Serveur injoignable. Vérifie ta connexion.');
+      setError('Impossible de joindre Saturn. Vérifie ta connexion à Internet, puis réessaie.');
     } finally {
       setLoading(false);
     }
@@ -53,7 +55,7 @@ export default function ForgotPasswordScreen() {
       <Stack.Screen options={{ title: 'Mot de passe oublié' }} />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={[styles.iconWrap, sent && { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
+          <View style={[styles.iconWrap, sent && { backgroundColor: 'rgba(15, 122, 78, 0.12)' }]}>
             <Icon name={sent ? 'mail-open-outline' : 'mail-unread-outline'} size={30} color={sent ? Colors.success : Colors.primary} />
           </View>
           <Text style={styles.title}>{sent ? 'E-mail envoyé' : 'Mot de passe oublié'}</Text>
@@ -74,7 +76,8 @@ export default function ForgotPasswordScreen() {
             <TextField
               label="Adresse e-mail"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(v) => { setEmail(v); setFieldError(undefined); }}
+              error={fieldError}
               placeholder="toi@exemple.com"
               autoCapitalize="none"
               autoComplete="email"
@@ -85,7 +88,7 @@ export default function ForgotPasswordScreen() {
               autoFocus
             />
             <ErrorText>{error}</ErrorText>
-            <Button title="Envoyer le lien" loading={loading} disabled={!email.trim()} onPress={submit} />
+            <Button title="Recevoir le lien" loading={loading} onPress={submit} />
           </View>
         )}
       </ScrollView>
