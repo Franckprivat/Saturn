@@ -32,7 +32,7 @@ const RELEASES: { date: string; label: string; updates: Update[] }[] = [
     updates: [
       {
         title: 'Connexion par pseudo ou par email',
-        text: 'Tu peux maintenant te connecter avec ton pseudo. Le mot de passe demande aussi une majuscule, un chiffre et un symbole.',
+        text: 'Connectez-vous désormais avec votre pseudo. Le mot de passe demande aussi une majuscule, un chiffre et un symbole.',
         tag: 'Site et mobile',
         icon: <KeyRound size={22} />,
       },
@@ -68,25 +68,25 @@ const RELEASES: { date: string; label: string; updates: Update[] }[] = [
       },
       {
         title: 'Chuchotements sur mobile',
-        text: 'Dans un groupe, envoie un message que seule une personne verra, maintenant aussi depuis ton téléphone.',
+        text: 'Dans un groupe, envoyez un message que seule une personne verra, désormais aussi depuis votre téléphone.',
         tag: 'Mobile',
         icon: <EyeOff size={22} />,
       },
       {
         title: 'Partage du profil par QR code',
-        text: 'Un QR code qui se renouvelle, un lien et une image à partager pour qu’on t’ajoute en ami.',
+        text: 'Un QR code qui se renouvelle, un lien et une image à partager pour être ajouté en ami.',
         tag: 'Site et mobile',
         icon: <QrCode size={22} />,
       },
       {
         title: 'Appels audio et vidéo sur mobile',
-        text: 'Appelle depuis ton téléphone, avec un onglet Appels et le journal de tes appels.',
+        text: 'Appelez depuis votre téléphone, avec un onglet Appels et le journal de vos appels.',
         tag: 'Mobile',
         icon: <Phone size={22} />,
       },
       {
         title: 'Messages vocaux sur mobile',
-        text: 'Enregistre, envoie et écoute des messages vocaux, comme sur le site.',
+        text: 'Enregistrez, envoyez et écoutez des messages vocaux, comme sur le web.',
         tag: 'Mobile',
         icon: <Mic size={22} />,
       },

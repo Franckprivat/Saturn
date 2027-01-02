@@ -64,6 +64,14 @@ const nextConfig: NextConfig = {
     '/**/opengraph-image': ['./lib/og/*.ttf', './public/logo-noir.png', './public/logo.png'],
   },
 
+  // Anciennes adresses d'articles du blog (lib/blog.ts, OLD_POST_SLUGS)
+  async redirects() {
+    return [
+      { source: '/blog/saturn-fait-seul-pendant-mon-master', destination: '/blog/saturn-toutes-vos-conversations-dans-une-seule-application', permanent: true },
+      { source: '/blog/sous-le-capot-de-saturn', destination: '/blog/architecture-temps-reel-de-saturn', permanent: true },
+    ];
+  },
+
   async headers() {
     return [
       {

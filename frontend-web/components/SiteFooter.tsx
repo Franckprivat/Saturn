@@ -109,7 +109,7 @@ export function SiteFooter({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
 
       <div className={`border-t ${t.line}`}>
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center gap-4 text-sm">
-          <p>© {new Date().getFullYear()} Saturn, un projet personnel de Franck.</p>
+          <p>© {new Date().getFullYear()} Saturn. Tous droits réservés.</p>
           <Link href="/legal/conditions" className={`${t.hover} transition-colors`}>
             Conditions et confidentialité
           </Link>

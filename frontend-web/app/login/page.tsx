@@ -46,7 +46,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout tagline={['Tes conversations,', 'en un seul endroit.']}>
+    <AuthLayout tagline={['Vos conversations', 'vous attendent.']}>
       <div className="mb-7">
         <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#2B2A27] mb-1">Bon retour !</h1>
         <p className="text-sm text-[#6B655C]">Connecte-toi pour reprendre la discussion</p>

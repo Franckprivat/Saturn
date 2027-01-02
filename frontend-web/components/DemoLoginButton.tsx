@@ -39,7 +39,7 @@ export function DemoLoginButton({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div className={`rounded-xl border border-dashed border-[#9D5A14]/40 bg-white/60 px-4 py-3 ${className}`}>
+    <div className={className}>
       <button
         type="button"
         onClick={handleClick}
@@ -48,9 +48,6 @@ export function DemoLoginButton({ className = '' }: { className?: string }) {
       >
         {loading ? 'Connexion…' : 'Essayer avec le compte démo →'}
       </button>
-      <p className="mt-1 text-sm text-[#6B655C]">
-        Identifiants : {demo.email} / {demo.password}
-      </p>
       {error && <p role="alert" className="mt-2 text-sm text-[#B3261E]">{error}</p>}
     </div>
   );
