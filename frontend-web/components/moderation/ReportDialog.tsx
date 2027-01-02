@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Check, Flag } from 'lucide-react';
 import { api } from '@/lib/api';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { REPORT_REASONS, type ReportReason, type ReportTarget } from '@/lib/reports';
 import { Dialog, INPUT_CLASS, cn } from '@/components/communities/CommunityUI';

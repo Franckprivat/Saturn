@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { Avatar } from '@/components/Avatar';
-import { BellIcon, CheckIcon, CommunityIcon, PhoneIcon, UsersIcon, VideoIcon } from '@/components/Icons';
+import { Avatar } from '@/components/ui/Avatar';
+import { BellIcon, CheckIcon, CommunityIcon, PhoneIcon, UsersIcon, VideoIcon } from '@/components/ui/Icons';
 import { useActivityStore } from '@/store/activityStore';
 import { useNotificationStore, type AppNotification } from '@/store/notificationStore';
 import { useBadgeStore } from '@/store/badgeStore';
@@ -184,7 +184,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
                 <Btn kind="no" disabled={busy === key}
                   onClick={() => act(key, 'friend', f.id, () => api.post(`/friends/requests/${f.id}/decline`), 'Demande refusée')}>Refuser</Btn>
                 <Btn kind="yes" disabled={busy === key}
-                  onClick={() => act(key, 'friend', f.id, () => api.post(`/friends/requests/${f.id}/accept`), '✓ Vous êtes amis')}>
+                  onClick={() => act(key, 'friend', f.id, () => api.post(`/friends/requests/${f.id}/accept`), 'Vous êtes amis')}>
                   {busy === key ? '…' : 'Accepter'}
                 </Btn>
               </>}
@@ -204,7 +204,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
                 <Btn kind="no" disabled={busy === key}
                   onClick={() => act(key, 'invite', i.id, () => api.post(`/community-invitations/${i.id}/decline`), 'Invitation refusée')}>Refuser</Btn>
                 <Btn kind="yes" disabled={busy === key}
-                  onClick={() => act(key, 'invite', i.id, () => api.post(`/community-invitations/${i.id}/accept`), '✓ Communauté rejointe',
+                  onClick={() => act(key, 'invite', i.id, () => api.post(`/community-invitations/${i.id}/accept`), 'Communauté rejointe',
                     () => go(`/communities/${i.community.id}`))}>
                   {busy === key ? '…' : 'Rejoindre'}
                 </Btn>
@@ -226,7 +226,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
                 <Btn kind="no" disabled={busy === key}
                   onClick={() => act(key, 'join', j.id, () => api.post(`${base}/reject`), 'Demande refusée')}>Refuser</Btn>
                 <Btn kind="yes" disabled={busy === key}
-                  onClick={() => act(key, 'join', j.id, () => api.post(`${base}/approve`), '✓ Membre ajouté')}>
+                  onClick={() => act(key, 'join', j.id, () => api.post(`${base}/approve`), 'Membre ajouté')}>
                   {busy === key ? '…' : 'Approuver'}
                 </Btn>
               </>}

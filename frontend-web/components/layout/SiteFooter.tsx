@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SaturnLogo } from '@/components/SaturnLogo';
+import { SaturnLogo } from '@/components/ui/SaturnLogo';
 
 export const GITHUB_URL = 'https://github.com/Franckprivat/Saturn';
 

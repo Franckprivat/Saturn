@@ -1,14 +1,14 @@
 'use client';
 
 import { Flag } from 'lucide-react';
-import { ReportDialog } from '@/components/ReportDialog';
+import { ReportDialog } from '@/components/moderation/ReportDialog';
 import { useRef, useState } from 'react';
 import { DisappearingSetting } from '@/components/chat/DisappearingSetting';
 import { ChatThemeRow } from '@/components/chat/ChatThemeRow';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { Avatar } from './Avatar';
-import { toast } from './Toast';
+import { Avatar } from '@/components/ui/Avatar';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import type { ChatUser } from '@/store/chatStore';
 import { ConversationShortcuts, PanelTab, SharedFilesList, SharedMediaGrid, splitAttachments } from '@/components/chat/SharedMedia';
@@ -378,7 +378,7 @@ export function GroupPanel({
                 {savingInfo ? (
                   <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                 ) : infoSaved ? (
-                  '✓ Sauvegardé'
+                  'Sauvegardé'
                 ) : (
                   'Sauvegarder les modifications'
                 )}

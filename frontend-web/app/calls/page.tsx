@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { PhoneIcon, VideoIcon, TrashIcon } from '@/components/Icons';
-import { Avatar } from '@/components/Avatar';
+import { PhoneIcon, VideoIcon, TrashIcon } from '@/components/ui/Icons';
+import { Avatar } from '@/components/ui/Avatar';
 import { type CallEntry, loadCallLog } from '@/lib/callLog';
 import { api } from '@/lib/api';
 import { callConversation } from '@/store/callStore';

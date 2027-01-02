@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
-import { CardsSkeleton } from '@/components/Skeletons';
+import { CardsSkeleton } from '@/components/ui/Skeletons';
 import { Check, ChevronRight, LogIn, Plus, Search, Ticket, X } from 'lucide-react';
 import { CreateCommunityModal } from '@/components/communities/CreateCommunityModal';
 import { CommunityAvatar, Group, GroupTitle, PillButton, PromptDialog, cn } from '@/components/communities/CommunityUI';
 import { useCommunityStore, ROLE_LABELS } from '@/store/communityStore';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 
 interface ReceivedInvite {

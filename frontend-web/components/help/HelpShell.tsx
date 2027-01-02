@@ -6,8 +6,8 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Bell, ChevronRight, Flag, Menu, MessageCircle, Palette, Phone, ShieldCheck, Tent, Users, X, type LucideIcon,
 } from 'lucide-react';
-import { SaturnLogo } from '@/components/SaturnLogo';
-import { SiteFooter } from '@/components/SiteFooter';
+import { SaturnLogo } from '@/components/ui/SaturnLogo';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { HelpSearch } from '@/components/help/HelpSearch';
 import { HELP_TOPICS, articlesOf, findArticle, type HelpIconName, type HelpTopicId } from '@/lib/help';
 

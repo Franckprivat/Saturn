@@ -12,9 +12,9 @@ import {
   type CommunityDetail, type Channel, type CommunityRole,
   type CommunityMemberEntry,
 } from '@/store/communityStore';
-import { Avatar } from '@/components/Avatar';
-import { PageLoader } from '@/components/Spinner';
-import { toast } from '@/components/Toast';
+import { Avatar } from '@/components/ui/Avatar';
+import { PageLoader } from '@/components/ui/Spinner';
+import { toast } from '@/components/ui/Toast';
 import { ChannelChat } from '@/components/communities/ChannelChat';
 import { CreateCommunityModal } from '@/components/communities/CreateCommunityModal';
 import { InvitePeopleModal } from '@/components/communities/InvitePeopleModal';
@@ -22,15 +22,15 @@ import { CommunityOverview, RoleIcon, type SettingsSection } from '@/components/
 import { CommunitySettings } from '@/components/communities/CommunitySettings';
 import { MemberCard } from '@/components/communities/MemberCard';
 import { ChannelDialog, type ChannelDraft } from '@/components/communities/ChannelDialog';
-import { ReportDialog, type ReportTargetRef } from '@/components/ReportDialog';
-import { MicIcon, MicOffIcon, PhoneOffIcon, SpeakerIcon } from '@/components/Icons';
+import { ReportDialog, type ReportTargetRef } from '@/components/moderation/ReportDialog';
+import { MicIcon, MicOffIcon, PhoneOffIcon, SpeakerIcon } from '@/components/ui/Icons';
 import type { ChatUser } from '@/store/chatStore';
 import { apiErrorMessage } from '@/lib/errors';
-import { MobileBackButton } from '@/components/MobileBackButton';
+import { MobileBackButton } from '@/components/layout/MobileBackButton';
 import { cx } from '@/components/chat/utils';
 import { useHideMobileNav } from '@/store/mobileNavStore';
-import { IconSwap } from '@/components/IconSwap';
-import { SidePanelFrame } from '@/components/SidePanelFrame';
+import { IconSwap } from '@/components/ui/IconSwap';
+import { SidePanelFrame } from '@/components/layout/SidePanelFrame';
 import {
   BellOff, BookOpen, ChevronDown, Flag, FolderPlus, Hash, HeadphoneOff, Headphones, LogOut, Megaphone, Plus,
   Settings, UserPlus, Users,

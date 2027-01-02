@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
+import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/auth/AuthLayout';
 import { emailProblem } from '@/lib/credential-rules';
 
 export default function ForgotPasswordPage() {

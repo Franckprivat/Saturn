@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
-import { MicIcon, MicOffIcon, PhoneIcon, PhoneOffIcon, VideoIcon, VideoOffIcon, UsersIcon } from '@/components/Icons';
-import { IconSwap } from '@/components/IconSwap';
+import { MicIcon, MicOffIcon, PhoneIcon, PhoneOffIcon, VideoIcon, VideoOffIcon, UsersIcon } from '@/components/ui/Icons';
+import { IconSwap } from '@/components/ui/IconSwap';
 import { mediaUrl } from '@/lib/media';
 import { useGroupCall, type GroupPeer } from '@/hooks/useGroupCall';
 import type { GroupCall } from '@/store/callStore';

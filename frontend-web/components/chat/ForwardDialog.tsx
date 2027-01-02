@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { ChatMessage, ChatUser, Conversation } from '@/store/chatStore';
-import { Avatar } from '@/components/Avatar';
+import { Avatar } from '@/components/ui/Avatar';
 import { mediaUrl } from '@/lib/media';
-import { toast } from '@/components/Toast';
-import { CheckIcon, CloseIcon, ForwardIcon, SearchIcon } from '@/components/Icons';
+import { toast } from '@/components/ui/Toast';
+import { CheckIcon, CloseIcon, ForwardIcon, SearchIcon } from '@/components/ui/Icons';
 
 /** Même limite que le serveur (MessagesService.MAX_FORWARD_TARGETS). */
 export const MAX_FORWARD_TARGETS = 5;

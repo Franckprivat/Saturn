@@ -6,8 +6,8 @@ import { Check, ListPlus, Lock, Plus, UserPlus, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
 import { mediaUrl } from '@/lib/media';
-import { toast } from '@/components/Toast';
-import { Spinner } from '@/components/Spinner';
+import { toast } from '@/components/ui/Toast';
+import { Spinner } from '@/components/ui/Spinner';
 import { useChatStore, type Conversation } from '@/store/chatStore';
 import { useChatExtrasStore } from '@/store/chatExtrasStore';
 

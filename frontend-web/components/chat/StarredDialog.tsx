@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import type { ChatMessage } from '@/store/chatStore';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
-import { CloseIcon, StarIcon } from '@/components/Icons';
-import { Spinner } from '@/components/Spinner';
+import { CloseIcon, StarIcon } from '@/components/ui/Icons';
+import { Spinner } from '@/components/ui/Spinner';
 import { messageSummary } from './ForwardDialog';
 
 interface Props {

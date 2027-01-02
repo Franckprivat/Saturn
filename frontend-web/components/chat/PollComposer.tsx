@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CloseIcon, PlusIcon, TrashIcon } from '@/components/Icons';
+import { CloseIcon, PlusIcon, TrashIcon } from '@/components/ui/Icons';
 
 interface Props {
   onSend: (poll: { question: string; options: string[]; multiple: boolean }) => Promise<string | null>;

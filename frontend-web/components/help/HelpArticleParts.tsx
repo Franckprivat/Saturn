@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Globe, Heart, Link2, Smartphone, ThumbsDown, ThumbsUp, X } from 'lucide-react';
-import { ISSUES_URL } from '@/components/LegalPage';
+import { ISSUES_URL } from '@/components/landing/LegalPage';
 
 export function CopyLinkButton() {
   const [copied, setCopied] = useState(false);

@@ -1,6 +1,6 @@
 'use client';
 
-import { BellIcon, ChatIcon, CommunityIcon, PhoneIcon, UsersIcon } from '@/components/Icons';
+import { BellIcon, ChatIcon, CommunityIcon, PhoneIcon, UsersIcon } from '@/components/ui/Icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -10,15 +10,15 @@ import { useChatStore } from '@/store/chatStore';
 import { useThemeStore } from '@/store/themeStore';
 import { useNotificationStore } from '@/store/notificationStore';
 import { useActivityStore } from '@/store/activityStore';
-import { ActivityPanel, recentOf } from '@/components/ActivityPanel';
+import { ActivityPanel, recentOf } from '@/components/layout/ActivityPanel';
 import { syncPush } from '@/lib/push';
-import { SaturnLogo } from '@/components/SaturnLogo';
-import { CallManager } from '@/components/CallManager';
+import { SaturnLogo } from '@/components/ui/SaturnLogo';
+import { CallManager } from '@/components/calls/CallManager';
 import { useChatSocket } from '@/hooks/useChatSocket';
 import { useGlobalChatEvents } from '@/hooks/useGlobalChatEvents';
 import { useBadgeStore } from '@/store/badgeStore';
 import { mediaUrl } from '@/lib/media';
-import { ToastHost } from '@/components/Toast';
+import { ToastHost } from '@/components/ui/Toast';
 import { useMobileNavStore } from '@/store/mobileNavStore';
 import { cx } from '@/components/chat/utils';
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { ReactNode, useId, useState } from 'react';
-import { SaturnLogo } from './SaturnLogo';
-import { EyeIcon, EyeOffIcon, SmileyIcon } from './Icons';
+import { SaturnLogo } from '@/components/ui/SaturnLogo';
+import { EyeIcon, EyeOffIcon, SmileyIcon } from '@/components/ui/Icons';
 
 /* ── Carte photo décorative (placeholder dégradé + silhouette) ── */
 function PhotoCard({

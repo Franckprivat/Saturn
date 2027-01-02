@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { ChatMessage } from '@/store/chatStore';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 
 export function CommunityInviteCard({ msg }: { msg: ChatMessage }) {
@@ -48,7 +48,7 @@ export function CommunityInviteCard({ msg }: { msg: ChatMessage }) {
         <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'var(--sat-faint)' }}>Invitation à rejoindre</p>
         <p className="font-bold text-[15px] mb-3 truncate" style={{ color: 'var(--sat-text)' }}>{meta.communityName}</p>
         {status === 'joined' ? (
-          <p className="text-sm text-center font-semibold py-1.5" style={{ color: 'var(--sat-online)' }}>✓ Rejoint !</p>
+          <p className="text-sm text-center font-semibold py-1.5" style={{ color: 'var(--sat-online)' }}>Rejoint</p>
         ) : status === 'refused' ? (
           <p className="text-sm text-center font-semibold py-1.5" style={{ color: 'var(--sat-faint)' }}>Invitation refusée</p>
         ) : (

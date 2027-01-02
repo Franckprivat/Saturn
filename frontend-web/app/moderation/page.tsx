@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Flag, ShieldAlert } from 'lucide-react';
 import { api } from '@/lib/api';
-import { toast } from '@/components/Toast';
-import { PageLoader } from '@/components/Spinner';
+import { toast } from '@/components/ui/Toast';
+import { PageLoader } from '@/components/ui/Spinner';
 import { apiErrorMessage } from '@/lib/errors';
 import type { ReportRow } from '@/lib/reports';
 import { ReportCard } from '@/components/communities/CommunitySettings';

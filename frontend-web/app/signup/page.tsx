@@ -6,8 +6,8 @@ import { authClient } from '@/lib/auth-client';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
 import { prepareAvatarImage } from '@/lib/media';
-import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
-import { PasswordRules } from '@/components/PasswordRules';
+import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/auth/AuthLayout';
+import { PasswordRules } from '@/components/auth/PasswordRules';
 import { emailProblem, nameProblem, nicknameProblem, passwordProblem } from '@/lib/credential-rules';
 
 // Format Tailwind attendu par <Avatar /> (bg-gradient-to-br ${color})

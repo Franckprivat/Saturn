@@ -3,9 +3,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { Avatar } from '@/components/Avatar';
-import { Spinner } from '@/components/Spinner';
-import { toast } from '@/components/Toast';
+import { Avatar } from '@/components/ui/Avatar';
+import { Spinner } from '@/components/ui/Spinner';
+import { toast } from '@/components/ui/Toast';
 
 function dn(u: { nickname?: string | null; email?: string | null }) {
   return u?.nickname?.trim() || u?.email?.split('@')[0] || 'Inconnu';

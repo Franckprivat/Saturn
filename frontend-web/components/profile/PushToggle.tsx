@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { disablePush, enablePush, getPushState, type PushState } from '@/lib/push';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 
 const HINTS: Record<PushState, string> = {
   on: 'Tu reçois tes messages et invitations même quand Saturn est fermé.',

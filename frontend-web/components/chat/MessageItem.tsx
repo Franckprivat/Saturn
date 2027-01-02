@@ -3,9 +3,9 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { ChatMessage, Conversation, MessageReaction } from '@/store/chatStore';
 import { ProfileCard } from '@/components/chat/ProfileCard';
-import { Avatar } from '@/components/Avatar';
+import { Avatar } from '@/components/ui/Avatar';
 import { FilePreview } from '@/components/media/FilePreview';
-import { CopyIcon, EditIcon, EyeOffIcon, ForwardIcon, MoreIcon, ReadReceipt, ReplyIcon, SmileyIcon, StarIcon, TrashIcon } from '@/components/Icons';
+import { CopyIcon, EditIcon, EyeOffIcon, ForwardIcon, MoreIcon, ReadReceipt, ReplyIcon, SmileyIcon, StarIcon, TrashIcon } from '@/components/ui/Icons';
 import { bubbleGradient, type ConvPrefs } from '@/lib/convPrefs';
 import { CommunityInviteCard } from './CommunityInviteCard';
 import { PollCard } from './PollCard';
@@ -14,7 +14,7 @@ import { cx } from './utils';
 import { EmojiText } from '@/components/emoji/FluentEmoji';
 import { emojiOnlyCount } from '@/lib/emoji/fluent';
 import { QuickReactionBar, ReactionChip } from '@/components/emoji/Reactions';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 
 interface Props {
   msg: ChatMessage;

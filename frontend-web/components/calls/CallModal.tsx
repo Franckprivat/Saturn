@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import type { Socket } from 'socket.io-client';
-import { PhoneIcon, PhoneOffIcon, MicIcon, MicOffIcon, VideoIcon, VideoOffIcon } from '@/components/Icons';
+import { PhoneIcon, PhoneOffIcon, MicIcon, MicOffIcon, VideoIcon, VideoOffIcon } from '@/components/ui/Icons';
 import { saveCallEntry } from '@/lib/callLog';
 import { mediaUrl } from '@/lib/media';
 import { setCallTab, clearCallTab } from '@/lib/callTab';
 import { currentIceConfig, prefetchIceConfig } from '@/lib/iceServers';
-import { IconSwap } from '@/components/IconSwap';
+import { IconSwap } from '@/components/ui/IconSwap';
 
 interface CallModalProps {
   socket: Socket | null;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
-import { SiteFooter } from '@/components/SiteFooter';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 
 /** Mise en page commune des pages du site : en-tête, contenu, pied de page */
 export function SitePage({ children }: { children: ReactNode }) {

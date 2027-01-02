@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ComponentType } from 'react';
 import {
-  Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, House, Tent, Image as ImageLucide, MessageCircle, Mic, MicOff,
+  Bell, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Tent, Image as ImageLucide, MessageCircle, Mic, MicOff,
   Ellipsis, Forward, Star, Paperclip, Pencil, Phone, PhoneOff, Pin, Plus, Reply, Search, SendHorizontal, Smile,
   SquarePen, Trash2, Users, Video, VideoOff, Volume2, X,
   ChartColumn, Clock, BellOff, Archive, ArchiveRestore, Timer, PinOff, EllipsisVertical,
@@ -30,7 +30,6 @@ const make = (Icon: ComponentType<LucideProps>, defaultSize = 20, defaultStroke 
 };
 
 // ── Navigation ──
-export const HomeIcon = make(House, 22);
 // Communautés : une tente, comme un campement partagé, distincte de l'icône Amis
 export const CommunityIcon = make(Tent, 22);
 export const ChatIcon = make(MessageCircle, 22);
@@ -51,7 +50,6 @@ export const SpeakerIcon = make(Volume2);
 export const SmileyIcon = make(Smile);
 export const PaperclipIcon = make(Paperclip);
 export const SendIcon = make(SendHorizontal, 18);
-export const CameraIcon = make(Camera);
 export const AttachIcon = make(CirclePlus);
 export const ImageIcon = make(ImageLucide);
 export const FileIcon = make(FileText);
@@ -82,7 +80,6 @@ export const NewChatIcon = make(SquarePen, 18);
 export const CloseIcon = make(X, 18);
 export const EyeIcon = make(Eye, 18);
 export const EyeOffIcon = make(EyeOff, 18);
-export const GhostIcon = make(Ghost, 18);
 export const CheckIcon = make(Check, 14, 2.5);
 
 // ── Accusé de lecture : une seule coche ──

@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { useThemeStore, ACCENTS, THEMES } from '@/store/themeStore';
 import { profileUrl, QR_INK, type ShareLink, type ShareQr } from '@/lib/profileShare';

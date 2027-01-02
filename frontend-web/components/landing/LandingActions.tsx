@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-import { DemoLoginButton } from '@/components/DemoLoginButton';
+import { DemoLoginButton } from '@/components/auth/DemoLoginButton';
 
 const primary =
   'inline-flex items-center justify-center px-7 py-3.5 rounded-full text-white font-bold text-[16px] bg-[#9D5A14] hover:bg-[#7A4410] transition-colors';

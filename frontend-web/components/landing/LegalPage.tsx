@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { SaturnLogo } from '@/components/SaturnLogo';
-import { SiteFooter } from '@/components/SiteFooter';
+import { SaturnLogo } from '@/components/ui/SaturnLogo';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 
 // Mise en page commune des pages légales : même en-tête et même pied de page que l'accueil
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {

@@ -6,9 +6,9 @@ import {
   RefreshCw, Search, Settings, Shield, Trash2, Users, X, BellOff, type LucideIcon,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { toast } from '@/components/Toast';
-import { Spinner } from '@/components/Spinner';
-import { Avatar } from '@/components/Avatar';
+import { toast } from '@/components/ui/Toast';
+import { Spinner } from '@/components/ui/Spinner';
+import { Avatar } from '@/components/ui/Avatar';
 import { apiErrorMessage } from '@/lib/errors';
 import { REASON_LABEL, TARGET_LABEL, formatInviteCode, type ReportRow } from '@/lib/reports';
 import {
@@ -748,7 +748,7 @@ export function ReportCard({ r, onResolve, onOpenMember, busy, canDeleteMessage 
       )}
       {r.targetType === 'MESSAGE' && (
         <blockquote className="mt-3 px-4 py-3 rounded-2xl text-[15px] leading-relaxed bg-[var(--sat-hover)] text-[var(--sat-text)] border-l-4 border-[#B3261E] whitespace-pre-wrap break-words">
-          {s.content || (s.fileName ? `📎 ${s.fileName}` : <i className="text-[var(--sat-muted)]">Message sans texte</i>)}
+          {s.content || (s.fileName ? `Pièce jointe : ${s.fileName}` : <i className="text-[var(--sat-muted)]">Message sans texte</i>)}
         </blockquote>
       )}
       {(r.targetType === 'GROUP' || r.targetType === 'COMMUNITY') && (

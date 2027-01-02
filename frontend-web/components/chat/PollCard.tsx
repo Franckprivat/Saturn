@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { ChatMessage, PollData } from '@/store/chatStore';
-import { CheckIcon } from '@/components/Icons';
+import { CheckIcon } from '@/components/ui/Icons';
 
 interface Props {
   msg: ChatMessage;

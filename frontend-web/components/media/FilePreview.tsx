@@ -1,7 +1,7 @@
 'use client';
 
-import { VoiceMessage } from '@/components/VoiceMessage';
-import { PaperclipIcon } from '@/components/Icons';
+import { VoiceMessage } from '@/components/chat/VoiceMessage';
+import { PaperclipIcon } from '@/components/ui/Icons';
 import { mediaUrl } from '@/lib/media';
 import { ChatImage } from './ChatImage';
 

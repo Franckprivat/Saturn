@@ -3,8 +3,8 @@
 import { useEffect } from 'react';
 import { useChatSocket } from '@/hooks/useChatSocket';
 import { useCallStore } from '@/store/callStore';
-import { CallModal } from '@/components/CallModal';
-import { GroupCallModal } from '@/components/GroupCallModal';
+import { CallModal } from '@/components/calls/CallModal';
+import { GroupCallModal } from '@/components/calls/GroupCallModal';
 import { authClient } from '@/lib/auth-client';
 
 /**

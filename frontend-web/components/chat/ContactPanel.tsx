@@ -1,15 +1,15 @@
 'use client';
 
 import { Flag } from 'lucide-react';
-import { ReportDialog } from '@/components/ReportDialog';
+import { ReportDialog } from '@/components/moderation/ReportDialog';
 import { useEffect, useState } from 'react';
 import { DisappearingSetting } from '@/components/chat/DisappearingSetting';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
-import { Avatar } from '@/components/Avatar';
-import { Spinner } from '@/components/Spinner';
+import { Avatar } from '@/components/ui/Avatar';
+import { Spinner } from '@/components/ui/Spinner';
 import { usePresenceStore, formatLastSeen } from '@/store/presenceStore';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { ConversationShortcuts, PanelTab, SharedFilesList, SharedMediaGrid, splitAttachments, type SharedAttachment } from '@/components/chat/SharedMedia';
 import { apiErrorMessage } from '@/lib/errors';
 import { useChatStore } from '@/store/chatStore';

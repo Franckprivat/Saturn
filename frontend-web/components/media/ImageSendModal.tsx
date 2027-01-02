@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { compressImage, formatBytes, type CompressedImage } from '@/lib/media';
-import { SendIcon } from '@/components/Icons';
+import { SendIcon } from '@/components/ui/Icons';
 
 export interface UploadedFileInfo {
   url: string;
@@ -113,7 +113,7 @@ export function ImageSendModal({ file, onSend, onClose }: ImageSendModalProps) {
             <span>Optimisation de l&apos;image…</span>
           ) : compressed?.wasCompressed ? (
             <span>
-              ✓ Compressée : {formatBytes(compressed.originalSize)} → <strong style={{ color: 'var(--sat-online)' }}>{formatBytes(compressed.compressedSize)}</strong>
+              Compressée : {formatBytes(compressed.originalSize)} → <strong style={{ color: 'var(--sat-online)' }}>{formatBytes(compressed.compressedSize)}</strong>
             </span>
           ) : (
             <span>{formatBytes(file.size)}</span>
@@ -136,7 +136,7 @@ export function ImageSendModal({ file, onSend, onClose }: ImageSendModalProps) {
         {status === 'error' && (
           <div className="mx-4 mt-2 px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs"
             style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#B3261E' }}>
-            <span>⚠ Échec de l&apos;envoi — vérifie ta connexion.</span>
+            <span>Échec de l&apos;envoi. Vérifie ta connexion.</span>
             <button onClick={upload} className="font-bold underline flex-shrink-0">Réessayer</button>
           </div>
         )}

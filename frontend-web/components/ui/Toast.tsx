@@ -49,10 +49,6 @@ function ToastBubble({ toast: t, onRemove }: { toast: ToastItem; onRemove: (id: 
   );
 }
 
-export function useToast() {
-  return { toast };
-}
-
 export function ToastProvider({ children, setToasts }: { children: React.ReactNode; setToasts: (fn: (prev: ToastItem[]) => ToastItem[]) => void }) {
   useEffect(() => {
     _toastFn = (message: string, type: ToastType = 'info') => {

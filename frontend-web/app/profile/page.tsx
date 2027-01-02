@@ -9,11 +9,11 @@ import { compressImage, mediaUrl } from '@/lib/media';
 import { ProfilePhotoMenu } from '@/components/profile/ProfilePhotoMenu';
 import { ShareProfilePanel } from '@/components/profile/ShareProfilePanel';
 import { useThemeStore, THEMES, ACCENTS, type ThemeName, type AccentColor } from '@/store/themeStore';
-import { PageLoader } from '@/components/Spinner';
+import { PageLoader } from '@/components/ui/Spinner';
 import type { ChatUser } from '@/store/chatStore';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
-import { PushToggle } from '@/components/PushToggle';
+import { PushToggle } from '@/components/profile/PushToggle';
 import { DefaultThemeRow } from '@/components/chat/DefaultThemeRow';
 import { disablePush } from '@/lib/push';
 import {

@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
-import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
-import { DemoLoginButton } from '@/components/DemoLoginButton';
+import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/auth/AuthLayout';
+import { DemoLoginButton } from '@/components/auth/DemoLoginButton';
 
 // N'accepte que les chemins internes (« //site.com » mènerait hors de l'app)
 function safeRedirect(target: string | null) {

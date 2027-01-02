@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, LogOut, Menu, MessageCircle, UserRound, X } from 'lucide-react';
-import { SaturnLogo } from '@/components/SaturnLogo';
-import { Avatar } from '@/components/Avatar';
+import { SaturnLogo } from '@/components/ui/SaturnLogo';
+import { Avatar } from '@/components/ui/Avatar';
 import { authClient } from '@/lib/auth-client';
 
 // Pages du site, au centre de l'en-tête

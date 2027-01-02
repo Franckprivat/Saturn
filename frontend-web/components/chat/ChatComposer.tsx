@@ -9,13 +9,13 @@ import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageS
 import { AttachMenu } from '@/components/chat/AttachMenu';
 import { PollComposer } from '@/components/chat/PollComposer';
 import { ScheduleDialog, ScheduledBar, useScheduledMessages } from '@/components/chat/ScheduledMessages';
-import { ClockIcon, EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/Icons';
-import { DotsLoader } from '@/components/Spinner';
+import { ClockIcon, EyeOffIcon, MicIcon, TrashIcon, SendIcon, SmileyIcon } from '@/components/ui/Icons';
+import { DotsLoader } from '@/components/ui/Spinner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDraftStore } from '@/store/draftStore';
 
 // Sélecteur d'émojis Fluent : son catalogue n'est chargé qu'à l'ouverture
-const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
+const EmojiPicker = dynamic(() => import('@/components/emoji/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
 
 // Types acceptés par le serveur (backend/src/upload/file-types.ts), hors images
 const ACCEPTED_FILE_TYPES = [
