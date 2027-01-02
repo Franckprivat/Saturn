@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ComponentType } from 'react';
 import {
-  Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, Globe, House, Image as ImageLucide, MessageCircle, Mic, MicOff,
+  Bell, Camera, CirclePlus, Eye, EyeOff, Check, Copy, FileText, Ghost, House, Tent, Image as ImageLucide, MessageCircle, Mic, MicOff,
   Ellipsis, Forward, Star, Paperclip, Pencil, Phone, PhoneOff, Pin, Plus, Reply, Search, SendHorizontal, Smile,
   SquarePen, Trash2, Users, Video, VideoOff, Volume2, X,
   ChartColumn, Clock, BellOff, Archive, ArchiveRestore, Timer, PinOff, EllipsisVertical,
@@ -31,8 +31,8 @@ const make = (Icon: ComponentType<LucideProps>, defaultSize = 20, defaultStroke 
 
 // ── Navigation ──
 export const HomeIcon = make(House, 22);
-// Communautés : un globe, bien distinct de l'icône Amis
-export const CommunityIcon = make(Globe, 22);
+// Communautés : une tente, comme un campement partagé, distincte de l'icône Amis
+export const CommunityIcon = make(Tent, 22);
 export const ChatIcon = make(MessageCircle, 22);
 export const BellIcon = make(Bell, 22);
 
