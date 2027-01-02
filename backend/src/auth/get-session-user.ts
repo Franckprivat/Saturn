@@ -5,6 +5,7 @@ type SessionUser = NonNullable<
   Awaited<ReturnType<typeof auth.api.getSession>>
 >['user'];
 
+/** Lecture de la session better-auth à partir du cookie de la requête. */
 export type SessionRequest = {
   headers: { cookie?: string };
   user?: SessionUser;

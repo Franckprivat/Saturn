@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+/** Règles métier des amitiés : recherche, demandes, acceptation, blocage. */
 @Injectable()
 export class FriendsService {
   constructor(private readonly prisma: PrismaService) {}

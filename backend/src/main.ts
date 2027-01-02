@@ -1,7 +1,7 @@
 import 'dotenv/config'; // doit être en premier — charge backend/.env avant tout
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
-import { RedisIoAdapter } from './redis-io.adapter';
+import { RedisIoAdapter } from './common/redis-io.adapter';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import helmet from 'helmet';
@@ -11,6 +11,7 @@ import { auth, CLIENT_IP_HEADER } from './auth/better-auth.instance';
 import { allowedWebOrigins, isTrustedOrigin } from './common/request-origin';
 import { assertAuthSecret } from './auth/auth-secret';
 
+/** Point d'entrée du serveur : Express + better-auth (/api/auth) + NestJS, avec CORS, anti-CSRF, en-têtes de sécurité et Socket.IO. */
 async function bootstrap() {
   assertAuthSecret();
   const expressApp = express();

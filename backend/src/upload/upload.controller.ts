@@ -22,6 +22,7 @@ import { ALLOWED_TYPES, baseMime, matchesSignature } from './file-types';
 if (!USE_R2 && !existsSync(UPLOAD_DIR))
   mkdirSync(UPLOAD_DIR, { recursive: true });
 
+/** Route /upload : envoi de fichiers, vérifiés sur leur contenu réel et renommés par le serveur. */
 @Controller('upload')
 export class UploadController {
   @Post()

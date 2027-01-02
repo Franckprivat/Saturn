@@ -10,6 +10,7 @@ import { ConversationsModule } from '../conversations/conversations.module';
 import { ChatModule } from '../chat/chat.module';
 import { MessagesModule } from '../messages/messages.module';
 
+/** Module des communautés : salons, rôles, invitations, modération. */
 @Module({
   imports: [ConversationsModule, ChatModule, MessagesModule],
   providers: [CommunitiesService, InvitationsService],

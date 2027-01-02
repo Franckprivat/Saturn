@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+/** Journal des appels de l'utilisateur : lecture, ajout, suppression. */
 @Injectable()
 export class CallsService {
   constructor(private readonly prisma: PrismaService) {}

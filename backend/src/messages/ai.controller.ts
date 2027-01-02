@@ -5,6 +5,7 @@ import { getSessionUser } from '../auth/get-session-user';
 import type { Request } from 'express';
 import { AiSuggestDto } from './dto/ai-suggest.dto';
 
+/** Route /ai : suggestions de réponses générées par Claude (optionnel, clé ANTHROPIC_API_KEY). */
 @Controller('ai')
 export class AiController {
   private readonly logger = new Logger(AiController.name);

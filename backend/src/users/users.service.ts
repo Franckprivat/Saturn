@@ -50,6 +50,7 @@ function validateSocialLinks(links: unknown): Record<string, string> {
   return clean;
 }
 
+/** Lecture et mise à jour des profils (champs autorisés uniquement). */
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}

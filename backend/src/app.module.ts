@@ -5,9 +5,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { extname, join } from 'path';
 import { isInlineMedia } from './upload/file-types';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
-import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ConversationsModule } from './conversations/conversations.module';
 import { MessagesModule } from './messages/messages.module';
@@ -23,6 +21,7 @@ import { VoiceModule } from './voice/voice.module';
 import { PushModule } from './push/push.module';
 import { SessionGuard } from './auth/session.guard';
 
+/** Module racine : assemble tous les modules métier, sert les fichiers envoyés (/uploads) et installe les gardes globales (limite de débit, session obligatoire). */
 @Module({
   imports: [
     ServeStaticModule.forRoot({
@@ -54,7 +53,6 @@ import { SessionGuard } from './auth/session.guard';
     // Rate limiting global : 200 req/min par IP (défaut)
     ThrottlerModule.forRoot([{ name: 'global', ttl: 60_000, limit: 200 }]),
     PrismaModule,
-    AuthModule,
     UsersModule,
     FriendsModule,
     ProfileShareModule,
@@ -71,7 +69,6 @@ import { SessionGuard } from './auth/session.guard';
   ],
   controllers: [AppController],
   providers: [
-    AppService,
     // Guard de rate limiting actif sur toutes les routes
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     // Session obligatoire partout, sauf routes @Public()

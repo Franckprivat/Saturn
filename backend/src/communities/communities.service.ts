@@ -15,6 +15,7 @@ import {
 } from './invitations.service';
 
 type Role = 'OWNER' | 'ADMIN' | 'MODERATOR' | 'MEMBER';
+/** Règles métier des communautés : salons, catégories, rôles, exclusions et transfert de propriété. */
 const RANK: Record<Role, number> = {
   OWNER: 3,
   ADMIN: 2,

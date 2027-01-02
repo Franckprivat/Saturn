@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 
+/** Client Prisma partagé par tout le serveur (connexion ouverte au démarrage). */
 @Injectable()
 export class PrismaService
   extends PrismaClient

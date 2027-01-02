@@ -5,6 +5,7 @@ import { MessagesModule } from '../messages/messages.module';
 import { ProfileShareController } from './profile-share.controller';
 import { ProfileShareService } from './profile-share.service';
 
+/** Module du partage de profil (lien, QR code, carte de contact). */
 @Module({
   imports: [ChatModule, FriendsModule, MessagesModule],
   providers: [ProfileShareService],

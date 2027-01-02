@@ -4,6 +4,7 @@ import { getSessionUser } from '../auth/get-session-user';
 import { PushService } from './push.service';
 import { PushSubscribeDto, PushUnsubscribeDto } from './dto/push.dto';
 
+/** Routes /push : abonnement aux notifications push (web et mobile). */
 @Controller('push')
 export class PushController {
   constructor(private readonly push: PushService) {}

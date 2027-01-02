@@ -22,6 +22,7 @@ function briefName(
   return u?.nickname?.trim() || u?.email?.split('@')[0] || "Quelqu'un";
 }
 
+/** Routes /friends : recherche de personnes, demandes d'ami, blocage et suggestions. */
 @Controller('friends')
 export class FriendsController {
   constructor(

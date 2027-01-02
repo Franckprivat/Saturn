@@ -18,6 +18,7 @@ function statusParam(value?: string): 'OPEN' | 'CLOSED' {
   return value === 'closed' ? 'CLOSED' : 'OPEN';
 }
 
+/** Routes des signalements : signaler, et traitement par la modération (communauté ou plateforme). */
 @Controller('reports')
 export class ReportsController {
   constructor(private readonly reports: ReportsService) {}

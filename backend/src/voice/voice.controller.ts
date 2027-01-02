@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { getSessionUser } from '../auth/get-session-user';
 import { createVoiceToken, getLiveKitConfig } from './livekit';
 
+/** Route /voice : jeton d'accès aux salons vocaux (LiveKit), réservé aux membres. */
 @Controller('voice')
 export class VoiceController {
   constructor(private readonly prisma: PrismaService) {}

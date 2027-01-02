@@ -14,6 +14,7 @@ import { getSessionUser } from '../auth/get-session-user';
 import { ChatListsService } from './chat-lists.service';
 import { CreateChatListDto, RenameChatListDto } from './dto/chat-list.dto';
 
+/** Routes /chat-lists : listes personnelles de discussions (Travail, Famille…). */
 @Controller('chat-lists')
 export class ChatListsController {
   constructor(private readonly lists: ChatListsService) {}

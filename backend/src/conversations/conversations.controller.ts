@@ -42,6 +42,7 @@ function disappearingLabel(seconds: number) {
   return `${Math.round(seconds / 3600)} heures`;
 }
 
+/** Routes /conversations : discussions privées et groupes (création, membres, réglages, export). */
 @Controller('conversations')
 export class ConversationsController {
   constructor(

@@ -7,6 +7,7 @@ import { ChatListsService } from './chat-lists.service';
 import { ChatListsController } from './chat-lists.controller';
 import { ChatLockController } from './chat-lock.controller';
 
+/** Module des discussions : privées, groupes, listes et verrouillage par code. */
 @Module({
   imports: [FriendsModule, ChatModule],
   providers: [ConversationsService, ChatListsService],

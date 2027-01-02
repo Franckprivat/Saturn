@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 
 /** Nombre de suggestions renvoyées au maximum. */
+/** Suggestions d'amis : amis en commun, groupes et communautés partagés. */
 const MAX_SUGGESTIONS = 20;
 /** Borne sur les membres lus par communauté / groupe : évite de tout charger dans une grande communauté. */
 const MAX_MEMBERS_SCANNED = 2000;

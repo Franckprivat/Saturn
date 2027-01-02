@@ -14,6 +14,7 @@ function briefName(
   return u?.nickname?.trim() || u?.email?.split('@')[0] || "Quelqu'un";
 }
 
+/** Routes /profile-share : lien et QR code de profil, carte de contact. */
 @Controller('profile-share')
 export class ProfileShareController {
   constructor(
