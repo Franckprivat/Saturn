@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isPublicPath } from './public-routes';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
@@ -18,14 +19,11 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-const PUBLIC_PAGES = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
-
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Session expirée : retour à la page d'accueil (sauf si on y est déjà,
-    // ou sur une page de connexion)
-    if (error.response?.status === 401 && !PUBLIC_PAGES.includes(window.location.pathname) && !window.location.pathname.startsWith('/legal/') && !window.location.pathname.startsWith('/u/')) {
+    // Session expirée : retour à la page d'accueil (sauf sur une page publique)
+    if (error.response?.status === 401 && !isPublicPath(window.location.pathname)) {
       window.location.href = '/';
     }
     return Promise.reject(error);

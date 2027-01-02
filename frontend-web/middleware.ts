@@ -1,43 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { INVITE_PREFIXES, isPublicPath } from './lib/public-routes';
 
-// Pages accessibles sans être connecté
-const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/fonctionnalites', '/nouveautes', '/blog'];
-
-// Pages légales (conditions, confidentialité, cookies), centre d'aide, articles du blog et profils partagés (lien ou QR code)
-const PUBLIC_PREFIXES = ['/legal/', '/u/', '/aide', '/blog/'];
-
-// Liens d'invitation : on garde la destination après connexion
-const INVITE_PREFIXES = ['/join/', '/communities/join/'];
+/**
+ * Routes protégées : contrôle d'accès aux pages avant leur affichage.
+ * - Visiteur non connecté sur une page privée (ou une adresse inconnue) : renvoyé à l'accueil.
+ * - Lien d'invitation : connexion, puis retour sur l'invitation.
+ * Le middleware ne lit que la présence du cookie ; le serveur vérifie la
+ * session à chaque appel, et une session expirée ramène aussi à l'accueil (lib/api.ts).
+ */
 
 // En HTTPS, better-auth préfixe le cookie avec __Secure-
 const SESSION_COOKIES = ['better-auth.session_token', '__Secure-better-auth.session_token'];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
-  if (PUBLIC_ROUTES.includes(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    return NextResponse.next();
-  }
-
   const hasSession = SESSION_COOKIES.some((name) => request.cookies.get(name)?.value);
 
-  if (!hasSession) {
-    // Liens d'invitation : connexion puis retour sur l'invitation
-    if (INVITE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-    // Tout le reste : la page d'accueil est le point d'entrée
-    return NextResponse.redirect(new URL('/', request.url));
-  }
+  if (hasSession || isPublicPath(pathname)) return NextResponse.next();
 
-  return NextResponse.next();
+  if (INVITE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+  return NextResponse.redirect(new URL('/', request.url));
 }
 
 export const config = {
-  // Exclut aussi les fichiers statiques de /public (logo.png, icônes…)
-  // Les images d'aperçu (…/opengraph-image) restent publiques : les messageries
-  // qui affichent l'aperçu d'un lien n'ont pas de session.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api|.*opengraph-image|.*\\.[a-zA-Z0-9]+$).*)'],
+  // Ni les fichiers de Next, ni l'API, ni les fichiers statiques (logo.png,
+  // sitemap.xml, robots.txt…) : seules les pages passent par le contrôle.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api|.*\\.[a-zA-Z0-9]+$).*)'],
 };
