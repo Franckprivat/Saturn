@@ -107,7 +107,7 @@ export function ScheduleDialog({ conversationId, content, replyToId, onScheduled
           <input type="datetime-local" value={value} min={toLocalInput(new Date())} onChange={(e) => setValue(e.target.value)}
             className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none"
             style={{ background: 'var(--sat-surface)', border: '1.5px solid var(--sat-border-2)', color: 'var(--sat-text)', colorScheme: 'light dark' }} />
-          {error && <p className="mt-2 text-xs" style={{ color: '#EF4444' }}>{error}</p>}
+          {error && <p className="mt-2 text-xs" style={{ color: '#B3261E' }}>{error}</p>}
         </div>
         <div className="flex justify-end gap-2 px-5 py-4">
           <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[var(--sat-hover)]" style={{ color: 'var(--sat-muted)' }}>Annuler</button>
@@ -178,7 +178,7 @@ export function ScheduledBar({ items, onCancel }: { items: ScheduledMessage[]; o
                 <p className="text-[11px]" style={{ color: 'var(--sat-faint)' }}>Envoi {formatSendAt(m.sendAt)}</p>
               </div>
               <button onClick={() => onCancel(m.id)} title="Annuler l'envoi" aria-label="Annuler l'envoi"
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--sat-hover)]" style={{ color: '#EF4444' }}>
+                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--sat-hover)]" style={{ color: '#B3261E' }}>
                 <TrashIcon size={15} />
               </button>
             </li>

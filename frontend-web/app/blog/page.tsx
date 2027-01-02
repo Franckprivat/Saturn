@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/og/pages';
 import Link from 'next/link';
 import { ArrowRight, Clock, Code2, NotebookPen } from 'lucide-react';
 import { SitePage, PageHero } from '@/components/landing/SitePage';
 import { POSTS } from '@/lib/blog';
 import { GITHUB_URL } from '@/components/SiteFooter';
 
-export const metadata: Metadata = {
-  title: 'Blog · Saturn',
-  description: 'Les coulisses de Saturn : comment et pourquoi l’application a été construite.',
-};
+export const metadata: Metadata = pageMetadata('blog');
 
 const ICONS: Record<string, React.ReactNode> = {
   'Le projet': <NotebookPen size={30} />,
@@ -36,13 +34,13 @@ export default function BlogPage() {
               {ICONS[featured.category] ?? <NotebookPen size={30} />}
             </span>
           </div>
-          <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
-            <p className="text-sm font-bold text-[#C17629]">{featured.category}</p>
-            <h2 className="mt-3 font-display text-3xl sm:text-4xl font-semibold leading-tight group-hover:text-[#A5621F] transition-colors">
+          <div className="p-5 sm:p-10 lg:p-12 flex flex-col justify-center">
+            <p className="text-sm font-bold text-[#9D5A14]">{featured.category}</p>
+            <h2 className="mt-3 font-display text-[1.3rem] sm:text-4xl font-semibold leading-tight group-hover:text-[#7A4410] transition-colors">
               {featured.title}
             </h2>
             <p className="mt-4 text-lg text-[#6B655C] leading-relaxed">{featured.excerpt}</p>
-            <p className="mt-6 flex items-center gap-2 text-sm text-[#9C968B]">
+            <p className="mt-6 flex items-center gap-2 text-sm text-[#716B62]">
               <time dateTime={featured.date}>{featured.dateLabel}</time>
               <span aria-hidden>·</span>
               <Clock size={14} aria-hidden /> {featured.readingMinutes} min de lecture
@@ -64,8 +62,8 @@ export default function BlogPage() {
                     </span>
                   </div>
                   <div className="p-6 flex flex-col flex-1">
-                    <p className="text-sm font-bold text-[#C17629]">{p.category}</p>
-                    <h2 className="mt-2 font-display text-xl font-semibold leading-snug group-hover:text-[#A5621F] transition-colors">
+                    <p className="text-sm font-bold text-[#9D5A14]">{p.category}</p>
+                    <h2 className="mt-2 font-display text-xl font-semibold leading-snug group-hover:text-[#7A4410] transition-colors">
                       {p.title}
                     </h2>
                     <p className="mt-3 text-[15px] text-[#6B655C] leading-relaxed flex-1">{p.excerpt}</p>
@@ -81,7 +79,7 @@ export default function BlogPage() {
 
         <p className="mt-14 text-[15px] text-[#6B655C]">
           Le code de Saturn est ouvert :{' '}
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#C17629] hover:underline">
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#9D5A14] hover:underline">
             le lire sur GitHub
           </a>
           .

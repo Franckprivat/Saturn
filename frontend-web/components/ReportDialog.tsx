@@ -123,7 +123,7 @@ export function ReportDialog({ target, onClose, followUp, onDone }: {
       <div className="flex gap-3 mt-5">
         <button onClick={onClose} className="sat-c-press flex-1 py-3 rounded-full text-sm font-bold bg-[var(--sat-hover)] text-[var(--sat-text)]">Annuler</button>
         <button onClick={submit} disabled={!reason || busy || (reason === 'OTHER' && !details.trim())}
-          className="sat-c-press flex-1 py-3 rounded-full text-sm font-bold text-white bg-[#EF4444] disabled:opacity-40 flex items-center justify-center gap-2">
+          className="sat-c-press flex-1 py-3 rounded-full text-sm font-bold text-white bg-[#B3261E] disabled:opacity-40 flex items-center justify-center gap-2">
           <Flag size={16} strokeWidth={2.2} /> {busy ? 'Envoi…' : 'Signaler'}
         </button>
       </div>

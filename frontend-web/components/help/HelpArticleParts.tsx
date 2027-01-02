@@ -18,7 +18,7 @@ export function CopyLinkButton() {
       }}
       className="btn btn-sm rounded-full bg-[#F1ECE1] border-0 text-[#2B2A27] hover:bg-[#E8E0CF] shrink-0 self-start"
     >
-      {copied ? <Check size={15} className="text-[#10B981]" /> : <Link2 size={15} />}
+      {copied ? <Check size={15} className="text-[#0F7A4E]" /> : <Link2 size={15} />}
       {copied ? 'Lien copié' : 'Copier le lien'}
     </button>
   );
@@ -33,7 +33,7 @@ function Steps({ steps }: { steps: string[] }) {
           {i < steps.length - 1 && (
             <span className="absolute left-[17px] top-10 bottom-[-20px] w-0.5 bg-[#EADFCB]" aria-hidden="true" />
           )}
-          <span className="relative z-10 w-9 h-9 rounded-full bg-[#C17629] text-white font-bold text-[15px] flex items-center justify-center shrink-0 shadow-[0_4px_12px_-4px_rgba(193,118,41,0.7)]">
+          <span className="relative z-10 w-9 h-9 rounded-full bg-[#9D5A14] text-white font-bold text-[15px] flex items-center justify-center shrink-0 shadow-[0_4px_12px_-4px_rgba(157,90,20,0.7)]">
             {i + 1}
           </span>
           <p className="pt-1.5 text-[16.5px] leading-relaxed text-[#3A3632]">{s}</p>
@@ -91,7 +91,7 @@ export function ArticleFeedback() {
             type="button"
             onClick={() => setClosed(true)}
             aria-label="Fermer"
-            className="btn btn-ghost btn-xs btn-circle absolute right-3 top-3 text-[#9C968B]"
+            className="btn btn-ghost btn-xs btn-circle absolute right-3 top-3 text-[#716B62]"
           >
             <X size={15} />
           </button>
@@ -109,19 +109,19 @@ export function ArticleFeedback() {
             </>
           ) : answer === 'yes' ? (
             <p className="flex items-center gap-3 text-[15px] pr-6">
-              <span className="w-9 h-9 rounded-full bg-[#10B981]/12 text-[#10B981] flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-full bg-[#0F7A4E]/12 text-[#0F7A4E] flex items-center justify-center shrink-0">
                 <Check size={18} strokeWidth={2.5} />
               </span>
               Super, merci pour ton retour !
             </p>
           ) : (
             <div className="flex items-start gap-3 pr-6">
-              <span className="w-9 h-9 rounded-full bg-[#C17629]/12 text-[#C17629] flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-full bg-[#9D5A14]/12 text-[#9D5A14] flex items-center justify-center shrink-0">
                 <Heart size={17} strokeWidth={2.3} />
               </span>
               <p className="text-[15px] leading-snug">
                 Merci. Dis-nous ce qui manque{' '}
-                <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className="link link-hover font-semibold text-[#C17629]">
+                <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className="link link-hover font-semibold text-[#9D5A14]">
                   sur GitHub
                 </a>
                 , on complètera l’article.

@@ -4,7 +4,7 @@ interface CardInput {
   name: string;
   bio?: string | null;
   image?: string | null;
-  /** Classe Tailwind du dégradé de l'avatar, ex. « from-[#C17629] to-[#D48E45] ». */
+  /** Classe Tailwind du dégradé de l'avatar, ex. « from-[#9D5A14] to-[#7A4410] ». */
   avatarColor?: string | null;
   link: string;
   /** Couleur d'accent, en petite touche seulement (filet sous le pseudo). */

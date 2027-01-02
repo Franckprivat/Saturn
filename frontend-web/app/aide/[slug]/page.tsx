@@ -17,7 +17,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = findArticle(slug);
   return article
-    ? { title: `${article.title} · Saturn Help Center`, description: article.summary }
+    ? {
+        title: `${article.title} · Saturn Help Center`,
+        description: article.summary,
+        openGraph: { title: article.title, description: article.summary, siteName: 'Saturn', type: 'article' },
+        twitter: { card: 'summary_large_image', title: article.title, description: article.summary },
+      }
     : { title: 'Saturn Help Center' };
 }
 
@@ -31,7 +36,7 @@ export default async function HelpArticlePage({ params }: Props) {
   return (
     <HelpShell>
       <article className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-        <div className="breadcrumbs text-[14px] text-[#8A8378] p-0">
+        <div className="breadcrumbs text-[14px] text-[#6B655C] p-0">
           <ul>
             <li><Link href="/aide">Help Center</Link></li>
             <li><Link href={`/aide/rubrique/${topic.id}`}>{topic.title}</Link></li>
@@ -50,7 +55,7 @@ export default async function HelpArticlePage({ params }: Props) {
 
         {article.tip && (
           <div className="mt-9 flex items-start gap-4 rounded-2xl bg-[#FDF5E9] border border-[#F0DDBF] px-5 py-4">
-            <span className="w-9 h-9 rounded-full bg-white text-[#C17629] flex items-center justify-center shrink-0 shadow-sm">
+            <span className="w-9 h-9 rounded-full bg-white text-[#9D5A14] flex items-center justify-center shrink-0 shadow-sm">
               <Lightbulb size={18} strokeWidth={2.2} aria-hidden="true" />
             </span>
             <div>

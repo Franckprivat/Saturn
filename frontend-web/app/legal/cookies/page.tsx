@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/og/pages';
 import Link from 'next/link';
 import { LegalPage } from '@/components/LegalPage';
 
-export const metadata: Metadata = { title: 'Politique de cookies · Saturn' };
+export const metadata: Metadata = pageMetadata('cookies');
 
 export default function CookiesPage() {
   return (

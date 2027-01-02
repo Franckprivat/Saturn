@@ -91,11 +91,11 @@ export function PollComposer({ onSend, onClose }: Props) {
             <span className="text-sm">Autoriser plusieurs réponses</span>
             <span className="relative w-10 h-6 rounded-full transition-colors flex-shrink-0"
               style={{ background: multiple ? 'var(--sat-accent)' : 'var(--sat-border-2)' }}>
-              <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"
-                style={{ left: multiple ? 18 : 2 }} />
+              <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ease-out"
+                style={{ transform: multiple ? 'translateX(16px)' : 'none' }} />
             </span>
           </button>
-          {error && <p className="mt-3 text-xs" style={{ color: '#EF4444' }}>{error}</p>}
+          {error && <p className="mt-3 text-xs" style={{ color: '#B3261E' }}>{error}</p>}
         </div>
 
         <div className="flex justify-end gap-2 px-5 py-4" style={{ borderTop: '1px solid var(--sat-border)' }}>

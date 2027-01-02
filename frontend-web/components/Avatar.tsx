@@ -2,8 +2,9 @@
 
 import { useState, type CSSProperties } from 'react';
 import { mediaUrl } from '@/lib/media';
+import { readable } from '@/lib/convPrefs';
 
-const DEFAULT_GRADIENT = 'from-[#C17629] to-[#D48E45]';
+const DEFAULT_GRADIENT = 'from-[#9D5A14] to-[#7A4410]';
 
 /**
  * Les couleurs d'avatar sont stockées comme classes Tailwind (« from-[#…] to-[#…] »).
@@ -13,9 +14,10 @@ const DEFAULT_GRADIENT = 'from-[#C17629] to-[#D48E45]';
  */
 function gradientStyle(value: string): CSSProperties | undefined {
   const from = value.match(/from-\[(#[0-9a-fA-F]{3,8})\]/)?.[1];
-  const to = value.match(/to-\[(#[0-9a-fA-F]{3,8})\]/)?.[1];
-  if (!from) return undefined;
-  return { backgroundImage: `linear-gradient(to bottom right, ${from}, ${to ?? from})` };
+  if (!from || from.length !== 7) return undefined;
+  // Une seule teinte (la première couleur, puis une nuance plus foncée), assez
+  // sombre pour l'initiale blanche, même pour les anciennes couleurs à deux teintes.
+  return { backgroundImage: `linear-gradient(to bottom right, ${readable(from, 4.5)}, ${readable(from, 7)})` };
 }
 
 interface AvatarProps {

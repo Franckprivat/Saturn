@@ -41,7 +41,7 @@ export function StarredDialog({ conversationId, aliasMap, onUnstar, onClose }: P
         style={{ background: 'var(--sat-surface)', border: '1px solid var(--sat-border-2)' }}
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: '1px solid var(--sat-border)' }}>
-          <StarIcon size={16} style={{ color: '#F5B301', fill: '#F5B301' }} />
+          <StarIcon size={16} style={{ color: 'var(--sat-accent)', fill: 'var(--sat-accent)' }} />
           <p className="flex-1 text-sm font-bold" style={{ color: 'var(--sat-text)' }}>Messages importants</p>
           <button aria-label="Fermer" onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center"
             style={{ color: 'var(--sat-muted)' }}>
@@ -50,7 +50,7 @@ export function StarredDialog({ conversationId, aliasMap, onUnstar, onClose }: P
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-2 min-h-[140px]">
           {error ? (
-            <p className="text-center text-xs py-8" style={{ color: '#EF4444' }}>{error}</p>
+            <p className="text-center text-xs py-8" style={{ color: '#B3261E' }}>{error}</p>
           ) : !list ? (
             <div className="flex justify-center py-8"><Spinner /></div>
           ) : list.length === 0 ? (
@@ -73,7 +73,7 @@ export function StarredDialog({ conversationId, aliasMap, onUnstar, onClose }: P
                 <button title="Retirer des messages importants" aria-label="Retirer des messages importants"
                   onClick={() => { onUnstar(m.id); setList((l) => l?.filter((x) => x.id !== m.id) ?? null); }}
                   className="w-6 h-6 rounded flex items-center justify-center">
-                  <StarIcon size={13} style={{ color: '#F5B301', fill: '#F5B301' }} />
+                  <StarIcon size={13} style={{ color: 'var(--sat-accent)', fill: 'var(--sat-accent)' }} />
                 </button>
               </div>
               <p className="text-sm break-words whitespace-pre-wrap" style={{ color: 'var(--sat-text)' }}>{messageSummary(m)}</p>

@@ -26,10 +26,10 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
   amber: {
     label: 'Amber', isDark: false,
     bg: '#F5F4EE', sidebar: '#EFEDE4', panel: '#FBFAF7', surface: '#FBFAF7',
-    hover: '#EDEBE2', active: '#E4E1D6',
+    hover: '#EDEBE2', active: '#E9E6DC',
     glass: 'rgba(245,244,238,0.85)', glassBorder: 'rgba(120,90,60,0.14)',
     border: 'rgba(60,52,40,0.10)', border2: 'rgba(60,52,40,0.16)',
-    text: '#2B2A27', muted: '#6B655C', faint: '#9C968B',
+    text: '#2B2A27', muted: '#6B655C', faint: '#716B62',
   },
   light: {
     label: 'Light', isDark: false,
@@ -37,7 +37,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#F1F5F9', active: '#E2E8F0',
     glass: 'rgba(255,255,255,0.88)', glassBorder: 'rgba(37,99,235,0.12)',
     border: 'rgba(30,41,59,0.08)', border2: 'rgba(30,41,59,0.14)',
-    text: '#1E293B', muted: '#64748B', faint: '#94A3B8',
+    text: '#1E293B', muted: '#5B6678', faint: '#64748B',
   },
   dark: {
     label: 'Dark', isDark: true,
@@ -45,7 +45,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#1C2638', active: '#243044',
     glass: 'rgba(19,28,43,0.85)', glassBorder: 'rgba(255,255,255,0.08)',
     border: 'rgba(255,255,255,0.08)', border2: 'rgba(255,255,255,0.14)',
-    text: '#E8EDF5', muted: '#94A3B8', faint: '#7D8BA1',
+    text: '#E8EDF5', muted: '#94A3B8', faint: '#8F9CB1',
   },
   midnight: {
     label: 'Midnight', isDark: true,
@@ -53,7 +53,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#1F1A45', active: '#2A2356',
     glass: 'rgba(22,19,52,0.85)', glassBorder: 'rgba(124,58,237,0.18)',
     border: 'rgba(150,130,255,0.10)', border2: 'rgba(150,130,255,0.18)',
-    text: '#EAE6FF', muted: '#A99FD6', faint: '#8C82BE',
+    text: '#EAE6FF', muted: '#A99FD6', faint: '#9C93CC',
   },
   solarized: {
     label: 'Solarized', isDark: true,
@@ -61,7 +61,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#0A4351', active: '#0E5160',
     glass: 'rgba(7,54,66,0.85)', glassBorder: 'rgba(147,161,161,0.18)',
     border: 'rgba(147,161,161,0.12)', border2: 'rgba(147,161,161,0.20)',
-    text: '#FDF6E3', muted: '#93A1A1', faint: '#839496',
+    text: '#FDF6E3', muted: '#B0BCBC', faint: '#A3B0B0',
   },
   forest: {
     label: 'Forest', isDark: true,
@@ -69,7 +69,7 @@ export const THEMES: Record<ThemeName, ThemePalette> = {
     hover: '#1B2E1B', active: '#233B23',
     glass: 'rgba(20,33,20,0.85)', glassBorder: 'rgba(80,160,80,0.18)',
     border: 'rgba(80,160,80,0.12)', border2: 'rgba(80,160,80,0.20)',
-    text: '#E8F5E8', muted: '#8FB98F', faint: '#7FA47F',
+    text: '#E8F5E8', muted: '#8FB98F', faint: '#8AB48A',
   },
 };
 
@@ -82,14 +82,14 @@ export interface AccentPalette {
 }
 
 export const ACCENTS: Record<AccentColor, AccentPalette> = {
-  amber:  { label: 'Ambre',  primary: '#C17629', secondary: '#D48E45', hex: '#C17629', glow: 'rgba(193,118,41,0.22)' },
-  clay:   { label: 'Argile', primary: '#C96442', secondary: '#DA8A6A', hex: '#C96442', glow: 'rgba(201,100,66,0.22)' },
-  blue:   { label: 'Bleu',   primary: '#2563EB', secondary: '#60A5FA', hex: '#2563EB', glow: 'rgba(37,99,235,0.22)' },
-  purple: { label: 'Violet', primary: '#7C3AED', secondary: '#A78BFA', hex: '#7C3AED', glow: 'rgba(124,58,237,0.22)' },
-  green:  { label: 'Vert',   primary: '#10B981', secondary: '#34D399', hex: '#10B981', glow: 'rgba(16,185,129,0.22)' },
-  red:    { label: 'Rouge',  primary: '#EF4444', secondary: '#F97316', hex: '#EF4444', glow: 'rgba(239,68,68,0.22)' },
-  orange: { label: 'Orange', primary: '#F97316', secondary: '#EAB308', hex: '#F97316', glow: 'rgba(249,115,22,0.22)' },
-  pink:   { label: 'Rose',   primary: '#EC4899', secondary: '#F43F5E', hex: '#EC4899', glow: 'rgba(236,72,153,0.22)' },
+  amber:  { label: 'Ambre',  primary: '#9D5A14', secondary: '#7A4410', hex: '#9D5A14', glow: 'rgba(157,90,20,0.22)' },
+  clay:   { label: 'Argile', primary: '#AB4F31', secondary: '#843E26', hex: '#AB4F31', glow: 'rgba(171,79,49,0.22)' },
+  blue:   { label: 'Bleu',   primary: '#2060EB', secondary: '#1148BF', hex: '#2060EB', glow: 'rgba(32,96,235,0.22)' },
+  purple: { label: 'Violet', primary: '#8040EE', secondary: '#6015E1', hex: '#8040EE', glow: 'rgba(128,64,238,0.22)' },
+  green:  { label: 'Vert',   primary: '#0B7A55', secondary: '#085E42', hex: '#0B7A55', glow: 'rgba(11,122,85,0.22)' },
+  red:    { label: 'Rouge',  primary: '#D51212', secondary: '#A70E0E', hex: '#D51212', glow: 'rgba(213,18,18,0.22)' },
+  orange: { label: 'Orange', primary: '#B24B05', secondary: '#8A3B04', hex: '#B24B05', glow: 'rgba(178,75,5,0.22)' },
+  pink:   { label: 'Rose',   primary: '#CC156F', secondary: '#9F1157', hex: '#CC156F', glow: 'rgba(204,21,111,0.22)' },
 };
 
 interface ThemeState {

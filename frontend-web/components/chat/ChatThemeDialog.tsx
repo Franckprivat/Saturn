@@ -52,7 +52,7 @@ function Tile({ active, label, onClick, children, className, style }: {
 }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active} title={label} aria-label={label}
-      className={`relative overflow-hidden rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none ${className ?? ''}`}
+      className={`relative overflow-hidden rounded-xl transition-transform duration-150 hover:-translate-y-0.5 ${className ?? ''}`}
       style={{
         boxShadow: active ? '0 0 0 2px var(--sat-surface), 0 0 0 4px var(--sat-accent)' : 'inset 0 0 0 1px var(--sat-border-2)',
         ...style,

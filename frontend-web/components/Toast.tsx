@@ -34,7 +34,7 @@ function ToastBubble({ toast: t, onRemove }: { toast: ToastItem; onRemove: (id: 
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [t.id, onRemove]);
 
-  const bg = t.type === 'success' ? '#10B981' : t.type === 'error' ? '#EF4444' : '#C17629';
+  const bg = t.type === 'success' ? '#0F7A4E' : t.type === 'error' ? '#B3261E' : '#9D5A14';
   const icon = t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : 'ℹ';
 
   return (

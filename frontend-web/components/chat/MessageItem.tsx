@@ -42,15 +42,15 @@ interface Props {
   socket?: Socket | null;
 }
 
-const STAR_COLOR = '#F5B301';
+const STAR_COLOR = 'var(--sat-accent)';
 
 /** Une entrée du menu « Plus d'actions ». */
 function MenuItem({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
   return (
     <button type="button" role="menuitem" onClick={onClick}
       className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-left rounded-lg transition hover:bg-[var(--sat-hover)]"
-      style={{ color: danger ? '#EF4444' : 'var(--sat-text)' }}>
-      <span className="w-4 flex justify-center" style={{ color: danger ? '#EF4444' : 'var(--sat-muted)' }}>{icon}</span>
+      style={{ color: danger ? '#B3261E' : 'var(--sat-text)' }}>
+      <span className="w-4 flex justify-center" style={{ color: danger ? '#B3261E' : 'var(--sat-muted)' }}>{icon}</span>
       {label}
     </button>
   );

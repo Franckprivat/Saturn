@@ -217,7 +217,7 @@ export function ContactPanel({
               <div className="flex gap-2">
                 <button onClick={confirmAction === 'block' ? blockContact : unfriendContact}
                   className="flex-1 py-2 rounded-xl text-xs font-bold text-white transition"
-                  style={{ background: '#EF4444' }}>Confirmer</button>
+                  style={{ background: '#B3261E' }}>Confirmer</button>
                 <button onClick={() => setConfirmAction(null)}
                   className="flex-1 py-2 rounded-xl text-xs font-bold transition"
                   style={{ background: 'var(--sat-hover)', color: 'var(--sat-text)' }}>Annuler</button>
@@ -232,12 +232,12 @@ export function ContactPanel({
               </button>
               <button onClick={() => setConfirmAction('block')}
                 className="w-full py-2 rounded-xl text-xs font-bold transition"
-                style={{ background: 'rgba(239,68,68,0.08)', color: '#EF4444', border: '1px solid rgba(239,68,68,0.2)' }}>
+                style={{ background: 'rgba(239,68,68,0.08)', color: '#B3261E', border: '1px solid rgba(239,68,68,0.2)' }}>
                 Bloquer
               </button>
               <button onClick={() => setShowReport(true)}
                 className="w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
-                style={{ background: 'transparent', color: '#EF4444' }}>
+                style={{ background: 'transparent', color: '#B3261E' }}>
                 <Flag size={13} strokeWidth={2.4} /> Signaler {displayName}
               </button>
             </div>

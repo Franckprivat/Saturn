@@ -4,9 +4,9 @@ import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-import { EyeIcon, EyeOffIcon } from '@/components/Icons';
+import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
 import { PasswordRules } from '@/components/PasswordRules';
-import { isStrongPassword } from '@/lib/credential-rules';
+import { passwordProblem } from '@/lib/credential-rules';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -18,23 +18,29 @@ function ResetPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
-  const [showPass, setShowPass] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
+  const passwordError = submitted ? passwordProblem(password) ?? '' : '';
+  const confirmError = !confirm
+    ? (submitted ? 'Retape ton nouveau mot de passe pour le confirmer.' : '')
+    : confirm !== password
+      ? 'Les deux mots de passe sont différents : vérifie les majuscules et les symboles.'
+      : '';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirm) { setError('Les mots de passe ne correspondent pas.'); return; }
-    if (!isStrongPassword(password)) { setError('Le mot de passe ne respecte pas toutes les règles.'); return; }
-    if (!token) { setError('Lien invalide ou expiré.'); return; }
+    setSubmitted(true);
+    if (passwordProblem(password)) { document.getElementById('reset-password')?.focus(); return; }
+    if (!confirm || confirm !== password) { document.getElementById('reset-confirm')?.focus(); return; }
     setLoading(true);
     setError('');
     try {
       const { error: authError } = await authClient.resetPassword({ newPassword: password, token });
-      if (authError) throw new Error();
+      if (authError) throw new Error(authError.message);
       setDone(true);
       setTimeout(() => router.push('/login'), 3000);
     } catch {
-      setError('Lien invalide ou expiré. Recommence depuis "Mot de passe oublié".');
+      setError('Ce lien a expiré ou a déjà servi. Demande un nouveau lien depuis « Mot de passe oublié ».');
     } finally {
       setLoading(false);
     }
@@ -42,10 +48,10 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center space-y-3">
-        <p className="text-[#EF4444] font-semibold text-sm">Lien invalide</p>
-        <p className="text-[#6B655C] text-xs">Ce lien de réinitialisation est invalide ou a expiré.</p>
-        <Link href="/forgot-password" className="block text-xs text-[#C17629] hover:underline mt-2">
+      <div role="alert" className="rounded-2xl p-5 bg-white border border-[rgba(60,52,40,0.14)] space-y-2">
+        <p className="font-semibold text-sm text-[#B3261E]">Ce lien ne fonctionne pas</p>
+        <p className="text-sm text-[#6B655C]">Il est incomplet ou a expiré. Demande un nouveau lien : il arrive en quelques secondes.</p>
+        <Link href="/forgot-password" className="inline-block text-sm font-semibold text-[#9D5A14] hover:text-[#7A4410] mt-1">
           Demander un nouveau lien
         </Link>
       </div>
@@ -54,101 +60,43 @@ function ResetPasswordForm() {
 
   if (done) {
     return (
-      <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-3">
-        <p className="text-[#10B981] font-semibold text-sm">Mot de passe mis à jour !</p>
-        <p className="text-[#6B655C] text-xs">Redirection vers la connexion dans 3 secondes...</p>
+      <div role="status" className="rounded-2xl p-5 bg-white border border-[rgba(60,52,40,0.14)] space-y-2">
+        <p className="font-semibold text-sm text-[#2B2A27]">Mot de passe mis à jour</p>
+        <p className="text-sm text-[#6B655C]">Tu vas être redirigé vers la connexion dans 3 secondes.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white border border-[rgba(60,52,40,0.14)] rounded-3xl p-6 space-y-4 shadow-xl shadow-[rgba(60,52,40,0.08)]">
-      {/* Nouveau mot de passe */}
-      <div className="space-y-1.5">
-        <label className="text-[10px] uppercase tracking-widest text-[#6B655C] font-semibold">
-          Nouveau mot de passe
-        </label>
-        <div className="relative">
-          <input
-            type={showPass ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="10 caractères minimum"
-            required
-            className="auth-field w-full bg-white border border-[rgba(60,52,40,0.14)] rounded-xl px-4 py-3 pr-12 text-sm text-[#2B2A27] focus:outline-none focus:border-[#C17629] focus:ring-2 focus:ring-[#C17629]/20 transition placeholder:text-[#9C968B]"
-          />
-          <button aria-label={showPass ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-            type="button"
-            onClick={() => setShowPass((v) => !v)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-[#9C968B] hover:text-[#2B2A27] transition"
-          >
-            {showPass ? <EyeOffIcon /> : <EyeIcon />}
-          </button>
-        </div>
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <AuthInput
+          id="reset-password" label="Nouveau mot de passe" type="password" value={password} onChange={setPassword}
+          placeholder="10 caractères minimum" autoComplete="new-password" error={passwordError}
+        />
         {/* Règles cochées pendant la saisie */}
         <PasswordRules password={password} />
       </div>
-
-      {/* Confirmer */}
-      <div className="space-y-1.5">
-        <label className="text-[10px] uppercase tracking-widest text-[#6B655C] font-semibold">
-          Confirmer le mot de passe
-        </label>
-        <input
-          type={showPass ? 'text' : 'password'}
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          placeholder="Répète le mot de passe"
-          required
-          className={`w-full bg-white border rounded-xl px-4 py-3 text-sm text-[#2B2A27] focus:outline-none transition placeholder:text-[#9C968B] ${
-            confirm && confirm !== password ? 'border-[#EF4444]' : 'border-[rgba(60,52,40,0.14)] focus:border-[#C17629] focus:ring-2 focus:ring-[#C17629]/20'
-          }`}
-        />
-        {confirm && confirm !== password && (
-          <p className="text-[10px] text-[#EF4444]">Les mots de passe ne correspondent pas</p>
-        )}
-      </div>
-
-      {error && <p className="text-xs text-[#EF4444] text-center">{error}</p>}
-
-      <button
-        type="submit"
-        disabled={loading || !isStrongPassword(password) || !confirm || password !== confirm}
-        className="w-full py-3 rounded-xl bg-gradient-to-r from-[#C17629] to-[#D48E45] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-bold text-white transition shadow-lg shadow-[#C17629]/20"
-      >
-        {loading ? (
-          <span className="flex items-center justify-center gap-2">
-            <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-            Mise à jour...
-          </span>
-        ) : (
-          'Mettre à jour le mot de passe'
-        )}
-      </button>
+      <AuthInput
+        id="reset-confirm" label="Confirmer" type="password" value={confirm} onChange={setConfirm}
+        placeholder="Retape le mot de passe" autoComplete="new-password" error={confirmError}
+      />
+      <AuthError message={error} />
+      <AuthButton loading={loading}>Enregistrer</AuthButton>
     </form>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F4EE] px-4">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute top-[-20%] left-[30%] w-[700px] h-[700px] bg-[#C17629]/6 rounded-full blur-[160px]" />
+    <AuthLayout tagline={['Un nouveau départ,', 'en toute sécurité.']}>
+      <div className="mb-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-[#2B2A27] mb-1">Nouveau mot de passe</h1>
+        <p className="text-sm text-[#6B655C]">Choisis un mot de passe que tu n’utilises nulle part ailleurs.</p>
       </div>
-
-      <div className="relative z-10 w-full max-w-sm space-y-6">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#C17629] to-[#D48E45] flex items-center justify-center text-2xl font-black text-white shadow-xl shadow-[#C17629]/25">
-            S
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-[#2B2A27]">Nouveau mot de passe</h1>
-          <p className="text-sm text-[#6B655C] text-center">Choisis un nouveau mot de passe sécurisé.</p>
-        </div>
-
-        <Suspense fallback={<div className="text-center text-[#6B655C] text-sm">Chargement...</div>}>
-          <ResetPasswordForm />
-        </Suspense>
-      </div>
-    </div>
+      <Suspense fallback={<p className="text-sm text-[#6B655C]">Chargement…</p>}>
+        <ResetPasswordForm />
+      </Suspense>
+    </AuthLayout>
   );
 }

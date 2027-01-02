@@ -108,8 +108,8 @@ export const ROLE_LABELS: Record<CommunityRole, string> = {
 
 export const ROLE_COLORS: Record<CommunityRole, string> = {
   OWNER: '#F59E0B',
-  ADMIN: '#EF4444',
-  MODERATOR: '#10B981',
+  ADMIN: '#B3261E',
+  MODERATOR: '#0F7A4E',
   MEMBER: '#64748B',
 };
 

@@ -47,7 +47,7 @@ export function PushToggle({ className = '' }: { className?: string }) {
         className="relative w-11 h-6 rounded-full flex-shrink-0 transition disabled:opacity-40"
         style={{ background: on ? 'var(--sat-accent)' : 'var(--sat-border-2)' }}
       >
-        <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ left: on ? 22 : 2 }} />
+        <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ease-out" style={{ transform: on ? 'translateX(20px)' : 'none' }} />
       </button>
     </div>
   );

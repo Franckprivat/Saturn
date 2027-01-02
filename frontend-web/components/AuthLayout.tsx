@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { ReactNode, useId, useState } from 'react';
 import { SaturnLogo } from './SaturnLogo';
 import { EyeIcon, EyeOffIcon, SmileyIcon } from './Icons';
 
@@ -19,7 +19,7 @@ function PhotoCard({
           transform: `rotate(${rotate}deg)`,
           background: gradient,
           border: '3px solid #fff',
-          boxShadow: '0 16px 40px rgba(193,118,41,0.20)',
+          boxShadow: '0 12px 28px rgba(60,52,40,0.14)',
         }}
       >
         <svg viewBox="0 0 80 96" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -45,17 +45,12 @@ function PhoneMockup() {
   return (
     <div className="relative" style={{ width: 360, height: 480 }}>
       {/* Cartes photos décoratives */}
-      <PhotoCard gradient="linear-gradient(145deg,#A0593C,#C17629)" rotate={-9}  style={{ width: 84, height: 100, left: 0,  top: 56  }} />
-      <PhotoCard gradient="linear-gradient(145deg,#B5734A,#D9A574)" rotate={7}   style={{ width: 72, height: 86,  left: 8,  top: 190 }} />
-      <PhotoCard gradient="linear-gradient(145deg,#C17629,#D48E45)" rotate={-6}  style={{ width: 76, height: 90,  left: 2,  top: 312 }} />
-      <PhotoCard gradient="linear-gradient(145deg,#8C7B68,#B8AA97)" rotate={9}   style={{ width: 80, height: 94,  right: 0, top: 78  }} />
-      <PhotoCard gradient="linear-gradient(145deg,#D48E45,#EBC594)" rotate={-8}  style={{ width: 70, height: 84,  right: 6, top: 232 }} />
+      <PhotoCard gradient="linear-gradient(145deg,#E8CFAE,#D2AC7C)" rotate={-9}  style={{ width: 84, height: 100, left: 0,  top: 56  }} />
+      <PhotoCard gradient="linear-gradient(145deg,#F0DEC6,#DDBF98)" rotate={7}   style={{ width: 72, height: 86,  left: 8,  top: 190 }} />
+      <PhotoCard gradient="linear-gradient(145deg,#DDBB8E,#C49560)" rotate={-6}  style={{ width: 76, height: 90,  left: 2,  top: 312 }} />
+      <PhotoCard gradient="linear-gradient(145deg,#EDE3D4,#D8C8B2)" rotate={9}   style={{ width: 80, height: 94,  right: 0, top: 78  }} />
+      <PhotoCard gradient="linear-gradient(145deg,#E6CBA6,#CFA673)" rotate={-8}  style={{ width: 70, height: 84,  right: 6, top: 232 }} />
 
-      {/* Halo */}
-      <div
-        className="absolute rounded-full blur-3xl pointer-events-none"
-        style={{ width: 260, height: 260, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', background: 'rgba(212,142,69,0.35)' }}
-      />
 
       {/* Téléphone */}
       <div
@@ -64,7 +59,7 @@ function PhoneMockup() {
           width: 224, height: 464, borderRadius: 40,
           background: '#FFFFFF',
           border: '1px solid rgba(30,41,59,0.08)',
-          boxShadow: '0 40px 90px rgba(193,118,41,0.28), 0 8px 24px rgba(30,41,59,0.10)',
+          boxShadow: '0 30px 60px rgba(60,52,40,0.16), 0 6px 18px rgba(60,52,40,0.08)',
         }}
       >
         {/* Dynamic island */}
@@ -72,23 +67,23 @@ function PhoneMockup() {
 
         {/* Status bar */}
         <div className="flex justify-between items-center px-5 mt-1.5 flex-shrink-0">
-          <span className="text-[#9C968B] font-semibold" style={{ fontSize: 9 }}>9:41</span>
-          <div className="flex gap-0.5 items-end">{[3, 4, 5].map((h) => (<div key={h} className="rounded-sm bg-[#9C968B]" style={{ width: 3, height: h }} />))}</div>
+          <span className="text-[#716B62] font-semibold" style={{ fontSize: 9 }}>9:41</span>
+          <div className="flex gap-0.5 items-end">{[3, 4, 5].map((h) => (<div key={h} className="rounded-sm bg-[#716B62]" style={{ width: 3, height: h }} />))}</div>
         </div>
 
         {/* Header conversation */}
         <div className="flex items-center gap-2 px-3 py-2 mt-1 border-b border-[#F0EEE6] flex-shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C17629" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-          <div className="rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style={{ width: 26, height: 26, fontSize: 10, background: 'linear-gradient(135deg,#C17629,#D48E45)' }}>A</div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9D5A14" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+          <div className="rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style={{ width: 26, height: 26, fontSize: 10, background: 'linear-gradient(135deg,#9D5A14,#7A4410)' }}>A</div>
           <div className="flex-1 min-w-0">
             <div className="text-[#2B2A27] font-semibold leading-none" style={{ fontSize: 10 }}>Anna Dominik</div>
-            <div className="text-[#10B981] mt-0.5 font-medium" style={{ fontSize: 8 }}>Active à l&apos;instant</div>
+            <div className="text-[#0F7A4E] mt-0.5 font-medium" style={{ fontSize: 8 }}>Active à l&apos;instant</div>
           </div>
           {[
             <path key="p" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 11a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />,
             <g key="v"><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" /></g>,
           ].map((icon, i) => (
-            <svg key={i} width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C17629" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+            <svg key={i} width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9D5A14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
           ))}
         </div>
 
@@ -100,7 +95,7 @@ function PhoneMockup() {
                 className="leading-snug"
                 style={{
                   fontSize: 9.5, maxWidth: '80%', padding: '6px 10px',
-                  background: own ? 'linear-gradient(135deg,#C17629,#D48E45)' : '#F0EEE6',
+                  background: own ? 'linear-gradient(135deg,#9D5A14,#7A4410)' : '#F0EEE6',
                   color: own ? '#fff' : '#2B2A27',
                   borderRadius: own ? '15px 15px 4px 15px' : '15px 15px 15px 4px',
                 }}
@@ -112,10 +107,10 @@ function PhoneMockup() {
         {/* Barre d'envoi */}
         <div className="px-3 pb-5 pt-1 flex-shrink-0 flex items-center gap-2">
           <div className="flex-1 flex items-center justify-between px-3 rounded-full bg-[#F0EEE6]" style={{ height: 30 }}>
-            <span className="text-[#9C968B]" style={{ fontSize: 10 }}>Aa</span>
-            <SmileyIcon size={12} style={{ color: '#9C968B' }} />
+            <span className="text-[#716B62]" style={{ fontSize: 10 }}>Aa</span>
+            <SmileyIcon size={12} style={{ color: '#716B62' }} />
           </div>
-          <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 30, height: 30, background: 'linear-gradient(135deg,#C17629,#D48E45)' }}>
+          <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 30, height: 30, background: 'linear-gradient(135deg,#9D5A14,#7A4410)' }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M2 21l21-9L2 3v7l15 2-15 2z" /></svg>
           </div>
         </div>
@@ -131,15 +126,6 @@ function Showcase({ tagline }: { tagline: [string, string] }) {
       className="hidden md:flex flex-col relative overflow-hidden lg:w-[55%] lg:min-h-screen px-10 py-10"
       style={{ background: 'linear-gradient(160deg,#F0EEE6 0%,#F5F4EE 55%,#EDE8DC 100%)' }}
     >
-      {/* Grille décorative */}
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: 'linear-gradient(#2B2A27 1px, transparent 1px), linear-gradient(90deg, #2B2A27 1px, transparent 1px)',
-        backgroundSize: '44px 44px', opacity: 0.035,
-      }} />
-      {/* Blobs */}
-      <div className="absolute -top-24 -left-16 w-80 h-80 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(193,118,41,0.16)' }} />
-      <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(212,142,69,0.18)' }} />
-
       {/* Logo */}
       <div className="flex items-center gap-3 relative z-10">
         <SaturnLogo size={72} tone="dark" glow />
@@ -154,7 +140,7 @@ function Showcase({ tagline }: { tagline: [string, string] }) {
       {/* Tagline */}
       <div className="relative z-10">
         <p className="font-display text-[#2B2A27] text-[30px] font-medium leading-tight">{tagline[0]}</p>
-        <p className="font-display text-[30px] font-medium italic leading-tight text-[#C17629]">{tagline[1]}</p>
+        <p className="font-display text-[30px] font-medium italic leading-tight text-[#9D5A14]">{tagline[1]}</p>
         <p className="mt-4 text-sm text-[#6B655C]">Messages · Communautés · Appels chiffrés</p>
       </div>
     </div>
@@ -168,7 +154,6 @@ function MobileHero({ tagline }: { tagline: [string, string] }) {
       className="md:hidden relative overflow-hidden px-6 pt-10 pb-8"
       style={{ background: 'linear-gradient(160deg,#F0EEE6 0%,#F5F4EE 100%)' }}
     >
-      <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(193,118,41,0.18)' }} />
       <div className="relative z-10 flex flex-col items-center text-center">
         <div className="flex items-center gap-3 mb-4">
           <SaturnLogo size={64} tone="dark" glow />
@@ -177,11 +162,11 @@ function MobileHero({ tagline }: { tagline: [string, string] }) {
         {/* Mini bulles teaser */}
         <div className="flex items-end gap-2 mb-4">
           <div className="px-3 py-1.5 rounded-2xl rounded-bl-md bg-[#EDEBE2] text-[#2B2A27]" style={{ fontSize: 11 }}>Le brunch était top</div>
-          <div className="px-3 py-1.5 rounded-2xl rounded-br-md text-white" style={{ fontSize: 11, background: 'linear-gradient(135deg,#C17629,#D48E45)' }}>Carrément !</div>
+          <div className="px-3 py-1.5 rounded-2xl rounded-br-md text-white" style={{ fontSize: 11, background: 'linear-gradient(135deg,#9D5A14,#7A4410)' }}>Carrément !</div>
         </div>
         <h2 className="font-display text-xl font-medium text-[#2B2A27] leading-tight">
           {tagline[0]}{' '}
-          <span className="italic text-[#C17629]">{tagline[1]}</span>
+          <span className="italic text-[#9D5A14]">{tagline[1]}</span>
         </h2>
       </div>
     </div>
@@ -196,37 +181,51 @@ export function AuthLayout({ tagline, children }: { tagline: [string, string]; c
       <MobileHero tagline={tagline} />
 
       {/* Panneau formulaire */}
-      <div className="flex-1 lg:w-[45%] flex items-start md:items-center justify-center px-5 sm:px-8 py-8 md:py-12 lg:bg-[#FBFAF7]">
-        <div className="w-full max-w-sm">
+      <main id="contenu" tabIndex={-1} className="flex-1 lg:w-[45%] flex items-start md:items-center justify-center px-5 sm:px-8 py-8 md:py-12 lg:bg-[#FBFAF7] outline-none">
+        <div className="w-full max-w-sm min-w-0">
           {children}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
 
 /* ── Champ réutilisable (thème clair) ── */
 export function AuthInput({
-  label, type = 'text', value, onChange, placeholder, hint, minLength, autoComplete, action,
+  label, type = 'text', value, onChange, onBlur, placeholder, hint, error, autoComplete, action, id, inputMode,
 }: {
-  label: string; type?: string; value: string; onChange: (v: string) => void;
-  placeholder?: string; hint?: string; minLength?: number; autoComplete?: string;
-  action?: ReactNode;
+  label: string; type?: string; value: string; onChange: (v: string) => void; onBlur?: () => void;
+  placeholder?: string; hint?: string;
+  /** Ce qui ne va pas dans ce champ, et comment le corriger (affiché sous le champ) */
+  error?: string;
+  autoComplete?: string; action?: ReactNode; id?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
 }) {
   // Champ mot de passe : un œil à droite permet d'afficher ce qu'on tape
   const isPassword = type === 'password';
   const [visible, setVisible] = useState(false);
+  const autoId = useId();
+  const fieldId = id ?? autoId;
+  const noteId = `${fieldId}-note`;
+  const note = error || hint;
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-[#6B655C]">{label}</label>
+    <div className="flex flex-col gap-1.5 min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={fieldId} className="text-[12px] font-semibold uppercase tracking-wider text-[#6B655C] truncate">{label}</label>
         {action}
       </div>
       <div className="relative">
         <input
-          type={isPassword && visible ? 'text' : type} value={value} onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder} required minLength={minLength} autoComplete={autoComplete}
-          className={`auth-field w-full px-4 py-3 ${isPassword ? 'pr-12' : ''} rounded-xl bg-white border border-[rgba(60,52,40,0.14)] text-[#2B2A27] text-sm placeholder:text-[#9C968B] outline-none transition-all focus:border-[#C17629] focus:ring-4 focus:ring-[#C17629]/10`}
+          id={fieldId}
+          type={isPassword && visible ? 'text' : type} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
+          placeholder={placeholder} autoComplete={autoComplete} inputMode={inputMode}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={note ? noteId : undefined}
+          className={`auth-field w-full px-4 py-3 ${isPassword ? 'pr-12' : ''} rounded-xl bg-white border text-[#2B2A27] text-sm placeholder:text-[#716B62] outline-none transition-[border-color,box-shadow] duration-150 focus:ring-4 ${
+            error
+              ? 'border-[#B3261E] focus:border-[#B3261E] focus:ring-[#B3261E]/15'
+              : 'border-[rgba(60,52,40,0.18)] focus:border-[#9D5A14] focus:ring-[#9D5A14]/20'
+          }`}
         />
         {isPassword && (
           <button
@@ -235,13 +234,22 @@ export function AuthInput({
             aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
             aria-pressed={visible}
             title={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-[#9C968B] hover:text-[#2B2A27] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C17629]/30"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-[#6B655C] hover:text-[#2B2A27] transition-colors"
           >
             {visible ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         )}
       </div>
-      {hint && <p className="text-xs text-[#9C968B]">{hint}</p>}
+      {error ? (
+        <p id={noteId} className="flex items-start gap-1.5 text-xs font-medium text-[#B3261E]">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-px flex-shrink-0">
+            <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={noteId} className="text-xs text-[#6B655C]">{hint}</p>
+      ) : null}
     </div>
   );
 }
@@ -252,11 +260,11 @@ export function AuthButton({ loading, children }: { loading: boolean; children: 
     <button
       type="submit"
       disabled={loading}
-      className="w-full mt-1 py-3.5 rounded-xl text-white font-bold text-[15px] bg-gradient-to-r from-[#C17629] to-[#D48E45] shadow-lg shadow-[#C17629]/25 transition-all hover:shadow-[#C17629]/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+      className="w-full mt-1 py-3.5 px-4 rounded-xl text-white font-bold text-[15px] whitespace-nowrap overflow-hidden text-ellipsis bg-gradient-to-br from-[#9D5A14] to-[#7A4410] shadow-md shadow-[#9D5A14]/20 transition-[filter,box-shadow] duration-150 hover:brightness-110 hover:shadow-lg hover:shadow-[#9D5A14]/25 disabled:opacity-60 disabled:cursor-not-allowed"
     >
       {loading ? (
         <span className="flex items-center justify-center gap-2">
-          <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
           </svg>
@@ -267,12 +275,15 @@ export function AuthButton({ loading, children }: { loading: boolean; children: 
   );
 }
 
-/* ── Bandeau d'erreur ── */
+/* ── Bandeau d'erreur (erreurs qui ne concernent pas un champ précis) ── */
 export function AuthError({ message }: { message: string }) {
   if (!message) return null;
   return (
-    <div className="flex items-start gap-2 text-sm rounded-xl px-4 py-3 bg-[#FEF2F2] border border-[#FECACA] text-[#EF4444]">
-      <span className="mt-px">⚠</span><span>{message}</span>
+    <div role="alert" className="flex items-start gap-2 text-sm rounded-xl px-4 py-3 bg-[#FEF2F2] border border-[#FECACA] text-[#B3261E]">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 flex-shrink-0">
+        <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{message}</span>
     </div>
   );
 }

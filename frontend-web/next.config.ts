@@ -59,6 +59,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Serveur autonome pour l'image Docker de production (voir dockerfile)
   output: 'standalone',
+  // Polices et logo lus par les images d'aperçu (lib/og/image.tsx) générées à la demande
+  outputFileTracingIncludes: {
+    '/**/opengraph-image': ['./lib/og/*.ttf', './public/logo-noir.png', './public/logo.png'],
+  },
 
   async headers() {
     return [

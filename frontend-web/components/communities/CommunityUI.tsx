@@ -57,9 +57,9 @@ export function Row({ icon: Icon, label, value, danger, onClick }: {
 }) {
   return (
     <button onClick={onClick} className="group/row w-full flex items-center gap-4 pl-5 text-left transition hover:bg-[var(--sat-hover)]">
-      <Icon size={21} strokeWidth={1.8} className={danger ? 'text-[#EF4444]' : 'text-[var(--sat-text)]'} />
+      <Icon size={21} strokeWidth={1.8} className={danger ? 'text-[#B3261E]' : 'text-[var(--sat-text)]'} />
       <span className="flex-1 min-w-0 flex items-center gap-3 py-3.5 pr-4 border-b border-[var(--sat-border)] group-last/row:border-transparent">
-        <span className={cn('flex-1 truncate text-[15px] font-medium', danger ? 'text-[#EF4444]' : 'text-[var(--sat-text)]')}>{label}</span>
+        <span className={cn('flex-1 truncate text-[15px] font-medium', danger ? 'text-[#B3261E]' : 'text-[var(--sat-text)]')}>{label}</span>
         {value && <span className="text-sm text-[var(--sat-muted)] truncate">{value}</span>}
         {!danger && <ChevronRight size={18} className="text-[var(--sat-faint)] flex-shrink-0" />}
       </span>
@@ -125,7 +125,7 @@ export function ConfirmDialog({ title, text, confirmLabel, danger, onConfirm, on
           disabled={busy}
           onClick={async () => { setBusy(true); try { await onConfirm(); } finally { setBusy(false); } }}
           className="flex-1 py-2.5 rounded-full text-sm font-bold text-white transition disabled:opacity-50"
-          style={{ background: danger ? '#EF4444' : 'var(--sat-accent)' }}>
+          style={{ background: danger ? '#B3261E' : 'var(--sat-accent)' }}>
           {confirmLabel}
         </button>
       </div>

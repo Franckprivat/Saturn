@@ -42,7 +42,7 @@ export function ProfilePhotoMenu({ image, initial, gradient, onPick, onRemove, o
         </button>
         {image && (
           <button className={item} onClick={() => { onRemove(); onClose(); }}
-            style={{ borderTop: '1px solid var(--sat-border)', color: 'var(--sat-danger, #EF4444)' }}>
+            style={{ borderTop: '1px solid var(--sat-border)', color: 'var(--sat-danger, #B3261E)' }}>
             <Trash2 size={20} /> Supprimer la photo
           </button>
         )}

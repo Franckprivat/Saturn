@@ -77,7 +77,7 @@ export default function CallsPage() {
         </div>
         {calls.length > 0 && (
           <button onClick={clearLog} className="px-3 py-1.5 rounded-lg text-xs transition"
-            style={{ color: '#EF4444', background: 'rgba(239,68,68,0.08)' }}
+            style={{ color: '#B3261E', background: 'rgba(239,68,68,0.08)' }}
             onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.15)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.08)')}>
             Effacer
@@ -127,17 +127,17 @@ export default function CallsPage() {
                     <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
                       style={{ background: 'var(--sat-sidebar)', border: '2px solid var(--sat-sidebar)' }}>
                       {call.type === 'video'
-                        ? <VideoIcon size={11} style={{ color: isMissed ? '#EF4444' : 'var(--sat-accent)' }} />
-                        : <PhoneIcon size={11} style={{ color: isMissed ? '#EF4444' : 'var(--sat-accent)' }} />}
+                        ? <VideoIcon size={11} style={{ color: isMissed ? '#B3261E' : 'var(--sat-accent)' }} />
+                        : <PhoneIcon size={11} style={{ color: isMissed ? '#B3261E' : 'var(--sat-accent)' }} />}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: isMissed ? '#EF4444' : 'var(--sat-text)' }}>
+                    <p className="text-sm font-semibold truncate" style={{ color: isMissed ? '#B3261E' : 'var(--sat-text)' }}>
                       {call.withNickname || call.withName}
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}
-                        strokeLinecap="round" style={{ color: isMissed ? '#EF4444' : isOutgoing ? 'var(--sat-accent)' : '#10B981', flexShrink: 0 }}>
+                        strokeLinecap="round" style={{ color: isMissed ? '#B3261E' : isOutgoing ? 'var(--sat-accent)' : '#0F7A4E', flexShrink: 0 }}>
                         {isOutgoing
                           ? <><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></>
                           : <><line x1="17" y1="7" x2="7" y2="17" /><polyline points="17 17 7 17 7 7" /></>}
@@ -156,7 +156,7 @@ export default function CallsPage() {
                       <>
                         <button onClick={() => callBack(call, 'audio')} title="Rappeler"
                           className="w-8 h-8 rounded-xl flex items-center justify-center transition"
-                          style={{ background: 'rgba(16,185,129,0.1)', color: '#10B981' }}
+                          style={{ background: 'rgba(16,185,129,0.1)', color: '#0F7A4E' }}
                           onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(16,185,129,0.2)')}
                           onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(16,185,129,0.1)')}>
                           <PhoneIcon size={14} />
@@ -173,7 +173,7 @@ export default function CallsPage() {
                     <button onClick={() => deleteEntry(call.id)} title="Supprimer du journal"
                       className="w-8 h-8 rounded-xl flex items-center justify-center transition"
                       style={{ background: 'transparent', color: 'var(--sat-faint)' }}
-                      onMouseEnter={(e) => { e.currentTarget.style.color = '#EF4444'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.color = '#B3261E'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--sat-faint)'; }}>
                       <TrashIcon size={14} />
                     </button>

@@ -210,7 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isAuthPage) return <>{children}<ToastHost /></>;
 
   const initial = (profile?.nickname || user?.name || user?.email || '?').charAt(0).toUpperCase();
-  const avatarGradient = profile?.avatarColor || 'from-[#C17629] to-[#D48E45]';
+  const avatarGradient = profile?.avatarColor || 'from-[#9D5A14] to-[#7A4410]';
 
   return (
     <div className="flex flex-col md:flex-row h-dvh overflow-hidden">
@@ -295,7 +295,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* ── Contenu principal ── */}
-      <main className="flex-1 flex overflow-hidden min-h-0">
+      <main id="contenu" tabIndex={-1} className="flex-1 flex overflow-hidden min-h-0 outline-none">
         {children}
       </main>
 

@@ -29,13 +29,13 @@
   --color-accent-content: #FFFFFF;
   --color-neutral: var(--sat-text);
   --color-neutral-content: var(--sat-void);
-  --color-info: #2563EB;
+  --color-info: var(--sat-accent);
   --color-info-content: #FFFFFF;
-  --color-success: #10B981;
+  --color-success: #0F7A4E;
   --color-success-content: #FFFFFF;
-  --color-warning: #F59E0B;
+  --color-warning: #E0A458;
   --color-warning-content: #2B2A27;
-  --color-error: #EF4444;
+  --color-error: #B3261E;
   --color-error-content: #FFFFFF;
 
   --radius-selector: 1rem;
@@ -53,13 +53,16 @@
 
 /* ─── Saturn Design System ──────────────────────────────────────────────── */
 :root {
-  /* Brand palette — papier chaud + ambre */
-  --brand-primary:   #C17629;
-  --brand-secondary: #D48E45;
+  /* Palette — trois couleurs seulement : papier chaud (fond), encre (texte)
+     et ambre (accent). L'ambre est assez foncé pour qu'un texte blanc posé
+     dessus, et l'ambre posé sur le fond, restent lisibles (contraste ≥ 4,5:1).
+     Rouge et vert ne servent qu'aux erreurs et aux confirmations. */
+  --brand-primary:   #9D5A14;
+  --brand-secondary: #7A4410;
   --brand-bg:        #F5F4EE;
   --brand-text:      #2B2A27;
-  --brand-success:   #10B981;
-  --brand-error:     #EF4444;
+  --brand-success:   #0F7A4E;
+  --brand-error:     #B3261E;
 
   /* Layout surfaces */
   --sat-void:     var(--brand-bg);
@@ -68,7 +71,7 @@
   --sat-main:     var(--brand-bg);
   --sat-surface:  #FBFAF7;
   --sat-hover:    #EDEBE2;
-  --sat-active:   #E4E1D6;
+  --sat-active:   #E9E6DC;
 
   /* Glass */
   --sat-glass:        rgba(245, 244, 238, 0.85);
@@ -81,13 +84,17 @@
   /* Text */
   --sat-text:  var(--brand-text);
   --sat-muted: #6B655C;
-  --sat-faint: #9C968B;
+  --sat-faint: #716B62;
 
   /* Accent */
   --sat-accent:      var(--brand-primary);
   --sat-accent2:     var(--brand-secondary);
   --sat-accent3:     var(--brand-secondary);
-  --sat-accent-glow: rgba(193, 118, 41, 0.22);
+  --sat-accent-glow: rgba(157,90,20, 0.22);
+  /* Texte accent posé sur une pastille teintée d'accent (onglet actif…) */
+  --sat-accent-on-tint: var(--sat-accent2);
+  /* Dégradé de l'accent : une seule teinte, de l'ambre vers un ambre plus profond */
+  --sat-gradient: linear-gradient(135deg, var(--sat-accent) 0%, var(--sat-accent2) 100%);
 
   /* Status */
   --sat-online:  var(--brand-success);
@@ -120,6 +127,22 @@
    fond pastel clair au milieu d'une interface sombre. */
 html[data-sat-dark] [style*="--sat-wp-dark"] { background: var(--sat-wp-dark) !important; }
 
+/* Thèmes sombres : l'accent reste foncé pour les boutons (texte blanc dessus),
+   mais un texte couleur accent posé sur le fond sombre passe à une version
+   éclaircie de la même teinte, pour rester lisible. Idem pour le rouge. */
+html[data-sat-dark] {
+  --sat-accent-text: color-mix(in srgb, var(--sat-accent) 50%, #FFFFFF);
+  --sat-accent-on-tint: var(--sat-accent-text);
+}
+html[data-sat-dark] [style^="color: var(--sat-accent)"],
+html[data-sat-dark] [style*="; color: var(--sat-accent)"],
+html[data-sat-dark] [style^="color:var(--sat-accent)"],
+html[data-sat-dark] [style*=";color:var(--sat-accent)"],
+html[data-sat-dark] .text-\[var\(--sat-accent\)\],
+html[data-sat-dark] .sat-rail-item[aria-current='page'],
+html[data-sat-dark] .sat-rail-item[aria-expanded='true'] { color: var(--sat-accent-text) !important; }
+html[data-sat-dark] .text-\[\#B3261E\] { color: #F2A29B !important; }
+
 /* Disque beige derrière une image d'avatar (thèmes clairs et sombres) */
 .sat-avatar-bg { background: var(--sat-avatar-bg); }
 
@@ -127,6 +150,9 @@ html[data-sat-dark] [style*="--sat-wp-dark"] { background: var(--sat-wp-dark) !i
 
 html, body {
   height: 100%;
+  /* Rien ne doit obliger à défiler de côté : la largeur de la page est celle de l'écran */
+  max-width: 100%;
+  overflow-x: clip;
   margin: 0;
   padding: 0;
   background: var(--sat-void);
@@ -144,6 +170,24 @@ h1, h2, h3 {
 }
 
 h1 { font-weight: 600; }
+
+/* Titres : lignes équilibrées (pas de mot seul sur la dernière ligne) et jamais
+   plus de deux lignes ; un mot trop long passe à la ligne au lieu de déborder. */
+h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; }
+p, li { text-wrap: pretty; overflow-wrap: break-word; }
+.sat-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Boutons : le texte tient sur une seule ligne */
+.btn, .landing-pill, .sat-btn { white-space: nowrap; }
+
+/* Images et vidéos : jamais plus larges que leur conteneur */
+img, video, svg, canvas { max-width: 100%; }
 
 .font-display {
   font-family: var(--font-heading), 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -167,12 +211,33 @@ h1 { font-weight: 600; }
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 
-/* Accessibilité clavier : contour visible au focus, et les actions qui
-   n'apparaissent qu'au survol apparaissent aussi quand on y arrive au clavier. */
-:where(button, a, [role="button"], input, select, textarea):focus-visible {
-  outline: 2px solid var(--sat-accent);
-  outline-offset: 2px;
+/* Accessibilité clavier : avec Tab, l'élément atteint (lien, bouton, champ,
+   carte, onglet, section) est entouré d'un contour bien visible. La règle
+   l'emporte sur les « outline-none » posés ici et là. Au clic de souris,
+   :focus-visible ne s'applique pas : rien ne s'affiche. */
+:where(button, a, [role="button"], [role="tab"], [role="link"], [role="menuitem"], [role="option"], [tabindex]:not([tabindex="-1"]), input, select, textarea, summary, label):focus-visible {
+  outline: 3px solid var(--sat-accent) !important;
+  outline-offset: 2px !important;
 }
+/* Dans une liste qui défile, un contour extérieur serait coupé : on le dessine à l'intérieur */
+:where(.overflow-y-auto, .overflow-auto, .overflow-hidden, .overflow-x-auto) > :where(button, a, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline-offset: -3px !important;
+}
+/* Lien d'évitement : premier arrêt de Tab, il mène directement au contenu */
+.sat-skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--sat-text);
+  color: var(--sat-void);
+  font-weight: 700;
+  transform: translateY(-200%);
+  transition: transform 150ms var(--sat-ease-out);
+}
+.sat-skip-link:focus-visible { transform: none; }
 .group:focus-within .group-hover\:opacity-100 { opacity: 1; }
 
 /* Bouton-icône : zone de clic confortable, fond au survol, léger enfoncement
@@ -193,6 +258,17 @@ h1 { font-weight: 600; }
 .sat-icon-btn-sm { width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; }
 @media (min-width: 768px) { .sat-icon-btn-sm { width: 1.875rem; height: 1.875rem; } }
 @media (prefers-reduced-motion: reduce) { .sat-icon-btn:active { transform: none; } }
+
+/* Animations : fluides (transform et opacité seulement) ou pas du tout.
+   Si le système demande moins d'animations, tout est coupé. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* Téléphone : iOS zoome sur un champ dont le texte fait moins de 16px */
 @media (max-width: 767px) {
@@ -334,8 +410,8 @@ select:-webkit-autofill {
 }
 input:-webkit-autofill:focus {
   /* garde l'anneau amber au focus en plus du fond */
-  -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset, 0 0 0 4px rgba(193, 118, 41, 0.12) !important;
-  box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset, 0 0 0 4px rgba(193, 118, 41, 0.12) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset, 0 0 0 4px rgba(157,90,20, 0.12) !important;
+  box-shadow: 0 0 0 1000px var(--autofill-bg, var(--sat-surface)) inset, 0 0 0 4px rgba(157,90,20, 0.12) !important;
 }
 input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !important; }
 .auth-field { --autofill-bg: #FFFFFF; --autofill-text: #2B2A27; }
@@ -352,17 +428,17 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
     font-weight: 700;
     font-size: 15px;
     white-space: nowrap;
-    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, filter 180ms ease;
   }
   .landing-pill-lg { padding: 0.95rem 2rem; font-size: 17px; }
-  .landing-pill-primary { color: #fff; background: #C17629; }
-  .landing-pill-primary:hover { background: #A5621F; box-shadow: 0 6px 18px rgba(193, 118, 41, 0.28); }
+  .landing-pill-primary { color: #fff; background: var(--sat-gradient, #9D5A14); }
+  .landing-pill-primary:hover { filter: brightness(1.1); box-shadow: 0 6px 18px rgba(157,90,20, 0.28); }
   .landing-pill-outline { color: var(--sat-text, #2B2A27); border: 2px solid currentColor; padding: calc(0.6rem - 2px) calc(1.25rem - 2px); }
   .landing-pill-outline:hover { background: var(--sat-text, #2B2A27); color: var(--sat-void, #F5F4EE); }
   .landing-pill-dark { color: #fff; background: #2B2A27; }
   .landing-pill-dark:hover { background: #000; }
   .landing-pill-light { color: #2B2A27; background: #fff; }
-  .landing-pill-light:hover { background: #F5D7B0; }
+  .landing-pill-light:hover { background: #F3E6D6; }
   /* Dans le corps de la page (toujours clair), boutons plus grands et couleurs fixes */
   main .landing-pill { padding: 0.85rem 1.6rem; font-size: 16px; }
   main .landing-pill-outline { padding: calc(0.85rem - 2px) calc(1.6rem - 2px); color: #2B2A27; }
@@ -502,8 +578,9 @@ input:autofill { background-color: var(--autofill-bg, var(--sat-surface)) !impor
 .sat-rail-pill.is-active,
 .sat-rail-item:hover .sat-rail-pill.is-active { background: color-mix(in srgb, var(--sat-accent) 15%, transparent); }
 .sat-rail-item:active .sat-rail-pill { transform: scale(0.94); }
-.sat-rail-item:focus-visible { outline: none; }
-.sat-rail-item:focus-visible .sat-rail-pill { box-shadow: 0 0 0 2px var(--sat-accent); }
+/* Au clavier, c'est la pastille de l'icône qui s'entoure (et non toute la colonne) */
+.sat-rail-item:focus-visible { outline: none !important; }
+.sat-rail-item:focus-visible .sat-rail-pill { box-shadow: 0 0 0 3px var(--sat-accent); }
 .sat-rail-label {
   font-size: 11px;
   font-weight: 600;

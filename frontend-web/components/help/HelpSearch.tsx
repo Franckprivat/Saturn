@@ -40,11 +40,11 @@ export function HelpSearch({ size = 'lg', onNavigate }: { size?: 'sm' | 'lg'; on
   return (
     <div ref={boxRef} className="relative w-full">
       <label
-        className={`input w-full rounded-full border-[rgba(60,52,40,0.14)] focus-within:border-[#C17629] focus-within:outline-[#C17629]/30 ${
+        className={`input w-full rounded-full border-[rgba(60,52,40,0.14)] focus-within:border-[#9D5A14] focus-within:outline-[#9D5A14]/30 ${
           big ? 'bg-white input-xl h-16 px-6 text-[17px] shadow-[0_10px_30px_-12px_rgba(120,80,30,0.35)]' : 'bg-[#F5F4EE]'
         }`}
       >
-        <Search size={big ? 22 : 17} className="text-[#9C968B] shrink-0" aria-hidden="true" />
+        <Search size={big ? 22 : 17} className="text-[#716B62] shrink-0" aria-hidden="true" />
         <input
           type="search"
           role="combobox"
@@ -65,7 +65,7 @@ export function HelpSearch({ size = 'lg', onNavigate }: { size?: 'sm' | 'lg'; on
           className="grow min-w-0 bg-transparent border-0! shadow-none! outline-none! ring-0! [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
-          <button type="button" onClick={() => setQuery('')} aria-label="Effacer" className="text-[#9C968B] hover:text-[#2B2A27]">
+          <button type="button" onClick={() => setQuery('')} aria-label="Effacer" className="text-[#716B62] hover:text-[#2B2A27]">
             <X size={big ? 20 : 16} />
           </button>
         )}
@@ -89,9 +89,9 @@ export function HelpSearch({ size = 'lg', onNavigate }: { size?: 'sm' | 'lg'; on
                   >
                     <span className="flex-1 min-w-0">
                       <span className="block font-semibold text-[15px] text-[#2B2A27] truncate">{a.title}</span>
-                      <span className="block text-[13px] text-[#8A8378] truncate">{topicOf(a.topic).title} · {a.summary}</span>
+                      <span className="block text-[13px] text-[#6B655C] truncate">{topicOf(a.topic).title} · {a.summary}</span>
                     </span>
-                    <ChevronRight size={18} className="text-[#C17629] shrink-0" />
+                    <ChevronRight size={18} className="text-[#9D5A14] shrink-0" />
                   </Link>
                 </li>
               ))}

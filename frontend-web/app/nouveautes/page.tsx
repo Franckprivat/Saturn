@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/og/pages';
 import type { ReactNode } from 'react';
 import {
   Bell,
@@ -17,10 +18,7 @@ import {
 import { SitePage, PageHero } from '@/components/landing/SitePage';
 import { GITHUB_URL } from '@/components/SiteFooter';
 
-export const metadata: Metadata = {
-  title: 'Nouveautés · Saturn',
-  description: 'Les dernières nouveautés de Saturn, sur le site et l’application mobile.',
-};
+export const metadata: Metadata = pageMetadata('news');
 
 type Tag = 'Site' | 'Mobile' | 'Site et mobile';
 
@@ -134,7 +132,7 @@ export default function UpdatesPage() {
           <section key={r.date} aria-labelledby={`maj-${r.date}`} className="relative pl-8 sm:pl-10 pb-14 last:pb-0">
             {/* Ligne du temps */}
             <span className="absolute left-[7px] sm:left-[9px] top-2 bottom-0 w-0.5 bg-[rgba(60,52,40,0.12)]" aria-hidden />
-            <span className="absolute left-0 top-1.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#C17629] ring-4 ring-[#F5F4EE]" aria-hidden />
+            <span className="absolute left-0 top-1.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#9D5A14] ring-4 ring-[#F5F4EE]" aria-hidden />
             <h2 id={`maj-${r.date}`} className="font-display text-2xl sm:text-3xl font-semibold">
               <time dateTime={r.date}>{r.label}</time>
             </h2>
@@ -159,7 +157,7 @@ export default function UpdatesPage() {
 
         <p className="mt-14 text-[15px] text-[#6B655C]">
           Tout l’historique est sur{' '}
-          <a href={`${GITHUB_URL}/commits/main`} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#C17629] hover:underline">
+          <a href={`${GITHUB_URL}/commits/main`} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#9D5A14] hover:underline">
             GitHub
           </a>
           .

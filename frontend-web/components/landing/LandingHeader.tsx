@@ -71,7 +71,7 @@ function AccountMenu({ user }: { user: SessionUser }) {
           <Link role="menuitem" href="/profile" prefetch={false} className="landing-menu-item">
             <UserRound size={18} aria-hidden /> Mon profil
           </Link>
-          <button role="menuitem" type="button" onClick={signOut} className="landing-menu-item w-full text-[#DC2626]">
+          <button role="menuitem" type="button" onClick={signOut} className="landing-menu-item w-full text-[#B3261E]">
             <LogOut size={18} aria-hidden /> Se déconnecter
           </button>
         </div>

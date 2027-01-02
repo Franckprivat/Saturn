@@ -65,7 +65,7 @@ export default function SharedProfilePage() {
 
   const redirect = encodeURIComponent(`/u/${token}`);
   const src = profile && !imgFailed ? mediaUrl(profile.image) : undefined;
-  const gradient = profile?.avatarColor || 'from-[#C17629] to-[#D48E45]';
+  const gradient = profile?.avatarColor || 'from-[#9D5A14] to-[#7A4410]';
   const PRIMARY = 'w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[var(--sat-accent)] hover:bg-[var(--sat-accent2)] text-white text-sm font-semibold transition disabled:opacity-60';
   const SECONDARY = 'w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[var(--sat-hover)] hover:bg-[var(--sat-active)] text-[var(--sat-text)] text-sm font-semibold transition';
 
@@ -86,7 +86,7 @@ export default function SharedProfilePage() {
 
           {error && (
             <div className="py-10 space-y-3">
-              <div className="w-16 h-16 mx-auto rounded-full flex items-center justify-center bg-red-500/10 text-[#EF4444]">
+              <div className="w-16 h-16 mx-auto rounded-full flex items-center justify-center bg-red-500/10 text-[#B3261E]">
                 {error.title.includes('expiré') ? <Clock size={28} /> : <X size={28} />}
               </div>
               <h1 className="text-xl font-bold">{error.title}</h1>

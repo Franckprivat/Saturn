@@ -51,7 +51,7 @@ export default function ModerationPage() {
   return (
     <div className="flex-1 overflow-y-auto bg-[var(--sat-main)]">
       <div className="max-w-3xl mx-auto px-4 md:px-8 py-8 md:py-12">
-        <h1 className="text-2xl font-bold text-[var(--sat-text)] flex items-center gap-3"><Flag size={24} className="text-[#EF4444]" /> Modération</h1>
+        <h1 className="text-2xl font-bold text-[var(--sat-text)] flex items-center gap-3"><Flag size={24} className="text-[#B3261E]" /> Modération</h1>
         <p className="mt-2 mb-8 text-[15px] text-[var(--sat-muted)]">Profils, groupes, communautés et messages privés signalés par les utilisateurs.</p>
         <div className="inline-flex p-1 rounded-full bg-[var(--sat-hover)] mb-6">
           {(['open', 'closed'] as const).map((t) => (
