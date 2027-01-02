@@ -82,8 +82,8 @@ function findUnread(messages: ChatMessage[], myId: string | undefined) {
 }
 
 const EMPTY: ChatMessage[] = [];
-/** Couleur des chuchotements (violet, comme le badge du site). */
-const WHISPER = '#7C3AED';
+/** Couleur des chuchotements : l'accent (on s'en tient à trois couleurs). */
+const WHISPER_COLOR = () => Colors.primaryText;
 
 // Types acceptés par le serveur (backend/src/upload/file-types.ts)
 const ACCEPTED_TYPES = [
@@ -782,7 +782,7 @@ function ChatScreen() {
         {whisperMode && !editing && (
           <View style={styles.whisperBar}>
             <View style={styles.whisperHead}>
-              <Icon name="eye-off-outline" size={17} color={WHISPER} />
+              <Icon name="eye-off-outline" size={17} color={WHISPER_COLOR()} />
               <Text style={styles.whisperTitle}>
                 {whisperTargets.length
                   ? `Chuchoter à ${whisperTargets.length} membre${whisperTargets.length > 1 ? 's' : ''}`
@@ -908,7 +908,7 @@ function ChatScreen() {
                   styles.input,
                   styles.inputWithEmoji,
                   !text && !editing && { paddingRight: 48 },
-                  whisperMode && !editing && { borderColor: WHISPER, borderWidth: 1 },
+                  whisperMode && !editing && { borderColor: WHISPER_COLOR(), borderWidth: 1 },
                 ]}
                 multiline
                 maxLength={4000}
@@ -1205,7 +1205,7 @@ const styles = themedStyles(() => ({
     fontSize: 12,
     fontFamily: Fonts.bold,
     color: '#fff',
-    backgroundColor: Colors.error,
+    backgroundColor: Colors.danger,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 10,
@@ -1259,7 +1259,7 @@ const styles = themedStyles(() => ({
     paddingVertical: 8,
   },
   whisperHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  whisperTitle: { flex: 1, fontSize: 13, fontFamily: Fonts.bold, color: WHISPER },
+  whisperTitle: { flex: 1, fontSize: 13, fontFamily: Fonts.bold, color: WHISPER_COLOR() },
   whisperChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1273,7 +1273,7 @@ const styles = themedStyles(() => ({
     borderColor: Colors.border2,
     backgroundColor: Colors.bg,
   },
-  whisperChipOn: { borderColor: WHISPER, backgroundColor: 'rgba(124, 58, 237, 0.12)' },
+  whisperChipOn: { borderColor: WHISPER_COLOR(), backgroundColor: Colors.primarySoft },
   whisperChipText: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   contextBar: {
     flexDirection: 'row',
@@ -1285,7 +1285,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  contextTitle: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  contextTitle: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primaryText },
   contextText: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
   readOnly: {
     flexDirection: 'row',

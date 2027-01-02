@@ -20,8 +20,7 @@ import {
   defaultBubble,
   makeConvTheme,
   matchTheme,
-  wallpaperTileStyle,
-} from '@/lib/conv-theme';
+  wallpaperTileStyle, readable } from '@/lib/conv-theme';
 import { conversationTitle } from '@/lib/format';
 import type { ConversationSettings, Profile } from '@/lib/types';
 import { useChatStore } from '@/store/chat';
@@ -333,7 +332,9 @@ function ThemeCard({ label, active, accent, wallpaper, bubble, onPress }: {
 }
 
 function Swatch({ label, value, active, onPress }: { label: string; value: string; active: boolean; onPress: () => void }) {
-  const [c1, c2] = value.split('|');
+  // Même rendu que la bulle : une seule teinte, lisible sous le texte blanc
+  const c1 = readable(value.split('|')[0], 4.5);
+  const c2 = readable(value.split('|')[0], 7);
   return (
     <Pressable
       onPress={onPress}

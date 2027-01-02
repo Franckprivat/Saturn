@@ -134,7 +134,7 @@ function FaqItem({ item, open, last, onToggle }: { item: Faq; open: boolean; las
         accessibilityState={{ expanded: open }}
         style={({ pressed }) => [styles.question, pressed && { backgroundColor: Colors.hover }]}
       >
-        <Text style={[styles.questionText, open && { color: Colors.primary }]}>{item.question}</Text>
+        <Text style={[styles.questionText, open && { color: Colors.primaryText }]}>{item.question}</Text>
         <View style={[styles.chevron, open && styles.chevronOpen]}>
           <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={open ? Colors.primary : Colors.muted} />
         </View>
@@ -149,7 +149,7 @@ function FaqItem({ item, open, last, onToggle }: { item: Faq; open: boolean; las
               style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}
             >
               <Text style={styles.linkText}>{item.link.label}</Text>
-              <Icon name="arrow-forward" size={15} color={Colors.primary} />
+              <Icon name="arrow-forward" size={15} color={Colors.primaryText} />
             </Pressable>
           )}
         </View>
@@ -182,7 +182,7 @@ export default function FaqScreen() {
 
       <View style={styles.hero}>
         <View style={styles.heroIcon}>
-          <Icon name="help-circle-outline" size={26} color={Colors.primary} />
+          <Icon name="help-circle-outline" size={26} color={Colors.primaryText} />
         </View>
         <Text style={styles.heroTitle}>Comment peut-on t&apos;aider ?</Text>
         <Text style={styles.heroText}>Les réponses aux questions qu&apos;on nous pose le plus souvent.</Text>
@@ -231,7 +231,7 @@ export default function FaqScreen() {
       )}
 
       <View style={styles.help}>
-        <Icon name="chatbox-ellipses-outline" size={22} color={Colors.primary} />
+        <Icon name="chatbox-ellipses-outline" size={22} color={Colors.primaryText} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.helpTitle}>Pas trouvé ta réponse ?</Text>
           <Text style={styles.helpText}>
@@ -302,7 +302,7 @@ const styles = themedStyles(() => ({
   answer: { paddingLeft: 18, paddingRight: 18, paddingBottom: 18, gap: 12 },
   answerText: { fontSize: 15, lineHeight: 22, color: Colors.muted },
   link: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
-  linkText: { fontSize: 15, fontWeight: '600', color: Colors.primary },
+  linkText: { fontSize: 15, fontWeight: '600', color: Colors.primaryText },
   help: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -19,7 +19,7 @@ function formatDuration(s: number) {
 function QualityBars({ quality }: { quality: CallQuality | null }) {
   if (!quality) return null;
   const level = { poor: 1, medium: 2, good: 3 }[quality];
-  const color = { poor: Colors.error, medium: '#F59E0B', good: Colors.success }[quality];
+  const color = { poor: Colors.error, medium: Colors.primary, good: Colors.success }[quality];
   const label = quality === 'good' ? 'Bonne connexion' : quality === 'medium' ? 'Connexion moyenne' : 'Connexion faible';
   return (
     <View style={styles.bars} accessibilityLabel={label}>
@@ -211,7 +211,7 @@ const styles = themedStyles(() => ({
   avatarRing: {
     padding: 6,
     borderRadius: 80,
-    backgroundColor: 'rgba(201, 100, 66, 0.25)',
+    backgroundColor: 'rgba(171, 79, 49, 0.25)',
     marginBottom: 18,
   },
   name: { color: Colors.white, fontSize: 28, fontFamily: Fonts.headingBold, textAlign: 'center' },

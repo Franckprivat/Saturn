@@ -86,7 +86,7 @@ export function ChatSearch({ conversationId, top, onJump, onClose }: Props) {
           onSubmitEditing={() => results?.[0] && onJump(results[0])}
           accessibilityLabel="Rechercher dans la discussion"
         />
-        {loading && <ActivityIndicator size="small" color={Colors.primary} />}
+        {loading && <ActivityIndicator size="small" color={Colors.primaryText} />}
         <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Fermer la recherche">
           <Text style={styles.cancel}>Annuler</Text>
         </Pressable>
@@ -142,7 +142,7 @@ const styles = themedStyles(() => ({
     elevation: 3,
   },
   input: { flex: 1, fontSize: 16, fontFamily: Fonts.regular, color: Colors.text, paddingVertical: 0 },
-  cancel: { fontSize: 15, fontFamily: Fonts.semibold, color: Colors.primary },
+  cancel: { fontSize: 15, fontFamily: Fonts.semibold, color: Colors.primaryText },
   results: { flex: 1, backgroundColor: Colors.bg, borderTopLeftRadius: Radius.lg, borderTopRightRadius: Radius.lg },
   count: { fontSize: 12, fontFamily: Fonts.semibold, color: Colors.muted, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 6 },
   result: { paddingHorizontal: 18, paddingVertical: 10, gap: 2 },

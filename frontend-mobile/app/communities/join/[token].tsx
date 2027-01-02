@@ -147,6 +147,6 @@ const styles = themedStyles(() => ({
   meta: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center' },
   notice: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.error, textAlign: 'center' },
   pending: { padding: 16, borderRadius: Radius.lg, backgroundColor: Colors.primarySoft, gap: 4 },
-  pendingTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.primary },
+  pendingTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.primaryText },
   pendingText: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.text },
 }));

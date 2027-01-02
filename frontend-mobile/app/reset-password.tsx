@@ -6,7 +6,7 @@ import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';
 import { PasswordRules } from '@/components/password-rules';
-import { isStrongPassword } from '@/lib/credential-rules';
+import { passwordProblem } from '@/lib/credential-rules';
 
 /**
  * « Nouveau mot de passe », ouvert par le lien de l'e-mail de réinitialisation.
@@ -20,29 +20,30 @@ export default function ResetPasswordScreen() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   const confirmRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const passwordError = submitted ? passwordProblem(password) ?? undefined : undefined;
+  const confirmError = !confirm
+    ? (submitted ? 'Retape ton nouveau mot de passe pour le confirmer.' : undefined)
+    : confirm !== password ? 'Les deux mots de passe sont différents : vérifie les majuscules et les symboles.' : undefined;
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const submit = async () => {
     setError('');
-    if (!isStrongPassword(password)) {
-      setError('Le mot de passe ne respecte pas toutes les règles.');
-      return;
-    }
-    if (password !== confirm) {
-      setError('Les mots de passe ne correspondent pas.');
-      return;
-    }
+    setSubmitted(true);
+    if (passwordProblem(password)) { passwordRef.current?.focus(); return; }
+    if (!confirm || password !== confirm) { confirmRef.current?.focus(); return; }
     setLoading(true);
     try {
       const { error: authError } = await authClient.resetPassword({ newPassword: password, token: token! });
       if (authError) {
-        setError('Ce lien a expiré ou a déjà servi. Demande-en un nouveau.');
+        setError('Ce lien a expiré ou a déjà servi. Demande un nouveau lien depuis « Mot de passe oublié ».');
         return;
       }
       setDone(true);
     } catch {
-      setError('Serveur injoignable. Vérifie ta connexion.');
+      setError('Impossible de joindre Saturn. Vérifie ta connexion à Internet, puis réessaie.');
     } finally {
       setLoading(false);
     }
@@ -84,7 +85,9 @@ export default function ResetPasswordScreen() {
         ) : (
           <View style={{ gap: 14 }}>
             <TextField
+              ref={passwordRef}
               label="Nouveau mot de passe"
+              error={passwordError}
               value={password}
               onChangeText={setPassword}
               placeholder="10 caractères minimum"
@@ -100,13 +103,14 @@ export default function ResetPasswordScreen() {
               label="Confirmer le mot de passe"
               value={confirm}
               onChangeText={setConfirm}
-              placeholder="••••••••"
+              error={confirmError}
+              placeholder="Retape le mot de passe"
               secureTextEntry
               returnKeyType="go"
               onSubmitEditing={submit}
             />
             <ErrorText>{error}</ErrorText>
-            <Button title="Changer le mot de passe" loading={loading} onPress={submit} />
+            <Button title="Enregistrer" loading={loading} onPress={submit} />
           </View>
         )}
       </ScrollView>

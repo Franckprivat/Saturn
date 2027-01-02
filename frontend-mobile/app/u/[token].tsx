@@ -58,7 +58,7 @@ export default function SharedProfileScreen() {
     <View style={styles.container}>
       <Stack.Screen options={{ title: 'Profil' }} />
       <View style={styles.card}>
-        {!profile && !error && <ActivityIndicator color={Colors.primary} style={{ marginVertical: 60 }} />}
+        {!profile && !error && <ActivityIndicator color={Colors.primaryText} style={{ marginVertical: 60 }} />}
 
         {error && (
           <View style={styles.center}>
@@ -142,7 +142,7 @@ const styles = themedStyles(() => ({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(239,68,68,0.1)',
+    backgroundColor: 'rgba(179,38,30,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -110,7 +110,7 @@ function EditForm({ profile }: { profile: Profile }) {
               style={({ pressed }) => [styles.chipButton, pressed && { opacity: 0.7 }]}
               accessibilityRole="button"
             >
-              {uploading ? <ActivityIndicator size="small" color={Colors.primary} /> : <Icon name="camera-outline" size={17} color={Colors.text} />}
+              {uploading ? <ActivityIndicator size="small" color={Colors.primaryText} /> : <Icon name="camera-outline" size={17} color={Colors.text} />}
               <Text style={styles.chipButtonText}>{uploading ? 'Envoi…' : 'Importer une photo'}</Text>
             </Pressable>
             {image && (
@@ -236,7 +236,7 @@ const styles = themedStyles(() => ({
   colors: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   colorRing: { padding: 2, borderRadius: 22, borderWidth: 2, borderColor: 'transparent' },
   color: { width: 34, height: 34, borderRadius: 17 },
-  regen: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primary },
+  regen: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primaryText },
   styleChip: { backgroundColor: Colors.hover, borderRadius: Radius.full, paddingHorizontal: 12, paddingVertical: 7 },
   styleChipText: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.muted },
   diceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -18,6 +18,9 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
   const [demo, setDemo] = useState<DemoInfo | null>(null);
   const passwordRef = useRef<TextInputInstance>(null);
+  const emailRef = useRef<TextInputInstance>(null);
+  // Champ vide au moment d'envoyer : le message s'affiche sous ce champ
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
   useEffect(() => {
     api<DemoInfo>('/demo')
@@ -27,10 +30,13 @@ export default function LoginScreen() {
 
   const signIn = async (creds: { email: string; password: string }, kind: 'form' | 'demo') => {
     setError('');
-    if (!creds.email.trim() || !creds.password) {
-      setError('Renseigne ton e-mail (ou ton pseudo) et ton mot de passe.');
-      return;
-    }
+    const missing = {
+      email: creds.email.trim() ? undefined : 'Indique ton adresse e-mail ou ton pseudo.',
+      password: creds.password ? undefined : 'Indique ton mot de passe.',
+    };
+    setFieldErrors(missing);
+    if (missing.email) { emailRef.current?.focus(); return; }
+    if (missing.password) { passwordRef.current?.focus(); return; }
     setLoading(kind);
     try {
       const { error: authError } = await authClient.signIn.email({
@@ -41,11 +47,11 @@ export default function LoginScreen() {
       if (authError)
         setError(
           authError.code === 'INVALID_EMAIL_OR_PASSWORD'
-            ? 'Identifiant ou mot de passe incorrect.'
-            : authError.message || 'Identifiant ou mot de passe incorrect.',
+            ? 'Cet identifiant et ce mot de passe ne vont pas ensemble. Vérifie l’orthographe et les majuscules, ou touche « Mot de passe oublié ? ».'
+            : authError.message || 'La connexion a échoué. Vérifie ta connexion à Internet, puis réessaie.',
         );
     } catch {
-      setError('Serveur injoignable. Vérifie ta connexion.');
+      setError('Impossible de joindre Saturn. Vérifie ta connexion à Internet, puis réessaie.');
     } finally {
       setLoading(null);
     }
@@ -57,16 +63,18 @@ export default function LoginScreen() {
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
             {/* Icône posée sur le fond, sans tuile : lisible en clair comme en sombre */}
-            <Icon name="chatbubbles-square-outline" size={56} color={Colors.primary} strokeWidth={1.6} style={styles.icon} />
+            <Icon name="chatbubbles-square-outline" size={56} color={Colors.primaryText} strokeWidth={1.6} style={styles.icon} />
             <Text style={styles.title}>Saturn</Text>
             <Text style={styles.subtitle}>Content de te revoir</Text>
           </View>
 
           <View style={styles.form}>
             <TextField
+              ref={emailRef}
               label="E-mail ou pseudo"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(v) => { setEmail(v); if (fieldErrors.email) setFieldErrors((e) => ({ ...e, email: undefined })); }}
+              error={fieldErrors.email}
               placeholder="toi@exemple.com ou ton_pseudo"
               autoCapitalize="none"
               autoCorrect={false}
@@ -80,8 +88,9 @@ export default function LoginScreen() {
               ref={passwordRef}
               label="Mot de passe"
               value={password}
-              onChangeText={setPassword}
-              placeholder="••••••••"
+              onChangeText={(v) => { setPassword(v); if (fieldErrors.password) setFieldErrors((e) => ({ ...e, password: undefined })); }}
+              error={fieldErrors.password}
+              placeholder="Ton mot de passe"
               secureTextEntry
               autoComplete="password"
               textContentType="password"
@@ -146,8 +155,8 @@ const styles = themedStyles(() => ({
   form: { gap: 14 },
   hint: { textAlign: 'center', fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint },
   footer: { textAlign: 'center', color: Colors.muted, fontSize: 15, fontFamily: Fonts.regular },
-  link: { color: Colors.primary, fontFamily: Fonts.bold },
-  forgot: { alignSelf: 'flex-end', marginTop: -6, color: Colors.primary, fontSize: 14, fontFamily: Fonts.semibold },
+  link: { color: Colors.primaryText, fontFamily: Fonts.bold },
+  forgot: { alignSelf: 'flex-end', marginTop: -6, color: Colors.primaryText, fontSize: 14, fontFamily: Fonts.semibold },
   legal: { textAlign: 'center', color: Colors.faint, fontSize: 13, fontFamily: Fonts.regular },
   legalLink: { color: Colors.muted, fontFamily: Fonts.medium },
   server: { textAlign: 'center', color: Colors.faint, fontSize: 11, fontFamily: Fonts.regular },

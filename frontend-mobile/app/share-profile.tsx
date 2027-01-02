@@ -140,7 +140,7 @@ export default function ShareProfileScreen() {
             <QrCode value={qr.url} size={232} color={Colors.text} />
           ) : (
             <View style={styles.qrPlaceholder}>
-              <ActivityIndicator color={Colors.primary} />
+              <ActivityIndicator color={Colors.primaryText} />
             </View>
           )}
         </View>
@@ -150,7 +150,7 @@ export default function ShareProfileScreen() {
         <View style={styles.timerRow}>
           <Text style={styles.small}>{qr ? `Nouveau code dans ${formatLeft(left)}` : 'Création du code…'}</Text>
           <Pressable onPress={newQr} disabled={loadingQr} hitSlop={8} style={styles.inline}>
-            <RefreshCw size={14} color={Colors.primary} />
+            <RefreshCw size={14} color={Colors.primaryText} />
             <Text style={styles.link}>Changer</Text>
           </Pressable>
         </View>
@@ -217,7 +217,7 @@ export default function ShareProfileScreen() {
 function Tile({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.tile, pressed && { backgroundColor: Colors.active }]}>
-      <Icon size={22} color={Colors.primary} />
+      <Icon size={22} color={Colors.primaryText} />
       <Text style={styles.tileText}>{label}</Text>
     </Pressable>
   );
@@ -251,7 +251,7 @@ const styles = themedStyles(() => ({
   timerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   small: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.muted },
-  link: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
+  link: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primaryText },
   faint: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.faint, textAlign: 'center', lineHeight: 17 },
   label: { fontSize: 11, fontFamily: Fonts.bold, color: Colors.muted, letterSpacing: 1.2 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -270,7 +270,7 @@ const styles = themedStyles(() => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(239,68,68,0.1)',
+    backgroundColor: 'rgba(179,38,30,0.1)',
     borderRadius: Radius.full,
     paddingHorizontal: 12,
     paddingVertical: 7,

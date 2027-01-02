@@ -239,6 +239,6 @@ export default function LegalScreen() {
 
 const styles = themedStyles(() => ({
   updated: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.faint },
-  link: { color: Colors.primary, fontFamily: Fonts.semibold },
+  link: { color: Colors.primaryText, fontFamily: Fonts.semibold },
   bold: { fontFamily: Fonts.bold, color: Colors.text },
 }));

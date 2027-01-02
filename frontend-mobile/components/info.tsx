@@ -131,7 +131,7 @@ export function TextRow({
       style={({ pressed }) => [styles.textRow, pressed && { backgroundColor: Colors.hover }, disabled && { opacity: 0.5 }]}
     >
       <View style={[styles.textRowBody, !last && styles.rowBorder]}>
-        <Text style={[styles.rowLabel, accent && { color: Colors.primary }, danger && { color: Colors.error }]} numberOfLines={1}>
+        <Text style={[styles.rowLabel, accent && { color: Colors.primaryText }, danger && { color: Colors.error }]} numberOfLines={1}>
           {label}
         </Text>
       </View>

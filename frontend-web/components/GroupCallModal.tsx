@@ -16,16 +16,15 @@ import type { GroupCall } from '@/store/callStore';
 
 const PANEL = '#2B2A27';
 const SELF_BG = 'linear-gradient(135deg,#4A463F,#35322D)';
-/** Fonds des vignettes : chaque personne garde la même couleur d'un appel à l'autre */
+/** Fonds des vignettes : chaque personne garde la même couleur d'un appel à l'autre.
+ *  Tons chauds seulement, chaque dégradé reste dans une seule teinte. */
 export const TILE_GRADIENTS = [
-  ['#7A4410', '#8A4F17'], // ambre
-  ['#C8674A', '#7A3322'], // terre cuite
-  ['#7FA07A', '#3F5E3C'], // sauge
-  ['#8E7AB5', '#4B3C70'], // prune
-  ['#5F8FB0', '#2E5370'], // bleu ardoise
-  ['#C9A24A', '#7D5F1C'], // ocre
-  ['#B0697F', '#6A2F42'], // vieux rose
-  ['#5FA39A', '#2C5F59'], // sarcelle
+  ['#A8692A', '#6E4214'], // ambre
+  ['#B0603F', '#6E3522'], // terre cuite
+  ['#9C7B3E', '#5F4A20'], // ocre
+  ['#8A6F5A', '#4F3E31'], // brun
+  ['#7D746A', '#48423C'], // taupe
+  ['#A0674F', '#5E3A2B'], // cuivre
 ] as const;
 
 export function tileGradient(key: string) {

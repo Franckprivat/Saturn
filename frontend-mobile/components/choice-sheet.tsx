@@ -45,7 +45,7 @@ export function ChoiceSheet({ visible, title, subtitle, choices, onChoose, onClo
             >
               {c.icon && <Icon name={c.icon} size={22} color={c.danger ? Colors.error : Colors.text} />}
               <Text style={[styles.itemText, c.danger && { color: Colors.error }]}>{c.label}</Text>
-              {c.selected && <Icon name="checkmark" size={20} color={Colors.primary} />}
+              {c.selected && <Icon name="checkmark" size={20} color={Colors.primaryText} />}
             </Pressable>
           ))}
         </Pressable>

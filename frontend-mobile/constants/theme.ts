@@ -2,7 +2,10 @@ import { Appearance, Platform, StyleSheet } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 /**
- * Thèmes et couleurs d'accent : mêmes valeurs que le site
+ * Thèmes et couleurs d'accent : mêmes valeurs que le site. Chaque accent est
+ * assez foncé pour qu'un texte blanc posé dessus reste lisible (≥ 4,5:1), et
+ * sa seconde couleur est une nuance plus foncée de la même teinte (dégradés
+ * d'une seule couleur).
  * (frontend-web/store/themeStore.ts). « Automatique » suit le réglage clair
  * ou sombre du téléphone (Amber le jour, Dark la nuit).
  */
@@ -32,61 +35,67 @@ interface ThemePalette {
 export const THEMES: Record<ThemeName, ThemePalette> = {
   amber: {
     label: 'Amber', isDark: false,
-    bg: '#F5F4EE', sidebar: '#EFEDE4', surface: '#FBFAF7', hover: '#EDEBE2', active: '#E4E1D6',
+    bg: '#F5F4EE', sidebar: '#EFEDE4', surface: '#FBFAF7', hover: '#EDEBE2', active: '#E9E6DC',
     border: 'rgba(60, 52, 40, 0.10)', border2: 'rgba(60, 52, 40, 0.16)',
-    text: '#2B2A27', muted: '#6B655C', faint: '#9C968B',
+    text: '#2B2A27', muted: '#6B655C', faint: '#716B62',
     glass: 'rgba(251, 250, 247, 0.94)', scrim: 'rgba(43, 42, 39, 0.32)',
   },
   light: {
     label: 'Clair', isDark: false,
     bg: '#F8FAFC', sidebar: '#FFFFFF', surface: '#FFFFFF', hover: '#F1F5F9', active: '#E2E8F0',
     border: 'rgba(30, 41, 59, 0.08)', border2: 'rgba(30, 41, 59, 0.14)',
-    text: '#1E293B', muted: '#64748B', faint: '#94A3B8',
+    text: '#1E293B', muted: '#5B6678', faint: '#64748B',
     glass: 'rgba(255, 255, 255, 0.94)', scrim: 'rgba(15, 23, 42, 0.32)',
   },
   dark: {
     label: 'Sombre', isDark: true,
     bg: '#0B0F19', sidebar: '#0F1623', surface: '#172235', hover: '#1C2638', active: '#243044',
     border: 'rgba(255, 255, 255, 0.08)', border2: 'rgba(255, 255, 255, 0.14)',
-    text: '#E8EDF5', muted: '#94A3B8', faint: '#7D8BA1',
+    text: '#E8EDF5', muted: '#94A3B8', faint: '#8F9CB1',
     glass: 'rgba(15, 22, 35, 0.94)', scrim: 'rgba(0, 0, 0, 0.55)',
   },
   midnight: {
     label: 'Minuit', isDark: true,
     bg: '#0B0A1A', sidebar: '#110F26', surface: '#161334', hover: '#1F1A45', active: '#2A2356',
     border: 'rgba(150, 130, 255, 0.10)', border2: 'rgba(150, 130, 255, 0.18)',
-    text: '#EAE6FF', muted: '#A99FD6', faint: '#8C82BE',
+    text: '#EAE6FF', muted: '#A99FD6', faint: '#9C93CC',
     glass: 'rgba(17, 15, 38, 0.94)', scrim: 'rgba(0, 0, 0, 0.55)',
   },
   solarized: {
     label: 'Solarized', isDark: true,
     bg: '#002029', sidebar: '#002B36', surface: '#073642', hover: '#0A4351', active: '#0E5160',
     border: 'rgba(147, 161, 161, 0.12)', border2: 'rgba(147, 161, 161, 0.20)',
-    text: '#FDF6E3', muted: '#93A1A1', faint: '#839496',
+    text: '#FDF6E3', muted: '#B0BCBC', faint: '#A3B0B0',
     glass: 'rgba(0, 43, 54, 0.94)', scrim: 'rgba(0, 0, 0, 0.55)',
   },
   forest: {
     label: 'Forêt', isDark: true,
     bg: '#0A1A0A', sidebar: '#0D1F0D', surface: '#142114', hover: '#1B2E1B', active: '#233B23',
     border: 'rgba(80, 160, 80, 0.12)', border2: 'rgba(80, 160, 80, 0.20)',
-    text: '#E8F5E8', muted: '#8FB98F', faint: '#7FA47F',
+    text: '#E8F5E8', muted: '#8FB98F', faint: '#8AB48A',
     glass: 'rgba(13, 31, 13, 0.94)', scrim: 'rgba(0, 0, 0, 0.55)',
   },
 };
 
 export const ACCENTS: Record<AccentName, { label: string; primary: string; secondary: string }> = {
-  clay: { label: 'Argile', primary: '#C96442', secondary: '#DA8A6A' },
-  amber: { label: 'Ambre', primary: '#C17629', secondary: '#D48E45' },
-  blue: { label: 'Bleu', primary: '#2563EB', secondary: '#60A5FA' },
-  purple: { label: 'Violet', primary: '#7C3AED', secondary: '#A78BFA' },
-  green: { label: 'Vert', primary: '#10B981', secondary: '#34D399' },
-  red: { label: 'Rouge', primary: '#EF4444', secondary: '#F97316' },
-  orange: { label: 'Orange', primary: '#F97316', secondary: '#EAB308' },
-  pink: { label: 'Rose', primary: '#EC4899', secondary: '#F43F5E' },
+  clay: { label: 'Argile', primary: '#AB4F31', secondary: '#843E26' },
+  amber: { label: 'Ambre', primary: '#9D5A14', secondary: '#7A4410' },
+  blue: { label: 'Bleu', primary: '#2060EB', secondary: '#1148BF' },
+  purple: { label: 'Violet', primary: '#8040EE', secondary: '#6015E1' },
+  green: { label: 'Vert', primary: '#0B7A55', secondary: '#085E42' },
+  red: { label: 'Rouge', primary: '#D51212', secondary: '#A70E0E' },
+  orange: { label: 'Orange', primary: '#B24B05', secondary: '#8A3B04' },
+  pink: { label: 'Rose', primary: '#CC156F', secondary: '#9F1157' },
 };
 
 export const DEFAULT_THEME: ThemeChoice = 'amber';
 export const DEFAULT_ACCENT: AccentName = 'clay';
+
+function mixWithWhite(hex: string, amount: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const mix = (c: number) => Math.round(c + (255 - c) * amount).toString(16).padStart(2, '0');
+  return `#${mix((n >> 16) & 255)}${mix((n >> 8) & 255)}${mix(n & 255)}`;
+}
 
 function softOf(hex: string, alpha: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -107,6 +116,9 @@ function buildColors(choice: ThemeChoice, accent: AccentName) {
     primary: a.primary,
     secondary: a.secondary,
     primarySoft: softOf(a.primary, t.isDark ? 0.2 : 0.12),
+    /** Texte couleur accent posé sur le fond (titres, liens, onglet actif) :
+     *  l'accent lui-même sur les thèmes clairs, éclairci sur les sombres. */
+    primaryText: t.isDark ? mixWithWhite(a.primary, 0.5) : a.primary,
     bg: t.bg,
     sidebar: t.sidebar,
     surface: t.surface,
@@ -119,9 +131,13 @@ function buildColors(choice: ThemeChoice, accent: AccentName) {
     faint: t.faint,
     glass: t.glass,
     scrim: t.scrim,
-    success: '#10B981',
-    error: '#EF4444',
-    online: '#10B981',
+    // Rouge et vert : lisibles en texte sur le fond clair ; versions
+    // éclaircies sur les thèmes sombres
+    success: t.isDark ? '#5CC79A' : '#0F7A4E',
+    error: t.isDark ? '#F2A29B' : '#B3261E',
+    online: t.isDark ? '#34D399' : '#0F7A4E',
+    /** Fond rouge des actions destructrices (texte blanc dessus) */
+    danger: '#B3261E',
     offline: '#94A3B8',
     white: '#FFFFFF',
     /** Bulle des messages envoyés */

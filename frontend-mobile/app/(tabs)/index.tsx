@@ -48,7 +48,7 @@ function ConversationRow({ conv, myId, onLongPress }: { conv: Conversation; myId
             {conv.type === 'GROUP' && <Icon name="people" size={14} color={Colors.muted} />}
             <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
           </View>
-          <Text style={[styles.rowDate, unread > 0 && { color: Colors.primary, fontFamily: Fonts.bold }]}>
+          <Text style={[styles.rowDate, unread > 0 && { color: Colors.primaryText, fontFamily: Fonts.bold }]}>
             {formatListDate(last?.createdAt ?? conv.lastMessageAt ?? conv.createdAt)}
           </Text>
         </View>
@@ -229,8 +229,8 @@ export default function ConversationsScreen() {
                 />
               </View>
               <Pressable onPress={() => router.push('/new-group')} style={styles.newGroup} accessibilityLabel="Nouveau groupe">
-                <Icon name="people-outline" size={20} color={Colors.primary} />
-                <Icon name="add" size={14} color={Colors.primary} style={{ marginLeft: 1 }} />
+                <Icon name="people-outline" size={20} color={Colors.primaryText} />
+                <Icon name="add" size={14} color={Colors.primaryText} style={{ marginLeft: 1 }} />
               </Pressable>
             </View>
             {!query && !showArchived && !showLocked && conversations.length > 0 && (
@@ -353,15 +353,15 @@ const styles = themedStyles(() => ({
   mutedBadgeText: { color: '#fff', fontSize: 11, fontFamily: Fonts.bold },
   archivedRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 28, paddingVertical: 12 },
   archivedText: { flex: 1, fontSize: 15, fontFamily: Fonts.semibold, color: Colors.text },
-  archivedCount: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.primary },
-  typing: { color: Colors.primary, fontFamily: Fonts.italic },
+  archivedCount: { fontSize: 13, fontFamily: Fonts.semibold, color: Colors.primaryText },
+  typing: { color: Colors.primaryText, fontFamily: Fonts.italic },
   chips: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 4, paddingBottom: 8 },
   chip: { paddingHorizontal: 14, height: 32, borderRadius: 16, backgroundColor: Colors.sidebar, justifyContent: 'center' },
   chipOn: { backgroundColor: Colors.primarySoft },
   chipText: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.muted },
-  chipTextOn: { color: Colors.primary },
+  chipTextOn: { color: Colors.primaryText },
   chipAdd: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.sidebar, alignItems: 'center', justifyContent: 'center' },
   lockedHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12 },
   lockedBack: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  relock: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primary },
+  relock: { fontSize: 14, fontFamily: Fonts.semibold, color: Colors.primaryText },
 }));
