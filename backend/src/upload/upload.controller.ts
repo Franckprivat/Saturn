@@ -10,6 +10,7 @@ import { Throttle } from '@nestjs/throttler';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { join } from 'path';
+import { getS3, UPLOAD_DIR, USE_R2 } from './storage';
 import { existsSync, mkdirSync } from 'fs';
 import { writeFile } from 'fs/promises';
 import { randomUUID } from 'crypto';
@@ -17,34 +18,9 @@ import { getSessionUser } from '../auth/get-session-user';
 import type { Request } from 'express';
 import { ALLOWED_TYPES, baseMime, matchesSignature } from './file-types';
 
-const USE_R2 = !!(
-  process.env.R2_ACCOUNT_ID &&
-  process.env.R2_ACCESS_KEY_ID &&
-  process.env.R2_SECRET_ACCESS_KEY &&
-  process.env.R2_BUCKET_NAME &&
-  process.env.R2_PUBLIC_URL
-);
-
 // Disk fallback (dev without R2)
-const UPLOAD_DIR = join(process.cwd(), 'uploads');
 if (!USE_R2 && !existsSync(UPLOAD_DIR))
   mkdirSync(UPLOAD_DIR, { recursive: true });
-
-let s3Client: import('@aws-sdk/client-s3').S3Client | null = null;
-async function getS3() {
-  if (!s3Client) {
-    const { S3Client } = await import('@aws-sdk/client-s3');
-    s3Client = new S3Client({
-      region: 'auto',
-      endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-      credentials: {
-        accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
-      },
-    });
-  }
-  return s3Client;
-}
 
 @Controller('upload')
 export class UploadController {

@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -115,6 +116,7 @@ export class ConversationsController {
 
   /** Télécharge la discussion au format texte. */
   @Get(':id/export')
+  @Throttle({ global: { ttl: 60_000, limit: 10 } })
   async export(
     @Req() req: Request,
     @Res() res: Response,

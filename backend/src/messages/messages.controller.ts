@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -63,6 +64,7 @@ export class MessagesController {
   }
 
   @Get('search')
+  @Throttle({ global: { ttl: 60_000, limit: 60 } })
   async searchMessages(
     @Req() req: Request,
     @Param('conversationId') conversationId: string,

@@ -8,9 +8,14 @@ import helmet from 'helmet';
 import * as express from 'express';
 import { toNodeHandler } from 'better-auth/node';
 import { auth, CLIENT_IP_HEADER } from './auth/better-auth.instance';
+import { allowedWebOrigins, isTrustedOrigin } from './common/request-origin';
+import { assertAuthSecret } from './auth/auth-secret';
 
 async function bootstrap() {
+  assertAuthSecret();
   const expressApp = express();
+  // Ne pas annoncer la techno du serveur
+  expressApp.disable('x-powered-by');
 
   // Derrière Nginx, req.ip vaut l'IP du conteneur Nginx : sans « trust proxy »,
   // tous les utilisateurs partagent le même quota du rate limiter.
@@ -22,9 +27,7 @@ async function bootstrap() {
 
   // ── CORS en tout premier — avant better-auth et body parser ───────────────
   // NestJS app.enableCors() vient trop tard (après better-auth dans la stack)
-  const allowedOrigins = process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
-    : ['http://localhost:3000', 'http://localhost'];
+  const allowedOrigins = allowedWebOrigins();
 
   expressApp.use(
     (
@@ -51,6 +54,27 @@ async function bootstrap() {
 
       if (req.method === 'OPTIONS') {
         res.status(204).end();
+        return;
+      }
+      next();
+    },
+  );
+
+  // ── Anti-CSRF : une requête qui modifie des données doit venir du site ou
+  //    de l'appli. Un site piégé ne peut donc rien faire avec la session d'un
+  //    visiteur, même si un navigateur envoyait quand même le cookie.
+  expressApp.use(
+    (
+      req: express.Request,
+      res: express.Response,
+      next: express.NextFunction,
+    ) => {
+      const safe = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+      if (
+        !safe &&
+        !isTrustedOrigin(req.headers.origin, req.headers.host, allowedOrigins)
+      ) {
+        res.status(403).json({ statusCode: 403, message: 'Origine refusée' });
         return;
       }
       next();

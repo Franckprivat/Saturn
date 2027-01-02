@@ -1,7 +1,11 @@
+import type { IncomingMessage } from 'http';
+import { allowedWebOrigins, isTrustedOrigin } from '../common/request-origin';
+import { SocketRateLimiter } from '../common/socket-rate-limit';
 import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
+  OnGatewayInit,
   OnGatewayDisconnect,
   SubscribeMessage,
   WebSocketGateway,
@@ -59,14 +63,23 @@ function socketUserId(s: { data: unknown }): string | undefined {
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.ALLOWED_ORIGINS
-      ? process.env.ALLOWED_ORIGINS.split(',')
-      : ['http://localhost:3000', 'http://localhost'],
+    origin: allowedWebOrigins(),
     credentials: true,
   },
+  // Le CORS ne protège que le long polling : la connexion WebSocket directe
+  // d'une page d'un autre site est refusée ici, sur son en-tête Origin.
+  allowRequest: (
+    req: IncomingMessage,
+    callback: (err: string | null, success: boolean) => void,
+  ) => {
+    callback(null, isTrustedOrigin(req.headers.origin, req.headers.host));
+  },
+  // Un évènement ne dépasse pas 1 Mo (pièces jointes envoyées par /upload)
+  maxHttpBufferSize: 1e6,
 })
 export class ChatGateway
   implements
+    OnGatewayInit,
     OnGatewayConnection,
     OnGatewayDisconnect,
     OnModuleInit,
@@ -274,18 +287,60 @@ export class ChatGateway
     return sockets.length > 0;
   }
 
+  /**
+   * Authentification et limite d'évènements dans un middleware Socket.IO : le
+   * client ne reçoit « connect » qu'une fois sa session vérifiée, et aucun
+   * évènement ne peut passer avant (ni être traité sans utilisateur connu).
+   */
+  afterInit(server: Server) {
+    server.use((socket, next) => {
+      const client = socket as AuthedSocket;
+      auth.api
+        .getSession({
+          headers: new Headers({
+            cookie: client.handshake.headers.cookie || '',
+          }),
+        })
+        .then((session) => {
+          if (!session?.user) return next(new Error('unauthorized'));
+          client.user = { id: session.user.id, email: session.user.email };
+          this.limitEvents(client);
+          next();
+        })
+        .catch(() => next(new Error('unauthorized')));
+    });
+  }
+
+  /** Au-delà de la limite, l'évènement est ignoré (et son accusé reçoit l'erreur). */
+  private limitEvents(client: AuthedSocket) {
+    const limiter = new SocketRateLimiter();
+    let lastWarn = 0;
+    client.use((packet, next) => {
+      const [event] = packet;
+      if (limiter.allow(String(event))) return next();
+      const ack: unknown = packet[packet.length - 1];
+      if (typeof ack === 'function')
+        (ack as (r: unknown) => void)({
+          status: 'error',
+          ok: false,
+          error: 'rate_limited',
+          message: 'Trop de messages d’un coup, patiente quelques secondes.',
+        });
+      if (Date.now() - lastWarn > 60_000) {
+        lastWarn = Date.now();
+        this.logger.warn(`Rate limit socket: ${client.user?.id} (${event})`);
+      }
+    });
+  }
+
   async handleConnection(client: AuthedSocket) {
     try {
-      const cookieHeader = client.handshake.headers.cookie || '';
-      const session = await auth.api.getSession({
-        headers: new Headers({ cookie: cookieHeader }),
-      });
-      if (!session?.user) {
+      // Session déjà vérifiée par le middleware (afterInit)
+      if (!client.user) {
         client.disconnect();
         return;
       }
-
-      client.user = { id: session.user.id, email: session.user.email };
+      const session = { user: client.user };
       // Aussi dans socket.data : seule propriété garantie sur les sockets de fetchSockets()
       (client.data as SocketData).user = client.user;
       // Déjà connecté ailleurs (autre onglet, autre appareil) ?
