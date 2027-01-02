@@ -22,6 +22,11 @@ function briefName(
   return u?.nickname?.trim() || u?.email?.split('@')[0] || "Quelqu'un";
 }
 
+/** Délai avant le rappel « écris à ton nouvel ami » : entre 5 et 15 minutes. */
+export function helloDelayMs(random = Math.random()) {
+  return Math.round((5 + random * 10) * 60_000);
+}
+
 /** Routes /friends : recherche de personnes, demandes d'ami, blocage et suggestions. */
 @Controller('friends')
 export class FriendsController {
@@ -81,6 +86,7 @@ export class FriendsController {
       // Demande croisée auto-acceptée : les deux côtés rafraîchissent leur badge
       server.to(`user:${addresseeId}`).emit('friend_request_update', {});
       server.to(`user:${user.id}`).emit('friend_request_update', {});
+      this.scheduleHello(user.id, addresseeId);
     }
     return result;
   }
@@ -120,8 +126,47 @@ export class FriendsController {
       this.chatGateway.server
         .to(`user:${requesterId}`)
         .emit('friend_request_update', {});
+      this.scheduleHello(user.id, requesterId);
     }
     return result;
+  }
+
+  /**
+   * Quelques minutes après un ajout, chacun des deux amis reçoit une
+   * notification l'invitant à écrire à l'autre (site, appli et push).
+   * Le minuteur vit en mémoire : un redémarrage du serveur l'annule.
+   */
+  private scheduleHello(a: string, b: string) {
+    setTimeout(() => {
+      void this.sendHello(a, b).catch(() => {});
+    }, helloDelayMs()).unref();
+  }
+
+  async sendHello(a: string, b: string) {
+    // Plus amis entre-temps (retiré, bloqué) : pas de rappel
+    if (!(await this.friendsService.areFriends(a, b))) return;
+    const [ua, ub] = await Promise.all([
+      this.friendsService.getUserBrief(a),
+      this.friendsService.getUserBrief(b),
+    ]);
+    for (const [me, other] of [
+      [a, ub],
+      [b, ua],
+    ] as const) {
+      if (!other) continue;
+      void this.chatGateway.notify(
+        [me],
+        {
+          type: 'friend_hello',
+          title: `Écris à ${briefName(other)}`,
+          body: 'Vous êtes amis depuis quelques minutes : envoie-lui un premier message.',
+          href: `/chat/with/${other.id}`,
+          image: other.image,
+          userId: other.id,
+        },
+        { tag: `hello-${other.id}` },
+      );
+    }
   }
 
   @Delete(':userId')

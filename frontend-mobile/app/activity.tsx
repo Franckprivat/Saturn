@@ -8,7 +8,8 @@ import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { refreshFriendRequests } from '@/hooks/use-realtime';
-import { useActivityStore } from '@/store/activity';
+import { useActivityStore, useHelloFriends } from '@/store/activity';
+import type { Conversation } from '@/lib/types';
 
 /** « Il y a 5 min », « Hier »… (même texte que la cloche du site). */
 function relative(iso: string, now: number) {
@@ -36,6 +37,7 @@ export default function ActivityScreen() {
   const [done, setDone] = useState<Record<string, string>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const hello = useHelloFriends();
 
   useFocusEffect(
     useCallback(() => {
@@ -69,8 +71,18 @@ export default function ActivityScreen() {
     }
   };
 
+  /** Ouvre (ou crée) la discussion privée avec un nouvel ami. */
+  const writeTo = async (userId: string) => {
+    try {
+      const conv = await api<Conversation>('/conversations/dm', { body: { userId } });
+      router.push({ pathname: '/chat/[id]', params: { id: conv.id } });
+    } catch {
+      /* hors ligne : la ligne reste, on pourra réessayer */
+    }
+  };
+
   const pending = friendRequests.length + invites.length + joinRequests.length;
-  const empty = loaded && pending === 0 && missedCalls.length === 0;
+  const empty = loaded && pending === 0 && missedCalls.length === 0 && hello.length === 0;
 
   const actions = (key: string, onNo: () => void, onYes: () => void, yes: string, no = 'Refuser') =>
     done[key] ? (
@@ -99,7 +111,7 @@ export default function ActivityScreen() {
           <EmptyState
             icon="notifications-outline"
             title="Rien de nouveau"
-            text="Les demandes d’amis, les invitations et les appels manqués apparaîtront ici."
+            text="Les demandes d’amis, les nouveaux amis, les invitations et les appels manqués apparaîtront ici."
           />
         </ScrollView>
       ) : (
@@ -180,6 +192,27 @@ export default function ActivityScreen() {
               </Card>
             );
           })}
+
+          {hello.length > 0 && <SectionTitle count={hello.length}>Nouveaux amis</SectionTitle>}
+          {hello.map((f) => (
+            <Card
+              key={`h-${f.id}`}
+              left={<Avatar user={f} size={44} />}
+              title={
+                <>
+                  <Text style={styles.soft}>Écris à</Text> {nameOf(f)}
+                </>
+              }
+              body="Vous êtes amis depuis peu : envoie-lui un premier message."
+              time={f.friendsSince ? relative(f.friendsSince, now) : undefined}
+            >
+              <View style={styles.buttons}>
+                <Btn kind="yes" onPress={() => writeTo(f.id)}>
+                  Écrire
+                </Btn>
+              </View>
+            </Card>
+          ))}
 
           {missedCalls.length > 0 && <SectionTitle count={missedCalls.length}>Appels manqués</SectionTitle>}
           {missedCalls.map((c) => {

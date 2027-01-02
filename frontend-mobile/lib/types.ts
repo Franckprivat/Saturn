@@ -8,6 +8,8 @@ export interface ChatUser {
   avatarColor?: string | null;
   lastSeenAt?: string | null;
   bio?: string | null;
+  /** Liste d'amis uniquement : date à laquelle vous êtes devenus amis. */
+  friendsSince?: string;
 }
 
 /** Personne suggérée : amis en commun, groupes et communautés partagés. */

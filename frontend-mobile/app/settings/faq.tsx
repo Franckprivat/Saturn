@@ -49,7 +49,7 @@ const TOPICS: Topic[] = [
         id: 'groupe',
         question: 'Comment créer un groupe ?',
         answer:
-          "Dans l'onglet Discussions, touche le bouton à côté de la recherche, choisis tes amis et donne un nom au groupe.",
+          "Dans l'onglet Discussions, touche le bouton à côté de la recherche, puis « Nouveau groupe ». Choisis tes amis et donne un nom au groupe.",
         link: { label: 'Nouveau groupe', href: '/new-group' },
       },
     ],

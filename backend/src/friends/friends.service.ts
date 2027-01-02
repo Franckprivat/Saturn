@@ -155,9 +155,25 @@ export class FriendsService {
       },
     });
 
-    return friendships.map((f) =>
-      f.requesterId === userId ? f.addressee : f.requester,
-    );
+    // friendsSince : date de l'acceptation, pour afficher les amis récents en tête
+    return friendships.map((f) => ({
+      ...(f.requesterId === userId ? f.addressee : f.requester),
+      friendsSince: f.updatedAt,
+    }));
+  }
+
+  /** True si les deux utilisateurs sont amis (demande acceptée). */
+  async areFriends(a: string, b: string): Promise<boolean> {
+    const count = await this.prisma.friendship.count({
+      where: {
+        status: 'ACCEPTED',
+        OR: [
+          { requesterId: a, addresseeId: b },
+          { requesterId: b, addresseeId: a },
+        ],
+      },
+    });
+    return count > 0;
   }
 
   async respondToRequest(

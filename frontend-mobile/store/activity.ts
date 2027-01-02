@@ -1,5 +1,8 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import { api } from '@/lib/api';
+import type { ChatUser } from '@/lib/types';
+import { useChatStore } from '@/store/chat';
 
 /**
  * Centre d'activité (comme la cloche du site, frontend-web/store/activityStore.ts) :
@@ -45,6 +48,13 @@ export type MissedCall = {
   createdAt: string;
 };
 
+/**
+ * Nouveaux amis à qui écrire : ajoutés il y a plus de 5 minutes (le serveur
+ * envoie sa notification entre 5 et 15 minutes) et moins de 3 jours.
+ */
+const HELLO_MIN_MS = 5 * 60 * 1000;
+const HELLO_MAX_MS = 3 * 24 * 60 * 60 * 1000;
+
 /** Appels manqués affichés : ceux des 7 derniers jours, comme sur le site. */
 const MISSED_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -56,6 +66,7 @@ interface ActivityState {
   invites: CommunityInviteItem[];
   joinRequests: JoinRequestItem[];
   missedCalls: MissedCall[];
+  newFriends: ChatUser[];
   refresh: (myId: string | undefined) => Promise<void>;
   /** Retire une ligne traitée sans attendre le rechargement. */
   drop: (kind: Kind, id: string) => void;
@@ -67,14 +78,17 @@ export const useActivityStore = create<ActivityState>((set) => ({
   invites: [],
   joinRequests: [],
   missedCalls: [],
+  newFriends: [],
 
   refresh: async (myId) => {
-    const [friends, invites, joins, calls] = await Promise.all([
+    const [friends, invites, joins, calls, myFriends] = await Promise.all([
       api<FriendRequestItem[]>('/friends/requests').catch(() => null),
       api<CommunityInviteItem[]>('/community-invitations/me').catch(() => null),
       api<JoinRequestItem[]>('/community-invitations/join-requests').catch(() => null),
       api<MissedCall[]>('/calls').catch(() => null),
+      api<ChatUser[]>('/friends').catch(() => null),
     ]);
+    const now = Date.now();
     const since = Date.now() - MISSED_WINDOW_MS;
     set((s) => ({
       loaded: true,
@@ -90,6 +104,14 @@ export const useActivityStore = create<ActivityState>((set) => ({
             )
             .slice(0, 5)
         : s.missedCalls,
+      newFriends: myFriends
+        ? myFriends
+            .filter((f) => {
+              const age = f.friendsSince ? now - new Date(f.friendsSince).getTime() : Infinity;
+              return age >= HELLO_MIN_MS && age <= HELLO_MAX_MS;
+            })
+            .sort((a, b) => (b.friendsSince ?? '').localeCompare(a.friendsSince ?? ''))
+        : s.newFriends,
     }));
   },
 
@@ -102,7 +124,22 @@ export const useActivityStore = create<ActivityState>((set) => ({
     })),
 }));
 
+/** Nouveaux amis à qui l'on n'a pas encore écrit dans une discussion privée. */
+export function useHelloFriends() {
+  const newFriends = useActivityStore((s) => s.newFriends);
+  const conversations = useChatStore((s) => s.conversations);
+  return useMemo(() => {
+    const talked = new Set(
+      conversations
+        .filter((c) => c.type === 'DM' && (c.messages?.length ?? 0) > 0)
+        .flatMap((c) => c.participants.map((p) => p.user.id)),
+    );
+    return newFriends.filter((f) => !talked.has(f.id));
+  }, [newFriends, conversations]);
+}
+
 /** Nombre d'éléments à traiter (pastille de la cloche). */
 export function usePendingCount() {
-  return useActivityStore((s) => s.friendRequests.length + s.invites.length + s.joinRequests.length);
+  const hello = useHelloFriends().length;
+  return useActivityStore((s) => s.friendRequests.length + s.invites.length + s.joinRequests.length) + hello;
 }

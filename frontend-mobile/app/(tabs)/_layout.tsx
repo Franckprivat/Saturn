@@ -13,8 +13,8 @@ import { useSessionStore } from '@/store/session';
 
 
 function icon(active: IconName, inactive: IconName) {
-  function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
-    return <Icon name={focused ? active : inactive} size={24} color={color as string} strokeWidth={focused ? 2.4 : 1.8} />;
+  function TabIcon({ color, focused, size }: { color: ColorValue; focused: boolean; size?: number }) {
+    return <Icon name={focused ? active : inactive} size={size ?? 28} color={color as string} strokeWidth={focused ? 2.3 : 1.8} />;
   }
   return TabIcon;
 }
@@ -24,7 +24,7 @@ function ProfileTabIcon({ focused }: { focused: boolean }) {
   const profile = useSessionStore((s) => s.profile);
   return (
     <View style={[styles.avatarRing, focused && { borderColor: Colors.primary }]}>
-      <Avatar user={profile} size={22} />
+      <Avatar user={profile} size={26} />
     </View>
   );
 }
@@ -123,5 +123,5 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   bellBadgeText: { color: '#fff', fontSize: 9, fontFamily: Fonts.bold },
-  avatarRing: { borderRadius: 14, borderWidth: 2, borderColor: 'transparent', margin: -1 },
+  avatarRing: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', margin: -1 },
 }));

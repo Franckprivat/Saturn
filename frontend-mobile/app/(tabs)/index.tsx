@@ -228,9 +228,8 @@ export default function ConversationsScreen() {
                   clearButtonMode="while-editing"
                 />
               </View>
-              <Pressable onPress={() => router.push('/new-group')} style={styles.newGroup} accessibilityLabel="Nouveau groupe">
-                <Icon name="people-outline" size={20} color={Colors.primaryText} />
-                <Icon name="add" size={14} color={Colors.primaryText} style={{ marginLeft: 1 }} />
+              <Pressable onPress={() => router.push('/new-chat')} style={styles.newGroup} accessibilityLabel="Nouvelle discussion">
+                <Icon name="create-outline" size={21} color={Colors.primaryText} />
               </Pressable>
             </View>
             {!query && !showArchived && !showLocked && conversations.length > 0 && (
