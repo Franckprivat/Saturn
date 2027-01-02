@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { Text } from 'react-native';
-import { Bullet, Paragraph, Section, SettingsPage } from '@/components/settings';
+import { Bullet, Paragraph, Section, SettingsPage } from '@/components/ui/settings';
 import { Colors, Fonts } from '@/constants/theme';
 import { SERVER_URL } from '@/lib/config';
 

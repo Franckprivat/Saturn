@@ -1,5 +1,6 @@
 import { createHmac } from 'crypto';
 
+/** Serveurs ICE (STUN/TURN) transmis aux clients pour établir les appels WebRTC. */
 export interface IceServer {
   urls: string | string[];
   username?: string;

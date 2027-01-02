@@ -13,6 +13,7 @@ import type { Request } from 'express';
 import { SaveCallDto } from './dto/save-call.dto';
 import { buildIceServers } from './ice-servers';
 
+/** Routes /calls : journal des appels et serveurs ICE (STUN/TURN) pour WebRTC. */
 @Controller('calls')
 export class CallsController {
   constructor(private readonly callsService: CallsService) {}

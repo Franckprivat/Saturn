@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/og/pages';
 import Link from 'next/link';
-import { LegalPage, ISSUES_URL } from '@/components/LegalPage';
+import { LegalPage, ISSUES_URL } from '@/components/landing/LegalPage';
 
 export const metadata: Metadata = pageMetadata('terms');
 

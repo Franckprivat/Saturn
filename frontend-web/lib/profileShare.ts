@@ -42,7 +42,3 @@ export function profileUrl(token: string) {
 
 /** Couleur du QR code : gris anthracite, discret et lisible par tous les téléphones. */
 export const QR_INK = '#2B2A27';
-
-export function displayName(u: { nickname?: string | null; name?: string | null; email?: string | null }) {
-  return u.nickname?.trim() || u.name?.trim() || u.email?.split('@')[0] || 'Moi';
-}

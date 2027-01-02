@@ -8,7 +8,7 @@ import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { mediaUrl } from '@/lib/media';
 import { webrtc } from '@/lib/webrtc';
 import type { GroupCall } from '@/store/call';
-import { useGroupCallSession, type GroupPeer } from './use-group-call-session';
+import { useGroupCallSession, type GroupPeer } from '@/hooks/use-group-call-session';
 import type { MediaStream } from 'react-native-webrtc';
 
 /*

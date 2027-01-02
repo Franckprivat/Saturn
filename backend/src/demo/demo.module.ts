@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { DemoController } from './demo.controller';
 import { DemoService } from './demo.service';
 
+/** Module du compte de démonstration (données d'exemple remises à zéro). */
 @Module({
   controllers: [DemoController],
   providers: [DemoService],

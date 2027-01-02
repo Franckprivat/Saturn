@@ -8,7 +8,7 @@ import { QUICK_REACTIONS } from '@/components/chat/utils';
 import { addRecentEmoji } from '@/lib/emoji/recents';
 
 // Le catalogue complet n'est chargé qu'à l'ouverture du sélecteur
-const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
+const EmojiPicker = dynamic(() => import('@/components/emoji/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
 
 /**
  * Barre de réactions rapides en Fluent, avec un « + » qui ouvre le sélecteur

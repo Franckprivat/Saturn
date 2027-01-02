@@ -4,8 +4,8 @@ import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/AuthLayout';
-import { PasswordRules } from '@/components/PasswordRules';
+import { AuthLayout, AuthInput, AuthButton, AuthError } from '@/components/auth/AuthLayout';
+import { PasswordRules } from '@/components/auth/PasswordRules';
 import { passwordProblem } from '@/lib/credential-rules';
 
 function ResetPasswordForm() {

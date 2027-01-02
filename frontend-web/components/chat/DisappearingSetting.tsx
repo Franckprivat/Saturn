@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { useChatStore } from '@/store/chatStore';
-import { TimerIcon } from '@/components/Icons';
+import { TimerIcon } from '@/components/ui/Icons';
 
 export const DISAPPEARING_OPTIONS = [
   { seconds: 0, label: 'Désactivés' },

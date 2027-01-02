@@ -8,8 +8,8 @@ import { Check, Clock, MessageCircle, UserPlus, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { apiErrorMessage } from '@/lib/errors';
-import { toast } from '@/components/Toast';
-import { Spinner } from '@/components/Spinner';
+import { toast } from '@/components/ui/Toast';
+import { Spinner } from '@/components/ui/Spinner';
 import type { SharedProfile } from '@/lib/profileShare';
 
 /**

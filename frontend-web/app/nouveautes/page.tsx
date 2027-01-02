@@ -16,7 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { SitePage, PageHero } from '@/components/landing/SitePage';
-import { GITHUB_URL } from '@/components/SiteFooter';
+import { GITHUB_URL } from '@/components/layout/SiteFooter';
 
 export const metadata: Metadata = pageMetadata('news');
 

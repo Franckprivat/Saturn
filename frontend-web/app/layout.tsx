@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { AuthProvider } from "@/components/AuthProvider";
-import { AppShell } from "@/components/AppShell";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { AppShell } from "@/components/layout/AppShell";
 
 // Polices auto-hébergées (fichiers variables, sous-ensemble latin, licence OFL) :
 // le build ne dépend plus de Google Fonts, dont une réponse inattendue faisait

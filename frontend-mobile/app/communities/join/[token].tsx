@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Avatar } from '@/components/avatar';
+import { Avatar } from '@/components/ui/avatar';
 import { Button, EmptyState, ErrorText, Loading, TextField } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';

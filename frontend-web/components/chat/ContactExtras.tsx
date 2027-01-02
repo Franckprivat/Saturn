@@ -6,12 +6,12 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { isMuted, useChatStore, type Conversation, type ConversationSettings } from '@/store/chatStore';
 import { useChatExtrasStore } from '@/store/chatExtrasStore';
 import { updateConversationSettings } from './ConversationMenu';
 import { SendProfileModal } from '@/components/profile/SendProfileModal';
-import { CreateGroupModal } from '@/components/CreateGroupModal';
+import { CreateGroupModal } from '@/components/chat/CreateGroupModal';
 import {
   AddToGroupDialog, ConfirmDialog, GroupAvatar, ListPickerDialog, LockCodeDialog, Modal,
 } from './ChatDialogs';

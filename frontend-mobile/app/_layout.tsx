@@ -8,7 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { CallManager } from '@/components/call/call-manager';
-import { LaunchScreen } from '@/components/launch-screen';
+import { LaunchScreen } from '@/components/ui/launch-screen';
 import { Colors, Fonts, getThemeVersion, refreshColors, subscribeTheme, themePrefs } from '@/constants/theme';
 import { api, setUnauthorizedHandler } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';

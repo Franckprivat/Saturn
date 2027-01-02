@@ -24,6 +24,7 @@ import {
 } from './dto/community.dto';
 import type { Request } from 'express';
 
+/** Routes /communities : création, réglages, catégories, salons et gestion des membres. */
 @Controller('communities')
 export class CommunitiesController {
   constructor(

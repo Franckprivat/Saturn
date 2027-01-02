@@ -4,8 +4,8 @@ import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Search, Send, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
-import { Avatar } from '@/components/Avatar';
-import { toast } from '@/components/Toast';
+import { Avatar } from '@/components/ui/Avatar';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import type { Conversation } from '@/store/chatStore';
 

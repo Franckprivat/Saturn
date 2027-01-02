@@ -23,12 +23,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { Image } from 'expo-image';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 
-import { Avatar } from '@/components/avatar';
+import { Avatar } from '@/components/ui/avatar';
 import { AttachSheet, type AttachChoice, type RecentPhoto } from '@/components/chat/attach-sheet';
 import { MessageActions, type MessageAction } from '@/components/chat/message-actions';
-import { ReportSheet } from '@/components/report-sheet';
+import { ReportSheet } from '@/components/community/report-sheet';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import { ChatSearch } from '@/components/chat/chat-search';
 import { PollComposer } from '@/components/chat/poll-composer';

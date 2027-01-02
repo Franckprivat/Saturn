@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Icon } from '@/components/icon';
-import { Avatar } from '@/components/avatar';
+import { Icon } from '@/components/ui/icon';
+import { Avatar } from '@/components/ui/avatar';
 import { Button, EmptyState, Segmented } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';

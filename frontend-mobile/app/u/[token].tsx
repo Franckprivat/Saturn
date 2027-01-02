@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Check, Clock, MessageCircle, UserPlus, X } from 'lucide-react-native';
-import { Avatar } from '@/components/avatar';
+import { Avatar } from '@/components/ui/avatar';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api, ApiError } from '@/lib/api';
 import type { SharedProfile } from '@/lib/profile-share';

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
-import { toast } from '@/components/Toast';
-import { ClockIcon, CloseIcon, TrashIcon } from '@/components/Icons';
+import { toast } from '@/components/ui/Toast';
+import { ClockIcon, CloseIcon, TrashIcon } from '@/components/ui/Icons';
 
 export interface ScheduledMessage {
   id: string;

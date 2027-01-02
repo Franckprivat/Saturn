@@ -674,7 +674,7 @@ export class ChatGateway
       message.sender?.nickname || sender.email?.split('@')[0] || "Quelqu'un";
     const preview =
       message.type === 'POLL'
-        ? `📊 Sondage : ${message.content.substring(0, 70)}`
+        ? `Sondage : ${message.content.substring(0, 70)}`
         : message.content
           ? message.content.substring(0, 80)
           : message.fileType?.startsWith('audio/')

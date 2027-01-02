@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { mediaUrl } from '@/lib/media';
 import { ImageLightbox } from '@/components/media/ImageLightbox';
-import { FileIcon, ImageIcon, SearchIcon, StarIcon } from '@/components/Icons';
+import { FileIcon, ImageIcon, SearchIcon, StarIcon } from '@/components/ui/Icons';
 
 /** Message avec pièce jointe, tel que renvoyé par GET /conversations/:id. */
 export interface SharedAttachment {

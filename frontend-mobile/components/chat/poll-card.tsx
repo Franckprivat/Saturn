@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { useConvTheme } from '@/lib/conv-theme';
 import { displayName, formatTime } from '@/lib/format';

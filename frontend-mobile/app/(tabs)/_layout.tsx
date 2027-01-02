@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
 import { router } from 'expo-router';
-import { Icon, type IconName } from '@/components/icon';
-import { Avatar } from '@/components/avatar';
-import { FloatingTabBar } from '@/components/tab-bar';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Avatar } from '@/components/ui/avatar';
+import { FloatingTabBar } from '@/components/ui/tab-bar';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { usePendingCount } from '@/store/activity';
 import { totalUnread, useChatStore } from '@/store/chat';

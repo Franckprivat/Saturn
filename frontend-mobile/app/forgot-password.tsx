@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { authClient } from '@/lib/auth-client';

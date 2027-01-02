@@ -14,6 +14,7 @@ import { getSessionUser } from '../auth/get-session-user';
 import type { Request } from 'express';
 import { ScheduleMessageDto } from './dto/scheduled.dto';
 
+/** Routes des messages d'une discussion : historique, recherche, messages programmés, épinglés, lus. */
 @Controller('conversations/:conversationId/messages')
 export class MessagesController {
   constructor(private readonly messagesService: MessagesService) {}

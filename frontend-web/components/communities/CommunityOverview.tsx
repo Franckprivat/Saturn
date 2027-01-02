@@ -4,13 +4,13 @@ import {
   Bell, BookOpen, CalendarDays, Crown, Flag, Hash, Inbox, LogOut, Megaphone, Settings,
   Shield, ShieldCheck, UserPlus, Users, Volume2, type LucideIcon,
 } from 'lucide-react';
-import { Avatar } from '@/components/Avatar';
+import { Avatar } from '@/components/ui/Avatar';
 import { mediaUrl } from '@/lib/media';
 import { usePresenceStore } from '@/store/presenceStore';
 import {
   can, ROLE_LABELS, type Channel, type CommunityDetail, type CommunityRole,
 } from '@/store/communityStore';
-import { MobileBackButton } from '@/components/MobileBackButton';
+import { MobileBackButton } from '@/components/layout/MobileBackButton';
 import { CommunityAvatar, cn } from './CommunityUI';
 import './community-motion.css';
 

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
-import { MobileBackButton } from '@/components/MobileBackButton';
+import { MobileBackButton } from '@/components/layout/MobileBackButton';
 import { LockCodeDialog } from './ChatDialogs';
 
 /** Écran d'une discussion verrouillée, tant que le code secret n'a pas été saisi. */

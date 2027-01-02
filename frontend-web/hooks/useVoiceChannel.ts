@@ -10,7 +10,7 @@ import {
   type RemoteTrack,
 } from 'livekit-client';
 import { api } from '@/lib/api';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 
 export interface VoicePeer {

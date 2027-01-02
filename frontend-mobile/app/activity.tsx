@@ -1,8 +1,8 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect } from 'expo-router';
-import { Avatar } from '@/components/avatar';
-import { Icon } from '@/components/icon';
+import { Avatar } from '@/components/ui/avatar';
+import { Icon } from '@/components/ui/icon';
 import { EmptyState, Loading } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';
@@ -125,7 +125,7 @@ export default function ActivityScreen() {
                 {actions(
                   key,
                   () => act(key, 'friend', f.id, `/friends/requests/${f.id}/decline`, 'Demande refusée'),
-                  () => act(key, 'friend', f.id, `/friends/requests/${f.id}/accept`, '✓ Vous êtes amis'),
+                  () => act(key, 'friend', f.id, `/friends/requests/${f.id}/accept`, 'Vous êtes amis'),
                   'Accepter',
                 )}
               </Card>
@@ -149,7 +149,7 @@ export default function ActivityScreen() {
                 {actions(
                   key,
                   () => act(key, 'invite', i.id, `/community-invitations/${i.id}/decline`, 'Invitation refusée'),
-                  () => act(key, 'invite', i.id, `/community-invitations/${i.id}/accept`, '✓ Communauté rejointe'),
+                  () => act(key, 'invite', i.id, `/community-invitations/${i.id}/accept`, 'Communauté rejointe'),
                   'Rejoindre',
                 )}
               </Card>
@@ -174,7 +174,7 @@ export default function ActivityScreen() {
                 {actions(
                   key,
                   () => act(key, 'join', j.id, `${base}/reject`, 'Demande refusée'),
-                  () => act(key, 'join', j.id, `${base}/approve`, '✓ Membre ajouté'),
+                  () => act(key, 'join', j.id, `${base}/approve`, 'Membre ajouté'),
                   'Accepter',
                 )}
               </Card>

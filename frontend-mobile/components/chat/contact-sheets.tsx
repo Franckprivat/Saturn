@@ -3,8 +3,8 @@ import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, type IconName } from '@/components/icon';
-import { Avatar } from '@/components/avatar';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import { api } from '@/lib/api';

@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
-import { toast } from '@/components/Toast';
+import { toast } from '@/components/ui/Toast';
 import { isMuted, useChatStore, type Conversation, type ConversationSettings } from '@/store/chatStore';
 import { Heart, HeartOff } from 'lucide-react';
-import { ArchiveIcon, BellIcon, BellOffIcon, PinIcon, PinOffIcon, UnarchiveIcon } from '@/components/Icons';
+import { ArchiveIcon, BellIcon, BellOffIcon, PinIcon, PinOffIcon, UnarchiveIcon } from '@/components/ui/Icons';
 
 export type SettingsPatch = {
   pinned?: boolean;

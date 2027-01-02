@@ -3,8 +3,8 @@
 import { useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { Spinner } from '@/components/Spinner';
-import { toast } from '@/components/Toast';
+import { Spinner } from '@/components/ui/Spinner';
+import { toast } from '@/components/ui/Toast';
 
 interface CreateCommunityModalProps {
   onClose: () => void;

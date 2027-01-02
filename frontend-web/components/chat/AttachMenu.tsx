@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
-import { AttachIcon, FileIcon, ImageIcon, PollIcon } from '@/components/Icons';
+import { AttachIcon, FileIcon, ImageIcon, PollIcon } from '@/components/ui/Icons';
 
 /**
  * Types acceptés par le serveur (backend/src/upload/file-types.ts) : le

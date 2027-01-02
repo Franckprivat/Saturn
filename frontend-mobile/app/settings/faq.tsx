@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { LayoutAnimation, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, UIManager, View } from 'react-native';
 import { Stack, router, type Href } from 'expo-router';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { EmptyState } from '@/components/ui';
 import { Colors, Radius, themedStyles } from '@/constants/theme';
 

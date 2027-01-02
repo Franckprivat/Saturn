@@ -3,6 +3,7 @@ import * as webpush from 'web-push';
 import { PrismaService } from '../prisma/prisma.service';
 import { isAllowedPushEndpoint } from './push-endpoint';
 
+/** Envoi des notifications push (Web Push et Expo) aux appareils abonnés. */
 export interface PushPayload {
   title: string;
   body: string;

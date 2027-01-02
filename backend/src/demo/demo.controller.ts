@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { getDemoConfig } from './demo.config';
 import { Public } from '../auth/public.decorator';
 
+/** Route publique /demo : identifiants du compte de démonstration s'il est activé. */
 @Public()
 @Controller('demo')
 export class DemoController {

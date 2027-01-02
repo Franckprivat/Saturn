@@ -3,11 +3,11 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Avatar } from '@/components/avatar';
+import { Avatar } from '@/components/ui/avatar';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { webrtc } from '@/lib/webrtc';
 import type { ActiveCall } from '@/store/call';
-import { useCallSession, type CallQuality } from './use-call-session';
+import { useCallSession, type CallQuality } from '@/hooks/use-call-session';
 
 /** Fond de l'écran d'appel : encre chaude de Saturn, comme le texte du site. */
 const INK = '#2B2A27';

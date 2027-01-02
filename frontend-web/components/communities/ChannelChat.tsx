@@ -4,24 +4,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { api } from '@/lib/api';
 import { useChatStore, type ChatMessage, type MessageReaction } from '@/store/chatStore';
-import { Avatar } from '@/components/Avatar';
+import { Avatar } from '@/components/ui/Avatar';
 import dynamic from 'next/dynamic';
-import { MessagesSkeleton } from '@/components/Skeletons';
+import { MessagesSkeleton } from '@/components/ui/Skeletons';
 import { FilePreview } from '@/components/media/FilePreview';
 import { ImageSendModal, type UploadedFileInfo } from '@/components/media/ImageSendModal';
-import { DeleteMessageDialog } from '@/components/DeleteMessageDialog';
+import { DeleteMessageDialog } from '@/components/chat/DeleteMessageDialog';
 import { getHiddenMessageIds, hideMessageForMe } from '@/lib/hiddenMessages';
-import { toast } from '@/components/Toast';
-import { SmileyIcon, ReplyIcon, EditIcon, TrashIcon, PaperclipIcon, SendIcon } from '@/components/Icons';
+import { toast } from '@/components/ui/Toast';
+import { SmileyIcon, ReplyIcon, EditIcon, TrashIcon, PaperclipIcon, SendIcon } from '@/components/ui/Icons';
 import { apiErrorMessage } from '@/lib/errors';
-import { MobileBackButton } from '@/components/MobileBackButton';
+import { MobileBackButton } from '@/components/layout/MobileBackButton';
 import { EmojiText } from '@/components/emoji/FluentEmoji';
 import { QuickReactionBar, ReactionChip } from '@/components/emoji/Reactions';
 import { Flag, Lock, Megaphone, BellOff } from 'lucide-react';
-import { ReportDialog } from '@/components/ReportDialog';
+import { ReportDialog } from '@/components/moderation/ReportDialog';
 
 // Sélecteur d'émojis Fluent : son catalogue n'est chargé qu'à l'ouverture
-const EmojiPicker = dynamic(() => import('@/components/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
+const EmojiPicker = dynamic(() => import('@/components/emoji/EmojiPicker').then((m) => m.EmojiPicker), { ssr: false });
 
 function dn(u: { nickname?: string | null; email?: string | null } | null | undefined) {
   if (!u) return 'Inconnu';

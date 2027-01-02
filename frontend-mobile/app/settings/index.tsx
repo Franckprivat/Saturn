@@ -1,6 +1,6 @@
 import { ScrollView, Text } from 'react-native';
 import { Stack } from 'expo-router';
-import { SettingsCard, SettingsRow } from '@/components/settings';
+import { SettingsCard, SettingsRow } from '@/components/ui/settings';
 import { ACCENTS, Colors, Fonts, THEMES, themePrefs, themedStyles } from '@/constants/theme';
 import { SERVER_URL } from '@/lib/config';
 import { confirmSignOut } from '@/lib/sign-out';

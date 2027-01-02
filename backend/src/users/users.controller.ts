@@ -12,6 +12,7 @@ import { UsersService } from './users.service';
 import type { Request } from 'express';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
+/** Routes /users : profil de l'utilisateur connecté et profils publics. */
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

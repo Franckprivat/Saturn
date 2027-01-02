@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
 import type { ChatMessage } from '@/lib/types';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';

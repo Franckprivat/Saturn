@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/icon';
-import { useCirclePhotoPicker } from '@/components/circle-crop';
+import { Icon } from '@/components/ui/icon';
+import { useCirclePhotoPicker } from '@/components/profile/circle-crop';
 
-import { Avatar } from '@/components/avatar';
+import { Avatar } from '@/components/ui/avatar';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { Colors, Fonts, themedStyles } from '@/constants/theme';
 import { api, uploadFile } from '@/lib/api';

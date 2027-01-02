@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, LifeBuoy } from 'lucide-react';
 import { HelpIcon } from '@/components/help/HelpShell';
-import { ISSUES_URL } from '@/components/LegalPage';
+import { ISSUES_URL } from '@/components/landing/LegalPage';
 import { articlesOf, type HelpArticle, type HelpTopic } from '@/lib/help';
 
 /** Carte d'une rubrique : icône dans un carré blanc, titre et description, sur fond sable uni. */

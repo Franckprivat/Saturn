@@ -9,10 +9,10 @@ import { ConversationMenu } from './ConversationMenu';
 import { useDraftStore } from '@/store/draftStore';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
-import { Avatar } from '@/components/Avatar';
-import { ListSkeleton } from '@/components/Skeletons';
-import { ArchiveIcon, BellOffIcon, CheckIcon, MoreVerticalIcon, NewChatIcon, PinIcon } from '@/components/Icons';
-import { toast } from '@/components/Toast';
+import { Avatar } from '@/components/ui/Avatar';
+import { ListSkeleton } from '@/components/ui/Skeletons';
+import { ArchiveIcon, BellOffIcon, CheckIcon, MoreVerticalIcon, NewChatIcon, PinIcon } from '@/components/ui/Icons';
+import { toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/errors';
 import { cx } from './utils';
 
@@ -254,7 +254,7 @@ export function ConversationList({
           ? (lastMsg.fileType?.startsWith('audio/') ? 'Message vocal' : lastMsg.fileType?.startsWith('image/') ? 'Photo' : `${lastMsg.fileName || 'Fichier'}`)
           : null;
         const draft = !isActive ? drafts[conv.id] : undefined;
-        const text = lastMsg?.type === 'POLL' ? `📊 ${lastMsg.content}` : lastMsg?.content;
+        const text = lastMsg?.type === 'POLL' ? `Sondage : ${lastMsg.content}` : lastMsg?.content;
         const preview = lastMsg
           ? (filePreview ?? (lastMsg.sender.id === currentUserId ? `Vous : ${text}` : text))
           : '';

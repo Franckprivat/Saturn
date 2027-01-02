@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import type { ChatMessage } from '@/store/chatStore';
-import { CloseIcon, SearchIcon } from '@/components/Icons';
-import { Spinner } from '@/components/Spinner';
+import { CloseIcon, SearchIcon } from '@/components/ui/Icons';
+import { Spinner } from '@/components/ui/Spinner';
 
 interface Props {
   conversationId: string;

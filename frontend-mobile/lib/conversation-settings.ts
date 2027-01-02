@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import type { Choice } from '@/components/choice-sheet';
+import type { Choice } from '@/components/ui/choice-sheet';
 import { api } from '@/lib/api';
 import { isMuted, type Conversation, type ConversationSettings } from '@/lib/types';
 import { useChatStore } from '@/store/chat';

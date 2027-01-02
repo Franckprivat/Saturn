@@ -5,7 +5,7 @@ import {
   Ban, BellOff, Bell, Check, Crown, Flag, MessageCircle, UserMinus, X, type LucideIcon,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { Avatar } from '@/components/Avatar';
+import { Avatar } from '@/components/ui/Avatar';
 import { usePresenceStore } from '@/store/presenceStore';
 import {
   can, roleRank, ROLE_LABELS, type CommunityDetail, type CommunityRole,

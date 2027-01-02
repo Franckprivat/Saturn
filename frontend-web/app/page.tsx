@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/og/pages';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqSchema, organizationSchema, softwareSchema, websiteSchema } from '@/lib/seo/schema';
 import { ArrowRight } from 'lucide-react';
-import { LandingActions } from '@/components/LandingActions';
+import { LandingActions } from '@/components/landing/LandingActions';
 import { SitePage } from '@/components/landing/SitePage';
 import { FeatureCarousel, type Slide } from '@/components/landing/FeatureCarousel';
 import {

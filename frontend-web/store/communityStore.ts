@@ -92,9 +92,6 @@ export const useCommunityStore = create<CommunityState>((set) => ({
   reset: () => set({ communities: [], currentCommunityId: null, currentChannelId: null, detail: null, voiceByChannel: {} }),
 }));
 
-export function canManage(role: CommunityRole): boolean {
-  return role === 'OWNER' || role === 'ADMIN' || role === 'MODERATOR';
-}
 export function canAdmin(role: CommunityRole): boolean {
   return role === 'OWNER' || role === 'ADMIN';
 }

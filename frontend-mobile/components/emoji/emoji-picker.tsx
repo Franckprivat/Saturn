@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon } from '@/components/icon';
+import { Icon } from '@/components/ui/icon';
 import * as Haptics from 'expo-haptics';
 import { FluentEmoji } from '@/components/emoji/fluent-emoji';
 import { Colors, Fonts, Radius, themedStyles } from '@/constants/theme';
