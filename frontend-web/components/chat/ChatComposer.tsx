@@ -86,10 +86,26 @@ export function ChatComposer({
       if (!socket?.connected) { resolve('Connexion perdue, réessaie dans un instant'); return; }
       socket.timeout(8000).emit('send_message', { conversationId: currentConversationId, ...payload },
         (err: Error | null, res?: { status?: string; message?: string }) => {
-          if (err) resolve('Pas de réponse du serveur, réessaie');
+          // Délai dépassé : le serveur a pu enregistrer le message malgré tout
+          if (err) resolve(payload.clientId
+            ? 'Pas de confirmation du serveur : ton message est peut-être parti. Tu peux le renvoyer, il ne sera pas envoyé deux fois.'
+            : 'Pas de confirmation du serveur : le fichier est peut-être parti. Vérifie avant de le renvoyer.');
           else resolve(res?.status === 'error' ? res.message || 'Message non envoyé' : null);
         });
     });
+
+  // Clé d'envoi : la même pour chaque nouvel essai d'un même message, afin que
+  // le serveur ne le crée pas deux fois si sa première réponse est arrivée trop tard
+  const pendingSendRef = useRef<{ key: string; clientId: string } | null>(null);
+  const clientIdFor = (key: string) => {
+    if (pendingSendRef.current?.key !== key) {
+      pendingSendRef.current = {
+        key,
+        clientId: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      };
+    }
+    return pendingSendRef.current.clientId;
+  };
 
   // Discussion affichée, lue à la réponse du serveur (on a pu en changer entre-temps)
   const convRef = useRef(currentConversationId);
@@ -148,14 +164,16 @@ export function ChatComposer({
     if (!socket || !text || sendingRef.current) return;
     const convId = currentConversationId;
     sendingRef.current = true;
-    const refused = await emitMessage({
+    const payload = {
       content: text,
       ...(whisperMode && whisperTargets.length > 0 ? { whisperTo: whisperTargets } : {}),
       ...(replyTo ? { replyToId: replyTo.id } : {}),
-    });
+    };
+    const refused = await emitMessage({ ...payload, clientId: clientIdFor(JSON.stringify([convId, payload])) });
     sendingRef.current = false;
     // Refusé : le texte reste dans le champ et la raison s'affiche
     if (refused) { toast(refused, 'error'); return; }
+    pendingSendRef.current = null;
     if (convRef.current === convId) {
       // Vider seulement si le champ contient encore ce message (on a pu retaper entre-temps)
       setNewMessage((current) => (current.trim() === text ? '' : current));

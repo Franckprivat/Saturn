@@ -117,23 +117,54 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
   useEffect(() => {
     if (!socket || !conversationId) return;
     socket.emit('join_conversation', { conversationId });
-    // Refus d'envoi (sourdine, salon d'annonces) : le dire plutôt que perdre le message
-    const onSendError = (e: { conversationId?: string; message?: string }) => {
-      if (e.conversationId === conversationId) toast(e.message || 'Message refusé', 'error');
-    };
-    socket.on('send_error', onSendError);
-    return () => { socket.off('send_error', onSendError); };
   }, [socket, conversationId]);
 
   // Auto-scroll seulement pour les nouveaux messages (pas l'historique chargé en haut)
   const lastMessageId = messages[messages.length - 1]?.id;
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [lastMessageId, conversationId]);
 
-  const send = (content?: string) => {
-    const t = content ?? text;
-    if (!socket || !t.trim()) return;
-    socket.emit('send_message', { conversationId, content: t.trim(), ...(replyTo ? { replyToId: replyTo.id } : {}) });
-    if (!content) setText('');
+  // ── Envoi : le serveur répond dans l'accusé (refus : { status: 'error', message }) ──
+  // Renvoie null si le message est parti, sinon la raison à afficher.
+  // (Même fonctionnement que les discussions : components/chat/ChatComposer.tsx)
+  const emitMessage = (payload: Record<string, unknown>) =>
+    new Promise<string | null>((resolve) => {
+      if (!socket?.connected) { resolve('Connexion perdue, réessaie dans un instant'); return; }
+      socket.timeout(8000).emit('send_message', { conversationId, ...payload },
+        (err: Error | null, res?: { status?: string; message?: string }) => {
+          // Délai dépassé : le serveur a pu enregistrer le message malgré tout
+          if (err) resolve(payload.clientId
+            ? 'Pas de confirmation du serveur : ton message est peut-être parti. Tu peux le renvoyer, il ne sera pas envoyé deux fois.'
+            : 'Pas de confirmation du serveur : le fichier est peut-être parti. Vérifie avant de le renvoyer.');
+          else resolve(res?.status === 'error' ? res.message || 'Message non envoyé' : null);
+        });
+    });
+
+  // Clé d'envoi : la même pour chaque nouvel essai d'un même message, afin que
+  // le serveur ne le crée pas deux fois si sa première réponse est arrivée trop tard
+  const pendingSendRef = useRef<{ key: string; clientId: string } | null>(null);
+  const clientIdFor = (key: string) => {
+    if (pendingSendRef.current?.key !== key) {
+      pendingSendRef.current = {
+        key,
+        clientId: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      };
+    }
+    return pendingSendRef.current.clientId;
+  };
+  const sendingRef = useRef(false);
+
+  const send = async () => {
+    const t = text.trim();
+    if (!socket || !t || sendingRef.current) return;
+    sendingRef.current = true;
+    const payload = { content: t, ...(replyTo ? { replyToId: replyTo.id } : {}) };
+    const refused = await emitMessage({ ...payload, clientId: clientIdFor(JSON.stringify([conversationId, payload])) });
+    sendingRef.current = false;
+    // Refusé (sourdine, salon d'annonces, trop long…) : le texte reste dans le champ
+    if (refused) { toast(refused, 'error'); return; }
+    pendingSendRef.current = null;
+    // Vider seulement si le champ contient encore ce message (on a pu retaper entre-temps)
+    setText((current) => (current.trim() === t ? '' : current));
     setReplyTo(null);
   };
 
@@ -150,20 +181,21 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
       const form = new FormData();
       form.append('file', file);
       const res = await api.post('/upload', form);
-      socket.emit('send_message', { conversationId, content: '', fileUrl: res.data.url, fileName: res.data.name, fileType: res.data.type });
+      const refused = await emitMessage({ content: '', fileUrl: res.data.url, fileName: res.data.name, fileType: res.data.type });
+      if (refused) toast(refused, 'error');
     } catch { toast('Erreur upload', 'error'); }
   };
 
-  const sendUploadedImage = (up: UploadedFileInfo, caption: string) => {
+  const sendUploadedImage = async (up: UploadedFileInfo, caption: string) => {
     if (!socket) return;
-    socket.emit('send_message', {
-      conversationId,
+    const refused = await emitMessage({
       content: caption,
       fileUrl: up.url,
       fileName: up.name,
       fileType: up.type,
       ...(replyTo ? { replyToId: replyTo.id } : {}),
     });
+    if (refused) { toast(refused, 'error'); return; }
     setReplyTo(null);
   };
 
@@ -380,14 +412,14 @@ export function ChannelChat({ conversationId, channelName, socket, currentUser, 
           </button>
           <input ref={fileRef} type="file" className="hidden" onChange={handleFile} />
           <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { send(); setShowEmoji(false); } }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { void send(); setShowEmoji(false); } }}
             placeholder={`Envoyer un message dans #${channelName}`}
             className="flex-1 min-w-0 py-3 text-sm bg-transparent focus:outline-none" style={{ color: 'var(--sat-text)' }} />
           <div className="relative">
             <button aria-label="Insérer un emoji" onClick={() => setShowEmoji((v) => !v)} className="w-8 h-8 flex items-center justify-center rounded-lg" style={{ color: 'var(--sat-faint)' }}><SmileyIcon size={19} /></button>
             {showEmoji && <EmojiPicker onSelect={(e) => setText((m) => m + e)} onClose={() => setShowEmoji(false)} keepOpen />}
           </div>
-          <button aria-label="Envoyer" onClick={() => send()} disabled={!text.trim()} className="w-8 h-8 rounded-lg flex items-center justify-center transition"
+          <button aria-label="Envoyer" onClick={() => void send()} disabled={!text.trim()} className="w-8 h-8 rounded-lg flex items-center justify-center transition"
             style={{ background: text.trim() ? 'var(--sat-accent)' : 'var(--sat-hover)', color: text.trim() ? '#fff' : 'var(--sat-faint)' }}>
             <SendIcon size={14} />
           </button>

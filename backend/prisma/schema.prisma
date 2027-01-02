@@ -173,7 +173,10 @@ model Message {
   pollVotes      PollVote[]
   /// Message éphémère : effacé pour tout le monde après cette date
   expiresAt      DateTime?
+  /// Clé d'envoi tirée par l'appli : un nouvel essai ne crée pas de doublon
+  clientId       String?
 
+  @@unique([senderId, clientId])
   @@index([conversationId, createdAt])
   @@index([expiresAt])
 }
