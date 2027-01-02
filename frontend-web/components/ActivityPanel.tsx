@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { mediaUrl } from '@/lib/media';
 import { Avatar } from '@/components/Avatar';
-import { BellIcon, CheckIcon, HomeIcon, PhoneIcon, UsersIcon, VideoIcon } from '@/components/Icons';
+import { BellIcon, CheckIcon, CommunityIcon, PhoneIcon, UsersIcon, VideoIcon } from '@/components/Icons';
 import { useActivityStore } from '@/store/activityStore';
 import { useNotificationStore, type AppNotification } from '@/store/notificationStore';
 import { useBadgeStore } from '@/store/badgeStore';
@@ -51,7 +51,7 @@ function CommunityThumb({ image }: { image?: string | null }) {
   ) : (
     <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
       style={{ background: 'linear-gradient(135deg,var(--sat-accent),var(--sat-accent2))' }}>
-      <HomeIcon size={18} style={{ color: '#fff' }} />
+      <CommunityIcon size={18} style={{ color: '#fff' }} />
     </div>
   );
 }
@@ -137,7 +137,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
       className={mobile
         ? 'fixed left-2 right-2 z-50 rounded-2xl shadow-2xl overflow-hidden'
         // fixed : la barre latérale défile (overflow), un panneau absolu y serait coupé
-        : 'fixed left-[84px] bottom-3 z-50 w-[340px] rounded-2xl shadow-2xl overflow-hidden'}
+        : 'fixed left-[92px] bottom-3 z-50 w-[340px] rounded-2xl shadow-2xl overflow-hidden'}
       style={{
         ...(mobile ? { bottom: 'calc(64px + env(safe-area-inset-bottom))' } : {}),
         background: 'var(--sat-surface)',
@@ -282,7 +282,7 @@ export function ActivityPanel({ onClose, mobile = false }: { onClose: () => void
                       ? <UsersIcon size={16} style={{ color: 'var(--sat-muted)' }} />
                       : n.type.includes('approved') || n.type.includes('accepted')
                         ? <CheckIcon size={16} style={{ color: 'var(--sat-online)' }} />
-                        : <HomeIcon size={16} style={{ color: 'var(--sat-muted)' }} />}
+                        : <CommunityIcon size={16} style={{ color: 'var(--sat-muted)' }} />}
                   </div>
                 )}
                 <div className="flex-1 min-w-0">

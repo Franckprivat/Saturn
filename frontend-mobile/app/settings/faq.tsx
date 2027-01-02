@@ -56,7 +56,7 @@ const TOPICS: Topic[] = [
   },
   {
     title: 'Communautés',
-    icon: 'planet-outline',
+    icon: 'tent-outline',
     items: [
       {
         id: 'rejoindre',

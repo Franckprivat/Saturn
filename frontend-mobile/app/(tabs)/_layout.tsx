@@ -87,7 +87,7 @@ export default function TabLayout() {
         name="communities"
         options={{
           title: 'Communautés',
-          tabBarIcon: icon('planet', 'planet-outline'),
+          tabBarIcon: icon('tent', 'tent-outline'),
         }}
       />
       <Tabs.Screen
