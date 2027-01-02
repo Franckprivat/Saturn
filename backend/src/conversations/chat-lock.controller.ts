@@ -8,13 +8,18 @@ import {
   HttpCode,
   Post,
   Put,
+  HttpException,
+  HttpStatus,
   Req,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { getSessionUser } from '../auth/get-session-user';
 import { PrismaService } from '../prisma/prisma.service';
-import { hashLockCode, verifyLockCode } from './chat-lock';
+import { hashLockCode, LockAttempts, verifyLockCode } from './chat-lock';
+
+/** Partagé par toutes les requêtes : suit les erreurs de code par compte. */
+const attempts = new LockAttempts();
 import { ChatLockCodeDto, SetChatLockCodeDto } from './dto/chat-lock.dto';
 
 /**
@@ -25,6 +30,22 @@ import { ChatLockCodeDto, SetChatLockCodeDto } from './dto/chat-lock.dto';
 @Controller('chat-lock')
 export class ChatLockController {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** Vérifie le code en comptant les erreurs ; refuse tout essai pendant un blocage. */
+  private checkCode(userId: string, code: string | undefined, hash: string) {
+    const wait = attempts.retryIn(userId);
+    if (wait > 0)
+      throw new HttpException(
+        `Trop d'essais. Réessaie dans ${Math.ceil(wait / 60_000)} min.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    if (!verifyLockCode(code, hash)) {
+      attempts.fail(userId);
+      return false;
+    }
+    attempts.succeed(userId);
+    return true;
+  }
 
   private async currentHash(userId: string) {
     const u = await this.prisma.user.findUnique({
@@ -52,7 +73,7 @@ export class ChatLockController {
   async setCode(@Req() req: Request, @Body() body: SetChatLockCodeDto) {
     const user = await getSessionUser(req);
     const hash = await this.currentHash(user.id);
-    if (hash && !verifyLockCode(body.currentCode, hash))
+    if (hash && !this.checkCode(user.id, body.currentCode, hash))
       throw new ForbiddenException('Code actuel incorrect');
     await this.prisma.user.update({
       where: { id: user.id },
@@ -69,7 +90,7 @@ export class ChatLockController {
     const user = await getSessionUser(req);
     const hash = await this.currentHash(user.id);
     if (!hash) throw new BadRequestException('Aucun code secret défini');
-    if (!verifyLockCode(code, hash))
+    if (!this.checkCode(user.id, code, hash))
       throw new ForbiddenException('Code secret incorrect');
     return { ok: true };
   }
@@ -81,7 +102,7 @@ export class ChatLockController {
     const user = await getSessionUser(req);
     const hash = await this.currentHash(user.id);
     if (!hash) return { enabled: false };
-    if (!verifyLockCode(code, hash))
+    if (!this.checkCode(user.id, code, hash))
       throw new ForbiddenException('Code secret incorrect');
     await this.prisma.$transaction([
       this.prisma.conversationSetting.updateMany({

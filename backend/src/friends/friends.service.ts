@@ -10,7 +10,10 @@ export class FriendsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async searchUsers(query: string, currentUserId: string) {
-    if (!query.trim()) {
+    // Au moins 2 caractères : une seule lettre permettrait de parcourir
+    // tout l'annuaire des comptes, 20 par 20, depuis un script.
+    query = query.trim().slice(0, 100);
+    if (query.length < 2) {
       return [];
     }
 
@@ -34,7 +37,7 @@ export class FriendsService {
           {
             OR: [
               { nickname: { contains: query, mode: 'insensitive' } },
-              { email: { equals: query.trim(), mode: 'insensitive' } },
+              { email: { equals: query, mode: 'insensitive' } },
             ],
           },
         ],

@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { deleteStoredFile, storedFileName } from '../upload/storage';
 
 const SENDER_SELECT = {
   id: true,
@@ -488,7 +489,7 @@ export class MessagesService {
   async purgeExpired(): Promise<Map<string, string[]>> {
     const expired = await this.prisma.message.findMany({
       where: { expiresAt: { lte: new Date() } },
-      select: { id: true, conversationId: true },
+      select: { id: true, conversationId: true, fileUrl: true },
       take: 500,
     });
     const byConv = new Map<string, string[]>();
@@ -496,6 +497,8 @@ export class MessagesService {
     await this.prisma.message.deleteMany({
       where: { id: { in: expired.map((m) => m.id) } },
     });
+    // Message éphémère : sa pièce jointe disparaît avec lui
+    await this.releaseFiles(expired.map((m) => m.fileUrl));
     for (const m of expired) {
       byConv.set(m.conversationId, [
         ...(byConv.get(m.conversationId) ?? []),
@@ -707,7 +710,7 @@ export class MessagesService {
       }
     }
 
-    return this.prisma.message.update({
+    const deleted = await this.prisma.message.update({
       where: { id: messageId },
       data: {
         deletedAt: new Date(),
@@ -718,6 +721,44 @@ export class MessagesService {
       },
       include: MESSAGE_INCLUDE,
     });
+    // Supprimé pour tous : le fichier ne doit plus rester joignable par son lien
+    await this.releaseFiles([msg.fileUrl]);
+    return deleted;
+  }
+
+  /**
+   * Efface du stockage les fichiers qui ne servent plus à rien : plus aucun
+   * message (un transfert réutilise le même fichier), photo de profil, de groupe
+   * ou de communauté, fond de discussion ni signalement ne les cite.
+   */
+  async releaseFiles(urls: (string | null | undefined)[]) {
+    const candidates = Array.from(
+      new Set(urls.filter((u): u is string => !!storedFileName(u))),
+    );
+    for (const url of candidates) {
+      try {
+        const [messages, users, conversations, communities, themes, reports] =
+          await Promise.all([
+            this.prisma.message.count({ where: { fileUrl: url } }),
+            this.prisma.user.count({ where: { image: url } }),
+            this.prisma.conversation.count({ where: { image: url } }),
+            this.prisma.community.count({ where: { image: url } }),
+            this.prisma.conversationSetting.count({
+              where: { themeWallpaper: url },
+            }),
+            this.prisma.report.count({
+              where: { snapshot: { path: ['fileUrl'], equals: url } },
+            }),
+          ]);
+        if (
+          messages + users + conversations + communities + themes + reports ===
+          0
+        )
+          await deleteStoredFile(url);
+      } catch {
+        // Le ménage ne doit jamais faire échouer la suppression du message
+      }
+    }
   }
 
   /** Marque comme « distribués » les messages arrivés sur l'appareil de `userId`. */

@@ -8,6 +8,7 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { FriendsService } from './friends.service';
 import { FriendSuggestionsService } from './friend-suggestions.service';
 import { ChatGateway } from '../chat/chat.gateway';
@@ -30,6 +31,7 @@ export class FriendsController {
   ) {}
 
   @Get('search')
+  @Throttle({ global: { ttl: 60_000, limit: 40 } })
   async searchUsers(@Req() req: Request, @Query('q') q: string) {
     const user = await getSessionUser(req);
     return this.friendsService.searchUsers(q ?? '', user.id);
