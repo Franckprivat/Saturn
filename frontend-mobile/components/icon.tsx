@@ -4,7 +4,7 @@ import {
   CircleCheck, CircleHelp, CirclePlay, CircleUserRound, CircleX, Clock, CloudOff, Copy, Ellipsis, ExternalLink, Eye, EyeOff,
   FileText, Forward, Globe, Heart, Image, Images, Laptop, Link, LogIn, LogOut, Mail, MailOpen, MessageCircle,
   MessageSquareText, MessagesSquare, Mic, Orbit, Palette, Pause, Pencil, Phone, Pin, Play, Plus, Reply, Search,
-  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Star, Tag, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
+  SendHorizontal, Share, Shield, ShieldCheck, Smartphone, Smile, SquarePen, Star, Tag, Tent, Trash2, User, UserMinus, UserPlus, UserRoundPlus, Users,
   Video, Volume1, X,
   ChartColumn, Minus, BellOff, Archive, ArchiveRestore, Timer, PinOff,
   Flag, Megaphone, Ban, Crown, BookOpen, KeyRound, RefreshCw, CalendarDays,
@@ -88,6 +88,9 @@ const ICONS = {
   'pin-outline': Pin,
   'planet': Orbit,
   'planet-outline': Orbit,
+  // Communautés : une tente, comme sur le site
+  'tent': Tent,
+  'tent-outline': Tent,
   'play': Play,
   'pricetag-outline': Tag,
   'search': Search,
