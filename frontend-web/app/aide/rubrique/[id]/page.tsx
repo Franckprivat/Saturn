@@ -15,7 +15,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const topic = HELP_TOPICS.find((t) => t.id === id);
-  return { title: topic ? `${topic.title} · Saturn Help Center` : 'Saturn Help Center' };
+  if (!topic) return { title: 'Saturn Help Center' };
+  return { title: `${topic.title} · Saturn Help Center`, description: topic.description, alternates: { canonical: `/aide/rubrique/${topic.id}` } };
 }
 
 export default async function HelpTopicPage({ params }: Props) {

@@ -40,7 +40,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <AuthLayout tagline={['Un oubli, ça arrive.', 'On t’aide à revenir.']}>
+    <AuthLayout tagline={['Un oubli, ça arrive.', 'Reprenez la main.']}>
       <div className="mb-6">
         <h1 className="text-3xl font-semibold tracking-tight text-[#2B2A27] mb-1">Mot de passe oublié</h1>
         <p className="text-sm text-[#6B655C]">On t’envoie un lien pour en choisir un nouveau.</p>

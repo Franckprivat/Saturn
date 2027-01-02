@@ -30,8 +30,8 @@ export const metadata: Metadata = pageMetadata('features');
 const MAIN: { id: string; title: string; text: string; points: string[]; visual: ReactNode }[] = [
   {
     id: 'discussions',
-    title: 'Des discussions en temps réel',
-    text: 'Écris à tes proches et reçois leurs réponses à l’instant, sur ordinateur comme sur téléphone.',
+    title: 'Des conversations en temps réel',
+    text: 'Écrivez à vos proches et recevez leurs réponses à l’instant, sur ordinateur comme sur téléphone.',
     points: [
       'Accusés de lecture et « en train d’écrire »',
       'Présence en ligne et dernière connexion',
@@ -42,7 +42,7 @@ const MAIN: { id: string; title: string; text: string; points: string[]; visual:
   },
   {
     id: 'groupes',
-    title: 'Des groupes pour s’organiser',
+    title: 'Des groupes qui restent clairs',
     text: 'Un groupe pour le projet, un autre pour le week-end, avec tout ce qu’il faut pour ne rien perdre.',
     points: [
       'Messages épinglés en haut de la discussion',
@@ -59,7 +59,7 @@ const MAIN: { id: string; title: string; text: string; points: string[]; visual:
   {
     id: 'communautes',
     title: 'Des communautés pour voir grand',
-    text: 'Réunis tes amis, ta promo ou tes passions dans un espace rangé, avec ses salons et ses règles.',
+    text: 'Réunissez votre association, votre promo ou vos passions dans un espace organisé, avec ses salons et ses règles.',
     points: [
       'Salons textuels et vocaux rangés par catégorie',
       'Rôles : propriétaire, admins et membres',
@@ -70,8 +70,8 @@ const MAIN: { id: string; title: string; text: string; points: string[]; visual:
   },
   {
     id: 'appels',
-    title: 'Des appels audio et vidéo',
-    text: 'Appelle un ami directement depuis la discussion, sans rien installer, et retrouve tous tes appels dans le journal.',
+    title: 'La voix et la vidéo, sans installation',
+    text: 'Appelez directement depuis la discussion, sur le web comme sur mobile, et retrouvez tous vos appels dans le journal.',
     points: [
       'Appels audio et vidéo dans le navigateur et sur mobile',
       'Journal des appels, avec les appels manqués',
@@ -81,12 +81,12 @@ const MAIN: { id: string; title: string; text: string; points: string[]; visual:
   },
   {
     id: 'personnalisation',
-    title: 'Une appli à ton image',
-    text: 'Choisis l’ambiance qui te ressemble, et retrouve-la sur tous tes appareils.',
+    title: 'Une interface à votre image',
+    text: 'Choisissez l’ambiance qui vous ressemble et retrouvez-la sur tous vos appareils.',
     points: [
       'Thèmes clairs et sombres : Amber, Dark, Midnight, Forest…',
       'Couleur d’accent au choix',
-      'Fonds de discussion, ou ta propre image',
+      'Fonds de discussion, ou votre propre image',
     ],
     visual: <ThemesIllustration />,
   },
@@ -94,14 +94,14 @@ const MAIN: { id: string; title: string; text: string; points: string[]; visual:
 
 // Le reste, en bref
 const MORE: { title: string; text: string; icon: ReactNode }[] = [
-  { title: 'Messages vocaux', text: 'Enregistre et envoie un message vocal quand c’est plus simple à dire.', icon: <Mic size={22} /> },
+  { title: 'Messages vocaux', text: 'Enregistrez un message vocal quand c’est plus simple à dire qu’à écrire.', icon: <Mic size={22} /> },
   { title: 'Pièces jointes', text: 'Photos, vidéos, audio et PDF, envoyés directement dans la discussion.', icon: <Paperclip size={22} /> },
-  { title: 'Profil à partager', text: 'Un QR code et un lien pour qu’on t’ajoute en ami en quelques secondes.', icon: <QrCode size={22} /> },
+  { title: 'Profil à partager', text: 'Un QR code et un lien pour être ajouté en ami en quelques secondes.', icon: <QrCode size={22} /> },
   { title: 'Activité', text: 'Demandes d’amis, invitations et appels manqués, réunis au même endroit.', icon: <Bell size={22} /> },
   { title: 'Chuchotements', text: 'Dans un groupe, un message visible par une seule personne.', icon: <EyeOff size={22} /> },
   { title: 'Thème sombre', text: 'Pour écrire le soir sans se fatiguer les yeux, sur le site et le mobile.', icon: <Moon size={22} /> },
-  { title: 'Application mobile', text: 'Tes discussions sur iPhone et Android, synchronisées avec le site.', icon: <Smartphone size={22} /> },
-  { title: 'Compte protégé', text: 'Connexion par pseudo ou email, mot de passe solide et sessions sécurisées.', icon: <KeyRound size={22} /> },
+  { title: 'Application mobile', text: 'Vos discussions sur iPhone et Android, synchronisées avec le web.', icon: <Smartphone size={22} /> },
+  { title: 'Compte protégé', text: 'Connexion par pseudo ou e-mail, mot de passe robuste et sessions sécurisées.', icon: <KeyRound size={22} /> },
 ];
 
 export default function FeaturesPage() {
@@ -110,7 +110,7 @@ export default function FeaturesPage() {
       <PageHero
         eyebrow="Fonctionnalités"
         title="Tout pour rester en contact"
-        text="Discussions, groupes, communautés, appels : voici ce que tu peux faire avec Saturn, sur le web et sur ton téléphone."
+        text="Discussions, groupes, communautés et appels : tout ce que Saturn vous permet de faire, sur le web et sur mobile."
       />
 
       {/* Raccourcis vers chaque bloc */}
@@ -163,7 +163,7 @@ export default function FeaturesPage() {
       {/* Et aussi */}
       <section aria-labelledby="et-aussi" className="max-w-7xl mx-auto px-5 sm:px-8 py-20 lg:py-24">
         <h2 id="et-aussi" className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
-          Et aussi
+          Et bien plus encore
         </h2>
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {MORE.map((f) => (
@@ -179,8 +179,8 @@ export default function FeaturesPage() {
       </section>
 
       <section className="max-w-3xl mx-auto px-5 sm:px-8 pb-20 lg:pb-28 text-center">
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">Envie d’essayer ?</h2>
-        <p className="mt-4 text-lg text-[#6B655C]">L’inscription est gratuite et prend moins d’une minute.</p>
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">Rejoignez Saturn dès aujourd’hui</h2>
+        <p className="mt-4 text-lg text-[#6B655C]">Créez votre compte et invitez vos proches en quelques secondes.</p>
         <Link href="/signup" className="landing-pill landing-pill-primary landing-pill-lg mt-8">
           Créer un compte <ArrowRight size={20} aria-hidden />
         </Link>

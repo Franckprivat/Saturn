@@ -1,26 +1,38 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/og/pages';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Clock, Code2, NotebookPen } from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
+import { pageMetadata } from '@/lib/og/pages';
 import { SitePage, PageHero } from '@/components/landing/SitePage';
 import { POSTS } from '@/lib/blog';
-import { GITHUB_URL } from '@/components/SiteFooter';
+import { BLOG_COVERS } from '@/lib/blogCovers';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+import { absoluteUrl } from '@/lib/seo/site';
 
 export const metadata: Metadata = pageMetadata('blog');
-
-const ICONS: Record<string, React.ReactNode> = {
-  'Le projet': <NotebookPen size={30} />,
-  Technique: <Code2 size={30} />,
-};
 
 export default function BlogPage() {
   const [featured, ...rest] = POSTS;
   return (
     <SitePage>
+      <JsonLd
+        data={[
+          breadcrumbSchema([['Accueil', '/'], ['Blog', '/blog']]),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Blog',
+            name: 'Le blog de Saturn',
+            url: absoluteUrl('/blog'),
+            inLanguage: 'fr-FR',
+            blogPost: POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: absoluteUrl(`/blog/${p.slug}`), datePublished: p.date })),
+          },
+        ]}
+      />
       <PageHero
         eyebrow="Blog"
-        title="Les coulisses de Saturn"
-        text="Comment Saturn est construit, ce que j’ai appris en chemin et ce qui arrive bientôt."
+        title="Mieux communiquer, ensemble"
+        text="La vision de Saturn, ses nouveautés et des guides pour faire vivre vos groupes et vos communautés."
       />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 pb-20 lg:pb-28">
@@ -29,10 +41,8 @@ export default function BlogPage() {
           href={`/blog/${featured.slug}`}
           className="group grid lg:grid-cols-2 rounded-[2rem] overflow-hidden bg-white border border-[rgba(60,52,40,0.10)] hover:shadow-[0_20px_50px_rgba(60,52,40,0.12)] transition-shadow"
         >
-          <div className={`min-h-56 lg:min-h-80 flex items-center justify-center ${featured.tint}`} aria-hidden>
-            <span className="w-24 h-24 rounded-[1.75rem] bg-white/10 flex items-center justify-center">
-              {ICONS[featured.category] ?? <NotebookPen size={30} />}
-            </span>
+          <div className="bg-[#F3E6D6] p-5 sm:p-8 flex items-center">
+            <Image src={BLOG_COVERS[featured.cover]} alt={featured.coverAlt} priority unoptimized className="w-full h-auto rounded-xl shadow-[0_16px_40px_rgba(60,52,40,0.16)]" />
           </div>
           <div className="p-5 sm:p-10 lg:p-12 flex flex-col justify-center">
             <p className="text-sm font-bold text-[#9D5A14]">{featured.category}</p>
@@ -56,10 +66,8 @@ export default function BlogPage() {
                   href={`/blog/${p.slug}`}
                   className="group h-full rounded-[1.5rem] overflow-hidden bg-white border border-[rgba(60,52,40,0.10)] flex flex-col hover:shadow-[0_16px_40px_rgba(60,52,40,0.10)] transition-shadow"
                 >
-                  <div className={`h-40 flex items-center justify-center ${p.tint}`} aria-hidden>
-                    <span className="w-16 h-16 rounded-2xl bg-white/30 flex items-center justify-center">
-                      {ICONS[p.category] ?? <NotebookPen size={30} />}
-                    </span>
+                  <div className="bg-[#F3E6D6] px-5 pt-5 h-44 overflow-hidden">
+                    <Image src={BLOG_COVERS[p.cover]} alt={p.coverAlt} unoptimized className="w-full h-auto rounded-t-lg shadow-[0_10px_30px_rgba(60,52,40,0.14)]" />
                   </div>
                   <div className="p-6 flex flex-col flex-1">
                     <p className="text-sm font-bold text-[#9D5A14]">{p.category}</p>
@@ -76,14 +84,6 @@ export default function BlogPage() {
             ))}
           </ul>
         )}
-
-        <p className="mt-14 text-[15px] text-[#6B655C]">
-          Le code de Saturn est ouvert :{' '}
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#9D5A14] hover:underline">
-            le lire sur GitHub
-          </a>
-          .
-        </p>
       </div>
     </SitePage>
   );
